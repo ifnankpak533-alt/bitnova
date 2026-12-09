@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BitNova - Mine BNVA Points</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+<style>
+body{background:#050810;color:white;font-family:system-ui}
+.card{background:#111827;border:1px solid #26314d;border-radius:20px}
+.btn-gold{background:linear-gradient(90deg,#facc15,#f59e0b);color:#000;font-weight:800}
+input,select{background:#0b1120!important;border:1px solid #26314d!important;color:white!important;padding:12px;border-radius:12px;width:100%;outline:none}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:100;overflow-y:auto;padding:16px}
+.modal.open{display:block}
+.menuItem{padding:13px 12px;border-bottom:1px solid #1f2937;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.coin{width:110px;height:110px;object-fit:cover;border-radius:50%;border:3px solid #facc15;box-shadow:0 0 25px #facc15aa}
+.coin-small{width:48px;height:48px;object-fit:cover;border-radius:50%;border:2px solid #facc15}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+</style>
+</head>
+<body>
+<div id="authScreen" class="min-h-screen flex flex-col items-center justify-center p-5 max-w-md mx-auto">
+<img src="bitnova-coin.jpg" class="coin mb-3" onerror="this.style.display='none'">
+<h1 class="text-4xl font-black text-yellow-400">BitNova</h1>
+<p class="text-gray-400 text-center mt-1">Mine Points • Real Database • 100% Free</p>
+<p class="text-yellow-300 font-bold text-sm mt-1">⛏️ Earn Points - NOT real BNVA yet</p>
+<p class="text-[11px] text-gray-400 text-center mt-2 leading-5">Contract: EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w<br>Max Supply: 5,000,000,000 BNVA<br>Mining Pool: 3,009,999,999.7 BNVA</p>
+<div class="card p-5 w-full mt-4">
+<div class="flex bg-[#0b1120] rounded-xl p-1 mb-4">
+<button type="button" onclick="switchTab('signup')" class="flex-1 py-2 rounded-lg bg-yellow-400 text-black font-bold">Sign Up</button>
+<button type="button" onclick="switchTab('signin')" class="flex-1 py-2 rounded-lg text-gray-300 font-bold">Sign In</button>
+</div>
+<div id="signupForm">
+<input id="suName" placeholder="Username" class="mb-3">
+<input id="suEmail" placeholder="Email" type="email" class="mb-3">
+<input id="suPass" placeholder="Password (6+ chars)" type="password" class="mb-3">
+<button type="button" onclick="doSignup()" class="btn-gold w-full py-3 rounded-xl">SIGN UP & START MINING 🚀</button>
+</div>
+<div id="signinForm" style="display:none">
+<input id="siEmail" placeholder="Email" type="email" class="mb-3">
+<input id="siPass" placeholder="Password" type="password" class="mb-3">
+<button type="button" onclick="doSignin()" class="btn-gold w-full py-3 rounded-xl">SIGN IN</button>
+</div>
+<div class="text-center my-3 text-gray-500 text-sm">— OR —</div>
+<button type="button" onclick="googleAuth()" class="w-full bg-white text-black font-bold py-3 rounded-xl">G Continue with Google</button>
+<p id="authError" class="text-red-400 text-center text-sm mt-3"></p>
+<p id="debug" class="text-[11px] text-green-400 text-center mt-2">REAL MODE - Connected to Firebase bitnova-b7a29</p>
+<p class="text-[11px] text-gray-500 text-center mt-2">Points are in-app only. Points are NOT real BNVA, NOT USDT, and have NO dollar value yet.</p>
+</div>
+</div>
+<div id="mainApp" style="display:none" class="max-w-md mx-auto min-h-screen pb-24">
+<div class="flex items-center justify-between p-4 sticky top-0 bg-[#050810] z-50 border-b border-gray-800">
+<div class="flex items-center gap-2"><img src="bitnova-coin.jpg" class="coin-small" onerror="this.style.display='none'"><b class="text-yellow-400 text-xl">BitNova</b><span class="text-[10px] bg-green-500 text-black px-2 py-0.5 rounded-full font-bold">LIVE - REAL DB</span></div>
+<div class="flex items-center gap-2"><span class="text-xs bg-yellow-400/10 text-yellow-300 px-2 py-1 rounded-full">⚡ <span id="headerBalance">0</span> Points</span><button type="button" onclick="toggleMenu()" class="text-3xl px-3 py-1">⋮</button></div>
+</div>
+<div id="dotsMenu" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl overflow-hidden mt-10">
+<div class="flex justify-between items-center p-4 border-b border-gray-700"><b>Menu</b><button type="button" onclick="toggleMenu()" class="text-2xl">✕</button></div>
+<div class="menuItem" onclick="openModal('whitepaperModal');toggleMenu()">📄 Whitepaper <span>›</span></div>
+<div class="menuItem" onclick="openModal('walletModal');toggleMenu()">👛 Wallet / Withdraw <span>›</span></div>
+<div class="menuItem" onclick="openModal('tonviewerModal');toggleMenu()">🔍 Tonviewer <span>›</span></div>
+<div class="menuItem" onclick="openModal('kycModal');toggleMenu()">🪪 KYC Verification <span>›</span></div>
+<div class="menuItem" onclick="openModal('profileModal');toggleMenu()">👤 Profile <span>›</span></div>
+<div class="menuItem" onclick="openModal('securityModal');toggleMenu()">🔒 Security Settings <span>›</span></div>
+<div class="menuItem" onclick="openModal('langModal');toggleMenu()">🌍 Language <span>›</span></div>
+<div class="menuItem" onclick="openModal('termsModal');toggleMenu()">📜 Terms of Service <span>›</span></div>
+<div class="menuItem" onclick="openModal('supportModal');toggleMenu()">💬 Support <span>›</span></div>
+<div class="menuItem" onclick="doSignout()" style="color:#f87171">🚪 Sign Out <span>›</span></div>
+</div></div>
+<div class="p-4">
+<div class="card p-5 text-center">
+<img src="bitnova-coin.jpg" class="coin mx-auto mb-2" onerror="this.style.display='none'">
+<p class="text-gray-400 text-sm">Your Balance - Points Only - Saved in Real Database</p>
+<h2 class="text-4xl font-black text-yellow-400"><span id="balance">0.0000</span> Points</h2>
+<p class="text-xs text-gray-400 mt-1">Points have NO dollar value. No price.</p>
+<p class="text-[11px] text-gray-400 mt-2 leading-5 bg-black p-2 rounded-lg">Mining Pool (Real On-Chain): <b class="text-yellow-300">3,009,999,999.7 BNVA</b><br>Contract: EQD2ukoI...3ikv3V6w<br><a href="https://tonviewer.com/EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w" target="_blank" class="text-blue-400 underline">Verify on Tonviewer ↗</a></p>
+<div class="bg-[#0b1120] rounded-xl p-3 mt-4"><p class="text-sm">Mining Speed: <b class="text-yellow-300">0.3 Points/hr</b></p><p class="text-xs text-gray-400">Session: <span id="timer">24:00:00</span></p></div>
+<button type="button" id="mineBtn" onclick="startMining()" class="btn-gold w-full py-4 rounded-2xl mt-4 text-lg">▶ START MINING</button>
+<div class="grid grid-cols-2 gap-2 mt-3"><button type="button" onclick="openModal('walletModal')" class="bg-[#0b1120] py-3 rounded-xl font-bold">💰 Withdraw</button><button type="button" onclick="copyRef()" class="bg-[#0b1120] py-3 rounded-xl font-bold">👥 Invite Friends</button></div>
+</div>
+<div class="card p-4 mt-4"><b>🎁 Daily Bonus</b><button type="button" onclick="claimDaily()" class="btn-gold w-full py-3 rounded-xl mt-2">Claim Daily Bonus +5 Points</button></div>
+<div class="card p-4 mt-4"><b>📊 Your Stats</b><p class="text-xs text-gray-400 mt-3">Referral Link:</p><p id="refLink" class="text-xs bg-black p-2 rounded-lg break-all text-yellow-200">https://minebitnova.vercel.app/</p></div>
+</div>
+</div>
+<div id="whitepaperModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black text-yellow-400">📄 Whitepaper</h2><button onclick="closeModal('whitepaperModal')" class="text-2xl">✕</button></div><h3 class="font-bold mt-2">Tokenomics - Real On-Chain</h3><div class="text-sm bg-black p-3 rounded-xl mt-2 leading-6">Total Supply: <b>5,000,000,000 BNVA</b><br>• Mining Pool: 3,009,999,999.7 BNVA (~60%)<br>• Team & Liquidity: ~1,990,000,000 BNVA (~40%)<br>• Lost / Gate.io: 1,000,000 BNVA<br><br>Points in this app are NOT real BNVA. Points become real BNVA ONLY if admin approves a withdraw and sends real BNVA manually from the Mining Pool wallet. You get a Tonviewer TX hash as proof. No price promised.</div></div></div>
+<div id="walletModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">👛 Wallet / Withdraw</h2><button onclick="closeModal('walletModal')" class="text-2xl">✕</button></div><p class="text-sm mt-2">Balance: <b id="walletBal" class="text-yellow-300">0 Points</b></p><p class="text-[11px] text-gray-400 mt-1 leading-5">Withdraws are MANUAL, NOT automatic. No time promised. No payout guaranteed. If approved, admin sends real BNVA from Mining Pool wallet and gives you a Tonviewer TX hash.</p><input id="tonAddr" placeholder="Your TON Address (UQ...)" class="mt-3"><input id="withdrawAmt" placeholder="Amount in Points" type="number" class="mt-3"><button onclick="requestWithdraw()" class="btn-gold w-full py-3 rounded-xl mt-3">Request Withdrawal</button><p class="text-xs text-gray-500 mt-2">Min 100000 Points. Do NOT use Gate.io - it does not list BNVA.</p><p id="withdrawStatus" class="text-xs text-yellow-300 mt-2"></p></div></div>
+<div id="tonviewerModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">🔍 Tonviewer</h2><button onclick="closeModal('tonviewerModal')" class="text-2xl">✕</button></div><input id="tonCheck" placeholder="Paste TON address" class="mt-3"><button onclick="checkTon()" class="btn-gold w-full py-3 rounded-xl mt-3">Check on Tonviewer ↗</button></div></div>
+<div id="kycModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">🪪 KYC</h2><button onclick="closeModal('kycModal')" class="text-2xl">✕</button></div><p class="text-sm">Status: <b id="kycStatus">Not Verified</b></p><input id="kycName" placeholder="Full Legal Name" class="mt-3"><button onclick="submitKYC()" class="btn-gold w-full py-3 rounded-xl mt-3">Submit KYC</button></div></div>
+<div id="profileModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">👤 Profile</h2><button onclick="closeModal('profileModal')" class="text-2xl">✕</button></div><p class="text-sm mt-2">Email: <b id="profileEmail"></b></p><input id="profileName" placeholder="Username" class="mt-3"><button onclick="saveProfile()" class="btn-gold w-full py-3 rounded-xl mt-3">Save</button></div></div>
+<div id="securityModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">🔒 Security</h2><button onclick="closeModal('securityModal')" class="text-2xl">✕</button></div><input id="newPass" placeholder="New Password" type="password" class="mt-3"><button onclick="changePass()" class="btn-gold w-full py-3 rounded-xl mt-3">Change Password</button></div></div>
+<div id="langModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">🌍 Language</h2><button onclick="closeModal('langModal')" class="text-2xl">✕</button></div><select id="langSel" class="mt-3"><option>English</option><option>Français</option><option>Hausa</option><option>Yoruba</option><option>Igbo</option></select><button onclick="closeModal('langModal')" class="btn-gold w-full py-3 rounded-xl mt-3">Save</button></div></div>
+<div id="termsModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">📜 Terms</h2><button onclick="closeModal('termsModal')" class="text-2xl">✕</button></div><p class="text-sm text-gray-300 mt-2 leading-6">1. Free to use. 2. One account per person. 3. Points are in-app only, have no dollar value, and are NOT real BNVA. 4. Withdrawals are manual and NOT guaranteed. 5. No price, no listing, no profit promised.</p></div></div>
+<div id="supportModal" class="modal"><div class="max-w-md mx-auto bg-[#111827] rounded-2xl p-5"><div class="flex justify-between"><h2 class="text-xl font-black">💬 Support</h2><button onclick="closeModal('supportModal')" class="text-2xl">✕</button></div><p class="text-sm mt-2">📧 bitnova.official@gmail.com<br>✈️ @BitNovaOfficial</p></div></div>
+<script>
+let auth, db;
+const firebaseConfig = {
+apiKey: "AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",
+authDomain: "bitnova-b7a29.firebaseapp.com",
+databaseURL: "https://bitnova-b7a29-default-rtdb.firebaseio.com",
+projectId: "bitnova-b7a29",
+storageBucket: "bitnova-b7a29.firebasestorage.app",
+messagingSenderId: "871537343779",
+appId: "1:871537343779:web:11e0f61eba0b24048a6096",
+measurementId: "G-7L44QMJ5G2"
+};
+try{ firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.firestore(); document.getElementById('debug').innerText="REAL MODE - Connected to Firebase bitnova-b7a29 ✅"; }catch(e){ document.getElementById('debug').innerText="FIREBASE ERROR: "+e.message; }
+let balance=0, mining=false, secondsLeft=24*3600, miningInterval=null, currentUid=null;
+function showError(m){ document.getElementById('authError').innerText=m; alert(m); }
+function switchTab(t){ document.getElementById('signupForm').style.display=t==='signup'?'block':'none'; document.getElementById('signinForm').style.display=t==='signin'?'block':'none'; }
+function enterApp(email, name){ document.getElementById('authScreen').style.display='none'; document.getElementById('mainApp').style.display='block'; document.getElementById('profileEmail').innerText=email||''; document.getElementById('profileName').value=name||''; document.getElementById('refLink').innerText='https://minebitnova.vercel.app/?ref='+(name||'BNV'); updateUI(); }
+async function saveBalanceToDB(){ if(!currentUid) return; await db.collection('users').doc(currentUid).update({balance: balance}); }
+async function doSignup(){ const name=document.getElementById('suName').value.trim(), email=document.getElementById('suEmail').value.trim(), pass=document.getElementById('suPass').value; if(!name||!email||!pass){ showError('Fill Username + Email + Password'); return; } if(pass.length<6){ showError('Password must be 6+ chars'); return; } try{ const c=await auth.createUserWithEmailAndPassword(email,pass); await c.user.updateProfile({displayName:name}); currentUid=c.user.uid; await db.collection('users').doc(c.user.uid).set({username:name,email,balance:0,createdAt:new Date(),kycStatus:'Not Verified'}); balance=0; enterApp(email,name); alert('✅ REAL account created in Firebase!'); }catch(e){ showError("REAL Firebase Error: "+e.message); } }
+async function doSignin(){ const email=document.getElementById('siEmail').value.trim(), pass=document.getElementById('siPass').value; if(!email||!pass){ showError('Fill Email + Password'); return; } try{ await auth.signInWithEmailAndPassword(email,pass); }catch(e){ showError("REAL Firebase Error: "+e.message); } }
+async function googleAuth(){ try{ const p=new firebase.auth.GoogleAuthProvider(); if(/Telegram|Android|iPhone/i.test(navigator.userAgent)){ await auth.signInWithRedirect(p); } else { await auth.signInWithPopup(p); } }catch(e){ showError("Google Error: "+e.message); } }
+async function doSignout(){ await auth.signOut(); document.getElementById('authScreen').style.display='flex'; document.getElementById('mainApp').style.display='none'; }
+auth.onAuthStateChanged(async u=>{ if(u){ currentUid=u.uid; enterApp(u.email, u.displayName||'User'); try{ const doc=await db.collection('users').doc(u.uid).get(); if(doc.exists){ balance=doc.data().balance||0; if(doc.data().kycStatus) document.getElementById('kycStatus').innerText=doc.data().kycStatus; updateUI(); } else { await db.collection('users').doc(u.uid).set({username:u.displayName||'User',email:u.email,balance:0,createdAt:new Date(),kycStatus:'Not Verified'}); balance=0; updateUI(); } }catch(e){ showError("Firestore Error: "+e.message+" - Create Firestore Database in Firebase Console"); } } });
+auth.getRedirectResult().catch(e=>{ if(e && e.message) console.log(e.message); });
+function updateUI(){ document.getElementById('balance').innerText=balance.toFixed(4); document.getElementById('headerBalance').innerText=balance.toFixed(1); document.getElementById('walletBal').innerText=balance.toFixed(2)+' Points'; }
+function startMining(){ if(mining){ alert('Already mining...'); return; } if(!currentUid){ alert('Sign in first - REAL account required'); return; } mining=true; document.getElementById('mineBtn').innerText='⛏️ MINING... +0.3 Points/hr'; if(miningInterval) clearInterval(miningInterval); miningInterval=setInterval(async ()=>{ balance+=0.3/3600; updateUI(); try{ await saveBalanceToDB(); }catch(e){ console.log("Save error", e.message); } secondsLeft--; let h=Math.floor(secondsLeft/3600),m=Math.floor((secondsLeft%3600)/60),s=secondsLeft%60; document.getElementById('timer').innerText=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`; },1000); }
+async function claimDaily(){ if(!currentUid){ alert('Sign in first'); return; } balance+=5; updateUI(); await saveBalanceToDB(); await db.collection('tasks_log').add({uid:currentUid,task:'daily',points:5,createdAt:new Date()}); alert('🎉 +5 Points claimed! Saved to REAL database.'); }
+function copyRef(){ navigator.clipboard.writeText(document.getElementById('refLink').innerText); alert('Copied!'); }
+function toggleMenu(){ document.getElementById('dotsMenu').classList.toggle('open'); }
+function openModal(id){ document.getElementById(id).classList.add('open'); }
+function closeModal(id){ document.getElementById(id).classList.remove('open'); }
+function checkTon(){ const v=document.getElementById('tonCheck').value.trim(); if(!v) return alert('Paste address'); window.open('https://tonviewer.com/'+v,'_blank'); }
+async function submitKYC(){ const n=document.getElementById('kycName').value.trim(); if(!n) return alert('Enter full legal name'); document.getElementById('kycStatus').innerText='Pending Review'; await db.collection('users').doc(currentUid).update({kycName:n,kycStatus:'Pending Review'}); alert('KYC submitted to REAL database.'); closeModal('kycModal'); }
+async function saveProfile(){ const n=document.getElementById('profileName').value.trim(); if(n) await db.collection('users').doc(currentUid).update({username:n}); alert('Profile saved to REAL database!'); closeModal('profileModal'); }
+function changePass(){ auth.currentUser.updatePassword(document.getElementById('newPass').value).then(()=>alert('Password changed')).catch(e=>alert(e.message)); }
+async function requestWithdraw(){ const addr=document.getElementById('tonAddr').value.trim(); const amt=parseFloat(document.getElementById('withdrawAmt').value); if(!addr || !addr.startsWith('UQ')) return alert('Enter valid TON address starting with UQ. Do NOT use Gate.io.'); if(!amt || amt < 100000) return alert('Min withdraw is 100000 Points.'); if(amt>balance) return alert('Not enough Points'); if(!currentUid) return alert('Sign in first'); balance-=amt; updateUI(); await saveBalanceToDB(); try{ await db.collection('withdraw_requests').add({uid:currentUid,email:document.getElementById('profileEmail').innerText||'',wallet_address:addr,points_amount:amt,status:'Pending',tx_hash:'',createdAt:new Date()}); document.getElementById('withdrawStatus').innerText='Request saved to REAL database: '+amt+' Points - Pending'; alert('Withdraw request saved to REAL database! Status: Pending. Admin will see it in Firebase > Firestore > withdraw_requests'); }catch(e){ alert('Error saving to REAL database: '+e.message); balance+=amt; updateUI(); await saveBalanceToDB(); } closeModal('walletModal'); }
+updateUI();
+</script>
+<
