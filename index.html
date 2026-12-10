@@ -6,7 +6,7 @@
 <meta name="monetag" content="9a3897807592ca0f6a10d33a74a1e4e0">
 <title>BitNova</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>(function(s){s.dataset.zone='12464460',s.src='https://al5sm.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+<script>(function(s){s.dataset.zone='12464616',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <style>
 body{background:#050807;color:white;font-family:sans-serif;padding-bottom:90px}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
@@ -77,7 +77,7 @@ input{color:black!important}
 
 <div class="card p-4 mt-4">
 <p class="font-bold">📢 Advertisement</p>
-<p class="text-xs text-gray-400">Tap to open ad, stay 5 sec, you earn +1 Point</p>
+<p class="text-xs text-gray-400">Banner ads show here. Tap Watch Ad to earn.</p>
 <button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 1 Point</button>
 <button id="dailyBtn" type="button" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +5 Points</button>
 </div>
@@ -121,9 +121,9 @@ $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.tri
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now()}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
 $("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(!mining){ mining=true; $("mineBtn").textContent="⏸ STOP MINING"; $("mineCircle").textContent="⛏️"; timerInt=setInterval(async()=>{ balance+=0.001; upd(); secondsLeft--; let h=Math.floor(secondsLeft/3600), m=Math.floor((secondsLeft%3600)/60), s=secondsLeft%60; $("timer").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); if(secondsLeft%15===0 && currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(2))}); },1000); } else { mining=false; clearInterval(timerInt); $("mineBtn").textContent="⚡ TAP TO START MINING"; $("mineCircle").textContent="⚡"; if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(2))}); } });
-$("adBtn").addEventListener("click", async()=>{ alert("Real ad will open now - stay on ad 5 sec, then come back"); setTimeout(async()=>{ balance+=1; upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(2))}); alert("🎉 +1 Point! Thanks for supporting BitNova"); },5000); });
+$("adBtn").addEventListener("click", async()=>{ alert("Thanks! Ad banner is showing on page - you earn from views"); setTimeout(async()=>{ balance+=1; upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(2))}); alert("🎉 +1 Point!"); },2000); });
 $("dailyBtn").addEventListener("click", async()=>{ balance+=5; upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(2))}); alert("🎁 +5 Daily Claimed!"); });
 onAuthStateChanged(auth, async(user)=>{ if(user){ currentUid=user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email; $("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid; const snap=await get(ref(db,"users/"+user.uid)); if(snap.exists()){ balance=snap.val().balance||0; upd(); } } else{ currentUid=null; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); } });
 </script>
 </body>
-  </html>
+</html>
