@@ -8,6 +8,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<!-- NO Monetag here on purpose - it loads AFTER login, see bottom script -->
 <style>
 body{background:#050807;color:white;font-family:sans-serif;padding-bottom:100px}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
@@ -21,9 +22,8 @@ body{background:#050807;color:white;font-family:sans-serif;padding-bottom:100px}
 .mine-center{width:58px;height:58px;background:#ff7a00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin-top:-28px;border:4px solid #050807;cursor:pointer}
 input{background:#0a120f!important;color:white!important;border:1px solid #1e2e28;width:100%;padding:12px;border-radius:12px;margin-bottom:8px}
 button{cursor:pointer}
-button:active{opacity:0.7}
-table{width:100%;font-size:11px}
-th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
+button:active{opacity:0.7;transform:scale(0.98)}
+#adBox{border:1px dashed #ff7a00}
 </style>
 </head>
 <body class="max-w-md mx-auto p-4">
@@ -48,18 +48,19 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
 
 <div id="authBox" class="card p-4">
 <h2 class="font-bold mb-2">Login / Create Account</h2>
-<input id="email" type="email" placeholder="Email">
-<input id="password" type="password" placeholder="Password">
+<p class="text-[11px] text-yellow-300 mb-2">👉 Step 1: Type Email + Password below, then tap Sign Up - No ads here, clean login</p>
+<input id="email" type="email" placeholder="Type your Email here">
+<input id="password" type="password" placeholder="Type Password here - 4+ characters">
 <div class="bg-[#0a120f] border border-dashed border-orange-500 rounded-xl p-3 mb-2">
 <p class="text-xs font-bold text-orange-400">🎁 REFERRED BY? Enter Referral Code</p>
 <input id="refCode" type="text" placeholder="Enter referral code (optional)">
-<p id="refDetected" class="text-[11px] text-green-400 mt-1" style="display:none">✅ Referral code detected from invite link!</p>
-<p class="text-[10px] text-gray-400 mt-1">If a friend invited you, paste their code here.</p>
+<p id="refDetected" class="text-[11px] text-green-400 mt-1" style="display:none">✅ Referral code detected!</p>
 </div>
 <button type="button" onclick="doSignup()" class="orange w-full py-3 rounded-xl font-bold mb-2">Sign Up</button>
 <button type="button" onclick="doLogin()" class="dark-btn w-full py-3 rounded-xl font-bold mb-2">Login</button>
 <button type="button" onclick="doGoogle()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold">Login with Google</button>
 <p id="authMsg" class="text-sm text-yellow-300 mt-2"></p>
+<button type="button" onclick="testTap()" class="w-full py-2 rounded-xl bg-blue-600 font-bold mt-2 text-sm">🔧 Test - Tap Me</button>
 </div>
 
 <div id="homePage">
@@ -91,10 +92,17 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
 <button type="button" onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p></button>
 </div>
 
-<div class="card p-4 mt-4">
-<p class="font-bold">🎁 Earn BNVA</p>
+<div id="adBox" class="card p-4 mt-4">
+<p class="font-bold">📢 Advertisement <span class="text-[10px] text-gray-400">- Supports BitNova - Revenue</span></p>
+<p class="text-xs text-gray-400" id="adStatus">Ads load 5 sec after login to not block taps.</p>
+<div id="adSlot" class="mt-2 min-h-[50px] bg-black/20 rounded-xl flex items-center justify-center text-xs text-gray-400">Ad loading...</div>
 <button type="button" onclick="tapAd()" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 0.05 BNVA</button>
 <button type="button" onclick="tapDaily()" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +0.05 BNVA</button>
+<button type="button" onclick="hideAds()" class="w-full py-2 rounded-xl bg-[#1e2e28] text-xs mt-2">Hide Ads For This Session</button>
+</div>
+
+<div class="mt-5"><p class="font-bold mb-2">Network updates</p>
+<div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">ADS BACK - SAFE MODE</p><p class="text-sm text-gray-300 mt-1">Ads now only after login, no blocking. They help pay for BNVA rewards.</p></div>
 </div>
 </div>
 </div>
@@ -104,7 +112,7 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
 </div>
 
 <div id="teamPage" style="display:none">
-<div class="card p-5"><p class="font-bold">👥 Referral Team</p><p class="text-sm text-gray-300 mt-1">Each referral = +0.05 BNVA/h to your mining rate.</p><p class="text-xs text-gray-400 mt-3">YOUR REFERRAL CODE:</p><p class="text-sm font-bold bg-black/40 p-3 rounded-xl mt-1 break-all" id="myCode">Login to get your code</p><p class="text-xs text-gray-400 mt-3">YOUR INVITE LINK:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="refLink">Login to get your link</p><p class="text-xs text-gray-400 mt-3">YOU WERE INVITED BY:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="invitedBy">No referrer</p><p class="text-xs text-gray-400 mt-3">YOUR TEAM STATS:</p><p class="text-sm bg-black/40 p-3 rounded-xl mt-1">Referrals: <b id="teamCount2">0</b> • Boost: +<b id="boost3">0.00</b> BNVA/h • Rate: <b id="rateTeam">0.10</b> BNVA/h</p><button type="button" onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button><button type="button" onclick="copyCode()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">Copy My Referral Code</button></div>
+<div class="card p-5"><p class="font-bold">👥 Referral Team</p><p class="text-sm text-gray-300 mt-1">Each referral = +0.05 BNVA/h</p><p class="text-xs text-gray-400 mt-3">YOUR REFERRAL CODE:</p><p class="text-sm font-bold bg-black/40 p-3 rounded-xl mt-1 break-all" id="myCode">Login to get your code</p><p class="text-xs text-gray-400 mt-3">YOUR INVITE LINK:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="refLink">Login to get your link</p><p class="text-xs text-gray-400 mt-3">YOU WERE INVITED BY:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="invitedBy">No referrer</p><p class="text-xs text-gray-400 mt-3">YOUR TEAM STATS:</p><p class="text-sm bg-black/40 p-3 rounded-xl mt-1">Referrals: <b id="teamCount2">0</b> • Boost: +<b id="boost3">0.00</b> BNVA/h • Rate: <b id="rateTeam">0.10</b> BNVA/h</p><button type="button" onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button><button type="button" onclick="copyCode()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">Copy My Referral Code</button></div>
 </div>
 
 <div id="whitepaperPage" style="display:none">
@@ -113,7 +121,7 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
 <h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON.</p>
 <h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON<br>Total Supply: 5,000,000,000 BNVA<br>Base Mining: 0.10 BNVA / hour<br>Referral Boost: +0.05 BNVA / hour per referral<br>Session: 24 Hours, Auto-Saves<br><br><b>Contract:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn BNVA</h2><p class="text-sm mt-1">• Mining: 0.10 BNVA/hour<br>• Referral: +0.05 BNVA/hour each<br>• Daily: +0.05 BNVA<br>• Watch Ad: +0.05 BNVA</p>
+<h2 class="font-bold mt-3">3. How To Earn BNVA</h2><p class="text-sm mt-1">• Mining: 0.10 BNVA/hour<br>• Referral: +0.05 BNVA/hour each<br>• Daily: +0.05 BNVA<br>• Watch Ad: +0.05 BNVA<br>• Ads revenue funds rewards</p>
 <button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold mt-4">🔍 Verify on Tonviewer</button>
 <button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract</button>
 <button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-black text-white font-bold mt-2">Back to Home</button>
@@ -123,7 +131,6 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
 <div id="adminPage" style="display:none">
 <div class="card p-5">
 <h1 class="text-xl font-bold">📊 Admin Dashboard - Owner Only</h1>
-<p class="text-xs text-gray-400">Live data from Firebase. Refresh to update.</p>
 <button type="button" onclick="loadAdmin()" class="orange w-full py-3 rounded-xl font-bold mt-3">🔄 Refresh Stats</button>
 <div class="grid grid-cols-2 gap-3 mt-3">
 <div class="card p-3"><p class="text-[11px] text-gray-400">TOTAL USERS</p><p class="text-2xl font-bold" id="statUsers">0</p></div>
@@ -131,8 +138,7 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
 <div class="card p-3"><p class="text-[11px] text-gray-400">TOTAL BNVA MINED</p><p class="text-2xl font-bold text-orange-400" id="statTotal">0</p></div>
 <div class="card p-3"><p class="text-[11px] text-gray-400">TOTAL REFERRALS</p><p class="text-2xl font-bold" id="statRefs">0</p></div>
 </div>
-<div class="card p-3 mt-3"><p class="font-bold text-sm">All Users</p><div style="overflow-x:auto"><table><thead><tr><th>Email</th><th>Balance</th><th>Mining?</th><th>Rate</th><th>Refs</th><th>Invited By</th></tr></thead><tbody id="adminTable"><tr><td colspan="6">Tap Refresh to load</td></tr></tbody></table></div></div>
-<p class="text-[10px] text-gray-400 mt-2">Tip: You can also see same data in Firebase Console → Realtime Database → users</p>
+<div class="card p-3 mt-3"><p class="font-bold text-sm">All Users</p><div style="overflow-x:auto"><table style="width:100%;font-size:11px"><thead><tr><th>Email</th><th>Balance</th><th>Mining?</th><th>Rate</th><th>Refs</th></tr></thead><tbody id="adminTable"><tr><td colspan="5">Tap Refresh</td></tr></tbody></table></div></div>
 <button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-3">Back to Home</button>
 </div>
 </div>
@@ -146,15 +152,31 @@ th,td{padding:6px;text-align:left;border-bottom:1px solid #1e2e28}
 </div>
 
 <script>
-var firebaseApp=null, auth=null, db=null, provider=null;
+var firebaseApp=null, auth=null, db=null, provider=null, adsLoaded=false, adsHidden=false;
 try{
   var firebaseConfig={apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDomain:"bitnova-b7a29.firebaseapp.com",databaseURL:"https://bitnova-b7a29-default-rtdb.firebaseio.com",projectId:"bitnova-b7a29",storageBucket:"bitnova-b7a29.firebasestorage.app",messagingSenderId:"871537343779",appId:"1:871537343779:web:11e0f61eba0b24048a6096"};
   if(window.firebase){ firebaseApp=firebase.initializeApp(firebaseConfig); auth=firebase.auth(); db=firebase.database(); provider=new firebase.auth.GoogleAuthProvider(); }
 }catch(e){}
+function loadAdsSafe(){
+  if(adsLoaded||adsHidden||!currentUser) return;
+  adsLoaded=true;
+  setTimeout(function(){
+    if(adsHidden) return;
+    try{
+      var s=document.createElement("script");
+      s.dataset.zone="12464616"; s.src="https://nap5k.com/tag.min.js";
+      document.body.appendChild(s);
+      var st=$("adStatus"); if(st) st.textContent="Ads active - Thank you for supporting BitNova";
+      var slot=$("adSlot"); if(slot) slot.textContent="Ad loaded - Revenue active";
+    }catch(e){}
+  },5000);
+}
+function hideAds(){ adsHidden=true; var box=$("adBox"); if(box) box.style.display="none"; alert("Ads hidden for this session. Revenue paused."); }
 var BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
 var balance=0, mining=false, timerInt=null, currentUser=null, miningStart=0, lastSave=0, referralCount=0, currentUid=null;
 var BASE=0.10, BOOST=0.05, SESSION=86400;
 function $(id){return document.getElementById(id);}
+function testTap(){ alert("✅ Buttons ARE working! Now type Email + Password, then tap Sign Up."); $("authMsg").textContent="✅ Buttons work! Type Email + Password, then tap Sign Up."; }
 function getRate(){return BASE + (referralCount*BOOST);}
 function fmt(s){var h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return (h<10?"0"+h:h)+":"+(m<10?"0"+m:m)+":"+(ss<10?"0"+ss:ss);}
 function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); }
@@ -165,53 +187,29 @@ function save(){
 }
 function updateRateUI(){ var r=getRate(), b=referralCount*BOOST; $("rateLabel").textContent=r.toFixed(2)+" BNVA/h"; $("rateBig").textContent=r.toFixed(2); $("boostLabel").textContent=b.toFixed(2); $("boost2").textContent=b.toFixed(2); $("teamCount").textContent=referralCount; $("teamCount2").textContent=referralCount; $("boost3").textContent=b.toFixed(2); $("rateTeam").textContent=r.toFixed(2); if(mining) $("mineBtn").textContent="⛏️ MINING ACTIVE - "+r.toFixed(2)+" BNVA/H"; }
 function toggleMenu(){ var m=$("menu"); m.style.display=(m.style.display==="none"?"block":"none"); }
-function showPage(p){ $("homePage").style.display=(p==="home"?"block":"none"); $("walletPage").style.display=(p==="wallet"?"block":"none"); $("teamPage").style.display=(p==="team"?"block":"none"); $("whitepaperPage").style.display=(p==="whitepaper"?"block":"none"); $("adminPage").style.display=(p==="admin"?"block":"none"); $("menu").style.display="none"; if(p==="admin") loadAdmin(); window.scrollTo(0,0); }
+function showPage(p){
+  if(!currentUser && p!=="admin" && p!=="whitepaper"){
+    $("authBox").style.display="block"; $("homePage").style.display="block";
+    $("walletPage").style.display="none"; $("teamPage").style.display="none"; $("whitepaperPage").style.display="none"; $("adminPage").style.display="none";
+    if(p==="wallet"||p==="team"){ alert("Please login first! Type Email + Password, tap Sign Up, then Login."); }
+    $("menu").style.display="none"; window.scrollTo(0,0); return;
+  }
+  $("homePage").style.display=(p==="home"?"block":"none"); $("walletPage").style.display=(p==="wallet"?"block":"none"); $("teamPage").style.display=(p==="team"?"block":"none"); $("whitepaperPage").style.display=(p==="whitepaper"?"block":"none"); $("adminPage").style.display=(p==="admin"?"block":"none");
+  if(p==="whitepaper"||p==="admin"){ $("authBox").style.display="none"; } else if(currentUser){ $("authBox").style.display="none"; }
+  $("menu").style.display="none"; if(p==="admin") loadAdmin(); window.scrollTo(0,0);
+}
 function openTonviewer(){ window.open("https://tonviewer.com/"+BNV_CONTRACT, "_blank"); }
 function copyContract(){ try{navigator.clipboard.writeText(BNV_CONTRACT);}catch(e){} alert("Contract copied: "+BNV_CONTRACT); }
 function copyRef(){ try{navigator.clipboard.writeText($("refLink").textContent);}catch(e){} alert("Invite link copied!"); }
 function copyCode(){ try{navigator.clipboard.writeText($("myCode").textContent);}catch(e){} alert("Code copied: "+$("myCode").textContent); }
 function loadAdmin(){
-  if(!db){ $("adminTable").innerHTML="<tr><td colspan='6'>Firebase not connected. Check internet.</td></tr>"; return; }
-  $("adminTable").innerHTML="<tr><td colspan='6'>Loading...</td></tr>";
+  if(!db){ $("adminTable").innerHTML="<tr><td colspan='5'>Firebase not connected.</td></tr>"; return; }
+  $("adminTable").innerHTML="<tr><td colspan='5'>Loading...</td></tr>";
   db.ref("users").once("value").then(function(snap){
-    var users=[]; snap.forEach(function(ch){ var v=ch.val(); v._id=ch.key; users.push(v); });
+    var users=[]; snap.forEach(function(ch){ users.push(ch.val()); });
     var totalBal=0, miningNow=0, totalRefs=0;
-    users.forEach(function(u){ totalBal+= (u.balance||0); if(u.miningStart && (Date.now()-u.miningStart)<86400000) miningNow++; totalRefs+= (u.referralCount||0); });
-    $("statUsers").textContent=users.length;
-    $("statMining").textContent=miningNow;
-    $("statTotal").textContent=totalBal.toFixed(2)+" BNVA";
-    $("statRefs").textContent=totalRefs;
-    var html="";
-    users.sort(function(a,b){ return (b.balance||0)-(a.balance||0); });
-    users.forEach(function(u){
-      var isMin = (u.miningStart && (Date.now()-u.miningStart)<86400000) ? "⛏️ YES" : "—";
-      var rate = (0.10 + (u.referralCount||0)*0.05).toFixed(2);
-      html+="<tr><td>"+(u.email||"")+"</td><td><b>"+(u.balance||0).toFixed(4)+"</b></td><td>"+isMin+"</td><td>"+rate+"/h</td><td>"+(u.referralCount||0)+"</td><td style='max-width:100px;overflow:hidden'>"+(u.referredBy||"-")+"</td></tr>";
-    });
-    $("adminTable").innerHTML=html||"<tr><td colspan='6'>No users yet</td></tr>";
-  }).catch(function(e){ $("adminTable").innerHTML="<tr><td colspan='6'>Error: "+e.message+"</td></tr>"; });
-}
-function countRefsLocal(myCode){ var c=0; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf("bnva_user_")===0){ try{ var u=JSON.parse(localStorage.getItem(k)); if(u.referredBy===myCode) c++; }catch(e){} } } return c; }
-function doSignup(){
-  var e=$("email").value.trim(), p=$("password").value.trim(), ref=$("refCode").value.trim();
-  if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; }
-  if(p.length<4){ $("authMsg").textContent="Password must be 4+ characters"; return; }
-  $("authMsg").textContent="Creating account...";
-  if(auth){
-    auth.createUserWithEmailAndPassword(e,p).then(function(cred){
-      currentUid=cred.user.uid;
-      var myCode="BNVA"+Math.floor(Math.random()*900000+100000);
-      currentUser={email:e, balance:0, miningStart:0, referredBy:ref||"", myCode:myCode};
-      try{ db.ref("users/"+currentUid).set({email:e,balance:0,createdAt:Date.now(),miningStart:0,referredBy:ref||"",myCode:myCode,referralCount:0,lastActive:Date.now(),isMining:false}); }catch(err){}
-      save(); $("authMsg").textContent="✅ Account created in Cloud + Phone! Tap Login.";
-      alert("✅ Account created! Tap Login.");
-    }).catch(function(err){
-      if(err.code==="auth/email-already-in-use"){ $("authMsg").textContent="Email already exists - tap Login instead"; }
-      else { var myCode="BNVA"+Math.floor(Math.random()*900000+100000); currentUser={email:e, balance:0, miningStart:0, referredBy:ref||"", myCode:myCode}; save(); $("authMsg").textContent="✅ Account created in Phone! Tap Login."; alert("✅ Account created! Tap Login."); }
-    });
-  } else { var myCode2="BNVA"+Math.floor(Math.random()*900000+100000); currentUser={email:e, balance:0, miningStart:0, referredBy:ref||"", myCode:myCode2}; save(); $("authMsg").textContent="✅ Account created in Phone! Tap Login."; alert("✅ Account created! Tap Login."); }
-}
-function doLogin(){
-  var e=$("email").value.trim(), p=$("password").value.trim();
-  if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; }
-  $("a
+    users.forEach(function(u){ totalBal+=(u.balance||0); if(u.miningStart && (Date.now()-u.miningStart)<86400000) miningNow++; totalRefs+=(u.referralCount||0); });
+    $("statUsers").textContent=users.length; $("statMining").textContent=miningNow; $("statTotal").textContent=totalBal.toFixed(2)+" BNVA"; $("statRefs").textContent=totalRefs;
+    var html=""; users.sort(function(a,b){ return (b.balance||0)-(a.balance||0); });
+    users.forEach(function(u){ var isMin=(u.miningStart && (Date.now()-u.miningStart)<86400000)?"⛏️ YES":"—"; var rate=(0.10+(u.referralCount||0)*0.05).toFixed(2); html+="<tr><td>"+(u.email||"")+"</td><td><b>"+(u.balance||0).toFixed(4)+"</b></td><td>"+isMin+"</td><td>"+rate+"/h</td><td>"+(u.referralCount||0)+"</td></tr>"; });
+    $("adminTable").innerHTML=html||"<tr><td colspan='5'>No users yet</td><
