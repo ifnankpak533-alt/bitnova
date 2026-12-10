@@ -38,6 +38,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button type="button" onclick="showPage('team')" class="w-full text-left py-2">👥 Referral Team</button>
 <button type="button" onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper</button>
 <button type="button" onclick="showPage('profile')" class="w-full text-left py-2">👤 Profile</button>
+<button id="founderMenuBtn" type="button" onclick="showPage('founder')" class="w-full text-left py-2 hidden">👑 Founder Dashboard</button>
 <button type="button" onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
 </div>
 
@@ -118,6 +119,23 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 </div>
 
+<div id="founderPage" class="hidden">
+<div class="card p-5">
+<p class="font-bold text-lg">👑 Founder Dashboard</p>
+<p class="text-xs text-gray-400 mt-1">Only for ifnankpak533@gmail.com</p>
+<div class="grid grid-cols-2 gap-3 mt-4">
+<div class="bg-black/40 p-3 rounded-xl"><p class="text-[11px] text-gray-400">TOTAL USERS</p><p id="fTotalUsers" class="text-2xl font-bold">0</p></div>
+<div class="bg-black/40 p-3 rounded-xl"><p class="text-[11px] text-gray-400">TOTAL BNVA MINED</p><p id="fTotalBal" class="text-2xl font-bold text-green-400">0</p></div>
+<div class="bg-black/40 p-3 rounded-xl"><p class="text-[11px] text-gray-400">MINING NOW</p><p id="fMiningNow" class="text-2xl font-bold text-orange-400">0</p></div>
+<div class="bg-black/40 p-3 rounded-xl"><p class="text-[11px] text-gray-400">TON CONNECTED</p><p id="fTonCount" class="text-2xl font-bold">0</p></div>
+</div>
+<button id="refreshFounderBtn" type="button" class="orange w-full py-3 rounded-xl font-bold mt-4">🔄 Refresh Dashboard</button>
+<p class="font-bold mt-4 mb-2">All Users</p>
+<div id="fUserList" class="text-sm"><p class="text-gray-400">Loading...</p></div>
+<button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-4">Back to Home</button>
+</div>
+</div>
+
 <div id="whitepaperPage" class="hidden">
 <div class="whitepaper p-5">
 <h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
@@ -165,6 +183,7 @@ const RATE_PER_SEC=0.1/3600;
 const SESSION=86400;
 const BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
 const AD_LINK="https://uplcm.com/4/12467420";
+const FOUNDER_EMAIL="ifnankpak533@gmail.com";
 const $=id=>document.getElementById(id);
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
 function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); if($("profileBalance")) $("profileBalance").textContent=balance.toFixed(4); }
@@ -197,8 +216,33 @@ function resumeMining(savedStart, savedBalance){
   mining=true; startTimerUI(); upd(); runTimer();
 }
 function loadTonWallet(){ const a=localStorage.getItem("bitnova_ton_"+(currentUid||"guest")); if(a){ $("tonStatus").textContent="🟢 TON Wallet: Connected"; $("tonAddress").textContent=a; if($("profileTon")) $("profileTon").textContent=a; } }
+async function loadFounder(){
+  if(!auth.currentUser || auth.currentUser.email!==FOUNDER_EMAIL){ $("fUserList").innerHTML="<p class='text-red-400'>Access denied - Founder only</p>"; return; }
+  try{
+    const snap=await get(ref(db,"users"));
+    if(!snap.exists()){ $("fUserList").innerHTML="<p class='text-gray-400'>No users yet</p>"; return; }
+    const users=snap.val(); const list=Object.values(users);
+    let total=0, miningNow=0;
+    list.forEach(u=>{ total+=Number(u.balance||0); if(u.miningStart && (Date.now()-Number(u.miningStart))<86400000) miningNow++; });
+    $("fTotalUsers").textContent=list.length;
+    $("fTotalBal").textContent=total.toFixed(2);
+    $("fMiningNow").textContent=miningNow;
+    $("fTonCount").textContent="—";
+    let html="";
+    list.sort((a,b)=>Number(b.balance||0)-Number(a.balance||0)).slice(0,50).forEach(u=>{
+      const isMining = u.miningStart && (Date.now()-Number(u.miningStart))<86400000 ? "🟢 Mining" : "⚪ Idle";
+      html+=`<div class="bg-black/40 p-3 rounded-xl mt-2"><p class="font-bold text-xs break-all">${u.email||"No email"}</p><p class="text-xs text-gray-300 mt-1">Balance: ${(Number(u.balance||0)).toFixed(4)} BNVA • ${isMining}</p></div>`;
+    });
+    $("fUserList").innerHTML=html;
+  }catch(e){ $("fUserList").innerHTML="<p class='text-red-400'>Error loading users. Check Firebase Rules - users must be readable by founder.</p>"; }
+}
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
-window.showPage=(p)=>{ $("homePage").classList.toggle("hidden", p!=="home"); $("walletPage").classList.toggle("hidden", p!=="wallet"); $("teamPage").classList.toggle("hidden", p!=="team"); $("whitepaperPage").classList.toggle("hidden", p!=="whitepaper"); $("profilePage").classList.toggle("hidden", p!=="profile"); $("menu").classList.add("hidden"); $("adPopup").classList.add("hidden"); window.scrollTo(0,0); };
+window.showPage=(p)=>{
+  if(p==="founder" && (!auth.currentUser || auth.currentUser.email!==FOUNDER_EMAIL)){ alert("Access denied - Founder only"); return; }
+  $("homePage").classList.toggle("hidden", p!=="home"); $("walletPage").classList.toggle("hidden", p!=="wallet"); $("teamPage").classList.toggle("hidden", p!=="team"); $("whitepaperPage").classList.toggle("hidden", p!=="whitepaper"); $("profilePage").classList.toggle("hidden", p!=="profile"); $("founderPage").classList.toggle("hidden", p!=="founder");
+  $("menu").classList.add("hidden"); $("adPopup").classList.add("hidden"); window.scrollTo(0,0);
+  if(p==="founder") loadFounder();
+};
 window.openTonviewer=()=>{ window.open("https://tonviewer.com/"+BNV_CONTRACT, "_blank"); };
 window.copyContract=()=>{ navigator.clipboard.writeText(BNV_CONTRACT); alert("Contract copied: "+BNV_CONTRACT); };
 window.copyRef=()=>{ navigator.clipboard.writeText($("refLink").textContent); alert("Invite link copied!"); };
@@ -238,10 +282,12 @@ $("connectTonBtn").addEventListener("click", ()=>{
   if($("profileTon")) $("profileTon").textContent=clean;
   alert("✅ TON Wallet Connected: " + clean);
 });
+$("refreshFounderBtn").addEventListener("click", ()=>{ loadFounder(); });
 window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
 onAuthStateChanged(auth, async(user)=>{
   if(user){ currentUid=user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email;
+    if(user.email===FOUNDER_EMAIL) $("founderMenuBtn").classList.remove("hidden"); else $("founderMenuBtn").classList.add("hidden");
     const myLink="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
     $("refLink").textContent=myLink;
     if($("profileEmail")) $("profileEmail").textContent=user.email;
