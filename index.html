@@ -80,12 +80,6 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button type="button" onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p><p class="text-[9px] text-gray-400">3 GAMES</p></button>
 </div>
 
-<div class="card p-4 mt-4">
-<p class="font-bold">📢 Advertisement</p>
-<button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 1 Point</button>
-<button id="dailyBtn" type="button" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +5 Points</button>
-</div>
-
 <div class="mt-5"><p class="font-bold mb-2">Network updates</p>
 <div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">BNVA VERIFIED ON TON - 5 BILLION</p><p class="text-sm text-gray-300 mt-1">Token BNVA is live on TON. Minted 5,000,000,000 BNVA. Verify on Tonviewer.</p></div>
 </div>
@@ -200,7 +194,6 @@ window.logout=async()=>{ await saveBalance(); await signOut(auth); };
 $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
-// REWARDED AD FLOW - like video
 $("mineBtn").addEventListener("click", async()=>{
   if(!currentUid){ alert("Please login first"); return; }
   if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; }
@@ -213,8 +206,6 @@ $("watchAdBtn").addEventListener("click", async()=>{
   if(!win){ alert("The ad could not be loaded"); $("watchAdBtn").textContent="WATCH AD"; return; }
   $("adPopup").classList.add("hidden");
   $("watchAdBtn").textContent="WATCH AD";
-  // Give user time to watch ad, then start mining on return
-  // If they close early and don't return, mining does not start until they come back
   setTimeout(async()=>{
     if(!mining && currentUid){
       await startMiningAfterAd();
@@ -222,8 +213,6 @@ $("watchAdBtn").addEventListener("click", async()=>{
     }
   }, 15000);
 });
-$("adBtn").addEventListener("click", async()=>{ balance+=1; upd(); await saveBalance(); alert("🎉 +1 BNVA!"); });
-$("dailyBtn").addEventListener("click", async()=>{ balance+=5; upd(); await saveBalance(); alert("🎁 +5 BNVA Daily Claimed!"); });
 window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
 onAuthStateChanged(auth, async(user)=>{
