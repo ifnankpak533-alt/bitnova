@@ -216,3 +216,19 @@ $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.tri
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0,tonAddress:""}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
 $("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; } mining=true; miningStart=Date.now(); las
+<script>
+window.BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
+window.toggleMenu=function(){ document.getElementById("menu").classList.toggle("hidden"); };
+window.showPage=function(p){
+  document.getElementById("homePage").classList.toggle("hidden", p!=="home");
+  document.getElementById("walletPage").classList.toggle("hidden", p!=="wallet");
+  document.getElementById("teamPage").classList.toggle("hidden", p!=="team");
+  document.getElementById("whitepaperPage").classList.toggle("hidden", p!=="whitepaper");
+  document.getElementById("menu").classList.add("hidden");
+  window.scrollTo(0,0);
+};
+window.openTonviewer=function(){ window.open("https://tonviewer.com/"+window.BNV_CONTRACT, "_blank"); };
+window.copyContract=function(){ navigator.clipboard.writeText(window.BNV_CONTRACT); alert("Contract copied"); };
+window.copyRef=function(){ navigator.clipboard.writeText(document.getElementById("refLink").textContent); alert("Invite link copied!"); };
+window.testTap=function(){ alert("Tapping works now!"); };
+</script>
