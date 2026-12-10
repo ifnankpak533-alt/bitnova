@@ -190,7 +190,30 @@ onAuthStateChanged(auth, async(user)=>{
     upd();
     if(useStart && useStart>0){ resumeMining(useStart, balance); } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
   } else{ currentUid=null; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearInterval(timerInt); mining=false; }
-});
+}); <div id="profilePage" class="hidden">
+<div class="card p-5">
+<p class="font-bold text-lg">👤 My Profile</p>
+<p class="text-xs text-gray-400 mt-1">Your BitNova account</p>
+<div class="bg-black/40 p-3 rounded-xl mt-3">
+<p class="text-[11px] tracking-widest text-gray-400">EMAIL</p>
+<p id="profileEmail" class="text-sm font-bold mt-1">Not logged in</p>
+</div>
+<div class="bg-black/40 p-3 rounded-xl mt-3">
+<p class="text-[11px] tracking-widest text-gray-400">BALANCE</p>
+<p class="text-sm font-bold mt-1"><span id="profileBalance">0</span> BNVA</p>
+</div>
+<div class="bg-black/40 p-3 rounded-xl mt-3">
+<p class="text-[11px] tracking-widest text-gray-400">TON WALLET</p>
+<p id="profileTon" class="text-[11px] break-all text-gray-300 mt-1">Not Connected</p>
+</div>
+<div class="bg-black/40 p-3 rounded-xl mt-3">
+<p class="text-[11px] tracking-widest text-gray-400">MY REFERRAL LINK</p>
+<p id="profileRef" class="text-[11px] break-all text-gray-300 mt-1">Login to get your link</p>
+</div>
+<button type="button" onclick="showPage('wallet')" class="orange w-full py-3 rounded-xl font-bold mt-4">Go to Wallet</button>
+<button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">Back to Home</button>
+</div>
+</div>
 </script>
 </body>
   </html>
