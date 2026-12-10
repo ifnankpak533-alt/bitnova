@@ -79,11 +79,6 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button type="button" onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p><p class="text-[9px] text-gray-400">3 GAMES</p></button>
 </div>
 
-<div class="card p-4 mt-4">
-<p class="font-bold">📢 Advertisement</p>
-<button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 1 BNVA</button>
-</div>
-
 <div class="mt-5"><p class="font-bold mb-2">Network updates</p>
 <div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">BNVA VERIFIED ON TON - 5 BILLION</p><p class="text-sm text-gray-300 mt-1">Token BNVA is live on TON. Minted 5,000,000,000 BNVA. Verify on Tonviewer.</p></div>
 </div>
@@ -104,7 +99,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
 <h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, watching ads, and inviting friends. No expensive hardware needed.</p>
 <h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON (The Open Network)<br>Total Supply: 5,000,000,000 BNVA<br>Decimals: 9<br>Mining Rate: 0.1 BNVA / hour<br>Session: 24 Hours, No Pause, Auto-Saves<br><br><b>Contract Address:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c<br><br><b>Verify:</b> https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour for 24h = 2.4 BNVA per day<br>• Watch Ad: +1 BNVA<br>• Referral: Invite friends, boost your rate<br>• Tasks & Games: Coming soon</p>
+<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour for 24h = 2.4 BNVA per day<br>• Referral: Invite friends, boost your rate<br>• Tasks & Games: Coming soon</p>
 <h2 class="font-bold mt-3">4. Token Distribution - 5 Billion</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNVA<br>• 20% - Team & Development = 1,000,000,000 BNVA<br>• 10% - Marketing & Partnerships = 500,000,000 BNVA<br>• 10% - Liquidity & Exchange = 500,000,000 BNVA</p>
 <h2 class="font-bold mt-3">5. Verification</h2><p class="text-sm mt-1">BNVA contract is verified on Tonviewer. Mint transaction +5,000,000,000 BNVA is public on 06 Dec. Holders and transfers can be checked by anyone on TON blockchain. Do NOT use Zero Address UQAAAA...JKZ - that is TON burn address, not BNVA.</p>
 <h2 class="font-bold mt-3">6. Roadmap</h2><p class="text-sm mt-1">Phase 1: App + Mining + Ads<br>Phase 2: TON Token Launch - 5 Billion Supply + Tonviewer Listing ✅ DONE<br>Phase 3: Wallet Send/Receive + Exchange Listing<br>Phase 4: NFT, Games, Staking</p>
@@ -173,7 +168,6 @@ $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.tri
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
 $("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; } mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer(); });
-$("adBtn").addEventListener("click", async()=>{ balance+=1; upd(); await saveBalance(); alert("🎉 +1 BNVA!"); });
 window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
 onAuthStateChanged(auth, async(user)=>{
@@ -191,4 +185,4 @@ onAuthStateChanged(auth, async(user)=>{
 });
 </script>
 </body>
-                                                                                       </html>
+                                                                                                                                                               </html>
