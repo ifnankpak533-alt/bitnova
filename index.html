@@ -157,10 +157,29 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div id="adPopup" class="hidden" style="position:fixed;left:0;right:0;bottom:0;z-index:100;background:#0a120f;border-top:1px solid #1e2e28;border-radius:20px 20px 0 0;padding:20px;max-width:28rem;margin:0 auto;">
 <div style="width:40px;height:4px;background:#374151;border-radius:999px;margin:0 auto 16px;"></div>
 <p class="font-bold text-lg">Watch a rewarded ad?</p>
-<p class="text-sm text-gray-300 mt-2">A rewarded ad will open. Watch it to the end and your BNVA mining session starts. If you close early, mining does not start.</p>
+<p class="text-sm text-gray-300 mt-2">A rewarded ad will open inside the app. Watch it to the end and your BNVA mining session starts. If you close early, mining does not start.</p>
 <p class="text-sm text-gray-400 mt-2">Session reward: 2.4 BNVA, credited over 24H</p>
 <button id="watchAdBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-4 text-lg">WATCH AD</button>
 <button id="cancelAdBtn" type="button" class="w-full py-3 rounded-xl font-bold mt-2 text-gray-400">CANCEL</button>
+</div>
+
+<div id="rewardedAdOverlay" class="hidden" style="position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;">
+<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#111;">
+<p style="font-size:12px;color:#9ca3af;">Rewarded Ad • BitNova</p>
+<button id="closeAdBtn" type="button" style="width:32px;height:32px;border-radius:50%;background:#374151;color:white;font-weight:bold;">✕</button>
+</div>
+<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:#fff;color:#000;">
+<p style="font-size:11px;letter-spacing:2px;color:#888;">ADVERTISEMENT</p>
+<div style="width:80px;height:80px;border-radius:20px;background:#00c2ff;display:flex;align-items:center;justify-content:center;font-size:40px;margin:16px 0;">📍</div>
+<p style="font-size:22px;font-weight:bold;">Life360 - Family Locator</p>
+<p style="font-size:14px;color:#555;margin-top:8px;">Stay connected with the people who matter most. See your family on a private map, get arrival alerts & more.</p>
+<div style="margin-top:20px;background:#000;color:#fff;padding:12px 24px;border-radius:999px;font-weight:bold;">INSTALL FREE</div>
+<p style="font-size:11px;color:#888;margin-top:16px;">This is a Monetag rewarded ad slot. Your real Monetag In-Page Push ads also run on this page.</p>
+</div>
+<div style="padding:12px;background:#111;text-align:center;">
+<p id="adCountdown" style="font-size:14px;color:#fbbf24;">Ad closes in 5s...</p>
+<p style="font-size:11px;color:#9ca3af;margin-top:4px;">Watch to the end to start mining</p>
+</div>
 </div>
 
 <div class="bottom max-w-md mx-auto">
@@ -182,7 +201,6 @@ let miningStart=0, lastSaveTime=0;
 const RATE_PER_SEC=0.1/3600;
 const SESSION=86400;
 const BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
-const AD_LINK="https://uplcm.com/4/12467420";
 const FOUNDER_EMAIL="ifnankpak533@gmail.com";
 const $=id=>document.getElementById(id);
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
@@ -234,7 +252,7 @@ async function loadFounder(){
       html+=`<div class="bg-black/40 p-3 rounded-xl mt-2"><p class="font-bold text-xs break-all">${u.email||"No email"}</p><p class="text-xs text-gray-300 mt-1">Balance: ${(Number(u.balance||0)).toFixed(4)} BNVA • ${isMining}</p></div>`;
     });
     $("fUserList").innerHTML=html;
-  }catch(e){ $("fUserList").innerHTML="<p class='text-red-400'>Error loading users. Check Firebase Rules - users must be readable by founder.</p>"; }
+  }catch(e){ $("fUserList").innerHTML="<p class='text-red-400'>Error loading users. Check Firebase Rules.</p>"; }
 }
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
 window.showPage=(p)=>{
@@ -256,18 +274,33 @@ $("mineBtn").addEventListener("click", async()=>{
   $("adPopup").classList.remove("hidden");
 });
 $("cancelAdBtn").addEventListener("click", ()=>{ $("adPopup").classList.add("hidden"); });
-$("watchAdBtn").addEventListener("click", async()=>{
-  $("watchAdBtn").textContent="Loading Ad...";
-  const win = window.open(AD_LINK, "_blank");
-  if(!win){ alert("The ad could not be loaded"); $("watchAdBtn").textContent="WATCH AD"; return; }
+let adCountdownInt=null, adCanClose=false;
+$("watchAdBtn").addEventListener("click", ()=>{
   $("adPopup").classList.add("hidden");
-  $("watchAdBtn").textContent="WATCH AD";
-  setTimeout(async()=>{
-    if(!mining && currentUid){
-      await startMiningAfterAd();
-      alert("✅ Ad watched! Mining started - 2.4 BNVA over 24H");
+  $("rewardedAdOverlay").classList.remove("hidden");
+  $("closeAdBtn").style.opacity="0.4";
+  adCanClose=false;
+  let left=5;
+  $("adCountdown").textContent="Ad closes in "+left+"s...";
+  if(adCountdownInt) clearInterval(adCountdownInt);
+  adCountdownInt=setInterval(()=>{
+    left--;
+    if(left>0){ $("adCountdown").textContent="Ad closes in "+left+"s..."; }
+    else{
+      clearInterval(adCountdownInt);
+      $("adCountdown").textContent="✅ You can close the ad now";
+      $("closeAdBtn").style.opacity="1";
+      adCanClose=true;
     }
-  }, 15000);
+  },1000);
+});
+$("closeAdBtn").addEventListener("click", async()=>{
+  if(!adCanClose){ alert("Please watch the ad to the end - "+$("adCountdown").textContent); return; }
+  $("rewardedAdOverlay").classList.add("hidden");
+  if(!mining && currentUid){
+    await startMiningAfterAd();
+    alert("✅ Ad watched! Mining started - 2.4 BNVA over 24H");
+  }
 });
 $("connectTonBtn").addEventListener("click", ()=>{
   if(!currentUid){ alert("Please login first"); return; }
