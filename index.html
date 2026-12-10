@@ -79,6 +79,12 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button type="button" onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p><p class="text-[9px] text-gray-400">3 GAMES</p></button>
 </div>
 
+<div class="card p-4 mt-4">
+<p class="font-bold">📢 Advertisement</p>
+<button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 1 Point</button>
+<button id="dailyBtn" type="button" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +5 Points</button>
+</div>
+
 <div class="mt-5"><p class="font-bold mb-2">Network updates</p>
 <div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">BNVA VERIFIED ON TON - 5 BILLION</p><p class="text-sm text-gray-300 mt-1">Token BNVA is live on TON. Minted 5,000,000,000 BNVA. Verify on Tonviewer.</p></div>
 </div>
@@ -86,24 +92,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 
 <div id="walletPage" class="hidden">
-<div class="card p-5 text-center">
-<p class="text-gray-400 text-xs">WALLET BALANCE</p>
-<p class="text-3xl font-bold mt-1"><span id="balance2">0</span> BNVA</p>
-<p id="userEmail" class="text-xs text-gray-400 mt-1"></p>
-<div class="bg-black/40 p-3 rounded-xl mt-3 text-left">
-<p class="text-[11px] tracking-widest text-gray-400">TON WALLET</p>
-<p id="tonStatus" class="text-sm font-bold mt-1">🔴 Not Connected</p>
-<p id="tonAddress" class="text-[11px] break-all text-gray-300 mt-1">Connect your Tonkeeper / TON Wallet to receive BNVA</p>
-</div>
-<button id="connectTonBtn" type="button" onclick="connectTonWallet()" class="w-full py-3 rounded-xl bg-[#0098EA] font-bold mt-3">🔗 Connect TON Wallet</button>
-<button id="disconnectTonBtn" type="button" onclick="disconnectTonWallet()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2 hidden">Disconnect TON Wallet</button>
-<p class="text-[10px] break-all bg-black/40 p-2 rounded-xl mt-3">Contract: EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<button type="button" onclick="tapSend()" class="orange w-full py-3 rounded-xl font-bold mt-3">Send</button>
-<button type="button" onclick="tapReceive()" class="dark-btn w-full py-3 rounded-xl font-bold mt-2">Receive</button>
-<button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🔍 Verify Token on Tonviewer</button>
-<button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">📋 Copy Contract Address</button>
-<button type="button" onclick="copyTonAddress()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2 hidden" id="copyTonBtn">📋 Copy My TON Address</button>
-</div>
+<div class="card p-5 text-center"><p class="text-gray-400 text-xs">WALLET BALANCE</p><p class="text-3xl font-bold mt-1"><span id="balance2">0</span> BNVA</p><p id="userEmail" class="text-xs text-gray-400 mt-1"></p><p class="text-[10px] break-all bg-black/40 p-2 rounded-xl mt-2">Contract: EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p><button type="button" onclick="alert('Send coming soon')" class="orange w-full py-3 rounded-xl font-bold mt-4">Send</button><button type="button" onclick="alert('Your BitNova wallet address is your username')" class="dark-btn w-full py-3 rounded-xl font-bold mt-2">Receive</button><button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🔍 Verify Token on Tonviewer</button><button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">📋 Copy Contract Address</button></div>
 </div>
 
 <div id="teamPage" class="hidden">
@@ -116,7 +105,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
 <h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, watching ads, and inviting friends. No expensive hardware needed.</p>
 <h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON (The Open Network)<br>Total Supply: 5,000,000,000 BNVA<br>Decimals: 9<br>Mining Rate: 0.1 BNVA / hour<br>Session: 24 Hours, No Pause, Auto-Saves<br><br><b>Contract Address:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c<br><br><b>Verify:</b> https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour for 24h = 2.4 BNVA per day<br>• Referral: Invite friends, boost your rate<br>• Tasks & Games: Coming soon</p>
+<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour for 24h = 2.4 BNVA per day<br>• Daily Bonus: +5 BNVA<br>• Watch Ad: +1 BNVA<br>• Referral: Invite friends, boost your rate<br>• Tasks & Games: Coming soon</p>
 <h2 class="font-bold mt-3">4. Token Distribution - 5 Billion</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNVA<br>• 20% - Team & Development = 1,000,000,000 BNVA<br>• 10% - Marketing & Partnerships = 500,000,000 BNVA<br>• 10% - Liquidity & Exchange = 500,000,000 BNVA</p>
 <h2 class="font-bold mt-3">5. Verification</h2><p class="text-sm mt-1">BNVA contract is verified on Tonviewer. Mint transaction +5,000,000,000 BNVA is public on 06 Dec. Holders and transfers can be checked by anyone on TON blockchain. Do NOT use Zero Address UQAAAA...JKZ - that is TON burn address, not BNVA.</p>
 <h2 class="font-bold mt-3">6. Roadmap</h2><p class="text-sm mt-1">Phase 1: App + Mining + Ads<br>Phase 2: TON Token Launch - 5 Billion Supply + Tonviewer Listing ✅ DONE<br>Phase 3: Wallet Send/Receive + Exchange Listing<br>Phase 4: NFT, Games, Staking</p>
@@ -144,14 +133,13 @@ const firebaseConfig={apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDomai
 const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getDatabase(app); const provider=new GoogleAuthProvider();
 let balance=0, mining=false, timerInt=null, currentUid=null;
 let miningStart=0, lastSaveTime=0;
-let tonAddress="";
 const RATE_PER_SEC=0.1/3600;
 const SESSION=86400;
 const BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
 const $=id=>document.getElementById(id);
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
 function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); }
-async function saveBalance(){ if(!currentUid) return; localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_miningStart_"+currentUid, miningStart.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); try{ await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), miningStart: miningStart, tonAddress: tonAddress||""}); }catch(e){} }
+async function saveBalance(){ if(!currentUid) return; localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_miningStart_"+currentUid, miningStart.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); try{ await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), miningStart: miningStart}); }catch(e){} }
 function startTimerUI(){ $("mineBtn").textContent="⛏️ MINING ACTIVE - 24H - 0.1/H"; $("mineCircle").textContent="⛏️"; $("miningNote").classList.remove("hidden"); }
 function stopTimerUI(){ $("mineBtn").textContent="⚡ TAP TO START MINING - 24H"; $("mineCircle").textContent="⚡"; $("miningNote").classList.add("hidden"); }
 function runTimer(){
@@ -176,59 +164,33 @@ function resumeMining(savedStart, savedBalance){
   if(offlineSec>0 && offlineSec<SESSION){ const earn=offlineSec*RATE_PER_SEC; if(earn>0){ balance+=earn; alert("Welcome back! You mined +"+earn.toFixed(4)+" BNVA while away"); } }
   mining=true; startTimerUI(); upd(); runTimer();
 }
-function updateTonUI(){
-  if(tonAddress){
-    $("tonStatus").textContent="🟢 Connected";
-    $("tonAddress").textContent=tonAddress;
-    $("connectTonBtn").classList.add("hidden");
-    $("disconnectTonBtn").classList.remove("hidden");
-    $("copyTonBtn").classList.remove("hidden");
-  } else {
-    $("tonStatus").textContent="🔴 Not Connected";
-    $("tonAddress").textContent="Connect your Tonkeeper / TON Wallet to receive BNVA";
-    $("connectTonBtn").classList.remove("hidden");
-    $("disconnectTonBtn").classList.add("hidden");
-    $("copyTonBtn").classList.add("hidden");
-  }
-}
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
 window.showPage=(p)=>{ $("homePage").classList.toggle("hidden", p!=="home"); $("walletPage").classList.toggle("hidden", p!=="wallet"); $("teamPage").classList.toggle("hidden", p!=="team"); $("whitepaperPage").classList.toggle("hidden", p!=="whitepaper"); $("menu").classList.add("hidden"); window.scrollTo(0,0); };
 window.openTonviewer=()=>{ window.open("https://tonviewer.com/"+BNV_CONTRACT, "_blank"); };
 window.copyContract=()=>{ navigator.clipboard.writeText(BNV_CONTRACT); alert("Contract copied: "+BNV_CONTRACT); };
 window.copyRef=()=>{ navigator.clipboard.writeText($("refLink").textContent); alert("Invite link copied!"); };
-window.copyTonAddress=()=>{ if(!tonAddress){ alert("Connect TON Wallet first"); return; } navigator.clipboard.writeText(tonAddress); alert("TON Address copied: "+tonAddress); };
-window.connectTonWallet=()=>{
-  if(!currentUid){ alert("Please login first, then connect TON Wallet"); return; }
-  const saved = prompt("Paste your TON Wallet address from Tonkeeper (starts with UQ or EQ):", tonAddress||"");
-  if(!saved) return;
-  const addr = saved.trim();
-  if(!(addr.startsWith("UQ")||addr.startsWith("EQ")) || addr.length<40){ alert("Invalid TON address. It must start with UQ or EQ and be 48 characters. Open Tonkeeper > Receive > Copy address."); return; }
-  tonAddress=addr;
-  localStorage.setItem("bitnova_ton_"+currentUid, tonAddress);
-  updateTonUI(); saveBalance();
-  alert("✅ TON Wallet Connected!\n"+tonAddress);
-};
-window.disconnectTonWallet=()=>{ tonAddress=""; if(currentUid) localStorage.removeItem("bitnova_ton_"+currentUid); updateTonUI(); saveBalance(); alert("TON Wallet Disconnected"); };
-window.tapSend=()=>{ if(!tonAddress){ alert("Please Connect TON Wallet first"); return; } alert("Send coming soon.\nYour TON Wallet: "+tonAddress+"\nYou will be able to send BNVA from Tonkeeper."); };
-window.tapReceive=()=>{ if(!tonAddress){ alert("Please Connect TON Wallet first"); return; } alert("Receive BNVA to this TON address:\n"+tonAddress); };
 window.logout=async()=>{ await saveBalance(); await signOut(auth); };
-$("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0,tonAddress:""}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
+$("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
-$("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0,tonAddress:""}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
-$("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; } mining=true; miningStart=Date.now(); las
-<script>
-window.BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
-window.toggleMenu=function(){ document.getElementById("menu").classList.toggle("hidden"); };
-window.showPage=function(p){
-  document.getElementById("homePage").classList.toggle("hidden", p!=="home");
-  document.getElementById("walletPage").classList.toggle("hidden", p!=="wallet");
-  document.getElementById("teamPage").classList.toggle("hidden", p!=="team");
-  document.getElementById("whitepaperPage").classList.toggle("hidden", p!=="whitepaper");
-  document.getElementById("menu").classList.add("hidden");
-  window.scrollTo(0,0);
-};
-window.openTonviewer=function(){ window.open("https://tonviewer.com/"+window.BNV_CONTRACT, "_blank"); };
-window.copyContract=function(){ navigator.clipboard.writeText(window.BNV_CONTRACT); alert("Contract copied"); };
-window.copyRef=function(){ navigator.clipboard.writeText(document.getElementById("refLink").textContent); alert("Invite link copied!"); };
-window.testTap=function(){ alert("Tapping works now!"); };
+$("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
+$("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; } mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer(); });
+$("adBtn").addEventListener("click", async()=>{ balance+=1; upd(); await saveBalance(); alert("🎉 +1 BNVA!"); });
+$("dailyBtn").addEventListener("click", async()=>{ balance+=5; upd(); await saveBalance(); alert("🎁 +5 BNVA Daily Claimed!"); });
+window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
+onAuthStateChanged(auth, async(user)=>{
+  if(user){ currentUid=user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email; $("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
+    const snap=await get(ref(db,"users/"+user.uid));
+    let dbBalance=0, dbStart=0;
+    if(snap.exists()){ dbBalance=snap.val().balance||0; dbStart=snap.val().miningStart||0; }
+    const localBal=parseFloat(localStorage.getItem("bitnova_balance_"+currentUid)||"0");
+    const localStart=parseInt(localStorage.getItem("bitnova_miningStart_"+currentUid)||"0");
+    const useStart=localStart||dbStart;
+    balance=Math.max(dbBalance, localBal);
+    upd();
+    if(useStart && useStart>0){ resumeMining(useStart, balance); } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
+  } else{ currentUid=null; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearInterval(timerInt); mining=false; }
+});
 </script>
+</body>
+  </html>
