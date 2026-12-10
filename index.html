@@ -3,10 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="monetag" content="9a3897807592ca0f6a10d33a74a1e4e0">
-<title>BitNova</title>
+<title>BitNova - BNVA</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<script>(function(s){s.dataset.zone='12464616',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <style>
 body{background:#050807;color:white;font-family:sans-serif;padding-bottom:90px}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
@@ -26,7 +24,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div class="flex justify-between items-center mb-4">
 <div class="flex items-center gap-2">
 <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-2xl font-bold">B</div>
-<div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] tracking-widest text-gray-400">NETWORK</p></div>
+<div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] tracking-widest text-gray-400">NETWORK • BNVA</p></div>
 </div>
 <div class="flex gap-2"><button type="button" onclick="alert('No new notifications')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">🔔</button><button type="button" onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
@@ -48,12 +46,13 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <p class="text-xs font-bold text-orange-400">🎁 REFERRED BY? Enter Referral Code</p>
 <input id="refCode" type="text" placeholder="Enter referral code (optional)" class="w-full p-3 rounded-xl mt-2 !bg-[#0e1a17]">
 <p id="refDetected" class="text-[11px] text-green-400 mt-1 hidden">✅ Referral code detected from invite link!</p>
-<p class="text-[10px] text-gray-400 mt-1">If a friend invited you, paste their code here to join their team. Leave empty if no one invited you.</p>
+<p class="text-[10px] text-gray-400 mt-1">If a friend invited you, paste their code here. Leave empty if no one invited you.</p>
 </div>
 <button id="signupBtn" type="button" class="orange w-full py-3 rounded-xl font-bold mb-2">Sign Up</button>
 <button id="loginBtn" type="button" class="dark-btn w-full py-3 rounded-xl font-bold mb-2">Login</button>
 <button id="googleBtn" type="button" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold">Login with Google</button>
 <p id="authMsg" class="text-sm text-yellow-300 mt-2"></p>
+<p class="text-[10px] text-gray-500 mt-2 text-center">No ads blocking login. Clean app.</p>
 </div>
 
 <div id="homePage">
@@ -64,7 +63,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <p class="text-xs mt-2"><span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ <span id="rateLabel">0.10 BNVA/h</span></span> <span class="text-gray-400">• session: <span id="timer">24:00:00</span></span></p>
 <div class="flex items-center gap-4 mt-5">
 <div class="circle" id="mineCircle">⚡</div>
-<div><p class="text-xl font-bold"><span id="rateBig">0.10</span> BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">+<span id="boostLabel">0.00</span> BNVA/h boost from referrals</p><p class="text-[11px] text-gray-400">Base 0.10 + 0.05 per referral</p></div>
+<div><p class="text-xl font-bold"><span id="rateBig">0.10</span> BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">+<span id="boostLabel">0.00</span> BNVA/h boost</p><p class="text-[11px] text-gray-400">Base 0.10 + 0.05 per referral</p></div>
 </div>
 <button id="mineBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-5 text-lg">⚡ TAP TO START MINING - 24H</button>
 <p id="miningNote" class="text-center text-xs text-green-400 mt-2 hidden">⛏️ Mining active - auto-saves even if you close app</p>
@@ -86,13 +85,14 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 
 <div class="card p-4 mt-4">
-<p class="font-bold">📢 Advertisement</p>
+<p class="font-bold">🎁 Earn BNVA</p>
+<p class="text-xs text-gray-400">No blocking ads. Tap to earn.</p>
 <button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 0.05 BNVA</button>
 <button id="dailyBtn" type="button" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +0.05 BNVA</button>
 </div>
 
 <div class="mt-5"><p class="font-bold mb-2">Network updates</p>
-<div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">REFERRAL BOOST LIVE: +0.05 BNVA/h EACH</p><p class="text-sm text-gray-300 mt-1">Each friend you invite gives you +0.05 BNVA/h forever. Daily = 0.05 BNVA. No more Points - everything is BNVA.</p></div>
+<div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">ADS REMOVED - CLEAN APP</p><p class="text-sm text-gray-300 mt-1">We removed blocking ads. Login and Mining now work clean. Referral boost +0.05 BNVA/h each.</p></div>
 </div>
 </div>
 </div>
@@ -102,7 +102,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 
 <div id="teamPage" class="hidden">
-<div class="card p-5"><p class="font-bold">👥 Referral Team</p><p class="text-sm text-gray-300 mt-1">Each referral = +0.05 BNVA/h to your mining rate. Invite more, mine faster.</p><p class="text-xs text-gray-400 mt-3">YOUR REFERRAL CODE:</p><p class="text-sm font-bold bg-black/40 p-3 rounded-xl mt-1 break-all" id="myCode">Login to get your code</p><p class="text-xs text-gray-400 mt-3">YOUR INVITE LINK:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="refLink">Login to get your link</p><p class="text-xs text-gray-400 mt-3">YOU WERE INVITED BY:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="invitedBy">No referrer - You joined directly</p><p class="text-xs text-gray-400 mt-3">YOUR TEAM STATS:</p><p class="text-sm bg-black/40 p-3 rounded-xl mt-1">Referrals: <b id="teamCount2">0</b> • Boost: +<b id="boost3">0.00</b> BNVA/h • Mining Rate: <b id="rateTeam">0.10</b> BNVA/h</p><button type="button" onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button><button type="button" onclick="copyCode()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">Copy My Referral Code</button></div>
+<div class="card p-5"><p class="font-bold">👥 Referral Team</p><p class="text-sm text-gray-300 mt-1">Each referral = +0.05 BNVA/h to your mining rate.</p><p class="text-xs text-gray-400 mt-3">YOUR REFERRAL CODE:</p><p class="text-sm font-bold bg-black/40 p-3 rounded-xl mt-1 break-all" id="myCode">Login to get your code</p><p class="text-xs text-gray-400 mt-3">YOUR INVITE LINK:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="refLink">Login to get your link</p><p class="text-xs text-gray-400 mt-3">YOU WERE INVITED BY:</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-1 break-all" id="invitedBy">No referrer - You joined directly</p><p class="text-xs text-gray-400 mt-3">YOUR TEAM STATS:</p><p class="text-sm bg-black/40 p-3 rounded-xl mt-1">Referrals: <b id="teamCount2">0</b> • Boost: +<b id="boost3">0.00</b> BNVA/h • Mining Rate: <b id="rateTeam">0.10</b> BNVA/h</p><button type="button" onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button><button type="button" onclick="copyCode()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">Copy My Referral Code</button></div>
 </div>
 
 <div id="whitepaperPage" class="hidden">
@@ -111,11 +111,11 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
 <h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, watching ads, and inviting friends. No expensive hardware needed. No Points - everything is BNVA.</p>
 <h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON (The Open Network)<br>Total Supply: 5,000,000,000 BNVA<br>Decimals: 9<br>Base Mining Rate: 0.10 BNVA / hour<br>Referral Boost: +0.05 BNVA / hour per referral<br>Session: 24 Hours, No Pause, Auto-Saves<br><br><b>Contract Address:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c<br><br><b>Verify:</b> https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn BNVA</h2><p class="text-sm mt-1">• Mining: Base 0.10 BNVA/hour for 24h = 2.4 BNVA per day<br>• Referral Boost: +0.05 BNVA/hour for EACH referral (Example: 10 referrals = 0.10 + 0.50 = 0.60 BNVA/hour = 14.4 BNVA per day)<br>• Daily Bonus: +0.05 BNVA<br>• Watch Ad: +0.05 BNVA<br>• Tasks & Games: Coming soon</p>
+<h2 class="font-bold mt-3">3. How To Earn BNVA</h2><p class="text-sm mt-1">• Mining: Base 0.10 BNVA/hour for 24h = 2.4 BNVA per day<br>• Referral Boost: +0.05 BNVA/hour for EACH referral (Example: 10 referrals = 0.60 BNVA/hour = 14.4 BNVA per day)<br>• Daily Bonus: +0.05 BNVA<br>• Watch Ad: +0.05 BNVA<br>• Tasks & Games: Coming soon</p>
 <h2 class="font-bold mt-3">4. Token Distribution - 5 Billion</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNVA<br>• 20% - Team & Development = 1,000,000,000 BNVA<br>• 10% - Marketing & Partnerships = 500,000,000 BNVA<br>• 10% - Liquidity & Exchange = 500,000,000 BNVA</p>
 <h2 class="font-bold mt-3">5. Verification</h2><p class="text-sm mt-1">BNVA contract is verified on Tonviewer. Mint transaction +5,000,000,000 BNVA is public on 06 Dec. Holders and transfers can be checked by anyone on TON blockchain.</p>
 <h2 class="font-bold mt-3">6. Roadmap</h2><p class="text-sm mt-1">Phase 1: App + Mining + Ads<br>Phase 2: TON Token Launch - 5 Billion Supply + Tonviewer Listing ✅ DONE<br>Phase 3: Wallet Send/Receive + Exchange Listing<br>Phase 4: NFT, Games, Staking</p>
-<h2 class="font-bold mt-3">7. Trust & Transparency</h2><p class="text-sm mt-1">• Supply fixed at 5 Billion - No hidden mint<br>• Contract is public on Tonviewer<br>• All transfers are visible on-chain<br>• Team wallet is public</p>
+<h2 class="font-bold mt-3">7. Trust & Transparency</h2><p class="text-sm mt-1">• Supply fixed at 5 Billion<br>• Contract is public on Tonviewer<br>• All transfers are visible on-chain<br>• No blocking ads</p>
 <h2 class="font-bold mt-3">8. Disclaimer</h2><p class="text-sm mt-1">BNVA is a rewards token. No guarantee of price. Always do your own research. Never share your seed phrase.</p>
 <button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold mt-4">🔍 Verify on Tonviewer</button>
 <button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract Address</button>
@@ -134,12 +134,12 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getDatabase, ref, set, get, update, child } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig={apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDomain:"bitnova-b7a29.firebaseapp.com",databaseURL:"https://bitnova-b7a29-default-rtdb.firebaseio.com",projectId:"bitnova-b7a29",storageBucket:"bitnova-b7a29.firebasestorage.app",messagingSenderId:"871537343779",appId:"1:871537343779:web:11e0f61eba0b24048a6096"};
 const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getDatabase(app); const provider=new GoogleAuthProvider();
 let balance=0, mining=false, timerInt=null, currentUid=null;
 let miningStart=0, lastSaveTime=0;
-let referralCount=0, miningRate=0.10, referralBoost=0;
+let referralCount=0;
 const BASE_RATE=0.10, BOOST_PER_REF=0.05, SESSION=86400;
 const BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
 const $=id=>document.getElementById(id);
@@ -148,24 +148,19 @@ const refFromLink=urlParams.get("ref")||urlParams.get("referral")||"";
 if(refFromLink && $("refCode")){ $("refCode").value=refFromLink; setTimeout(()=>{ if($("refDetected")) $("refDetected").classList.remove("hidden"); },500); }
 function getRate(){ return BASE_RATE + (referralCount*BOOST_PER_REF); }
 function updateRateUI(){
-  miningRate=getRate(); referralBoost=referralCount*BOOST_PER_REF;
-  $("rateLabel").textContent=miningRate.toFixed(2)+" BNVA/h";
-  $("rateBig").textContent=miningRate.toFixed(2);
-  $("boostLabel").textContent=referralBoost.toFixed(2);
-  $("boost2").textContent=referralBoost.toFixed(2);
+  const r=getRate(), b=referralCount*BOOST_PER_REF;
+  $("rateLabel").textContent=r.toFixed(2)+" BNVA/h";
+  $("rateBig").textContent=r.toFixed(2);
+  $("boostLabel").textContent=b.toFixed(2);
+  $("boost2").textContent=b.toFixed(2);
   $("teamCount").textContent=referralCount;
   if($("teamCount2")) $("teamCount2").textContent=referralCount;
-  if($("boost3")) $("boost3").textContent=referralBoost.toFixed(2);
-  if($("rateTeam")) $("rateTeam").textContent=miningRate.toFixed(2);
-  if(mining) $("mineBtn").textContent="⛏️ MINING ACTIVE - "+miningRate.toFixed(2)+" BNVA/H";
+  if($("boost3")) $("boost3").textContent=b.toFixed(2);
+  if($("rateTeam")) $("rateTeam").textContent=r.toFixed(2);
+  if(mining) $("mineBtn").textContent="⛏️ MINING ACTIVE - "+r.toFixed(2)+" BNVA/H";
 }
 async function countReferrals(uid){
-  try{
-    const snap=await get(ref(db,"users"));
-    if(!snap.exists()) return 0;
-    let c=0; snap.forEach(ch=>{ if(ch.val().referredBy===uid) c++; });
-    return c;
-  }catch(e){ return referralCount; }
+  try{ const snap=await get(ref(db,"users")); if(!snap.exists()) return 0; let c=0; snap.forEach(ch=>{ if(ch.val().referredBy===uid) c++; }); return c; }catch(e){ return referralCount; }
 }
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
 function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); }
@@ -178,8 +173,7 @@ function runTimer(){
     const now=Date.now();
     const elapsedSec=Math.floor((now-miningStart)/1000);
     if(elapsedSec>=SESSION){ mining=false; clearInterval(timerInt); localStorage.removeItem("bitnova_miningStart_"+currentUid); stopTimerUI(); $("timer").textContent="24:00:00"; await saveBalance(); alert("24H session finished! Tap to start new session"); return; }
-    const remain=SESSION-elapsedSec;
-    $("timer").textContent=fmt(remain);
+    $("timer").textContent=fmt(SESSION-elapsedSec);
     const sinceLast=Math.floor((now-lastSaveTime)/1000);
     if(sinceLast>0){ balance+=sinceLast*(getRate()/3600); lastSaveTime=now; upd(); }
     if(elapsedSec%10===0) await saveBalance();
@@ -201,13 +195,13 @@ window.copyContract=()=>{ navigator.clipboard.writeText(BNV_CONTRACT); alert("Co
 window.copyRef=()=>{ navigator.clipboard.writeText($("refLink").textContent); alert("Invite link copied!"); };
 window.copyCode=()=>{ navigator.clipboard.writeText($("myCode").textContent); alert("Your referral code copied: "+$("myCode").textContent); };
 window.logout=async()=>{ await saveBalance(); await signOut(auth); };
-async function rewardInviter(refCode, newUserUid){
-  if(!refCode || refCode===newUserUid) return;
-  try{
-    const invSnap=await get(ref(db,"users/"+refCode));
-    if(invSnap.exists()){
-      const oldCount=invSnap.val().referralCount||0;
-      // Also count real referrals to avoid double count
-      const allSnap=await get(ref(db,"users"));
-      let realCount=0; if(allSnap.exists()){ allSnap.forEach(ch=>{ if(ch.val().referredBy===refCode) realCount++; }); }
-      await update(ref(db,"users/"+refCode),
+async function rewardInviter(refCode){
+  if(!refCode) return;
+  try{ const allSnap=await get(ref(db,"users")); let realCount=0; if(allSnap.exists()){ allSnap.forEach(ch=>{ if(ch.val().referredBy===refCode) realCount++; }); } const invSnap=await get(ref(db,"users/"+refCode)); if(invSnap.exists()) await update(ref(db,"users/"+refCode),{referralCount: realCount}); }catch(e){}
+}
+$("signupBtn").addEventListener("click", async()=>{
+  const e=$("email").value.trim(), p=$("password").value.trim();
+  const refCode=$("refCode").value.trim();
+  if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; }
+  $("authMsg").textContent="Creating account...";
+  try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0,referredBy: refCode||"", myReferralCode: c.user.uid, referralCount:0}); if(refCode) await rewa
