@@ -54,11 +54,11 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div id="appBox" class="hidden">
 <div class="card p-5">
 <p class="text-[11px] tracking-widest text-gray-400">YOUR BITNOVA BALANCE</p>
-<h1 class="text-4xl font-bold mt-1"><span id="balance">0</span><span class="text-sm text-gray-400">.00</span> <span class="text-base text-orange-400">BNV</span></h1>
-<p class="text-xs mt-2"><span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ 0.1 BNV/h</span> <span class="text-gray-400">• session: <span id="timer">24:00:00</span></span></p>
+<h1 class="text-4xl font-bold mt-1"><span id="balance">0</span><span class="text-sm text-gray-400">.00</span> <span class="text-base text-orange-400">BNVA</span></h1>
+<p class="text-xs mt-2"><span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ 0.1 BNVA/h</span> <span class="text-gray-400">• session: <span id="timer">24:00:00</span></span></p>
 <div class="flex items-center gap-4 mt-5">
 <div class="circle" id="mineCircle">⚡</div>
-<div><p class="text-xl font-bold">0.1 BNV/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">24H SESSION</p><p class="text-[11px] text-gray-400">AUTO-SAVES - KEEPS MINING</p></div>
+<div><p class="text-xl font-bold">0.1 BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">24H SESSION</p><p class="text-[11px] text-gray-400">AUTO-SAVES - KEEPS MINING</p></div>
 </div>
 <button id="mineBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-5 text-lg">⚡ TAP TO START MINING - 24H</button>
 <p id="miningNote" class="text-center text-xs text-green-400 mt-2 hidden">⛏️ Mining active - auto-saves even if you close app</p>
@@ -86,13 +86,13 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 
 <div class="mt-5"><p class="font-bold mb-2">Network updates</p>
-<div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">MINING NOW AUTO-SAVES</p><p class="text-sm text-gray-300 mt-1">Mining continues even if you close app or change page. Balance is saved every 10 seconds.</p></div>
+<div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">BNVA VERIFIED ON TON - 5 BILLION</p><p class="text-sm text-gray-300 mt-1">Token BNVA is live on TON. Minted 5,000,000,000 BNVA. Verify on Tonviewer.</p></div>
 </div>
 </div>
 </div>
 
 <div id="walletPage" class="hidden">
-<div class="card p-5 text-center"><p class="text-gray-400 text-xs">WALLET BALANCE</p><p class="text-3xl font-bold mt-1"><span id="balance2">0</span> BNV</p><p id="userEmail" class="text-xs text-gray-400 mt-1"></p><p class="text-[10px] break-all bg-black/40 p-2 rounded-xl mt-2">Contract: EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p><button type="button" onclick="alert('Send coming soon')" class="orange w-full py-3 rounded-xl font-bold mt-4">Send</button><button type="button" onclick="alert('Your BitNova wallet address is your username')" class="dark-btn w-full py-3 rounded-xl font-bold mt-2">Receive</button><button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🔍 Verify Token on Tonviewer</button><button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">📋 Copy Contract Address</button></div>
+<div class="card p-5 text-center"><p class="text-gray-400 text-xs">WALLET BALANCE</p><p class="text-3xl font-bold mt-1"><span id="balance2">0</span> BNVA</p><p id="userEmail" class="text-xs text-gray-400 mt-1"></p><p class="text-[10px] break-all bg-black/40 p-2 rounded-xl mt-2">Contract: EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p><button type="button" onclick="alert('Send coming soon')" class="orange w-full py-3 rounded-xl font-bold mt-4">Send</button><button type="button" onclick="alert('Your BitNova wallet address is your username')" class="dark-btn w-full py-3 rounded-xl font-bold mt-2">Receive</button><button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🔍 Verify Token on Tonviewer</button><button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">📋 Copy Contract Address</button></div>
 </div>
 
 <div id="teamPage" class="hidden">
@@ -103,13 +103,14 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div class="whitepaper p-5">
 <h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
-<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNV) is a community mining + rewards token on TON. Users mine BNV by tapping, completing tasks, watching ads, and inviting friends. No expensive hardware needed.</p>
-<h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNV<br>Blockchain: TON (The Open Network)<br>Total Supply: 5,000,000,000 BNV<br>Decimals: 9<br>Mining Rate: 0.1 BNV / hour<br>Session: 24 Hours, No Pause, Auto-Saves<br><br><b>Contract Address:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNV/hour for 24h = 2.4 BNV per day<br>• Daily Bonus: +5 BNV<br>• Watch Ad: +1 BNV<br>• Referral: Invite friends, boost your rate<br>• Tasks & Games: Coming soon</p>
-<h2 class="font-bold mt-3">4. Token Distribution - 5 Billion</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNV<br>• 20% - Team & Development = 1,000,000,000 BNV<br>• 10% - Marketing & Partnerships = 500,000,000 BNV<br>• 10% - Liquidity & Exchange = 500,000,000 BNV</p>
-<h2 class="font-bold mt-3">5. Verification</h2><p class="text-sm mt-1">BNV contract is verified on Tonviewer. Tap below to check holders, total supply, and transactions on TON blockchain.</p>
-<h2 class="font-bold mt-3">6. Roadmap</h2><p class="text-sm mt-1">Phase 1: App + Mining + Ads<br>Phase 2: TON Token Launch - 5 Billion Supply + Tonviewer Listing ✅<br>Phase 3: Wallet Send/Receive + Exchange Listing<br>Phase 4: NFT, Games, Staking</p>
-<h2 class="font-bold mt-3">7. Disclaimer</h2><p class="text-sm mt-1">BNV is a rewards points token. No guarantee of price. Always do your own research. Never share your seed phrase.</p>
+<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, watching ads, and inviting friends. No expensive hardware needed.</p>
+<h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON (The Open Network)<br>Total Supply: 5,000,000,000 BNVA<br>Decimals: 9<br>Mining Rate: 0.1 BNVA / hour<br>Session: 24 Hours, No Pause, Auto-Saves<br><br><b>Contract Address:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c<br><br><b>Verify:</b> https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
+<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour for 24h = 2.4 BNVA per day<br>• Daily Bonus: +5 BNVA<br>• Watch Ad: +1 BNVA<br>• Referral: Invite friends, boost your rate<br>• Tasks & Games: Coming soon</p>
+<h2 class="font-bold mt-3">4. Token Distribution - 5 Billion</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNVA<br>• 20% - Team & Development = 1,000,000,000 BNVA<br>• 10% - Marketing & Partnerships = 500,000,000 BNVA<br>• 10% - Liquidity & Exchange = 500,000,000 BNVA</p>
+<h2 class="font-bold mt-3">5. Verification</h2><p class="text-sm mt-1">BNVA contract is verified on Tonviewer. Mint transaction +5,000,000,000 BNVA is public on 06 Dec. Holders and transfers can be checked by anyone on TON blockchain. Do NOT use Zero Address UQAAAA...JKZ - that is TON burn address, not BNVA.</p>
+<h2 class="font-bold mt-3">6. Roadmap</h2><p class="text-sm mt-1">Phase 1: App + Mining + Ads<br>Phase 2: TON Token Launch - 5 Billion Supply + Tonviewer Listing ✅ DONE<br>Phase 3: Wallet Send/Receive + Exchange Listing<br>Phase 4: NFT, Games, Staking</p>
+<h2 class="font-bold mt-3">7. Trust & Transparency</h2><p class="text-sm mt-1">• Supply fixed at 5 Billion - No hidden mint<br>• Contract is public on Tonviewer<br>• All transfers are visible on-chain<br>• Team wallet is public</p>
+<h2 class="font-bold mt-3">8. Disclaimer</h2><p class="text-sm mt-1">BNVA is a rewards points token. No guarantee of price. Always do your own research. Never share your seed phrase.</p>
 <button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold mt-4">🔍 Verify on Tonviewer</button>
 <button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract Address</button>
 <button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-black text-white font-bold mt-2">Back to Home</button>
@@ -149,7 +150,6 @@ function runTimer(){
     if(elapsedSec>=SESSION){ mining=false; clearInterval(timerInt); localStorage.removeItem("bitnova_miningStart_"+currentUid); stopTimerUI(); $("timer").textContent="24:00:00"; await saveBalance(); alert("24H session finished! Tap to start new session"); return; }
     const remain=SESSION-elapsedSec;
     $("timer").textContent=fmt(remain);
-    // Add earnings since last tick - based on real time, so closing app still counts when you return
     const sinceLast=Math.floor((now-lastSaveTime)/1000);
     if(sinceLast>0){ balance+=sinceLast*RATE_PER_SEC; lastSaveTime=now; upd(); }
     if(elapsedSec%10===0) await saveBalance();
@@ -159,10 +159,9 @@ function resumeMining(savedStart, savedBalance){
   miningStart=savedStart; balance=savedBalance; lastSaveTime=Date.now();
   const elapsedSec=Math.floor((Date.now()-miningStart)/1000);
   if(elapsedSec>=SESSION){ localStorage.removeItem("bitnova_miningStart_"+currentUid); stopTimerUI(); return; }
-  // Credit earnings for time app was closed: from lastSave to now
   const lastSave=parseInt(localStorage.getItem("bitnova_lastSave_"+currentUid)||Date.now());
   const offlineSec=Math.floor((Date.now()-lastSave)/1000);
-  if(offlineSec>0 && offlineSec<SESSION){ const earn=offlineSec*RATE_PER_SEC; if(earn>0){ balance+=earn; alert("Welcome back! You mined +"+earn.toFixed(4)+" BNV while away"); } }
+  if(offlineSec>0 && offlineSec<SESSION){ const earn=offlineSec*RATE_PER_SEC; if(earn>0){ balance+=earn; alert("Welcome back! You mined +"+earn.toFixed(4)+" BNVA while away"); } }
   mining=true; startTimerUI(); upd(); runTimer();
 }
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
@@ -174,14 +173,9 @@ window.logout=async()=>{ await saveBalance(); await signOut(auth); };
 $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
-$("mineBtn").addEventListener("click", async()=>{
-  if(!currentUid){ alert("Please login first"); return; }
-  if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; }
-  mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer();
-});
-$("adBtn").addEventListener("click", async()=>{ balance+=1; upd(); await saveBalance(); alert("🎉 +1 Point!"); });
-$("dailyBtn").addEventListener("click", async()=>{ balance+=5; upd(); await saveBalance(); alert("🎁 +5 Daily Claimed!"); });
-// Save when user leaves / closes tab
+$("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; } mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer(); });
+$("adBtn").addEventListener("click", async()=>{ balance+=1; upd(); await saveBalance(); alert("🎉 +1 BNVA!"); });
+$("dailyBtn").addEventListener("click", async()=>{ balance+=5; upd(); await saveBalance(); alert("🎁 +5 BNVA Daily Claimed!"); });
 window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
 onAuthStateChanged(auth, async(user)=>{
@@ -189,7 +183,6 @@ onAuthStateChanged(auth, async(user)=>{
     const snap=await get(ref(db,"users/"+user.uid));
     let dbBalance=0, dbStart=0;
     if(snap.exists()){ dbBalance=snap.val().balance||0; dbStart=snap.val().miningStart||0; }
-    // Prefer local storage if newer, else DB
     const localBal=parseFloat(localStorage.getItem("bitnova_balance_"+currentUid)||"0");
     const localStart=parseInt(localStorage.getItem("bitnova_miningStart_"+currentUid)||"0");
     const useStart=localStart||dbStart;
@@ -200,4 +193,4 @@ onAuthStateChanged(auth, async(user)=>{
 });
 </script>
 </body>
-</html>
+  </html>
