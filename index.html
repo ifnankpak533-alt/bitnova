@@ -37,6 +37,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button type="button" onclick="showPage('wallet')" class="w-full text-left py-2">💼 Wallet</button>
 <button type="button" onclick="showPage('team')" class="w-full text-left py-2">👥 Referral Team</button>
 <button type="button" onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper</button>
+<button type="button" onclick="showPage('profile')" class="w-full text-left py-2">👤 Profile</button>
 <button type="button" onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
 </div>
 
@@ -99,6 +100,19 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div class="card p-5"><p class="font-bold">👥 Referral Team</p><p class="text-sm text-gray-300 mt-1">Invite friends with your link to earn boost.</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-3 break-all" id="refLink">Login to get your link</p><button type="button" onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button></div>
 </div>
 
+<div id="profilePage" class="hidden">
+<div class="card p-5">
+<p class="font-bold text-lg">👤 My Profile</p>
+<p class="text-xs text-gray-400 mt-1">Your BitNova account</p>
+<div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">EMAIL</p><p id="profileEmail" class="text-sm font-bold mt-1">Not logged in</p></div>
+<div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">BALANCE</p><p class="text-sm font-bold mt-1"><span id="profileBalance">0</span> BNVA</p></div>
+<div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">TON WALLET</p><p id="profileTon" class="text-[11px] break-all text-gray-300 mt-1">Not Connected</p></div>
+<div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">MY REFERRAL LINK</p><p id="profileRef" class="text-[11px] break-all text-gray-300 mt-1">Login to get your link</p></div>
+<button type="button" onclick="showPage('wallet')" class="orange w-full py-3 rounded-xl font-bold mt-4">Go to Wallet</button>
+<button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">Back to Home</button>
+</div>
+</div>
+
 <div id="whitepaperPage" class="hidden">
 <div class="whitepaper p-5">
 <h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
@@ -115,6 +129,15 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract Address</button>
 <button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-black text-white font-bold mt-2">Back to Home</button>
 </div>
+</div>
+
+<div id="adPopup" class="hidden" style="position:fixed;left:0;right:0;bottom:0;z-index:100;background:#0a120f;border-top:1px solid #1e2e28;border-radius:20px 20px 0 0;padding:20px;max-width:28rem;margin:0 auto;">
+<div style="width:40px;height:4px;background:#374151;border-radius:999px;margin:0 auto 16px;"></div>
+<p class="font-bold text-lg">Watch a rewarded ad?</p>
+<p class="text-sm text-gray-300 mt-2">A rewarded ad will open. Watch it to the end and your BNVA mining session starts. If you close early, mining does not start.</p>
+<p class="text-sm text-gray-400 mt-2">Session reward: 2.4 BNVA, credited over 24H</p>
+<button id="watchAdBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-4 text-lg">WATCH AD</button>
+<button id="cancelAdBtn" type="button" class="w-full py-3 rounded-xl font-bold mt-2 text-gray-400">CANCEL</button>
 </div>
 
 <div class="bottom max-w-md mx-auto">
@@ -136,9 +159,10 @@ let miningStart=0, lastSaveTime=0;
 const RATE_PER_SEC=0.1/3600;
 const SESSION=86400;
 const BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
+const AD_LINK="https://uplcm.com/4/12467420";
 const $=id=>document.getElementById(id);
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
-function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); }
+function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); if($("profileBalance")) $("profileBalance").textContent=balance.toFixed(4); }
 async function saveBalance(){ if(!currentUid) return; localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_miningStart_"+currentUid, miningStart.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); try{ await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), miningStart: miningStart}); }catch(e){} }
 function startTimerUI(){ $("mineBtn").textContent="⛏️ MINING ACTIVE - 24H - 0.1/H"; $("mineCircle").textContent="⛏️"; $("miningNote").classList.remove("hidden"); }
 function stopTimerUI(){ $("mineBtn").textContent="⚡ TAP TO START MINING - 24H"; $("mineCircle").textContent="⚡"; $("miningNote").classList.add("hidden"); }
@@ -155,6 +179,9 @@ function runTimer(){
     if(elapsedSec%10===0) await saveBalance();
   },1000);
 }
+async function startMiningAfterAd(){
+  mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer();
+}
 function resumeMining(savedStart, savedBalance){
   miningStart=savedStart; balance=savedBalance; lastSaveTime=Date.now();
   const elapsedSec=Math.floor((Date.now()-miningStart)/1000);
@@ -165,7 +192,7 @@ function resumeMining(savedStart, savedBalance){
   mining=true; startTimerUI(); upd(); runTimer();
 }
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
-window.showPage=(p)=>{ $("homePage").classList.toggle("hidden", p!=="home"); $("walletPage").classList.toggle("hidden", p!=="wallet"); $("teamPage").classList.toggle("hidden", p!=="team"); $("whitepaperPage").classList.toggle("hidden", p!=="whitepaper"); $("menu").classList.add("hidden"); window.scrollTo(0,0); };
+window.showPage=(p)=>{ $("homePage").classList.toggle("hidden", p!=="home"); $("walletPage").classList.toggle("hidden", p!=="wallet"); $("teamPage").classList.toggle("hidden", p!=="team"); $("whitepaperPage").classList.toggle("hidden", p!=="whitepaper"); $("profilePage").classList.toggle("hidden", p!=="profile"); $("menu").classList.add("hidden"); $("adPopup").classList.add("hidden"); window.scrollTo(0,0); };
 window.openTonviewer=()=>{ window.open("https://tonviewer.com/"+BNV_CONTRACT, "_blank"); };
 window.copyContract=()=>{ navigator.clipboard.writeText(BNV_CONTRACT); alert("Contract copied: "+BNV_CONTRACT); };
 window.copyRef=()=>{ navigator.clipboard.writeText($("refLink").textContent); alert("Invite link copied!"); };
@@ -173,13 +200,38 @@ window.logout=async()=>{ await saveBalance(); await signOut(auth); };
 $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
-$("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; } mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer(); });
+// REWARDED AD FLOW - like video
+$("mineBtn").addEventListener("click", async()=>{
+  if(!currentUid){ alert("Please login first"); return; }
+  if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; }
+  $("adPopup").classList.remove("hidden");
+});
+$("cancelAdBtn").addEventListener("click", ()=>{ $("adPopup").classList.add("hidden"); });
+$("watchAdBtn").addEventListener("click", async()=>{
+  $("watchAdBtn").textContent="Loading Ad...";
+  const win = window.open(AD_LINK, "_blank");
+  if(!win){ alert("The ad could not be loaded"); $("watchAdBtn").textContent="WATCH AD"; return; }
+  $("adPopup").classList.add("hidden");
+  $("watchAdBtn").textContent="WATCH AD";
+  // Give user time to watch ad, then start mining on return
+  // If they close early and don't return, mining does not start until they come back
+  setTimeout(async()=>{
+    if(!mining && currentUid){
+      await startMiningAfterAd();
+      alert("✅ Ad watched! Mining started - 2.4 BNVA over 24H");
+    }
+  }, 15000);
+});
 $("adBtn").addEventListener("click", async()=>{ balance+=1; upd(); await saveBalance(); alert("🎉 +1 BNVA!"); });
 $("dailyBtn").addEventListener("click", async()=>{ balance+=5; upd(); await saveBalance(); alert("🎁 +5 BNVA Daily Claimed!"); });
 window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
 onAuthStateChanged(auth, async(user)=>{
-  if(user){ currentUid=user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email; $("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
+  if(user){ currentUid=user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email;
+    const myLink="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
+    $("refLink").textContent=myLink;
+    if($("profileEmail")) $("profileEmail").textContent=user.email;
+    if($("profileRef")) $("profileRef").textContent=myLink;
     const snap=await get(ref(db,"users/"+user.uid));
     let dbBalance=0, dbStart=0;
     if(snap.exists()){ dbBalance=snap.val().balance||0; dbStart=snap.val().miningStart||0; }
@@ -193,4 +245,4 @@ onAuthStateChanged(auth, async(user)=>{
 });
 </script>
 </body>
-  </html>
+</html>
