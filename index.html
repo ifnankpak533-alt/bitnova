@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BitNova</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<!-- Adsterra Popunder - Website 6269990 / Ad Unit 3592079 -->
-<script type="text/javascript" src="https://pl3592079.profitablecpmrate.com/6269990/invoke.js"></script>
 <style>
 body{background:#050807;color:white;font-family:sans-serif;padding-bottom:90px}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
@@ -142,55 +140,14 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div class="whitepaper p-5">
 <h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
-<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, watching ads, and inviting friends.</p>
+<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, and inviting friends.</p>
 <h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON<br>Total Supply: 5,000,000,000 BNVA<br>Mining Rate: 0.1 BNVA / hour<br>Session: 24 Hours, Auto-Saves<br><br><b>Contract:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: Watch ad to start, 0.1 BNVA/hour = 2.4 BNVA per day<br>• Boost: Watch ad to boost rate by 10%<br>• Referral: Invite friends</p>
+<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour = 2.4 BNVA per day<br>• Boost: Boost rate by 10%<br>• Referral: Invite friends</p>
 <h2 class="font-bold mt-3">4. Token Distribution - 5 Billion</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNVA<br>• 20% - Team & Development = 1,000,000,000 BNVA<br>• 10% - Marketing & Partnerships = 500,000,000 BNVA<br>• 10% - Liquidity & Exchange = 500,000,000 BNVA</p>
 <h2 class="font-bold mt-3">5. Disclaimer</h2><p class="text-sm mt-1">BNVA is a rewards points token. No guarantee of price. Never share your seed phrase.</p>
 <button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold mt-4">🔍 Verify on Tonviewer</button>
 <button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract Address</button>
 <button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-black text-white font-bold mt-2">Back to Home</button>
-</div>
-</div>
-
-<div id="mineAdPopup" class="hidden" style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.6);display:flex;align-items:flex-end;justify-content:center;">
-<div style="background:#0a120f;border-top:1px solid #1e2e28;border-radius:20px 20px 0 0;padding:20px;max-width:28rem;width:100%;">
-<div style="width:40px;height:4px;background:#374151;border-radius:999px;margin:0 auto 16px;"></div>
-<p class="font-bold text-lg text-white">Watch a rewarded ad?</p>
-<p class="text-sm text-gray-300 mt-2">A rewarded ad will open inside the app. Tap X to close it and your BNVA mining session starts.</p>
-<p class="text-sm text-gray-400 mt-2">Session reward: 2.4 BNVA, credited over 24H</p>
-<button id="mineWatchAdBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-4 text-lg">WATCH AD</button>
-<button id="mineCancelAdBtn" type="button" class="w-full py-3 rounded-xl font-bold mt-2 text-gray-400">CANCEL</button>
-</div>
-</div>
-
-<div id="boostPopup" class="hidden" style="position:fixed;inset:0;z-index:100;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:20px;">
-<div style="background:white;color:black;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;border:2px solid #22c55e;">
-<p style="font-weight:bold;font-size:16px;">Would you like to boost your current rate by 10% by watching a short ad?</p>
-<div style="display:flex;gap:10px;margin-top:20px;">
-<button id="boostNoBtn" type="button" style="flex:1;padding:12px;border:1px solid #ccc;border-radius:8px;background:white;">Not Now</button>
-<button id="boostYesBtn" type="button" style="flex:1;padding:12px;border-radius:8px;background:#374151;color:white;font-weight:bold;">Yes</button>
-</div>
-</div>
-</div>
-
-<div id="rewardedAdOverlay" class="hidden" style="position:fixed;inset:0;z-index:200;background:#000;display:flex;flex-direction:column;">
-<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#000;">
-<div style="display:flex;align-items:center;gap:8px;"><div style="width:24px;height:24px;border-radius:50%;background:#2563eb;color:white;display:flex;align-items:center;justify-content:center;font-size:12px;">🔊</div><p id="adOverlayTitle" style="font-size:12px;color:#fff;">Ad • BitNova Mining</p></div>
-<div style="display:flex;align-items:center;gap:10px;">
-<button id="adCloseBtn" type="button" style="width:32px;height:32px;border-radius:50%;background:#fff;color:#000;font-weight:bold;">✕</button>
-</div>
-</div>
-<div style="flex:1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;">
-<p style="font-size:12px;color:#666;">Sponsored • Adsterra</p>
-<p style="font-size:28px;font-weight:bold;color:#111;margin-top:10px;">He made $79,000</p>
-<p style="font-size:16px;color:#444;margin-top:8px;">In a few trading days, right from his phone.</p>
-<div style="margin-top:20px;background:#111;color:white;padding:12px 24px;border-radius:999px;font-weight:bold;">Trade on Gold</div>
-<p id="adOverlaySub" style="font-size:11px;color:#888;margin-top:14px;">Tap X to close and start mining. Ad by Adsterra.</p>
-</div>
-<div style="padding:12px;background:#000;display:flex;justify-content:space-between;align-items:center;">
-<div style="display:flex;gap:8px;align-items:center;"><div style="width:32px;height:32px;border-radius:8px;background:#2563eb;color:white;display:flex;align-items:center;justify-content:center;">📈</div><p style="color:white;font-size:13px;">Pocket Broker</p></div>
-<button id="adGetBtn" type="button" style="background:#22c55e;color:white;padding:10px 22px;border-radius:8px;font-weight:bold;">Get</button>
 </div>
 </div>
 
@@ -212,7 +169,6 @@ let balance=0, mining=false, timerInt=null, currentUid=null;
 let miningStart=0, lastSaveTime=0;
 let baseRate=0.1, boostPct=0, boostLeft=1;
 let currentRate=0.1;
-let adMode="mining";
 const SESSION=86400;
 const BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
 const FOUNDER_EMAIL="ifnankpak533@gmail.com";
@@ -237,7 +193,7 @@ function runTimer(){
     if(elapsedSec%10===0) await saveBalance();
   },1000);
 }
-async function startMiningAfterAd(){
+async function startMining(){
   mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer();
 }
 function resumeMining(savedStart, savedBalance){
@@ -270,17 +226,11 @@ async function loadFounder(){
     $("fUserList").innerHTML=html;
   }catch(e){ $("fUserList").innerHTML="<p class='text-red-400'>Error loading users. Check Firebase Rules.</p>"; }
 }
-function openRewardedAd(mode){
-  adMode=mode;
-  $("adOverlayTitle").textContent = mode==="mining" ? "Ad • BitNova Mining" : "Ad • BitNova Boost";
-  $("adOverlaySub").textContent = mode==="mining" ? "Tap X to close and start mining. Ad by Adsterra." : "Tap X to close and get your +10% Boost. Ad by Adsterra.";
-  $("rewardedAdOverlay").classList.remove("hidden");
-}
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
 window.showPage=(p)=>{
   if(p==="founder" && (!auth.currentUser || auth.currentUser.email!==FOUNDER_EMAIL)){ alert("Access denied - Founder only"); return; }
   $("homePage").classList.toggle("hidden", p!=="home"); $("walletPage").classList.toggle("hidden", p!=="wallet"); $("teamPage").classList.toggle("hidden", p!=="team"); $("whitepaperPage").classList.toggle("hidden", p!=="whitepaper"); $("profilePage").classList.toggle("hidden", p!=="profile"); $("founderPage").classList.toggle("hidden", p!=="founder");
-  $("menu").classList.add("hidden"); $("mineAdPopup").classList.add("hidden"); $("boostPopup").classList.add("hidden"); window.scrollTo(0,0);
+  $("menu").classList.add("hidden"); window.scrollTo(0,0);
   if(p==="founder") loadFounder();
 };
 window.openTonviewer=()=>{ window.open("https://tonviewer.com/"+BNV_CONTRACT, "_blank"); };
@@ -290,35 +240,20 @@ window.logout=async()=>{ await saveBalance(); await signOut(auth); };
 $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0, boostPct:0, boostLeft:1}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0, boostPct:0, boostLeft:1}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
-$("mineBtn").addEventListener("click", ()=>{
+$("mineBtn").addEventListener("click", async()=>{
   if(!currentUid){ alert("Please login first"); return; }
   if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; }
-  $("mineAdPopup").classList.remove("hidden");
+  await startMining();
+  alert("✅ Mining started - 2.4 BNVA over 24H");
 });
-$("mineCancelAdBtn").addEventListener("click", ()=>{ $("mineAdPopup").classList.add("hidden"); });
-$("mineWatchAdBtn").addEventListener("click", ()=>{ $("mineAdPopup").classList.add("hidden"); openRewardedAd("mining"); });
-$("boostBtn").addEventListener("click", ()=>{
+$("boostBtn").addEventListener("click", async()=>{
   if(!currentUid){ alert("Please login first"); return; }
   if(boostLeft<=0){ alert("No boosts left for this session."); return; }
-  $("boostPopup").classList.remove("hidden");
-});
-$("boostNoBtn").addEventListener("click", ()=>{ $("boostPopup").classList.add("hidden"); });
-$("boostYesBtn").addEventListener("click", ()=>{
-  $("boostYesBtn").textContent="Yes ⏳";
-  setTimeout(()=>{ $("boostYesBtn").textContent="Yes"; $("boostPopup").classList.add("hidden"); openRewardedAd("boost"); },800);
-});
-$("adGetBtn").addEventListener("click", ()=>{ alert("Thanks! Tap X to get your reward."); });
-$("adCloseBtn").addEventListener("click", async()=>{
-  $("rewardedAdOverlay").classList.add("hidden");
-  if(adMode==="mining"){
-    if(!mining && currentUid){ await startMiningAfterAd(); alert("✅ Ad watched! Mining started - 2.4 BNVA over 24H"); }
-  } else {
-    const oldRate=currentRate;
-    boostPct+=10; boostLeft=Math.max(0, boostLeft-1);
-    currentRate=baseRate*(1+boostPct/100);
-    updateRateUI(); if(mining) startTimerUI(); await saveBalance();
-    alert("✅ Boost applied! "+oldRate.toFixed(3)+" → "+currentRate.toFixed(3)+" BNVA/h");
-  }
+  const oldRate=currentRate;
+  boostPct+=10; boostLeft=Math.max(0, boostLeft-1);
+  currentRate=baseRate*(1+boostPct/100);
+  updateRateUI(); if(mining) startTimerUI(); await saveBalance();
+  alert("✅ Boost applied! "+oldRate.toFixed(3)+" → "+currentRate.toFixed(3)+" BNVA/h");
 });
 $("connectTonBtn").addEventListener("click", ()=>{
   if(!currentUid){ alert("Please login first"); return; }
