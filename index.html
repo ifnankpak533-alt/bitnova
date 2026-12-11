@@ -67,7 +67,8 @@ input,textarea{background:#0a120f!important;color:white!important;border:1px sol
 
 <div class="card p-5">
 <p class="text-[11px] tracking-widest text-gray-400">YOUR BITNOVA BALANCE</p>
-<h1 class="text-4xl font-bold mt-1"><span id="balance">0</span><span class="text-sm text-gray-400">.00</span> <span class="text-base text-orange-400">BNVA</span></h1>
+<h1 class="text-3xl font-bold mt-1"><span id="balance">0.0000</span> <span class="text-base text-orange-400">BNVA</span></h1>
+<p id="sessionEarned" class="text-xs text-green-400 mt-1 hidden">⛏️ Mined this session: +<span id="sessionEarnedVal">0.0000</span> BNVA</p>
 <p class="text-xs mt-2"><span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ <span id="rateLabel">0.1</span> BNVA/h</span> <span class="text-gray-400">• session: <span id="timer">24:00:00</span></span></p>
 <div class="flex items-center gap-4 mt-5">
 <div class="circle" id="mineCircle">⚡</div>
@@ -103,7 +104,7 @@ input,textarea{background:#0a120f!important;color:white!important;border:1px sol
 <div id="walletPage" class="hidden">
 <div class="card p-5 text-center">
 <p class="text-gray-400 text-xs">WALLET BALANCE</p>
-<p class="text-3xl font-bold mt-1"><span id="balance2">0</span> BNVA</p>
+<p class="text-3xl font-bold mt-1"><span id="balance2">0.0000</span> BNVA</p>
 <p id="userEmail" class="text-xs text-gray-400 mt-1"></p>
 <p class="text-[10px] break-all bg-black/40 p-2 rounded-xl mt-2">Contract: EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
 <p id="tonStatus" class="text-xs text-yellow-300 mt-3">🔴 TON Wallet: Not Connected</p>
@@ -124,7 +125,7 @@ input,textarea{background:#0a120f!important;color:white!important;border:1px sol
 <p class="font-bold text-lg">👤 My Profile</p>
 <p class="text-xs text-gray-400 mt-1">Your BitNova account</p>
 <div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">EMAIL</p><p id="profileEmail" class="text-sm font-bold mt-1">Not logged in</p></div>
-<div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">BALANCE</p><p class="text-sm font-bold mt-1"><span id="profileBalance">0</span> BNVA</p></div>
+<div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">BALANCE</p><p class="text-sm font-bold mt-1"><span id="profileBalance">0.0000</span> BNVA</p></div>
 <div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">TON WALLET</p><p id="profileTon" class="text-[11px] break-all text-gray-300 mt-1">Not Connected</p></div>
 <div class="bg-black/40 p-3 rounded-xl mt-3"><p class="text-[11px] tracking-widest text-gray-400">MY REFERRAL LINK</p><p id="profileRef" class="text-[11px] break-all text-gray-300 mt-1">Login to get your link</p></div>
 <button type="button" onclick="showPage('wallet')" class="orange w-full py-3 rounded-xl font-bold mt-4">Go to Wallet</button>
@@ -142,7 +143,6 @@ input,textarea{background:#0a120f!important;color:white!important;border:1px sol
 <div class="bg-black/40 p-3 rounded-xl"><p class="text-[11px] text-gray-400">MINING NOW</p><p id="fMiningNow" class="text-2xl font-bold text-orange-400">0</p></div>
 <div class="bg-black/40 p-3 rounded-xl"><p class="text-[11px] text-gray-400">TON CONNECTED</p><p id="fTonCount" class="text-2xl font-bold">0</p></div>
 </div>
-
 <div class="bg-black/40 p-4 rounded-xl mt-4" style="border:1px solid #ff7a00;">
 <p class="font-bold">📢 Push New Announcement</p>
 <p class="text-xs text-gray-400 mt-1">This will show to ALL users on Home instantly.</p>
@@ -158,7 +158,6 @@ input,textarea{background:#0a120f!important;color:white!important;border:1px sol
 <button id="pushAnnBtn" type="button" class="orange w-full py-3 rounded-xl font-bold mt-3">📢 PUSH ANNOUNCEMENT TO ALL USERS</button>
 <p id="annPushMsg" class="text-xs text-green-400 mt-2"></p>
 </div>
-
 <button id="refreshFounderBtn" type="button" class="orange w-full py-3 rounded-xl font-bold mt-4">🔄 Refresh Dashboard</button>
 <p class="font-bold mt-4 mb-2">All Users</p>
 <div id="fUserList" class="text-sm"><p class="text-gray-400">Loading...</p></div>
@@ -172,53 +171,50 @@ input,textarea{background:#0a120f!important;color:white!important;border:1px sol
 <p class="text-center text-xs text-gray-500">Version 2.0 • December 2026 • TON Ecosystem • bitnovatoken-ten.vercel.app</p>
 <h2>Abstract</h2>
 <p>BitNova (BNVA) is a community-first mining and rewards token built on The Open Network (TON). Our mission is simple: make crypto mining possible for everyone, not just people with expensive computers. With BitNova, any person with a phone can mine BNVA every day by tapping once, inviting friends, and completing simple tasks.</p>
-<p>Unlike traditional Proof-of-Work mining that wastes electricity and requires hardware, BitNova uses a mobile, community-powered mining model. Users earn BNVA for their time, attention, and network growth. All tokens are fixed at 5,000,000,000 BNVA, verified on Tonviewer, with no hidden mint.</p>
 <h2>1. The Problem</h2>
-<p>Millions of people in Africa, Asia, and Latin America want to join crypto, but they face 3 big problems: Expensive Hardware, Complicated Apps, Scams & Fake Tokens. BitNova was created to solve all three: free to start, simple to use, fully verifiable on TON.</p>
+<p>Millions of people want to join crypto, but face Expensive Hardware, Complicated Apps, Scams & Fake Tokens. BitNova solves all three: free to start, simple to use, fully verifiable on TON.</p>
 <h2>2. The BitNova Solution</h2>
-<p>BitNova turns your phone into a miner. No hardware. No electricity waste. No technical knowledge needed. One Tap Mining, Auto-Save, Verified on TON, Community Growth.</p>
+<p>One Tap Mining, Auto-Save, Verified on TON, Community Growth.</p>
 <h2>3. What is BitNova?</h2>
-<p>BitNova is a rewards and utility token for a growing mobile ecosystem that will include mining, wallet, NFT marketplace, games, and staking. Vision: To become the most trusted, most used mobile mining token on TON. Mission: To give 10 million everyday users a simple, honest way to earn crypto.</p>
+<p>Vision: Most trusted mobile mining token on TON. Mission: Give 10 million users a simple way to earn crypto.</p>
 <h2>4. Token Details</h2>
 <table>
 <tr><th>Field</th><th>Value</th></tr>
 <tr><td>Name</td><td>BitNova</td></tr>
 <tr><td>Symbol</td><td>BNVA</td></tr>
-<tr><td>Blockchain</td><td>TON (The Open Network)</td></tr>
+<tr><td>Blockchain</td><td>TON</td></tr>
 <tr><td>Total Supply</td><td>5,000,000,000 BNVA (Fixed)</td></tr>
 <tr><td>Decimals</td><td>9</td></tr>
-<tr><td>Base Mining Rate</td><td>0.1 BNVA / hour</td></tr>
-<tr><td>Daily Mining</td><td>2.4 BNVA / day</td></tr>
-<tr><td>Session</td><td>24 Hours, Auto-Saves</td></tr>
+<tr><td>Base Rate</td><td>0.1 BNVA / hour</td></tr>
+<tr><td>Daily</td><td>2.4 BNVA / day</td></tr>
 <tr><td>Contract</td><td>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</td></tr>
 </table>
 <h2>5. How Mining Works</h2>
-<p>Tap "TAP TO START MINING - 24H". Mining starts instantly. Leave the app — mining continues. After 24 hours, tap again. Math: 0.1 x 24 = 2.4 BNVA per day. 2.4 x 30 = 72 BNVA per month.</p>
+<p>Tap START. Mining starts instantly. 0.1 x 24 = 2.4 BNVA per day. 2.4 x 30 = 72 BNVA per month.</p>
 <h2>6. Boost System</h2>
-<p>Each Boost = +10% to your rate. Example: 0.1 → 0.11 BNVA/h after 1 Boost.</p>
+<p>Each Boost = +10%. 0.1 → 0.11 BNVA/h after 1 Boost.</p>
 <h2>7. Referral System</h2>
-<p>Invite friends with your unique link. Your Team grows. Future versions will increase mining rate for active referrals.</p>
-<h2>8. Token Distribution — 5 Billion BNVA</h2>
+<p>Invite friends with your unique link. Team grows.</p>
+<h2>8. Token Distribution — 5 Billion</h2>
 <table>
 <tr><th>Allocation</th><th>Percent</th><th>Amount</th></tr>
 <tr><td>Community Mining</td><td>60%</td><td>3,000,000,000</td></tr>
 <tr><td>Team & Development</td><td>20%</td><td>1,000,000,000</td></tr>
-<tr><td>Marketing & Partnerships</td><td>10%</td><td>500,000,000</td></tr>
-<tr><td>Liquidity & Exchange</td><td>10%</td><td>500,000,000</td></tr>
+<tr><td>Marketing</td><td>10%</td><td>500,000,000</td></tr>
+<tr><td>Liquidity</td><td>10%</td><td>500,000,000</td></tr>
 </table>
 <h2>9. Token Utility</h2>
-<p>Phase 1: Mine, hold. Phase 2: Send / Receive to TON wallet. Phase 3: Trade on DEX. Phase 4: NFT Marketplace. Phase 5: Games. Phase 6: Staking. Phase 7: Governance voting.</p>
+<p>Phase 1: Mine. Phase 2: Send/Receive. Phase 3: Trade. Phase 4: NFT. Phase 5: Games. Phase 6: Staking. Phase 7: Governance.</p>
 <h2>10. Technology & Security</h2>
-<p>Frontend: HTML, Tailwind, JavaScript. Backend: Firebase Auth + Realtime Database. Blockchain: TON. Hosting: Vercel. Never share your seed phrase.</p>
-<h2>11. Anti-Cheat & Fairness</h2>
-<p>One account per person. 24-hour sessions. Founder monitors activity. Fake accounts will be removed.</p>
+<p>Firebase + TON + Vercel. Never share your seed phrase.</p>
+<h2>11. Anti-Cheat</h2>
+<p>One account per person. Fake accounts removed.</p>
 <h2>12. Roadmap</h2>
-<p>Phase 1 ✅ DONE: App + Mining + TON Launch. Phase 2: Wallet + Trading. Phase 3: Tasks + KYC + Leaderboard. Phase 4: NFT + Games + Staking. Phase 5: 1M users + Major exchange.</p>
+<p>Phase 1 ✅ DONE. Phase 2: Wallet. Phase 3: Tasks. Phase 4: NFT + Games. Phase 5: 1M users.</p>
 <h2>13. Governance</h2>
-<p>Community-driven. Early users will vote on future features.</p>
-<h2>14. Risks & Disclaimer</h2>
-<p>BNVA is a rewards / utility token, not a guarantee of profit. Crypto prices go up and down. Never invest money you cannot afford to lose. This is not financial advice. DYOR.</p>
-<p class="text-center font-bold mt-4">Thank you for being early. Mine daily, invite friends, and build BitNova with us. 🚀</p>
+<p>Community-driven. Early users vote.</p>
+<h2>14. Disclaimer</h2>
+<p>BNVA is rewards token, not guarantee of profit. DYOR.</p>
 <button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold mt-4">🔍 Verify on Tonviewer</button>
 <button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract Address</button>
 <button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-black text-white font-bold mt-2">Back to Home</button>
@@ -240,7 +236,7 @@ import { getDatabase, ref, set, get, update, push, onValue, remove } from "https
 const firebaseConfig={apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDomain:"bitnova-b7a29.firebaseapp.com",databaseURL:"https://bitnova-b7a29-default-rtdb.firebaseio.com",projectId:"bitnova-b7a29",storageBucket:"bitnova-b7a29.firebasestorage.app",messagingSenderId:"871537343779",appId:"1:871537343779:web:11e0f61eba0b24048a6096"};
 const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getDatabase(app); const provider=new GoogleAuthProvider();
 let balance=0, mining=false, timerInt=null, currentUid=null;
-let miningStart=0, lastSaveTime=0;
+let miningStart=0, lastSaveTime=0, sessionStartBalance=0;
 let baseRate=0.1, boostPct=0, boostLeft=1;
 let currentRate=0.1;
 const SESSION=86400;
@@ -250,8 +246,17 @@ const $=id=>document.getElementById(id);
 function getRatePerSec(){ return currentRate/3600; }
 function updateRateUI(){ const t=currentRate.toFixed(3).replace(/0+$/,"").replace(/\.$/,".0"); $("rateLabel").textContent=t; $("rateLabel2").textContent=t; $("boost2").textContent=Math.round(boostPct); $("boostLeft").textContent=boostLeft; if(boostPct>0){ $("boostStatus").classList.remove("hidden"); $("boostStatus").textContent="✅ Boost active: +"+Math.round(boostPct)+"% rate - "+currentRate.toFixed(3)+" BNVA/h"; } }
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
-function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); if($("profileBalance")) $("profileBalance").textContent=balance.toFixed(4); }
-async function saveBalance(){ if(!currentUid) return; localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_miningStart_"+currentUid, miningStart.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); localStorage.setItem("bitnova_boost_"+currentUid, JSON.stringify({boostPct, boostLeft})); try{ await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), miningStart: miningStart, boostPct, boostLeft}); }catch(e){} }
+function upd(){
+  $("balance").textContent=balance.toFixed(4);
+  $("balance2").textContent=balance.toFixed(4);
+  if($("profileBalance")) $("profileBalance").textContent=balance.toFixed(4);
+  if(mining){
+    const earned=balance-sessionStartBalance;
+    if($("sessionEarned")) $("sessionEarned").classList.remove("hidden");
+    if($("sessionEarnedVal")) $("sessionEarnedVal").textContent=earned.toFixed(4);
+  }
+}
+async function saveBalance(){ if(!currentUid) return; localStorage.setItem("bitnova_balance_"+currentUid, balance.toFixed(6)); localStorage.setItem("bitnova_miningStart_"+currentUid, miningStart.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); localStorage.setItem("bitnova_boost_"+currentUid, JSON.stringify({boostPct, boostLeft})); try{ await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(6)), miningStart: miningStart, boostPct, boostLeft}); }catch(e){} }
 function startTimerUI(){ $("mineBtn").textContent="⛏️ MINING ACTIVE - 24H - "+currentRate+" /H"; $("mineCircle").textContent="⛏️"; $("miningNote").classList.remove("hidden"); }
 function stopTimerUI(){ $("mineBtn").textContent="⚡ TAP TO START MINING - 24H"; $("mineCircle").textContent="⚡"; $("miningNote").classList.add("hidden"); }
 function runTimer(){
@@ -259,15 +264,16 @@ function runTimer(){
   timerInt=setInterval(async()=>{
     const now=Date.now();
     const elapsedSec=Math.floor((now-miningStart)/1000);
-    if(elapsedSec>=SESSION){ mining=false; clearInterval(timerInt); localStorage.removeItem("bitnova_miningStart_"+currentUid); stopTimerUI(); $("timer").textContent="24:00:00"; await saveBalance(); alert("24H session finished! Tap to start new session"); return; }
+    if(elapsedSec>=SESSION){ mining=false; clearInterval(timerInt); localStorage.removeItem("bitnova_miningStart_"+currentUid); stopTimerUI(); $("timer").textContent="24:00:00"; await saveBalance(); alert("24H session finished! You mined "+(balance-sessionStartBalance).toFixed(4)+" BNVA this session. Tap to start new session"); return; }
     const remain=SESSION-elapsedSec;
     $("timer").textContent=fmt(remain);
     const sinceLast=Math.floor((now-lastSaveTime)/1000);
     if(sinceLast>0){ balance+=sinceLast*getRatePerSec(); lastSaveTime=now; upd(); }
-    if(elapsedSec%10===0) await saveBalance();
+    if(elapsedSec%5===0) await saveBalance();
   },1000);
 }
 async function startMining(){
+  sessionStartBalance=balance;
   mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer();
 }
 function resumeMining(savedStart, savedBalance){
@@ -276,7 +282,14 @@ function resumeMining(savedStart, savedBalance){
   if(elapsedSec>=SESSION){ localStorage.removeItem("bitnova_miningStart_"+currentUid); stopTimerUI(); return; }
   const lastSave=parseInt(localStorage.getItem("bitnova_lastSave_"+currentUid)||Date.now());
   const offlineSec=Math.floor((Date.now()-lastSave)/1000);
-  if(offlineSec>0 && offlineSec<SESSION){ const earn=offlineSec*getRatePerSec(); if(earn>0){ balance+=earn; alert("Welcome back! You mined +"+earn.toFixed(4)+" BNVA while away"); } }
+  if(offlineSec>0 && offlineSec<SESSION){
+    const earn=offlineSec*getRatePerSec();
+    if(earn>0){ balance+=earn; }
+    sessionStartBalance=balance-earn;
+    if(earn>0.0001) alert("Welcome back! You mined +"+earn.toFixed(4)+" BNVA while away");
+  } else {
+    sessionStartBalance=balance;
+  }
   mining=true; startTimerUI(); upd(); runTimer();
 }
 function loadTonWallet(){ const a=localStorage.getItem("bitnova_ton_"+(currentUid||"guest")); if(a){ $("tonStatus").textContent="🟢 TON Wallet: Connected"; $("tonAddress").textContent=a; if($("profileTon")) $("profileTon").textContent=a; } }
@@ -311,7 +324,7 @@ async function loadFounder(){
     let total=0, miningNow=0;
     list.forEach(u=>{ total+=Number(u.balance||0); if(u.miningStart && (Date.now()-Number(u.miningStart))<86400000) miningNow++; });
     $("fTotalUsers").textContent=list.length;
-    $("fTotalBal").textContent=total.toFixed(2);
+    $("fTotalBal").textContent=total.toFixed(4);
     $("fMiningNow").textContent=miningNow;
     $("fTonCount").textContent="—";
     let html="";
@@ -340,7 +353,7 @@ $("mineBtn").addEventListener("click", async()=>{
   if(!currentUid){ alert("Please login first"); return; }
   if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; }
   await startMining();
-  alert("✅ Mining started - 2.4 BNVA over 24H");
+  alert("✅ Mining started - 2.4 BNVA over 24H. Watch your balance grow every second!");
 });
 $("boostBtn").addEventListener("click", async()=>{
   if(!currentUid){ alert("Please login first"); return; }
@@ -379,7 +392,7 @@ $("connectTonBtn").addEventListener("click", ()=>{
   alert("✅ TON Wallet Connected: " + clean);
 });
 $("refreshFounderBtn").addEventListener("click", ()=>{ loadFounder(); loadAnnouncements(); });
-window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
+window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toFixed(6)); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
 document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
 loadAnnouncements();
 onAuthStateChanged(auth, async(user)=>{
@@ -393,11 +406,12 @@ onAuthStateChanged(auth, async(user)=>{
     loadAnnouncements();
     const snap=await get(ref(db,"users/"+user.uid));
     let dbBalance=0, dbStart=0;
-    if(snap.exists()){ dbBalance=snap.val().balance||0; dbStart=snap.val().miningStart||0; boostPct=snap.val().boostPct||0; boostLeft=snap.val().boostLeft ?? 1; currentRate=baseRate*(1+boostPct/100); }
+    if(snap.exists()){ dbBalance=Number(snap.val().balance||0); dbStart=snap.val().miningStart||0; boostPct=snap.val().boostPct||0; boostLeft=snap.val().boostLeft ?? 1; currentRate=baseRate*(1+boostPct/100); }
     const localBal=parseFloat(localStorage.getItem("bitnova_balance_"+currentUid)||"0");
     const localStart=parseInt(localStorage.getItem("bitnova_miningStart_"+currentUid)||"0");
     const useStart=localStart||dbStart;
     balance=Math.max(dbBalance, localBal);
+    sessionStartBalance=balance;
     upd(); updateRateUI();
     if(useStart && useStart>0){ resumeMining(useStart, balance); } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
   } else{ currentUid=null; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearInterval(timerInt); mining=false; }
