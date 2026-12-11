@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BitNova</title>
 <script src="https://cdn.tailwindcss.com"></script>
-<!-- Adsterra Popunder - Website 6269990 / Ad Unit 3592079 -->
-<script type="text/javascript" src="https://pl3592079.profitablecpmrate.com/6269990/invoke.js"></script>
 <style>
 body{background:#050807;color:white;font-family:sans-serif;padding-bottom:90px}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
@@ -183,11 +181,11 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 </div>
 <div style="flex:1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;">
-<p style="font-size:12px;color:#666;">Sponsored • Adsterra</p>
+<p style="font-size:12px;color:#666;">Sponsored</p>
 <p style="font-size:28px;font-weight:bold;color:#111;margin-top:10px;">He made $79,000</p>
 <p style="font-size:16px;color:#444;margin-top:8px;">In a few trading days, right from his phone.</p>
 <div style="margin-top:20px;background:#111;color:white;padding:12px 24px;border-radius:999px;font-weight:bold;">Trade on Gold</div>
-<p id="adOverlaySub" style="font-size:11px;color:#888;margin-top:14px;">Watch to the end to start mining. Ad by Adsterra.</p>
+<p id="adOverlaySub" style="font-size:11px;color:#888;margin-top:14px;">Watch to the end to start mining.</p>
 </div>
 <div style="padding:12px;background:#000;display:flex;justify-content:space-between;align-items:center;">
 <div style="display:flex;gap:8px;align-items:center;"><div style="width:32px;height:32px;border-radius:8px;background:#2563eb;color:white;display:flex;align-items:center;justify-content:center;">📈</div><p style="color:white;font-size:13px;">Pocket Broker</p></div>
@@ -196,8 +194,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div style="height:4px;background:#333;"><div id="adProgress" style="height:4px;background:#22c55e;width:0%;"></div></div>
 </div>
 
-<!-- FIXED: Single popup, inline Close that ALWAYS works, no second popup on top of ad -->
-<div id="boostCongrats" class="hidden" onclick="this.classList.add('hidden');document.getElementById('rewardedAdOverlay').classList.add('hidden');" style="position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;padding:20px;">
+<div id="boostCongrats" class="hidden" onclick="this.classList.add('hidden');document.getElementById('rewardedAdOverlay').classList.add('hidden');" style="position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center;padding:20px;">
 <div onclick="event.stopPropagation()" style="background:white;color:black;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;">
 <div style="font-size:48px;">🏅</div>
 <p style="font-size:20px;font-weight:bold;margin-top:8px;">Congratulations!</p>
@@ -297,7 +294,7 @@ function openRewardedAd(mode){
   forceCloseAll();
   adMode=mode;
   $("adOverlayTitle").textContent = mode==="mining" ? "Ad • BitNova Mining" : "Ad • BitNova Boost";
-  $("adOverlaySub").textContent = mode==="mining" ? "Watch to the end to start mining. Ad by Adsterra." : "Watch to the end to get your +10% Boost. Ad by Adsterra.";
+  $("adOverlaySub").textContent = mode==="mining" ? "Watch to the end to start mining." : "Watch to the end to get your +10% Boost.";
   $("rewardedAdOverlay").classList.remove("hidden");
   adLeft=30; adCanClose=false;
   $("adTimer").textContent=adLeft;
