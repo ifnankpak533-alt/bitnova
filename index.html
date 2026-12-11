@@ -145,13 +145,11 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div class="whitepaper p-5">
 <h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
-<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, watching ads, and inviting friends. No expensive hardware needed.</p>
-<h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON<br>Total Supply: 5,000,000,000 BNVA<br>Decimals: 9<br>Mining Rate: 0.1 BNVA / hour<br>Session: 24 Hours, No Pause, Auto-Saves<br><br><b>Contract:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: Watch 30s ad to start, 0.1 BNVA/hour for 24h = 2.4 BNVA per day<br>• Boost: Watch 30s ad to boost rate by 10%<br>• Referral: Invite friends, boost your rate<br>• Tasks & Games: Coming soon</p>
+<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining + rewards token on TON. Users mine BNVA by tapping, completing tasks, watching ads, and inviting friends.</p>
+<h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON<br>Total Supply: 5,000,000,000 BNVA<br>Mining Rate: 0.1 BNVA / hour<br>Session: 24 Hours, Auto-Saves<br><br><b>Contract:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
+<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: Watch 30s ad to start, 0.1 BNVA/hour = 2.4 BNVA per day<br>• Boost: Watch 30s ad to boost rate by 10%<br>• Referral: Invite friends</p>
 <h2 class="font-bold mt-3">4. Token Distribution - 5 Billion</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNVA<br>• 20% - Team & Development = 1,000,000,000 BNVA<br>• 10% - Marketing & Partnerships = 500,000,000 BNVA<br>• 10% - Liquidity & Exchange = 500,000,000 BNVA</p>
-<h2 class="font-bold mt-3">5. Verification</h2><p class="text-sm mt-1">BNVA contract is verified on Tonviewer. Mint +5,000,000,000 BNVA is public. Do NOT use Zero Address UQAAAA...JKZ - that is TON burn address, not BNVA.</p>
-<h2 class="font-bold mt-3">6. Roadmap</h2><p class="text-sm mt-1">Phase 1: App + Mining + Ads<br>Phase 2: TON Token Launch - 5 Billion Supply + Tonviewer Listing ✅ DONE<br>Phase 3: Wallet Send/Receive + Exchange Listing<br>Phase 4: NFT, Games, Staking</p>
-<h2 class="font-bold mt-3">7. Disclaimer</h2><p class="text-sm mt-1">BNVA is a rewards points token. No guarantee of price. Always do your own research. Never share your seed phrase.</p>
+<h2 class="font-bold mt-3">5. Disclaimer</h2><p class="text-sm mt-1">BNVA is a rewards points token. No guarantee of price. Never share your seed phrase.</p>
 <button type="button" onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold mt-4">🔍 Verify on Tonviewer</button>
 <button type="button" onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract Address</button>
 <button type="button" onclick="showPage('home')" class="w-full py-3 rounded-xl bg-black text-white font-bold mt-2">Back to Home</button>
@@ -201,8 +199,8 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div style="height:4px;background:#333;"><div id="adProgress" style="height:4px;background:#22c55e;width:0%;"></div></div>
 </div>
 
-<div id="boostCongrats" class="hidden" style="position:fixed;inset:0;z-index:210;background:rgba(0,0,0,0.6);display:flex;align-items:center;justify-content:center;padding:20px;">
-<div style="background:white;color:black;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;">
+<div id="boostCongrats" class="hidden" style="position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;padding:20px;">
+<div style="background:white;color:black;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;position:relative;z-index:301;">
 <div style="font-size:48px;">🏅</div>
 <p style="font-size:20px;font-weight:bold;margin-top:8px;">Congratulations!</p>
 <p style="font-size:14px;color:#555;margin-top:4px;">Progress Speed Boosted</p>
@@ -288,7 +286,16 @@ async function loadFounder(){
   }catch(e){ $("fUserList").innerHTML="<p class='text-red-400'>Error loading users. Check Firebase Rules.</p>"; }
 }
 let adInt=null, adLeft=30, adCanClose=false;
+function closeAllAds(){
+  if(adInt) clearInterval(adInt);
+  adInt=null;
+  $("rewardedAdOverlay").classList.add("hidden");
+  $("boostCongrats").classList.add("hidden");
+  $("boostPopup").classList.add("hidden");
+  $("mineAdPopup").classList.add("hidden");
+}
 function openRewardedAd(mode){
+  closeAllAds();
   adMode=mode;
   $("adOverlayTitle").textContent = mode==="mining" ? "Ad • BitNova Mining" : "Ad • BitNova Boost";
   $("adOverlaySub").textContent = mode==="mining" ? "Watch to the end to start mining. Ad by Adsterra." : "Watch to the end to get your +10% Boost. Ad by Adsterra.";
@@ -301,7 +308,7 @@ function openRewardedAd(mode){
   adInt=setInterval(()=>{
     adLeft--;
     if(adLeft>=0){ $("adTimer").textContent=adLeft; $("adProgress").style.width=((30-adLeft)/30*100)+"%"; }
-    if(adLeft<=0){ clearInterval(adInt); $("adTimer").textContent="0"; $("adCloseBtn").style.display="block"; $("adCloseBtn").style.color="white"; adCanClose=true; }
+    if(adLeft<=0){ clearInterval(adInt); adInt=null; $("adTimer").textContent="0"; $("adCloseBtn").style.display="block"; $("adCloseBtn").style.color="white"; adCanClose=true; }
   },1000);
 }
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
@@ -336,8 +343,10 @@ $("boostYesBtn").addEventListener("click", ()=>{
   setTimeout(()=>{ $("boostYesBtn").textContent="Yes"; $("boostPopup").classList.add("hidden"); openRewardedAd("boost"); },800);
 });
 $("adGetBtn").addEventListener("click", ()=>{ alert("Thanks for watching! Close with X at 0 to get your reward."); });
-$("adCloseBtn").addEventListener("click", async()=>{
+$("adCloseBtn").addEventListener("click", async(e)=>{
+  e.stopPropagation();
   if(!adCanClose){ alert("Please watch the ad to the end - 30s"); return; }
+  if(adInt) clearInterval(adInt); adInt=null;
   $("rewardedAdOverlay").classList.add("hidden");
   if(adMode==="mining"){
     if(!mining && currentUid){ await startMiningAfterAd(); alert("✅ Ad watched! Mining started - 2.4 BNVA over 24H"); }
@@ -348,10 +357,17 @@ $("adCloseBtn").addEventListener("click", async()=>{
     updateRateUI(); if(mining) startTimerUI(); await saveBalance();
     $("congratsOld").textContent=oldRate.toFixed(3);
     $("congratsNew").textContent=currentRate.toFixed(3);
+    $("rewardedAdOverlay").classList.add("hidden");
     $("boostCongrats").classList.remove("hidden");
   }
 });
-$("congratsCloseBtn").addEventListener("click", ()=>{ $("boostCongrats").classList.add("hidden"); });
+$("congratsCloseBtn").addEventListener("click", (e)=>{
+  e.stopPropagation();
+  closeAllAds();
+});
+$("boostCongrats").addEventListener("click", (e)=>{
+  if(e.target.id==="boostCongrats"){ closeAllAds(); }
+});
 $("connectTonBtn").addEventListener("click", ()=>{
   if(!currentUid){ alert("Please login first"); return; }
   const old = localStorage.getItem("bitnova_ton_"+currentUid) || "";
