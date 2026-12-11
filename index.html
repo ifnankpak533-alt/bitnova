@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BitNova</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<!-- Adsterra Popunder - Website 6269990 / Ad Unit 3592079 -->
+<script type="text/javascript" src="https://pl3592079.profitablecpmrate.com/6269990/invoke.js"></script>
 <style>
 body{background:#050807;color:white;font-family:sans-serif;padding-bottom:90px}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
@@ -181,28 +183,17 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 </div>
 <div style="flex:1;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;">
-<p style="font-size:12px;color:#666;">Sponsored</p>
+<p style="font-size:12px;color:#666;">Sponsored • Adsterra</p>
 <p style="font-size:28px;font-weight:bold;color:#111;margin-top:10px;">He made $79,000</p>
 <p style="font-size:16px;color:#444;margin-top:8px;">In a few trading days, right from his phone.</p>
 <div style="margin-top:20px;background:#111;color:white;padding:12px 24px;border-radius:999px;font-weight:bold;">Trade on Gold</div>
-<p id="adOverlaySub" style="font-size:11px;color:#888;margin-top:14px;">Watch to the end to start mining.</p>
+<p id="adOverlaySub" style="font-size:11px;color:#888;margin-top:14px;">Watch to the end to start mining. Ad by Adsterra.</p>
 </div>
 <div style="padding:12px;background:#000;display:flex;justify-content:space-between;align-items:center;">
 <div style="display:flex;gap:8px;align-items:center;"><div style="width:32px;height:32px;border-radius:8px;background:#2563eb;color:white;display:flex;align-items:center;justify-content:center;">📈</div><p style="color:white;font-size:13px;">Pocket Broker</p></div>
 <button id="adGetBtn" type="button" style="background:#22c55e;color:white;padding:10px 22px;border-radius:8px;font-weight:bold;">Get</button>
 </div>
 <div style="height:4px;background:#333;"><div id="adProgress" style="height:4px;background:#22c55e;width:0%;"></div></div>
-</div>
-
-<div id="boostCongrats" class="hidden" onclick="this.classList.add('hidden');document.getElementById('rewardedAdOverlay').classList.add('hidden');" style="position:fixed;inset:0;z-index:500;background:#000;display:flex;align-items:center;justify-content:center;padding:20px;">
-<div onclick="event.stopPropagation()" style="background:white;color:black;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center;">
-<div style="font-size:48px;">🏅</div>
-<p style="font-size:20px;font-weight:bold;margin-top:8px;">Congratulations!</p>
-<p style="font-size:14px;color:#555;margin-top:4px;">Progress Speed Boosted</p>
-<p style="font-size:16px;font-weight:bold;margin-top:8px;"><span id="congratsOld">0.1</span> → <span id="congratsNew">0.11</span>/hr</p>
-<button id="congratsCloseBtn" type="button" onclick="document.getElementById('boostCongrats').classList.add('hidden');document.getElementById('rewardedAdOverlay').classList.add('hidden');" style="width:100%;margin-top:16px;padding:12px;background:#374151;color:white;border-radius:8px;font-weight:bold;">Close</button>
-<p style="font-size:11px;color:#888;margin-top:8px;">Tap Close or tap outside to go back</p>
-</div>
 </div>
 
 <div class="bottom max-w-md mx-auto">
@@ -229,7 +220,7 @@ const BNV_CONTRACT="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
 const FOUNDER_EMAIL="ifnankpak533@gmail.com";
 const $=id=>document.getElementById(id);
 function getRatePerSec(){ return currentRate/3600; }
-function updateRateUI(){ const t=currentRate.toFixed(3).replace(/0+$/,"").replace(/\.$/,".0"); $("rateLabel").textContent=t; $("rateLabel2").textContent=t; $("boost2").textContent=Math.round(boostPct); $("boostLeft").textContent=boostLeft; if(boostPct>0) $("boostStatus").classList.remove("hidden"); }
+function updateRateUI(){ const t=currentRate.toFixed(3).replace(/0+$/,"").replace(/\.$/,".0"); $("rateLabel").textContent=t; $("rateLabel2").textContent=t; $("boost2").textContent=Math.round(boostPct); $("boostLeft").textContent=boostLeft; if(boostPct>0){ $("boostStatus").classList.remove("hidden"); $("boostStatus").textContent="✅ Boost active: +"+Math.round(boostPct)+"% rate - "+currentRate.toFixed(3)+" BNVA/h"; } }
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
 function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); if($("profileBalance")) $("profileBalance").textContent=balance.toFixed(4); }
 async function saveBalance(){ if(!currentUid) return; localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_miningStart_"+currentUid, miningStart.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); localStorage.setItem("bitnova_boost_"+currentUid, JSON.stringify({boostPct, boostLeft})); try{ await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), miningStart: miningStart, boostPct, boostLeft}); }catch(e){} }
@@ -282,19 +273,10 @@ async function loadFounder(){
   }catch(e){ $("fUserList").innerHTML="<p class='text-red-400'>Error loading users. Check Firebase Rules.</p>"; }
 }
 let adInt=null, adLeft=30, adCanClose=false;
-function forceCloseAll(){
-  if(adInt) clearInterval(adInt); adInt=null;
-  const a=document.getElementById('rewardedAdOverlay'); if(a) a.classList.add('hidden');
-  const b=document.getElementById('boostCongrats'); if(b) b.classList.add('hidden');
-  const c=document.getElementById('boostPopup'); if(c) c.classList.add('hidden');
-  const d=document.getElementById('mineAdPopup'); if(d) d.classList.add('hidden');
-}
-window.forceCloseAll=forceCloseAll;
 function openRewardedAd(mode){
-  forceCloseAll();
   adMode=mode;
   $("adOverlayTitle").textContent = mode==="mining" ? "Ad • BitNova Mining" : "Ad • BitNova Boost";
-  $("adOverlaySub").textContent = mode==="mining" ? "Watch to the end to start mining." : "Watch to the end to get your +10% Boost.";
+  $("adOverlaySub").textContent = mode==="mining" ? "Watch to the end to start mining. Ad by Adsterra." : "Watch to the end to get your +10% Boost. Ad by Adsterra.";
   $("rewardedAdOverlay").classList.remove("hidden");
   adLeft=30; adCanClose=false;
   $("adTimer").textContent=adLeft;
@@ -324,7 +306,6 @@ $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWit
 $("mineBtn").addEventListener("click", ()=>{
   if(!currentUid){ alert("Please login first"); return; }
   if(mining){ alert("Mining already active - it keeps mining even if you change page or close app"); return; }
-  forceCloseAll();
   $("mineAdPopup").classList.remove("hidden");
 });
 $("mineCancelAdBtn").addEventListener("click", ()=>{ $("mineAdPopup").classList.add("hidden"); });
@@ -332,7 +313,6 @@ $("mineWatchAdBtn").addEventListener("click", ()=>{ $("mineAdPopup").classList.a
 $("boostBtn").addEventListener("click", ()=>{
   if(!currentUid){ alert("Please login first"); return; }
   if(boostLeft<=0){ alert("No boosts left for this session."); return; }
-  forceCloseAll();
   $("boostPopup").classList.remove("hidden");
 });
 $("boostNoBtn").addEventListener("click", ()=>{ $("boostPopup").classList.add("hidden"); });
@@ -341,11 +321,10 @@ $("boostYesBtn").addEventListener("click", ()=>{
   setTimeout(()=>{ $("boostYesBtn").textContent="Yes"; $("boostPopup").classList.add("hidden"); openRewardedAd("boost"); },800);
 });
 $("adGetBtn").addEventListener("click", ()=>{ alert("Thanks for watching! Close with X at 0 to get your reward."); });
-$("adCloseBtn").addEventListener("click", async(e)=>{
-  e.stopPropagation();
+$("adCloseBtn").addEventListener("click", async()=>{
   if(!adCanClose){ alert("Please watch the ad to the end - 30s"); return; }
   if(adInt) clearInterval(adInt); adInt=null;
-  document.getElementById('rewardedAdOverlay').classList.add('hidden');
+  $("rewardedAdOverlay").classList.add("hidden");
   if(adMode==="mining"){
     if(!mining && currentUid){ await startMiningAfterAd(); alert("✅ Ad watched! Mining started - 2.4 BNVA over 24H"); }
   } else {
@@ -353,14 +332,9 @@ $("adCloseBtn").addEventListener("click", async(e)=>{
     boostPct+=10; boostLeft=Math.max(0, boostLeft-1);
     currentRate=baseRate*(1+boostPct/100);
     updateRateUI(); if(mining) startTimerUI(); await saveBalance();
-    $("congratsOld").textContent=oldRate.toFixed(3);
-    $("congratsNew").textContent=currentRate.toFixed(3);
-    document.getElementById('rewardedAdOverlay').classList.add('hidden');
-    document.getElementById('boostCongrats').classList.remove('hidden');
-    setTimeout(()=>{ document.getElementById('boostCongrats').classList.add('hidden'); document.getElementById('rewardedAdOverlay').classList.add('hidden'); }, 8000);
+    alert("✅ Boost applied! "+oldRate.toFixed(3)+" → "+currentRate.toFixed(3)+" BNVA/h");
   }
 });
-$("congratsCloseBtn").addEventListener("click", (e)=>{ e.stopPropagation(); forceCloseAll(); });
 $("connectTonBtn").addEventListener("click", ()=>{
   if(!currentUid){ alert("Please login first"); return; }
   const old = localStorage.getItem("bitnova_ton_"+currentUid) || "";
