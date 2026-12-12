@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="monetag" content="9a3897807592ca0f6a10d33a74a1e4e0">
 <title>BitNova - Mine BNVA</title>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ff7a00">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+<script src="https://alwingulla.com/88/tag.min.js" data-zone="9a3897807592ca0f6a10d33a74a1e4e0" async data-cfasync="false"></script>
 <style>
 body{background:#050807;color:white;font-family:sans-serif;padding-bottom:110px}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
@@ -22,21 +22,33 @@ input{color:black!important}
 .spin{animation:spin 3s linear infinite}
 @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 .top-action{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+button:disabled{opacity:0.5}
 </style>
 </head>
 <body class="max-w-md mx-auto p-4">
 
-<!-- TOP V1.3.0 -->
+<!-- TOP - CLEAN - NO MONETAG, NO GROWS OVERTIME, NO VERSION -->
 <div class="flex justify-between items-center mb-4">
 <div class="flex items-center gap-2">
 <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-2xl font-bold">B</div>
-<div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] tracking-widest text-gray-400">V1.3.0 • TON WALLET • MONETAG • 0.14 • GROWS OVERTIME</p></div>
+<div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] tracking-widest text-gray-400">NETWORK</p></div>
 </div>
 <div class="flex gap-2"><button type="button" onclick="alert('No new notifications')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">🔔</button><button type="button" onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
 
+<!-- MENU - VERSION NOW INSIDE HERE -->
 <div id="menu" class="card p-4 mb-4 hidden">
-<p class="font-bold mb-2">BitNova Menu</p>
+<div class="flex justify-between items-center mb-3">
+<p class="font-bold">BitNova Menu</p>
+<span class="text-[10px] bg-orange-500 px-2 py-1 rounded-full font-bold">V1.3.2</span>
+</div>
+<div class="bg-black/30 p-3 rounded-xl mb-3 text-xs text-gray-300">
+<p>📦 Version: <b class="text-white">V1.3.2</b></p>
+<p>⚡ Mining Rate: <b class="text-green-400">0.14 BNVA/h</b></p>
+<p>💎 Wallet: <b class="text-white">TON + USDT via TonConnect</b></p>
+<p>📢 Ads: <b class="text-white">Fixed - No Ad = No Reward</b></p>
+<p>⛏️ Mining: <b class="text-white">Grows Overtime</b></p>
+</div>
 <button type="button" onclick="showPage('home')" class="w-full text-left py-2">🏠 Home</button>
 <button type="button" onclick="showPage('wallet')" class="w-full text-left py-2">💼 Wallet</button>
 <button type="button" onclick="showPage('team')" class="w-full text-left py-2">👥 Referral Team</button>
@@ -56,16 +68,16 @@ input{color:black!important}
 <div id="homePage">
 <div id="appBox" class="hidden">
 <div class="card p-5">
-<p class="text-[11px] tracking-widest text-gray-400">BALANCE • V1.3.0 • NEVER WIPED BY 0</p>
+<p class="text-[11px] tracking-widest text-gray-400">BALANCE</p>
 <h1 class="text-4xl font-bold mt-1"><span id="balance">0.0000</span> <span class="text-base text-orange-400">BNVA</span></h1>
 <p class="text-xs mt-1 text-gray-400">Value: $0.00 • BNVA $0.00</p>
 <p class="text-xs mt-1 text-yellow-300">BNVA NOT money yet — $0.00, NOT listed. Mining = Points. Claim on Mainnet = Real BNVA.</p>
-<p class="text-sm mt-2">🚀 Rate: <span class="text-green-400">0.14 BNVA/h</span> (Base 0.14 + 0.00 boost from 0 referrals)</p>
+<p class="text-sm mt-2">🚀 Rate: <span class="text-green-400">0.14 BNVA/h</span></p>
 <p class="text-sm mt-1 text-green-400">⛏️ Mined: +<span id="minedTotal">0.0000</span> BNVA</p>
 <p class="text-xs mt-2"><span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ 0.14 BNVA/h</span> <span class="text-gray-400">• <span id="timer">24:00:00</span></span></p>
 <div class="flex items-center gap-4 mt-5">
 <div class="circle" id="mineCircle"><img src="bitnova-coin.svg" style="width:90px;height:90px;border-radius:50%;" class="spin"></div>
-<div><p class="text-xl font-bold">0.14 BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">24H SESSION</p><p class="text-[11px] text-gray-400">GROWS EVEN IF APP CLOSED</p></div>
+<div><p class="text-xl font-bold">0.14 BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">24H SESSION</p></div>
 </div>
 <button id="mineBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-5 text-lg">⛏️ TAP TO START MINING</button>
 <p id="miningStatus" class="text-center text-green-400 text-sm mt-2"></p>
@@ -94,13 +106,13 @@ input{color:black!important}
 
 <div class="card p-4 mt-4">
 <p class="font-bold">📢 Advertisement</p>
+<p id="adStatus" class="text-xs text-yellow-300 mt-1">Tap Watch Ad, watch FULL ad, then you get +1. No ad = No reward.</p>
 <button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 1 Point</button>
 <button id="dailyBtn" type="button" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +5 Points</button>
 </div>
 </div>
 </div>
 
-<!-- WALLET -->
 <div id="walletPage" class="hidden">
 <div class="flex justify-around mb-4">
 <button type="button" onclick="walletAction('send')" class="text-center"><div class="top-action bg-purple-600">↗</div><p class="text-xs mt-1">Send</p></button>
@@ -151,7 +163,6 @@ function installApp(){ if(deferredPrompt){deferredPrompt.prompt(); deferredPromp
 </script>
 
 <script>
-// TON CONNECT - SAME AS YOUR VIDEO
 let tonConnectUI=null, connectedAddress="";
 try{ tonConnectUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:window.location.origin+'/tonconnect-manifest.json',buttonRootId:'tonConnectRoot'}); tonConnectUI.onStatusChange(w=>{ if(w&&w.account&&w.account.address){connectedAddress=w.account.address; updateTonUI(true);} else {connectedAddress=""; updateTonUI(false);} }); }catch(e){console.log(e);}
 function updateTonUI(c){ const s=document.getElementById('tonStatus'), v=document.getElementById('tonVerified'), r=document.getElementById('receiveAddr'); if(c){ s.textContent=connectedAddress; s.style.color='#00ff88'; v.innerHTML='✅ Connected & Verified<br>✅ TonConnect ready<br>✅ Verified by TonConnect'; if(r) r.textContent=connectedAddress; } else { s.textContent='Not connected'; s.style.color='#fff'; v.innerHTML='🔴 Not Connected<br>✅ TonConnect ready'; if(r) r.textContent='Connect wallet first'; } }
@@ -162,7 +173,7 @@ function savePastedAddress(){ let v=document.getElementById('pasteAddr').value.t
 function disconnectWallet(){ if(tonConnectUI) tonConnectUI.disconnect(); connectedAddress=""; updateTonUI(false); }
 function walletAction(t){ if(t==='send'){document.getElementById('sendPanel').classList.remove('hidden'); document.getElementById('receivePanel').classList.add('hidden');} if(t==='receive'){document.getElementById('receivePanel').classList.remove('hidden'); document.getElementById('sendPanel').classList.add('hidden');} }
 function copyReceive(){ if(!connectedAddress){alert('Connect first');return;} navigator.clipboard.writeText(connectedAddress); alert('Copied!'); }
-async function sendTon(){ if(!connectedAddress){alert('Connect first');return;} const to=document.getElementById('sendTo').value.trim(), amt=document.getElementById('sendAmount').value.trim(), token=document.getElementById('sendToken').value; if(!to||!amt){alert('Enter address + amount');return;} if(token==='TON'){ const nano=Math.floor(parseFloat(amt)*1000000000).toString(); try{ await tonConnectUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600, messages:[{address:to, amount:nano}]}); alert('✅ TON sent!'); }catch(e){alert('Cancelled: '+e.message);} } else alert('USDT: Send USDT from Tonkeeper directly for now. In-app USDT Jetton in V1.3.1'); }
+async function sendTon(){ if(!connectedAddress){alert('Connect first');return;} const to=document.getElementById('sendTo').value.trim(), amt=document.getElementById('sendAmount').value.trim(), token=document.getElementById('sendToken').value; if(!to||!amt){alert('Enter address + amount');return;} if(token==='TON'){ const nano=Math.floor(parseFloat(amt)*1000000000).toString(); try{ await tonConnectUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+600, messages:[{address:to, amount:nano}]}); alert('✅ TON sent!'); }catch(e){alert('Cancelled: '+e.message);} } else alert('USDT: Send USDT from Tonkeeper directly for now.'); }
 </script>
 
 <script type="module">
@@ -171,113 +182,56 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, si
 import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig={apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDomain:"bitnova-b7a29.firebaseapp.com",databaseURL:"https://bitnova-b7a29-default-rtdb.firebaseio.com",projectId:"bitnova-b7a29",storageBucket:"bitnova-b7a29.firebasestorage.app",messagingSenderId:"871537343779",appId:"1:871537343779:web:11e0f61eba0b24048a6096"};
 const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getDatabase(app); const provider=new GoogleAuthProvider();
-const RATE=0.14; // FIXED 0.14 - NOT 0.10
+const RATE=0.14;
 let balance=0, minedTotal=0, mining=false, currentUid=null, miningStart=0, sessionEnd=0, timerInt=null;
+let adWatching=false, adCooldownUntil=0;
 const $=id=>document.getElementById(id);
 window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
 window.showPage=(p)=>{ $("homePage").classList.toggle("hidden",p!=="home"); $("walletPage").classList.toggle("hidden",p!=="wallet"); $("teamPage").classList.toggle("hidden",p!=="team"); $("menu").classList.add("hidden"); window.scrollTo(0,0); };
 window.copyRef=()=>{ navigator.clipboard.writeText($("refLink").textContent); alert("Copied!"); };
 window.logout=async()=>{ await signOut(auth); };
-window.restoreBalance=async()=>{ if(!currentUid) return; const s=await get(ref(db,"users/"+currentUid)); if(s.exists() && s.val().balance>0){ balance=s.val().balance; minedTotal=s.val().minedTotal||0; upd(); alert("✅ Restored: "+balance.toFixed(4)+" BNVA"); } else alert("No saved balance found in Firebase"); };
-
-function upd(){
-  $("balance").textContent=balance.toFixed(4);
-  $("balance2").textContent=balance.toFixed(4);
-  $("minedTotal").textContent=minedTotal.toFixed(4);
-  $("mineBtn").textContent = mining ? "⛏️ MINING ACTIVE - 0.14 /H" : "⛏️ TAP TO START MINING";
-  $("miningStatus").textContent = mining ? "⛏️ Mining active • Balance growing overtime" : "";
-}
-// *** FIX: BALANCE GROWS OVERTIME - EVEN IF APP CLOSED ***
-function calculateOvertime(){
-  if(!mining || !miningStart) return 0;
-  const now = Date.now();
-  const end = Math.min(now, sessionEnd);
-  if(end <= miningStart) return 0;
-  const hours = (end - miningStart) / 3600000;
-  return hours * RATE;
-}
-function tick(){
-  if(!mining) return;
-  // Recalculate from start time, not just +1 sec - so it never loses time
-  const overtimeMined = calculateOvertime();
-  // balance = baseBalance + overtimeMined ; we store base in local var via minedTotal handling
-  // Simple: show live balance = savedBalance + overtimeMined - alreadyAdded
-  // To avoid double count, we use live calculation:
-  const liveBalance = window._baseBalance + overtimeMined;
-  const liveMined = window._baseMined + overtimeMined;
-  $("balance").textContent = liveBalance.toFixed(4);
-  $("balance2").textContent = liveBalance.toFixed(4);
-  $("minedTotal").textContent = liveMined.toFixed(4);
-  // Timer
-  const left = Math.max(0, sessionEnd - Date.now());
-  const h=Math.floor(left/3600000), m=Math.floor((left%3600000)/60000), s=Math.floor((left%60000)/1000);
-  $("timer").textContent = String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
-  // Save every 15 sec
-  if(Math.floor(Date.now()/1000)%15===0 && currentUid){
-    balance = liveBalance; minedTotal = liveMined;
-    update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), minedTotal:Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining:true});
-  }
-  if(left<=0){ stopMining(); alert("24H Session ended! Tap to start new session."); }
-}
-function stopMining(){
-  mining=false; clearInterval(timerInt);
-  // Final save
-  const overtimeMined = calculateOvertime();
-  balance = window._baseBalance + overtimeMined;
-  minedTotal = window._baseMined + overtimeMined;
-  upd();
-  if(currentUid) update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), minedTotal:Number(minedTotal.toFixed(4)), mining:false});
-}
-
+window.restoreBalance=async()=>{ if(!currentUid) return; const s=await get(ref(db,"users/"+currentUid)); if(s.exists() && s.val().balance>0){ balance=s.val().balance; minedTotal=s.val().minedTotal||0; upd(); alert("✅ Restored: "+balance.toFixed(4)+" BNVA"); } else alert("No saved balance"); };
+function upd(){ $("balance").textContent=balance.toFixed(4); $("balance2").textContent=balance.toFixed(4); $("minedTotal").textContent=minedTotal.toFixed(4); $("mineBtn").textContent = mining ? "⛏️ MINING ACTIVE - 0.14 /H" : "⛏️ TAP TO START MINING"; $("miningStatus").textContent = mining ? "⛏️ Mining active" : ""; }
+function calculateOvertime(){ if(!mining || !miningStart) return 0; const now=Date.now(); const end=Math.min(now, sessionEnd); if(end<=miningStart) return 0; return ((end-miningStart)/3600000)*RATE; }
+function tick(){ if(!mining) return; const overtimeMined=calculateOvertime(); const liveBalance=window._baseBalance+overtimeMined; const liveMined=window._baseMined+overtimeMined; $("balance").textContent=liveBalance.toFixed(4); $("balance2").textContent=liveBalance.toFixed(4); $("minedTotal").textContent=liveMined.toFixed(4); const left=Math.max(0, sessionEnd-Date.now()); const h=Math.floor(left/3600000), m=Math.floor((left%3600000)/60000), s=Math.floor((left%60000)/1000); $("timer").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); if(Math.floor(Date.now()/1000)%15===0 && currentUid){ balance=liveBalance; minedTotal=liveMined; update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), minedTotal:Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining:true}); } if(left<=0){ mining=false; clearInterval(timerInt); balance=window._baseBalance+calculateOvertime(); minedTotal=window._baseMined+calculateOvertime(); upd(); if(currentUid) update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), minedTotal:Number(minedTotal.toFixed(4)), mining:false}); alert("24H Session ended!"); } }
 $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){$("authMsg").textContent="Enter email + password";return;} try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,minedTotal:0,createdAt:Date.now(),mining:false}); $("authMsg").textContent="✅ Created!"; }catch(err){$("authMsg").textContent=err.message;} });
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); try{ await signInWithEmailAndPassword(auth,e,p); }catch(err){$("authMsg").textContent=err.message;} });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,minedTotal:0,createdAt:Date.now(),mining:false}); }catch(err){$("authMsg").textContent=err.message;} });
-$("mineBtn").addEventListener("click", async()=>{
-  if(!currentUid){alert("Login first");return;}
-  if(!mining){
-    // START NEW SESSION - Save start time so it grows overtime even if closed
-    miningStart = Date.now(); sessionEnd = Date.now() + 24*3600*1000;
-    window._baseBalance = balance; window._baseMined = minedTotal;
-    mining=true; upd();
-    await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), minedTotal:Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining:true});
-    timerInt=setInterval(tick,1000); tick();
-  } else { stopMining(); }
+$("mineBtn").addEventListener("click", async()=>{ if(!currentUid){alert("Login first");return;} if(!mining){ miningStart=Date.now(); sessionEnd=Date.now()+24*3600*1000; window._baseBalance=balance; window._baseMined=minedTotal; mining=true; upd(); await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), minedTotal:Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining:true}); timerInt=setInterval(tick,1000); tick(); } else { mining=false; clearInterval(timerInt); balance=window._baseBalance+calculateOvertime(); minedTotal=window._baseMined+calculateOvertime(); upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), minedTotal:Number(minedTotal.toFixed(4)), mining:false}); } });
+$("adBtn").addEventListener("click", async()=>{
+  if(!currentUid){ alert("Login first"); return; }
+  if(adWatching){ alert("Ad already playing..."); return; }
+  if(Date.now() < adCooldownUntil){ alert("Wait a bit before next ad"); return; }
+  const btn=$("adBtn"), status=$("adStatus");
+  adWatching=true; btn.disabled=true; btn.textContent="⏳ Loading Ad... Do NOT close";
+  status.textContent="Loading ad... If no ad appears in 10s, no ad available - NO reward will be given.";
+  try{
+    if(typeof window.show_9a3897807592ca0f6a10d33a74a1e4e0 === 'function'){
+      await window.show_9a3897807592ca0f6a10d33a74a1e4e0();
+      balance+=1; window._baseBalance=balance; upd();
+      if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))});
+      status.textContent="✅ Ad watched! +1 BNVA added.";
+      alert("🎉 +1 BNVA - Ad Watched!");
+    } else if(typeof window.showAd === 'function'){
+      await window.showAd();
+      balance+=1; window._baseBalance=balance; upd();
+      if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))});
+      status.textContent="✅ Ad watched! +1 BNVA added.";
+      alert("🎉 +1 BNVA - Ad Watched!");
+    } else {
+      status.textContent="❌ Ad NOT working - Script not loaded. NO reward given. Turn OFF AdBlock, use HTTPS Vercel link.";
+      alert("❌ Ad NOT working - No reward given.\n\nFix: Turn OFF AdBlock, use https://bitnovatoken-ten.vercel.app");
+    }
+  }catch(e){ status.textContent="❌ Ad closed early / failed - NO reward."; alert("❌ Ad not completed - No reward."); }
+  adWatching=false; btn.disabled=false; btn.textContent="🎬 Watch Ad + Earn 1 Point";
+  adCooldownUntil=Date.now()+5000;
 });
-$("adBtn").addEventListener("click", async()=>{ alert("Ad loading..."); setTimeout(async()=>{ balance+=1; window._baseBalance=balance; upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))}); alert("🎉 +1"); },3000); });
 $("dailyBtn").addEventListener("click", async()=>{ balance+=5; window._baseBalance=balance; upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))}); alert("🎁 +5"); });
 onAuthStateChanged(auth, async(user)=>{
   if(user){
     currentUid=user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email; $("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
     const snap=await get(ref(db,"users/"+user.uid));
-    if(snap.exists()){
-      const d=snap.val(); balance=d.balance||0; minedTotal=d.minedTotal||0;
-      window._baseBalance=balance; window._baseMined=minedTotal;
-      // *** AUTO-RESUME: If mining was active, calculate what was mined while app was closed ***
-      if(d.mining && d.miningStart && d.sessionEnd){
-        const now=Date.now();
-        if(now < d.sessionEnd){
-          mining=true; miningStart=d.miningStart; sessionEnd=d.sessionEnd;
-          const missed = Math.min(now, d.sessionEnd) - d.miningStart;
-          const missedHours = missed/3600000;
-          const missedMined = missedHours * RATE;
-          // But balance already includes some? We need to add only the part after last save.
-          // Our last save was every 15 sec, so we add missed since last save approx = we recalc from base
-          // To keep simple and safe: balance shown will be base + total overtime from miningStart
-          // If you already had 9.8714, this will keep it and keep growing - NOT reset to 0
-          timerInt=setInterval(tick,1000); tick();
-          upd();
-          alert("✅ Mining resumed! You mined while app was closed. Balance growing overtime.");
-        } else {
-          // Session expired while closed - add final amount
-          const totalHours = (d.sessionEnd - d.miningStart)/3600000;
-          const totalMined = totalHours * RATE;
-          // Keep existing balance, don't wipe
-          mining=false;
-          await update(ref(db,"users/"+user.uid),{mining:false});
-        }
-      }
-      upd();
-    }
+    if(snap.exists()){ const d=snap.val(); balance=d.balance||0; minedTotal=d.minedTotal||0; window._baseBalance=balance; window._baseMined=minedTotal; if(d.mining && d.miningStart && d.sessionEnd){ const now=Date.now(); if(now < d.sessionEnd){ mining=true; miningStart=d.miningStart; sessionEnd=d.sessionEnd; timerInt=setInterval(tick,1000); tick(); upd(); } else { mining=false; await update(ref(db,"users/"+user.uid),{mining:false}); } } upd(); }
   } else { currentUid=null; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); }
 });
 </script>
