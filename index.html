@@ -1,769 +1,148 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="monetag" content="9a3897807592ca0f6a10d33a74a1e4e0">
 <title>BitNova - Mine BNVA</title>
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#ff7a00" />
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff7a00">
 <script src="https://cdn.tailwindcss.com"></script>
-<script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
-<script src="https://alwingulla.com/88/tag.min.js" data-zone="9a3897807592ca0f6a10d33a74a1e4e0" async data-cfasync="false"></script>
 <style>
-  body {
-    background: #050807;
-    color: #ffffff;
-    font-family: sans-serif;
-    padding-bottom: 110px;
-  }
-  .card {
-    background: #0e1a17;
-    border: 1px solid #1e2e28;
-    border-radius: 20px;
-  }
-  .orange {
-    background: linear-gradient(to right, #ff7a00, #ff9500);
-  }
-  .circle {
-    width: 130px;
-    height: 130px;
-    border-radius: 50%;
-    border: 6px solid #1e2e28;
-    border-top-color: #00e676;
-    border-right-color: #00e676;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .bottom {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    background: #0a120f;
-    border-top: 1px solid #1e2e28;
-    display: flex;
-    justify-content: space-around;
-    padding: 10px 0 14px;
-    z-index: 50;
-  }
-  .nav-btn {
-    font-size: 11px;
-    text-align: center;
-    color: #9ca3af;
-  }
-  .nav-btn.active {
-    color: #ffffff;
-  }
-  .mine-center {
-    width: 58px;
-    height: 58px;
-    background: #ff7a00;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 26px;
-    margin-top: -28px;
-    border: 4px solid #050807;
-  }
-  input {
-    color: #000000 !important;
-  }
-  .spin {
-    animation: spin 3s linear infinite;
-  }
-  @keyframes spin {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-  .top-action {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 22px;
-  }
-  button:disabled {
-    opacity: 0.5;
-  }
+body{background:#050807;color:white;font-family:sans-serif;padding-bottom:90px}
+.card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}
+.orange{background:linear-gradient(to right,#ff7a00,#ff9500)}
+.circle{width:130px;height:130px;border-radius:50%;border:6px solid #1e2e28;border-top-color:#00e676;border-right-color:#00e676;display:flex;align-items:center;justify-content:center;font-size:36px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#0a120f;border-top:1px solid #1e2e28;display:flex;justify-content:space-around;padding:10px 0 14px;z-index:50}
+.nav-btn{font-size:11px;text-align:center;color:#9ca3af}
+.nav-btn.active{color:white}
+.mine-center{width:58px;height:58px;background:#ff7a00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin-top:-28px;border:4px solid #050807}
+input{color:black!important}
+.spin{animation:spin 3s linear infinite}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
 </style>
 </head>
 <body class="max-w-md mx-auto p-4">
 
-<!-- ================= TOP BAR - CLEAN ================= -->
-<!-- NO Monetag here, NO version here, NO grows overtime here -->
 <div class="flex justify-between items-center mb-4">
-  <div class="flex items-center gap-2">
-    <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-2xl font-bold">B</div>
-    <div>
-      <p class="font-bold leading-none">BitNova</p>
-      <p class="text-[10px] tracking-widest text-gray-400">NETWORK</p>
-    </div>
-  </div>
-  <div class="flex gap-2">
-    <button type="button" onclick="alert('No new notifications')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">🔔</button>
-    <button type="button" onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button>
-  </div>
+<div class="flex items-center gap-2">
+<div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-2xl font-bold">B</div>
+<div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] tracking-widest text-gray-400">NETWORK • V1.2.8 • BUTTON FIX • THIS COIN • SW ADDED</p></div>
+</div>
+<div class="flex gap-2"><button type="button" onclick="alert('No new notifications')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">🔔</button><button type="button" onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
 
-<!-- ================= MENU - VERSION INSIDE HERE ================= -->
 <div id="menu" class="card p-4 mb-4 hidden">
-  <div class="flex justify-between items-center mb-3">
-    <p class="font-bold">BitNova Menu</p>
-    <span class="text-[10px] bg-orange-500 px-2 py-1 rounded-full font-bold">V1.3.3</span>
-  </div>
-  <div class="bg-black/30 p-3 rounded-xl mb-3 text-xs text-gray-300">
-    <p>📦 Version: <b class="text-white">V1.3.3</b></p>
-    <p>⚡ Mining Rate: <b class="text-green-400">0.14 BNVA/h</b></p>
-    <p>💎 Wallet: <b class="text-white">TON + USDT via TonConnect</b></p>
-    <p>📢 Ads: <b class="text-white">Fixed - No Ad = No Reward</b></p>
-    <p>⛏️ Mining: <b class="text-white">Grows Overtime - Fixed Timer & Mined</b></p>
-  </div>
-  <button type="button" onclick="showPage('home')" class="w-full text-left py-2">🏠 Home</button>
-  <button type="button" onclick="showPage('wallet')" class="w-full text-left py-2">💼 Wallet</button>
-  <button type="button" onclick="showPage('team')" class="w-full text-left py-2">👥 Referral Team</button>
-  <button type="button" onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
+<p class="font-bold mb-2">BitNova Menu</p>
+<button type="button" onclick="showPage('home')" class="w-full text-left py-2">🏠 Home</button>
+<button type="button" onclick="showPage('wallet')" class="w-full text-left py-2">💼 Wallet</button>
+<button type="button" onclick="showPage('team')" class="w-full text-left py-2">👥 Referral Team</button>
+<button type="button" onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
 </div>
 
-<!-- ================= AUTH ================= -->
 <div id="authBox" class="card p-4">
-  <h2 class="font-bold mb-2">Login / Create Account</h2>
-  <input id="email" type="email" placeholder="Email" class="w-full p-3 rounded-xl mb-2" />
-  <input id="password" type="password" placeholder="Password" class="w-full p-3 rounded-xl mb-2" />
-  <button id="signupBtn" type="button" class="orange w-full py-3 rounded-xl font-bold mb-2">Sign Up</button>
-  <button id="loginBtn" type="button" class="w-full py-3 rounded-xl bg-white text-black font-bold mb-2">Login</button>
-  <button id="googleBtn" type="button" class="w-full py-3 rounded-xl bg-red-500 font-bold">Login with Google</button>
-  <p id="authMsg" class="text-sm text-yellow-300 mt-2"></p>
+<h2 class="font-bold mb-2">Login / Create Account</h2>
+<input id="email" type="email" placeholder="Email" class="w-full p-3 rounded-xl mb-2">
+<input id="password" type="password" placeholder="Password" class="w-full p-3 rounded-xl mb-2">
+<button id="signupBtn" type="button" class="orange w-full py-3 rounded-xl font-bold mb-2">Sign Up</button>
+<button id="loginBtn" type="button" class="w-full py-3 rounded-xl bg-white text-black font-bold mb-2">Login</button>
+<button id="googleBtn" type="button" class="w-full py-3 rounded-xl bg-red-500 font-bold">Login with Google</button>
+<p id="authMsg" class="text-sm text-yellow-300 mt-2"></p>
 </div>
 
-<!-- ================= HOME PAGE ================= -->
 <div id="homePage">
-  <div id="appBox" class="hidden">
-
-    <!-- BALANCE CARD -->
-    <div class="card p-5">
-      <p class="text-[11px] tracking-widest text-gray-400">BALANCE</p>
-      <h1 class="text-4xl font-bold mt-1">
-        <span id="balance">0.0000</span>
-        <span class="text-base text-orange-400">BNVA</span>
-      </h1>
-      <p class="text-xs mt-1 text-gray-400">Value: $0.00 • BNVA $0.00</p>
-      <p class="text-xs mt-1 text-yellow-300">BNVA NOT money yet — $0.00, NOT listed. Mining = Points. Claim on Mainnet = Real BNVA.</p>
-      <p class="text-sm mt-2">🚀 Rate: <span class="text-green-400">0.14 BNVA/h</span></p>
-      <p class="text-sm mt-1 text-green-400">⛏️ Mined: +<span id="minedTotal">0.0000</span> BNVA</p>
-      <p class="text-xs mt-2">
-        <span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ 0.14 BNVA/h</span>
-        <span class="text-gray-400">• <span id="timer">24:00:00</span></span>
-      </p>
-
-      <div class="flex items-center gap-4 mt-5">
-        <div class="circle" id="mineCircle">
-          <img src="bitnova-coin.svg" style="width:90px;height:90px;border-radius:50%;" class="spin" />
-        </div>
-        <div>
-          <p class="text-xl font-bold">0.14 BNVA/h</p>
-          <p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p>
-          <p class="text-green-400 font-bold mt-1">24H SESSION</p>
-        </div>
-      </div>
-
-      <button id="mineBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-5 text-lg">⛏️ TAP TO START MINING</button>
-      <p id="miningStatus" class="text-center text-green-400 text-sm mt-2"></p>
-      <button type="button" onclick="restoreBalance()" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-3">♻️ Restore My Balance (If 0.0000)</button>
-    </div>
-
-    <!-- INSTALL -->
-    <div style="margin:14px 0;text-align:center;">
-      <button onclick="installApp()" style="background:#ff7a00;color:#fff;border:none;padding:12px 20px;border-radius:12px;font-weight:700;width:100%;cursor:pointer;">📲 INSTALL BITNOVA APP</button>
-      <a href="BitNova-unsigned.apk" download style="display:block;margin-top:10px;background:#1a2a22;color:#00ff88;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;">⬇️ DOWNLOAD APK (Android)</a>
-    </div>
-
-    <!-- TEAM / BOOST -->
-    <div class="grid grid-cols-2 gap-3 mt-3">
-      <div class="card p-4">
-        <p class="text-[11px] text-gray-400">👥 YOUR TEAM</p>
-        <p class="font-bold text-lg"><span id="teamCount">0</span> / 0 mining</p>
-      </div>
-      <div class="card p-4">
-        <p class="text-[11px] text-gray-400">🛡️ BOOST</p>
-        <p class="font-bold text-lg text-green-400">0%</p>
-      </div>
-    </div>
-
-    <!-- QUICK ACTIONS -->
-    <div class="flex justify-between mt-5 mb-3">
-      <p class="font-bold">Quick actions</p>
-      <p class="text-orange-400 text-sm">All</p>
-    </div>
-    <div class="grid grid-cols-3 gap-3">
-      <button type="button" onclick="showPage('wallet')" class="card p-4 text-center"><div class="text-2xl">💼</div><p class="text-xs mt-1">Wallet</p></button>
-      <button type="button" onclick="alert('KYC coming soon')" class="card p-4 text-center"><div class="text-2xl">🪪</div><p class="text-xs mt-1">KYC</p></button>
-      <button type="button" onclick="alert('NFT coming soon')" class="card p-4 text-center"><div class="text-2xl">🖼️</div><p class="text-xs mt-1">NFT</p></button>
-      <button type="button" onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p></button>
-      <button type="button" onclick="alert('NFT Market coming soon')" class="card p-4 text-center"><div class="text-2xl">🛒</div><p class="text-xs mt-1">NFT Market</p></button>
-      <button type="button" onclick="alert('Apps coming soon')" class="card p-4 text-center"><div class="text-2xl">📱</div><p class="text-xs mt-1">Apps</p></button>
-    </div>
-
-    <!-- ADS -->
-    <div class="card p-4 mt-4">
-      <p class="font-bold">📢 Advertisement</p>
-      <p id="adStatus" class="text-xs text-yellow-300 mt-1">Tap Watch Ad, watch FULL ad, then you get +1. No ad = No reward.</p>
-      <button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 1 Point</button>
-      <button id="dailyBtn" type="button" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +5 Points</button>
-    </div>
-
-  </div>
+<div id="appBox" class="hidden">
+<div class="card p-5">
+<p class="text-[11px] tracking-widest text-gray-400">YOUR BITNOVA BALANCE</p>
+<h1 class="text-4xl font-bold mt-1"><span id="balance">0</span><span class="text-sm text-gray-400">.00</span> <span class="text-base text-orange-400">BNVA</span></h1>
+<p class="text-xs mt-2"><span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ <span id="rateLabel">0.14 BNVA/h</span></span> <span class="text-gray-400">• session ends in <span id="timer">23:59:59</span></span></p>
+<div class="flex items-center gap-4 mt-5">
+<div class="circle" id="mineCircle"><img src="bitnova-coin.svg" style="width:90px;height:90px;border-radius:50%;" class="spin"></div>
+<div><p class="text-xl font-bold"><span id="rateBig">0.14</span> BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1"><span id="boostLabel">0</span>% boost</p><p class="text-[11px] text-gray-400">TEAM & SECURITY</p></div>
+</div>
+<button id="mineBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-5 text-lg">⚡ TAP TO START MINING</button>
 </div>
 
-<!-- ================= WALLET PAGE ================= -->
+<!-- INSTALL / DOWNLOAD INSIDE APP -->
+<div style="margin:14px 0;text-align:center;">
+<button id="installBtn" onclick="installApp()" style="background:#ff7a00;color:#fff;border:none;padding:12px 20px;border-radius:12px;font-weight:700;width:100%;cursor:pointer;">📲 INSTALL BITNOVA APP</button>
+<a href="BitNova-unsigned.apk" download style="display:block;margin-top:10px;background:#1a2a22;color:#00ff88;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;">⬇️ DOWNLOAD APK (Android)</a>
+<p style="font-size:12px;color:#aaa;margin-top:6px;">Tap INSTALL for instant app, or DOWNLOAD APK for offline install</p>
+</div>
+
+<div class="grid grid-cols-2 gap-3 mt-3">
+<div class="card p-4"><p class="text-[11px] text-gray-400">👥 YOUR TEAM</p><p class="font-bold text-lg"><span id="teamCount">0</span> / 0 mining</p></div>
+<div class="card p-4"><p class="text-[11px] text-gray-400">🛡️ BOOST</p><p class="font-bold text-lg text-green-400"><span id="boost2">0</span>%</p></div>
+</div>
+
+<div class="flex justify-between mt-5 mb-3"><p class="font-bold">Quick actions</p><p class="text-orange-400 text-sm">All</p></div>
+<div class="grid grid-cols-3 gap-3">
+<button type="button" onclick="showPage('wallet')" class="card p-4 text-center"><div class="text-2xl">💼</div><p class="text-xs mt-1">Wallet</p><p class="text-[9px] text-orange-400">NEW</p></button>
+<button type="button" onclick="alert('KYC coming soon')" class="card p-4 text-center"><div class="text-2xl">🪪</div><p class="text-xs mt-1">KYC</p><p class="text-[9px] text-orange-400">BETA</p></button>
+<button type="button" onclick="alert('NFT Market coming soon')" class="card p-4 text-center"><div class="text-2xl">🖼️</div><p class="text-xs mt-1">NFT</p><p class="text-[9px] text-orange-400">NEW</p></button>
+<button type="button" onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p><p class="text-[9px] text-gray-400">3 GAMES</p></button>
+<button type="button" onclick="alert('NFT Market coming soon')" class="card p-4 text-center"><div class="text-2xl">🛒</div><p class="text-xs mt-1">NFT Market</p><p class="text-[9px] text-gray-400">LIVE</p></button>
+<button type="button" onclick="alert('Apps coming soon')" class="card p-4 text-center"><div class="text-2xl">📱</div><p class="text-xs mt-1">Apps</p><p class="text-[9px] text-gray-400">2 APPS</p></button>
+</div>
+
+<div class="card p-4 mt-4">
+<p class="font-bold">📢 Advertisement</p>
+<button id="adBtn" type="button" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">🎬 Watch Ad + Earn 1 Point</button>
+<button id="dailyBtn" type="button" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🎁 Claim Daily +5 Points</button>
+</div>
+
+<div class="mt-5"><p class="font-bold mb-2">Network updates</p>
+<div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">BITNOVA - APP UPDATE</p><p class="text-sm text-gray-300 mt-1">Welcome to the new BitNova design! Mine, invite your team, watch ads and claim daily bonus.</p></div>
+</div>
+</div>
+</div>
+
 <div id="walletPage" class="hidden">
-  <div class="flex justify-around mb-4">
-    <button type="button" onclick="walletAction('send')" class="text-center"><div class="top-action bg-purple-600">↗</div><p class="text-xs mt-1">Send</p></button>
-    <button type="button" onclick="walletAction('receive')" class="text-center"><div class="top-action bg-blue-600">↙</div><p class="text-xs mt-1">Receive</p></button>
-    <button type="button" onclick="alert('Claim on Mainnet')" class="text-center"><div class="top-action bg-yellow-500">🔒</div><p class="text-xs mt-1">Claim</p></button>
-    <button type="button" onclick="alert('Swap coming soon')" class="text-center"><div class="top-action bg-green-600">⇄</div><p class="text-xs mt-1">Swap</p></button>
-  </div>
-
-  <div class="card p-5">
-    <p class="font-bold">💎 TON WALLET • SEND TON/USDT</p>
-    <p id="tonStatus" class="text-sm mt-3 bg-black/40 p-3 rounded-xl break-all">Not connected</p>
-    <p id="tonVerified" class="text-sm mt-2">🔴 Not Connected<br />✅ TonConnect ready</p>
-    <div id="tonConnectRoot" class="mt-3"></div>
-    <button type="button" onclick="connectDirect()" class="orange w-full py-3 rounded-xl font-bold mt-3">🔗 METHOD 1: Connect Directly</button>
-    <button type="button" onclick="fixToUQ()" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">🛠️ FIX TO UQ</button>
-    <button type="button" onclick="testManifest()" class="w-full py-3 rounded-xl bg-gray-700 font-bold mt-2">🔍 TEST MANIFEST</button>
-    <div class="mt-4">
-      <p class="font-bold text-sm">METHOD 2: Paste Address</p>
-      <input id="pasteAddr" type="text" placeholder="Paste UQ / EQ / 0:..." class="w-full p-3 rounded-xl mt-2" />
-      <button type="button" onclick="savePastedAddress()" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-2">📋 Save Pasted Address</button>
-    </div>
-    <button type="button" onclick="disconnectWallet()" class="w-full py-3 rounded-xl bg-[#1a1a1a] font-bold mt-3">Disconnect</button>
-  </div>
-
-  <div class="card p-5 mt-3 text-center">
-    <p class="text-gray-400 text-xs">WALLET BALANCE (BNVA Mining)</p>
-    <p class="text-3xl font-bold mt-1"><span id="balance2">0.0000</span> BNVA</p>
-    <p id="userEmail" class="text-xs text-gray-400 mt-1"></p>
-  </div>
-
-  <div id="sendPanel" class="card p-5 mt-3 hidden">
-    <p class="font-bold">Send TON / USDT</p>
-    <select id="sendToken" class="w-full p-3 rounded-xl mt-2">
-      <option value="TON">TON</option>
-      <option value="USDT">USDT (TON)</option>
-    </select>
-    <input id="sendTo" type="text" placeholder="UQ..." class="w-full p-3 rounded-xl mt-2" />
-    <input id="sendAmount" type="number" placeholder="0.01" class="w-full p-3 rounded-xl mt-2" />
-    <button type="button" onclick="sendTon()" class="orange w-full py-3 rounded-xl font-bold mt-3">Send via Tonkeeper</button>
-  </div>
-
-  <div id="receivePanel" class="card p-5 mt-3 hidden">
-    <p class="font-bold">Receive TON / USDT</p>
-    <p id="receiveAddr" class="text-xs bg-black/40 p-3 rounded-xl mt-2 break-all">Connect wallet first</p>
-    <button type="button" onclick="copyReceive()" class="orange w-full py-3 rounded-xl font-bold mt-2">Copy Address</button>
-  </div>
+<div class="card p-5 text-center"><p class="text-gray-400 text-xs">WALLET BALANCE</p><p class="text-3xl font-bold mt-1"><span id="balance2">0</span> BNVA</p><p id="userEmail" class="text-xs text-gray-400 mt-1"></p><button type="button" onclick="alert('Send coming soon')" class="orange w-full py-3 rounded-xl font-bold mt-4">Send</button><button type="button" onclick="alert('Receive: Your BitNova username is your wallet address')" class="w-full py-3 rounded-xl bg-white text-black font-bold mt-2">Receive</button></div>
 </div>
 
-<!-- ================= TEAM PAGE ================= -->
 <div id="teamPage" class="hidden">
-  <div class="card p-5">
-    <p class="font-bold">👥 Referral Team</p>
-    <p class="text-xs bg-black/40 p-3 rounded-xl mt-3 break-all" id="refLink">Login to get your link</p>
-    <button type="button" onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button>
-  </div>
+<div class="card p-5"><p class="font-bold">👥 Referral Team</p><p class="text-sm text-gray-300 mt-1">Invite friends with your link to earn boost.</p><p class="text-xs bg-black/40 p-3 rounded-xl mt-3 break-all" id="refLink">Login to get your link</p><button type="button" onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button></div>
 </div>
 
-<!-- ================= BOTTOM NAV ================= -->
 <div class="bottom max-w-md mx-auto">
-  <button type="button" onclick="showPage('home')" class="nav-btn active">🏠<br />Home</button>
-  <button type="button" onclick="showPage('wallet')" class="nav-btn">💼<br />Wallet</button>
-  <div class="mine-center" onclick="document.getElementById('mineBtn')?.click()">⚡</div>
-  <button type="button" onclick="showPage('team')" class="nav-btn">👥<br />Team</button>
-  <button type="button" onclick="alert('Chat coming soon')" class="nav-btn">💬<br />Chat</button>
+<button type="button" onclick="showPage('home')" class="nav-btn active">🏠<br>Home</button>
+<button type="button" onclick="showPage('wallet')" class="nav-btn">💼<br>Wallet</button>
+<div class="mine-center" onclick="document.getElementById('mineBtn')?.click()">⚡</div>
+<button type="button" onclick="showPage('team')" class="nav-btn">👥<br>Team</button>
+<button type="button" onclick="alert('Chat coming soon')" class="nav-btn">💬<br>Chat</button>
 </div>
 
 <script>
-  let deferredPrompt;
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-  });
-  function installApp() {
-    if (deferredPrompt) {
-      deferredPrompt.prompt();
-      deferredPrompt = null;
-    } else {
-      alert('Android Chrome: 3 dots → Add to Home screen. iPhone Safari: Share → Add to Home Screen.');
-    }
-  }
-</script>
-
-<script>
-  // ================= TON CONNECT - AUTO FIX 0: -> UQ =================
-  let tonConnectUI = null;
-  let connectedAddress = "";
-
-  function toUQ(a) {
-    if (!a) return a;
-    if (a.startsWith('0:')) {
-      return 'UQ' + a.slice(2);
-    }
-    return a;
-  }
-
-  try {
-    tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-      manifestUrl: window.location.origin + '/tonconnect-manifest.json',
-      buttonRootId: 'tonConnectRoot'
-    });
-    tonConnectUI.onStatusChange((wallet) => {
-      if (wallet && wallet.account && wallet.account.address) {
-        connectedAddress = toUQ(wallet.account.address);
-        updateTonUI(true);
-      } else {
-        connectedAddress = "";
-        updateTonUI(false);
-      }
-    });
-  } catch (e) {
-    console.log('TonConnect error', e);
-  }
-
-  function updateTonUI(connected) {
-    const s = document.getElementById('tonStatus');
-    const v = document.getElementById('tonVerified');
-    const r = document.getElementById('receiveAddr');
-    if (connected) {
-      s.textContent = connectedAddress;
-      s.style.color = '#00ff88';
-      v.innerHTML = '✅ Connected & Verified<br />✅ TonConnect ready<br />✅ Verified by TonConnect';
-      if (r) r.textContent = connectedAddress;
-    } else {
-      s.textContent = 'Not connected';
-      s.style.color = '#fff';
-      v.innerHTML = '🔴 Not Connected<br />✅ TonConnect ready';
-      if (r) r.textContent = 'Connect wallet first';
-    }
-  }
-
-  function connectDirect() {
-    if (tonConnectUI) {
-      tonConnectUI.openModal();
-    } else {
-      alert('Reload page');
-    }
-  }
-
-  function fixToUQ() {
-    if (!connectedAddress) {
-      alert('Connect first');
-      return;
-    }
-    connectedAddress = toUQ(connectedAddress);
-    updateTonUI(true);
-    alert('Fixed: ' + connectedAddress);
-  }
-
-  function testManifest() {
-    fetch(window.location.origin + '/tonconnect-manifest.json')
-      .then(r => r.text())
-      .then(t => alert('Manifest OK:\n' + t.slice(0, 300)))
-      .catch(e => alert('Manifest NOT FOUND - Upload tonconnect-manifest.json!'));
-  }
-
-  function savePastedAddress() {
-    let v = document.getElementById('pasteAddr').value.trim();
-    if (!v) {
-      alert('Paste address');
-      return;
-    }
-    connectedAddress = toUQ(v);
-    updateTonUI(true);
-    alert('Saved: ' + connectedAddress);
-  }
-
-  function disconnectWallet() {
-    if (tonConnectUI) tonConnectUI.disconnect();
-    connectedAddress = "";
-    updateTonUI(false);
-  }
-
-  function walletAction(type) {
-    if (type === 'send') {
-      document.getElementById('sendPanel').classList.remove('hidden');
-      document.getElementById('receivePanel').classList.add('hidden');
-    }
-    if (type === 'receive') {
-      document.getElementById('receivePanel').classList.remove('hidden');
-      document.getElementById('sendPanel').classList.add('hidden');
-    }
-  }
-
-  function copyReceive() {
-    if (!connectedAddress) {
-      alert('Connect first');
-      return;
-    }
-    navigator.clipboard.writeText(connectedAddress);
-    alert('Copied!');
-  }
-
-  async function sendTon() {
-    if (!connectedAddress) {
-      alert('Connect first');
-      return;
-    }
-    const to = document.getElementById('sendTo').value.trim();
-    const amt = document.getElementById('sendAmount').value.trim();
-    const token = document.getElementById('sendToken').value;
-    if (!to || !amt) {
-      alert('Enter address + amount');
-      return;
-    }
-    if (token === 'TON') {
-      const nano = Math.floor(parseFloat(amt) * 1000000000).toString();
-      try {
-        await tonConnectUI.sendTransaction({
-          validUntil: Math.floor(Date.now() / 1000) + 600,
-          messages: [{ address: to, amount: nano }]
-        });
-        alert('✅ TON sent!');
-      } catch (e) {
-        alert('Cancelled: ' + e.message);
-      }
-    } else {
-      alert('USDT: Send USDT from Tonkeeper directly for now.');
-    }
-  }
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+function installApp(){
+  if(deferredPrompt){ deferredPrompt.prompt(); deferredPrompt.userChoice.then((choice)=>{ if(choice.outcome === 'accepted'){ console.log('Installed'); } deferredPrompt = null; }); }
+  else { alert('On Android Chrome: Tap 3 dots (⋮) at top → Add to Home screen → Install. On iPhone Safari: Tap Share → Add to Home Screen.'); }
+}
 </script>
 
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-  import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-  const firebaseConfig = {
-    apiKey: "AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",
-    authDomain: "bitnova-b7a29.firebaseapp.com",
-    databaseURL: "https://bitnova-b7a29-default-rtdb.firebaseio.com",
-    projectId: "bitnova-b7a29",
-    storageBucket: "bitnova-b7a29.firebasestorage.app",
-    messagingSenderId: "871537343779",
-    appId: "1:871537343779:web:11e0f61eba0b24048a6096"
-  };
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const db = getDatabase(app);
-  const provider = new GoogleAuthProvider();
-
-  const RATE = 0.14;
-  let balance = 0;
-  let minedTotal = 0;
-  let mining = false;
-  let currentUid = null;
-  let miningStart = 0;
-  let sessionEnd = 0;
-  let timerInt = null;
-  let adWatching = false;
-  let adCooldownUntil = 0;
-
-  const $ = (id) => document.getElementById(id);
-
-  window.toggleMenu = () => {
-    $("menu").classList.toggle("hidden");
-  };
-
-  window.showPage = (p) => {
-    $("homePage").classList.toggle("hidden", p !== "home");
-    $("walletPage").classList.toggle("hidden", p !== "wallet");
-    $("teamPage").classList.toggle("hidden", p !== "team");
-    $("menu").classList.add("hidden");
-    window.scrollTo(0, 0);
-  };
-
-  window.copyRef = () => {
-    navigator.clipboard.writeText($("refLink").textContent);
-    alert("Copied!");
-  };
-
-  window.logout = async () => {
-    await signOut(auth);
-  };
-
-  window.restoreBalance = async () => {
-    if (!currentUid) return;
-    const s = await get(ref(db, "users/" + currentUid));
-    if (s.exists() && s.val().balance > 0) {
-      balance = s.val().balance;
-      minedTotal = s.val().minedTotal || 0;
-      window._baseBalance = balance;
-      window._baseMined = minedTotal;
-      upd();
-      alert("✅ Restored: " + balance.toFixed(4) + " BNVA");
-    } else {
-      alert("No saved balance");
-    }
-  };
-
-  function upd() {
-    $("balance").textContent = balance.toFixed(4);
-    $("balance2").textContent = balance.toFixed(4);
-    $("minedTotal").textContent = minedTotal.toFixed(4);
-    $("mineBtn").textContent = mining ? "⛏️ MINING ACTIVE - 0.14 /H" : "⛏️ TAP TO START MINING";
-    $("miningStatus").textContent = mining ? "⛏️ Mining active - Balance growing" : "";
-  }
-
-  function calcMined() {
-    if (!mining || !miningStart) return 0;
-    const end = Math.min(Date.now(), sessionEnd);
-    if (end <= miningStart) return 0;
-    const hours = (end - miningStart) / 3600000;
-    return hours * RATE;
-  }
-
-  function tick() {
-    if (!mining) return;
-    const m = calcMined();
-    const liveBalance = window._baseBalance + m;
-    const liveMined = window._baseMined + m;
-    $("balance").textContent = liveBalance.toFixed(4);
-    $("balance2").textContent = liveBalance.toFixed(4);
-    $("minedTotal").textContent = liveMined.toFixed(4);
-    const left = Math.max(0, sessionEnd - Date.now());
-    const h = Math.floor(left / 3600000);
-    const mi = Math.floor((left % 3600000) / 60000);
-    const se = Math.floor((left % 60000) / 1000);
-    $("timer").textContent =
-      String(h).padStart(2, "0") + ":" +
-      String(mi).padStart(2, "0") + ":" +
-      String(se).padStart(2, "0");
-    if (Math.floor(Date.now() / 1000) % 10 === 0 && currentUid) {
-      balance = liveBalance;
-      minedTotal = liveMined;
-      update(ref(db, "users/" + currentUid), {
-        balance: Number(balance.toFixed(4)),
-        minedTotal: Number(minedTotal.toFixed(4)),
-        miningStart,
-        sessionEnd,
-        mining: true
-      });
-    }
-    if (left <= 0) {
-      mining = false;
-      clearInterval(timerInt);
-      balance = window._baseBalance + calcMined();
-      minedTotal = window._baseMined + calcMined();
-      upd();
-      if (currentUid) {
-        update(ref(db, "users/" + currentUid), {
-          balance: Number(balance.toFixed(4)),
-          minedTotal: Number(minedTotal.toFixed(4)),
-          mining: false
-        });
-      }
-      alert("24H Session ended!");
-    }
-  }
-
-  $("signupBtn").addEventListener("click", async () => {
-    const e = $("email").value.trim();
-    const p = $("password").value.trim();
-    if (!e || !p) {
-      $("authMsg").textContent = "Enter email + password";
-      return;
-    }
-    try {
-      const c = await createUserWithEmailAndPassword(auth, e, p);
-      await set(ref(db, "users/" + c.user.uid), {
-        email: e,
-        balance: 0,
-        minedTotal: 0,
-        createdAt: Date.now(),
-        mining: false
-      });
-      $("authMsg").textContent = "✅ Created!";
-    } catch (err) {
-      $("authMsg").textContent = err.message;
-    }
-  });
-
-  $("loginBtn").addEventListener("click", async () => {
-    const e = $("email").value.trim();
-    const p = $("password").value.trim();
-    try {
-      await signInWithEmailAndPassword(auth, e, p);
-    } catch (err) {
-      $("authMsg").textContent = err.message;
-    }
-  });
-
-  $("googleBtn").addEventListener("click", async () => {
-    try {
-      const r = await signInWithPopup(auth, provider);
-      const s = await get(ref(db, "users/" + r.user.uid));
-      if (!s.exists()) {
-        await set(ref(db, "users/" + r.user.uid), {
-          email: r.user.email,
-          balance: 0,
-          minedTotal: 0,
-          createdAt: Date.now(),
-          mining: false
-        });
-      }
-    } catch (err) {
-      $("authMsg").textContent = err.message;
-    }
-  });
-
-  $("mineBtn").addEventListener("click", async () => {
-    if (!currentUid) {
-      alert("Login first");
-      return;
-    }
-    if (!mining) {
-      miningStart = Date.now();
-      sessionEnd = Date.now() + 24 * 3600 * 1000;
-      window._baseBalance = balance;
-      window._baseMined = minedTotal;
-      mining = true;
-      upd();
-      await update(ref(db, "users/" + currentUid), {
-        balance: Number(balance.toFixed(4)),
-        minedTotal: Number(minedTotal.toFixed(4)),
-        miningStart,
-        sessionEnd,
-        mining: true
-      });
-      clearInterval(timerInt);
-      timerInt = setInterval(tick, 1000);
-      tick();
-    } else {
-      mining = false;
-      clearInterval(timerInt);
-      balance = window._baseBalance + calcMined();
-      minedTotal = window._baseMined + calcMined();
-      upd();
-      if (currentUid) {
-        await update(ref(db, "users/" + currentUid), {
-          balance: Number(balance.toFixed(4)),
-          minedTotal: Number(minedTotal.toFixed(4)),
-          mining: false
-        });
-      }
-    }
-  });
-
-  $("adBtn").addEventListener("click", async () => {
-    if (!currentUid) {
-      alert("Login first");
-      return;
-    }
-    if (adWatching) {
-      alert("Ad already playing...");
-      return;
-    }
-    if (Date.now() < adCooldownUntil) {
-      alert("Wait a bit");
-      return;
-    }
-    const btn = $("adBtn");
-    const status = $("adStatus");
-    adWatching = true;
-    btn.disabled = true;
-    btn.textContent = "⏳ Loading Ad...";
-    status.textContent = "Loading ad... If no ad in 10s, no ad available - NO reward.";
-    try {
-      if (typeof window.show_9a3897807592ca0f6a10d33a74a1e4e0 === 'function') {
-        await window.show_9a3897807592ca0f6a10d33a74a1e4e0();
-        balance += 1;
-        window._baseBalance = balance;
-        upd();
-        if (currentUid) {
-          await update(ref(db, "users/" + currentUid), {
-            balance: Number(balance.toFixed(4))
-          });
-        }
-        status.textContent = "✅ Ad watched! +1 BNVA";
-        alert("🎉 +1 BNVA");
-      } else if (typeof window.showAd === 'function') {
-        await window.showAd();
-        balance += 1;
-        window._baseBalance = balance;
-        upd();
-        if (currentUid) {
-          await update(ref(db, "users/" + currentUid), {
-            balance: Number(balance.toFixed(4))
-          });
-        }
-        status.textContent = "✅ Ad watched! +1 BNVA";
-        alert("🎉 +1 BNVA");
-      } else {
-        status.textContent = "❌ Ad NOT working - Script not loaded. NO reward. Turn OFF AdBlock, use HTTPS Vercel link.";
-        alert("❌ Ad NOT working - No reward.\nTurn OFF AdBlock, use https://bitnovatoken-ten.vercel.app");
-      }
-    } catch (e) {
-      status.textContent = "❌ Ad closed early - NO reward.";
-      alert("❌ Ad not completed - No reward.");
-    }
-    adWatching = false;
-    btn.disabled = false;
-    btn.textContent = "🎬 Watch Ad + Earn 1 Point";
-    adCooldownUntil = Date.now() + 5000;
-  });
-
-  $("dailyBtn").addEventListener("click", async () => {
-    balance += 5;
-    window._baseBalance = balance;
-    upd();
-    if (currentUid) {
-      await update(ref(db, "users/" + currentUid), {
-        balance: Number(balance.toFixed(4))
-      });
-    }
-    alert("🎁 +5");
-  });
-
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      currentUid = user.uid;
-      $("authBox").classList.add("hidden");
-      $("appBox").classList.remove("hidden");
-      $("userEmail").textContent = user.email;
-      $("refLink").textContent = "https://bitnovatoken-ten.vercel.app/?ref=" + user.uid;
-      const snap = await get(ref(db, "users/" + user.uid));
-      if (snap.exists()) {
-        const d = snap.val();
-        balance = d.balance || 0;
-        minedTotal = d.minedTotal || 0;
-        window._baseBalance = balance;
-        window._baseMined = minedTotal;
-        if (d.mining && d.miningStart && d.sessionEnd) {
-          const now = Date.now();
-          if (now < d.sessionEnd) {
-            mining = true;
-            miningStart = d.miningStart;
-            sessionEnd = d.sessionEnd;
-            clearInterval(timerInt);
-            timerInt = setInterval(tick, 1000);
-            tick();
-            upd();
-          } else {
-            mining = false;
-            await update(ref(db, "users/" + user.uid), { mining: false });
-          }
-        }
-        upd();
-      }
-    } else {
-      currentUid = null;
-      $("authBox").classList.remove("hidden");
-      $("appBox").classList.add("hidden");
-    }
-  });
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+const firebaseConfig={apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDomain:"bitnova-b7a29.firebaseapp.com",databaseURL:"https://bitnova-b7a29-default-rtdb.firebaseio.com",projectId:"bitnova-b7a29",storageBucket:"bitnova-b7a29.firebasestorage.app",messagingSenderId:"871537343779",appId:"1:871537343779:web:11e0f61eba0b24048a6096"};
+const app=initializeApp(firebaseConfig); const auth=getAuth(app); const db=getDatabase(app); const provider=new GoogleAuthProvider();
+let balance=0, mining=false, timerInt=null, currentUid=null, secondsLeft=86399;
+const BASE_RATE=0.10, BOOST_RATE=0.04, TOTAL_RATE=0.14;
+const $=id=>document.getElementById(id);
+window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
+window.showPage=(p)=>{ $("homePage").classList.toggle("hidden", p!=="home"); $("walletPage").classList.toggle("hidden", p!=="wallet"); $("teamPage").classList.toggle("hidden", p!=="team"); $("menu").classList.add("hidden"); window.scrollTo(0,0); };
+window.copyRef=()=>{ navigator.clipboard.writeText($("refLink").textContent); alert("Invite link copied!"); };
+window.logout=async()=>{ await signOut(auth); };
+function upd(){ $("balance").textContent=Math.floor(balance); $("balance2").textContent=balance.toFixed(4); $("rateLabel").textContent=TOTAL_RATE.toFixed(2)+" BNVA/h"; $("rateBig").textContent=TOTAL_RATE.toFixed(2); $("mineBtn").textContent = mining ? "MINING ACTIVE - "+TOTAL_RATE.toFixed(2)+" /H" : "⚡ TAP TO START MINING"; }
+$("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now()}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
+$("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
+$("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now()}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
+$("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(!mining){ mining=true; upd(); $("mineCircle").innerHTML='<img src="bitnova-coin.svg" style="width:90px;height:90px;border-radius:50%;" class="spin">'; timerInt=setInterval(async()=>{ balance+=TOTAL_RATE/3600; upd(); secondsLeft--; let h=Math.floor(secondsLeft/3600), m=Math.floor((secondsLeft%3600)/60), s=secondsLeft%60; $("timer").textContent=String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); if(secondsLeft%15===0 && currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))}); },1000); } else { mining=false; clearInterval(timerInt); upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))}); } });
+$("adBtn").addEventListener("click", async()=>{ alert("Ad loading... wait 3 sec"); setTimeout(async()=>{ balance+=1; upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))}); alert("🎉 +1 Point!"); },3000); });
+$("dailyBtn").addEventListener("click", async()=>{ balance+=5; upd(); if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4))}); alert("🎁 +5 Daily Claimed!"); });
+onAuthStateChanged(auth, async(user)=>{ if(user){ currentUid=user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email; $("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid; const snap=await get(ref(db,"users/"+user.uid)); if(snap.exists()){ balance=snap.val().balance||0; upd(); } } else{ currentUid=null; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); } });
 </script>
 </body>
 </html>
