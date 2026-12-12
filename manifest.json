@@ -1,0 +1,24 @@
+{
+  "name": "BitNova - Mine BNVA",
+  "short_name": "BitNova",
+  "description": "Mine BNVA free on TON. 145+ Countries. Claim on Mainnet.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050807",
+  "theme_color": "#ff7a00",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "bitnova-coin.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "bitnova-coin.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
