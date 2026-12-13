@@ -6,92 +6,28 @@
 <title>BitNova Miner - BNVA on TON</title>
 <style>
     * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    font-family: system-ui, -apple-system, sans-serif;
-    background: #0b0b14;
-    color: #ffffff;
-    padding-bottom: 90px;
-  }
-  .header {
-    padding: 16px;
-    background: linear-gradient(90deg, #7c3aed, #ec4899);
-    text-align: center;
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
+  body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0b14; color: #ffffff; padding-bottom: 90px; }
+  .header { padding: 16px; background: linear-gradient(90deg, #7c3aed, #ec4899); text-align: center; position: sticky; top: 0; z-index: 10; }
   .header b { font-size: 22px; letter-spacing: 1px; }
   .header small { display: block; font-size: 11px; opacity: 0.9; margin-top: 4px; }
-  .card {
-    margin: 12px;
-    background: #171725;
-    border: 1px solid #2a2a3d;
-    border-radius: 16px;
-    padding: 16px;
-  }
+  .card { margin: 12px; background: #171725; border: 1px solid #2a2a3d; border-radius: 16px; padding: 16px; }
   .big { font-size: 36px; font-weight: 800; }
   .muted { color: #a1a1b3; font-size: 13px; }
   .green { color: #22c55e; }
   .gold { color: #facc15; }
-  .btn {
-    width: 100%;
-    padding: 13px;
-    border: 0;
-    border-radius: 12px;
-    font-weight: 700;
-    cursor: pointer;
-    margin-top: 10px;
-    font-size: 15px;
-  }
+  .btn { width: 100%; padding: 13px; border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 10px; font-size: 15px; }
   .btn-primary { background: linear-gradient(90deg, #7c3aed, #ec4899); color: #fff; }
   .btn-success { background: #22c55e; color: #000; }
   .btn-dark { background: #26263a; color: #fff; }
-  input, select {
-    width: 100%;
-    padding: 12px;
-    margin-top: 8px;
-    border-radius: 10px;
-    border: 1px solid #333;
-    background: #0f0f1a;
-    color: #fff;
-    font-size: 15px;
-  }
+  input, select { width: 100%; padding: 12px; margin-top: 8px; border-radius: 10px; border: 1px solid #333; background: #0f0f1a; color: #fff; font-size: 15px; }
   .row { display: flex; gap: 10px; }
   .row > * { flex: 1; }
-  .nav {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    display: flex;
-    background: #12121f;
-    border-top: 1px solid #2a2a3d;
-    padding: 8px;
-  }
-  .nav button {
-    flex: 1;
-    background: none;
-    border: 0;
-    color: #aaa;
-    padding: 10px;
-    font-size: 13px;
-    cursor: pointer;
-  }
+  .nav { position: fixed; bottom: 0; left: 0; right: 0; display: flex; background: #12121f; border-top: 1px solid #2a2a3d; padding: 8px; }
+  .nav button { flex: 1; background: none; border: 0; color: #aaa; padding: 10px; font-size: 13px; cursor: pointer; }
   .nav button.active { color: #fff; font-weight: 800; }
   .hide { display: none; }
-  .kv {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 0;
-    border-bottom: 1px solid #222;
-  }
-  .team-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px 0;
-    border-bottom: 1px solid #222;
-  }
+  .kv { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #222; }
+  .team-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #222; }
 </style>
 </head>
 <body>
@@ -101,7 +37,6 @@
   <small>BNVA ON TON - Not the Job App on Play Store - Contract: EQD2...V6w</small>
 </div>
 
-<!-- AUTH -->
 <div id="authScreen" class="card">
   <h2>Welcome to BitNova Miner</h2>
   <p class="muted">Mine 0.14 BNVA/h free. Refer friends to increase your rate. 1 Device = 1 Account.</p>
@@ -115,40 +50,25 @@
   <p class="muted">Referral link detected: <b id="refDetected">None</b></p>
 </div>
 
-<!-- MAIN APP -->
 <div id="mainApp" class="hide">
-
-  <!-- HOME -->
   <div id="tab-home">
     <div class="card" style="text-align:center">
       <div class="muted">TOTAL BALANCE</div>
       <div class="big"><span id="balanceText">0.0000</span> <span style="font-size:16px">BNVA</span></div>
-      <div class="muted" style="margin-top:8px">
-        Session: <b id="sessionText" class="gold">0.0000</b>
-                - Total Mined Ever: <b id="totalMinedText">0.0000</b>
-      </div>
-      <div class="muted" style="margin-top:8px">
-        Your Rate: <b id="rateText" class="green">0.1400 /h</b>
-        <span id="rateBreakText"></span>
-      </div>
-      <div class="muted" style="margin-top:6px">
-        Mining Base (locked): <b id="baseText">0.0000</b>
-                - Elapsed: <b id="elapsedText">0h 0m</b>
-      </div>
+      <div class="muted" style="margin-top:8px">Session: <b id="sessionText" class="gold">0.0000</b> - Total Mined Ever: <b id="totalMinedText">0.0000</b></div>
+      <div class="muted" style="margin-top:8px">Your Rate: <b id="rateText" class="green">0.1400 /h</b> <span id="rateBreakText"></span></div>
+      <div class="muted" style="margin-top:6px">Mining Base (locked): <b id="baseText">0.0000</b> - Elapsed: <b id="elapsedText">0h 0m</b></div>
       <button class="btn btn-primary" id="mineButton" onclick="toggleMining()">START MINING</button>
       <button class="btn btn-success" onclick="requestClaim()">CLAIM TO TON WALLET</button>
       <p class="muted" id="mineMessage"></p>
     </div>
-
     <div class="card">
       <b>📄 Whitepaper</b>
       <p class="muted">Total Supply: 100,000,000 BNVA. Mining: 0.14/h + referral bonus. 1 Device = 1 Account. KYC + Selfie required to claim.</p>
       <button class="btn btn-dark" onclick="window.open('https://tonviewer.com/EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w','_blank')">Verify on Tonviewer</button>
-      <button class="btn btn-dark" onclick="window.open('https://t.me/BitNovaMiner','_blank')">Join Telegram</button>
     </div>
   </div>
 
-  <!-- TEAM -->
   <div id="tab-team" class="hide">
     <div class="card">
       <h3>👥 My Team</h3>
@@ -167,7 +87,6 @@
     </div>
   </div>
 
-  <!-- WALLET -->
   <div id="tab-wallet" class="hide">
     <div class="card">
       <h3>👛 Wallet</h3>
@@ -183,7 +102,6 @@
     </div>
   </div>
 
-  <!-- PROFILE -->
   <div id="tab-profile" class="hide">
     <div class="card">
       <h3>👤 Profile & KYC</h3>
@@ -206,16 +124,12 @@
       <button class="btn btn-primary" onclick="submitKYC()">Submit KYC + Selfie</button>
       <p class="muted" id="kycMessage"></p>
     </div>
-
     <div class="card" id="founderCard" style="display:none">
       <h3>👑 Founder Panel</h3>
       <div id="founderList"></div>
-      <p class="muted">Founder: Approve / Reject KYC and see all users + their teams.</p>
     </div>
-
     <button class="btn btn-dark" onclick="handleLogout()">Logout</button>
   </div>
-
 </div>
 
 <div class="nav">
@@ -230,245 +144,142 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, set, get, update, query, orderByChild, equalTo } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// ===== YOUR FIREBASE CONFIG - REPLACE WITH YOUR REAL ONE =====
+// ===== YOUR REAL FIREBASE CONFIG - BITNOVA - DO NOT CHANGE =====
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",
+  authDomain: "bitnova-b7a29.firebaseapp.com",
+  databaseURL: "https://bitnova-b7a29-default-rtdb.firebaseio.com",
+  projectId: "bitnova-b7a29",
+  storageBucket: "bitnova-b7a29.firebasestorage.app",
+  messagingSenderId: "871537343779",
+  appId: "1:871537343779:web:2aec83d659feef9e8a6096",
+  measurementId: "G-XWG0DRVEKD"
 };
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-// ===== CONSTANTS =====
 const BASE_RATE = 0.14;
 const BONUS_PER_REFERRAL = 0.01;
 const MAX_BONUS = 0.10;
-
 let currentUser = null;
 let currentUserData = null;
 let myRate = BASE_RATE;
 let myBonus = 0;
 
-// ===== HELPERS =====
-function getEl(id) {
-  return document.getElementById(id);
-}
-
+function getEl(id) { return document.getElementById(id); }
 function getDeviceId() {
-  let deviceId = localStorage.getItem("bnva_device");
-  if (!deviceId) {
-    deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now();
-    localStorage.setItem("bnva_device", deviceId);
-  }
-  return deviceId;
+  let d = localStorage.getItem("bnva_device");
+  if (!d) { d = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("bnva_device", d); }
+  return d;
 }
-
 function getReferralFromUrl() {
-  const params = new URLSearchParams(window.location.search);
-  const refFromUrl = params.get("ref");
-  if (refFromUrl) {
-    localStorage.setItem("bnva_ref", refFromUrl);
-    return refFromUrl;
-  }
+  const p = new URLSearchParams(window.location.search);
+  const r = p.get("ref");
+  if (r) { localStorage.setItem("bnva_ref", r); return r; }
   return localStorage.getItem("bnva_ref") || null;
 }
-
 let pendingReferral = getReferralFromUrl();
-if (pendingReferral) {
-  getEl("refDetected").textContent = pendingReferral;
-}
+if (pendingReferral) { getEl("refDetected").textContent = pendingReferral; }
 
-// ===== NAVIGATION =====
-window.showTab = function(tabName) {
-  const tabs = ["home", "team", "wallet", "profile"];
-  tabs.forEach(function(t) {
-    getEl("tab-" + t).classList.toggle("hide", t !== tabName);
-    getEl("nav-" + t).classList.toggle("active", t === tabName);
+window.showTab = function(t) {
+  ["home","team","wallet","profile"].forEach(function(x) {
+    getEl("tab-" + x).classList.toggle("hide", x !== t);
+    getEl("nav-" + x).classList.toggle("active", x === t);
   });
 };
 
-// ===== AUTH =====
 window.handleSignup = async function() {
   try {
     const email = getEl("emailInput").value.trim();
     const password = getEl("passwordInput").value;
-    if (!email || !password) {
-      alert("Enter email and password");
-      return;
-    }
-    const credential = await createUserWithEmailAndPassword(auth, email, password);
-    const uid = credential.user.uid;
+    if (!email || !password) { alert("Enter email and password"); return; }
+    const cred = await createUserWithEmailAndPassword(auth, email, password);
+    const uid = cred.user.uid;
     const deviceId = getDeviceId();
     let referredBy = null;
-    if (pendingReferral && pendingReferral !== uid) {
-      referredBy = pendingReferral;
-    }
+    if (pendingReferral && pendingReferral !== uid) { referredBy = pendingReferral; }
     await set(ref(db, "users/" + uid), {
-      email: email,
-      uid: uid,
-      deviceId: deviceId,
-      createdAt: Date.now(),
-      balance: 0,
-      miningBase: 0,
-      miningStart: 0,
-      miningBaseMined: 0,
-      totalMined: 0,
-      isMining: false,
-      tonAddress: "",
-      kycStatus: "Not Submitted",
-      referredBy: referredBy || "",
-      referralCount: 0,
-      referralBonus: 0
+      email: email, uid: uid, deviceId: deviceId, createdAt: Date.now(),
+      balance: 0, miningBase: 0, miningStart: 0, miningBaseMined: 0, totalMined: 0,
+      isMining: false, tonAddress: "", kycStatus: "Not Submitted",
+      referredBy: referredBy || "", referralCount: 0, referralBonus: 0
     });
     if (referredBy) {
-      const referrerSnap = await get(ref(db, "users/" + referredBy));
-      if (referrerSnap.exists()) {
-        const referrerData = referrerSnap.val();
-        await update(ref(db, "users/" + referredBy), {
-          referralCount: (referrerData.referralCount || 0) + 1
-        });
-      }
+      const rs = await get(ref(db, "users/" + referredBy));
+      if (rs.exists()) { await update(ref(db, "users/" + referredBy), { referralCount: (rs.val().referralCount || 0) + 1 }); }
     }
     localStorage.removeItem("bnva_ref");
     alert("Account created! Your referrer will get a bonus when you mine.");
-  } catch (error) {
-    getEl("authMessage").textContent = error.message;
-  }
+  } catch (e) { getEl("authMessage").textContent = e.message; }
 };
 
 window.handleLogin = async function() {
-  try {
-    await signInWithEmailAndPassword(auth, getEl("emailInput").value, getEl("passwordInput").value);
-  } catch (error) {
-    getEl("authMessage").textContent = error.message;
-  }
+  try { await signInWithEmailAndPassword(auth, getEl("emailInput").value, getEl("passwordInput").value); }
+  catch (e) { getEl("authMessage").textContent = e.message; }
 };
-
-window.handleLogout = function() {
-  signOut(auth);
-};
-
-// ===== REFERRAL LINK =====
-window.copyReferralLink = function() {
-  navigator.clipboard.writeText(getEl("myReferralLink").textContent);
-  alert("Link copied!");
-};
-
+window.handleLogout = function() { signOut(auth); };
+window.copyReferralLink = function() { navigator.clipboard.writeText(getEl("myReferralLink").textContent); alert("Link copied!"); };
 window.shareReferralLink = function() {
   const text = "Mine BitNova Miner - BNVA on TON! Free mining 0.14/h + referral bonus. Join with my link: " + getEl("myReferralLink").textContent;
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 };
-
-// ===== WALLET =====
 window.saveTonAddress = async function() {
-  const address = getEl("tonAddressInput").value.trim();
-  if (!address.startsWith("UQ") && !address.startsWith("EQ")) {
-    alert("Enter valid TON address starting with UQ... or EQ...");
-    return;
-  }
-  await update(ref(db, "users/" + currentUser.uid), { tonAddress: address });
-  getEl("addressMessage").textContent = "Saved: " + address;
+  const a = getEl("tonAddressInput").value.trim();
+  if (!a.startsWith("UQ") && !a.startsWith("EQ")) { alert("Enter valid TON address UQ... / EQ..."); return; }
+  await update(ref(db, "users/" + currentUser.uid), { tonAddress: a });
+  getEl("addressMessage").textContent = "Saved: " + a;
   loadMyData();
 };
-
-// ===== KYC =====
 window.submitKYC = async function() {
-  const fullName = getEl("fullNameInput").value.trim();
+  const n = getEl("fullNameInput").value.trim();
   const nin = getEl("ninInput").value.trim();
-  if (!nin || nin.length !== 11) {
-    alert("NIN must be 11 digits");
-    return;
-  }
-  if (!getEl("idPhotoInput").files[0] || !getEl("selfiePhotoInput").files[0]) {
-    alert("Upload ID photo + Selfie photo");
-    return;
-  }
-  await update(ref(db, "users/" + currentUser.uid), {
-    fullName: fullName,
-    nin: nin,
-    idType: getEl("idTypeSelect").value,
-    kycStatus: "Pending",
-    kycAt: Date.now()
-  });
-  alert("KYC Submitted! Wait for Founder approval.");
-  loadMyData();
+  if (!nin || nin.length !== 11) { alert("NIN must be 11 digits"); return; }
+  if (!getEl("idPhotoInput").files[0] || !getEl("selfiePhotoInput").files[0]) { alert("Upload ID photo + Selfie photo"); return; }
+  await update(ref(db, "users/" + currentUser.uid), { fullName: n, nin: nin, idType: getEl("idTypeSelect").value, kycStatus: "Pending", kycAt: Date.now() });
+  alert("KYC Submitted! Wait for Founder approval."); loadMyData();
 };
-
-// ===== CLAIM =====
 window.requestClaim = async function() {
-  if (!currentUserData || !currentUserData.tonAddress) {
-    alert("Save TON address first in Wallet tab");
-    return;
-  }
-  if (currentUserData.kycStatus !== "Approved") {
-    alert("KYC must be Approved to claim");
-    return;
-  }
+  if (!currentUserData || !currentUserData.tonAddress) { alert("Save TON address first in Wallet tab"); return; }
+  if (currentUserData.kycStatus !== "Approved") { alert("KYC must be Approved to claim"); return; }
   const amount = parseFloat(getEl("balanceText").textContent) || 0;
-  await set(ref(db, "claims/" + currentUser.uid), {
-    uid: currentUser.uid,
-    email: currentUserData.email,
-    amount: amount,
-    tonAddress: currentUserData.tonAddress,
-    status: "Pending",
-    at: Date.now()
-  });
+  await set(ref(db, "claims/" + currentUser.uid), { uid: currentUser.uid, email: currentUserData.email, amount: amount, tonAddress: currentUserData.tonAddress, status: "Pending", at: Date.now() });
   alert("Claim requested! Founder will send BNVA to your wallet.");
 };
-
-// ===== MINING - LOCKED LOGIC =====
 window.toggleMining = async function() {
   if (!currentUser) return;
   const now = Date.now();
   if (!currentUserData.isMining) {
-    await update(ref(db, "users/" + currentUser.uid), {
-      isMining: true,
-      miningStart: now,
-      miningBase: currentUserData.balance || 0,
-      miningBaseMined: currentUserData.totalMined || 0
-    });
+    await update(ref(db, "users/" + currentUser.uid), { isMining: true, miningStart: now, miningBase: currentUserData.balance || 0, miningBaseMined: currentUserData.totalMined || 0 });
   } else {
-    const hours = (now - currentUserData.miningStart) / 3600000;
-    const mined = hours * myRate;
-    const newBalance = (currentUserData.miningBase || 0) + mined;
-    await update(ref(db, "users/" + currentUser.uid), {
-      isMining: false,
-      balance: newBalance,
-      totalMined: (currentUserData.miningBaseMined || 0) + mined,
-      miningStart: 0
-    });
+    const hrs = (now - currentUserData.miningStart) / 3600000;
+    const mined = hrs * myRate;
+    const newBal = (currentUserData.miningBase || 0) + mined;
+    await update(ref(db, "users/" + currentUser.uid), { isMining: false, balance: newBal, totalMined: (currentUserData.miningBaseMined || 0) + mined, miningStart: 0 });
   }
   loadMyData();
 };
 
-// ===== REFERRAL + RATE =====
 async function calculateRateAndTeam() {
   if (!currentUser) return;
-  const teamQuery = query(ref(db, "users"), orderByChild("referredBy"), equalTo(currentUser.uid));
-  const snapshot = await get(teamQuery);
-  let teamList = [];
-  let activeCount = 0;
-  snapshot.forEach(function(child) {
-    const user = child.val();
-    teamList.push(user);
-    if (user.isMining || user.kycStatus === "Approved") {
-      activeCount++;
-    }
+  const q = query(ref(db, "users"), orderByChild("referredBy"), equalTo(currentUser.uid));
+  const snap = await get(q);
+  let list = []; let active = 0;
+  snap.forEach(function(c) {
+    const u = c.val(); list.push(u);
+    if (u.isMining || u.kycStatus === "Approved") { active++; }
   });
-  myBonus = Math.min(activeCount * BONUS_PER_REFERRAL, MAX_BONUS);
+  myBonus = Math.min(active * BONUS_PER_REFERRAL, MAX_BONUS);
   myRate = BASE_RATE + myBonus;
-  getEl("teamCount").textContent = teamList.length;
-  getEl("teamActive").textContent = activeCount;
+  getEl("teamCount").textContent = list.length;
+  getEl("teamActive").textContent = active;
   getEl("teamBonus").textContent = "+" + myBonus.toFixed(4) + " /h";
   getEl("teamRate").textContent = myRate.toFixed(4) + " /h";
   getEl("rateText").textContent = myRate.toFixed(4) + " /h";
   getEl("rateBreakText").textContent = myBonus > 0 ? "(" + BASE_RATE.toFixed(2) + " + " + myBonus.toFixed(2) + " bonus)" : "(Base rate)";
-  if (teamList.length > 0) {
-    getEl("teamList").innerHTML = teamList.map(function(u) {
+  if (list.length > 0) {
+    getEl("teamList").innerHTML = list.map(function(u) {
       return '<div class="team-item"><span>' + (u.email || "User") + '<br><small class="muted">' + (u.kycStatus || "") + ' - ' + (u.isMining ? "Mining" : "Idle") + '</small></span><b>' + (u.totalMined || 0).toFixed(2) + '</b></div>';
     }).join("");
   } else {
@@ -477,27 +288,23 @@ async function calculateRateAndTeam() {
   await update(ref(db, "users/" + currentUser.uid), { referralBonus: myBonus });
 }
 
-// ===== LOAD MY DATA =====
 async function loadMyData() {
   if (!currentUser) return;
-  const snapshot = await get(ref(db, "users/" + currentUser.uid));
-  if (!snapshot.exists()) return;
-  currentUserData = snapshot.val();
+  const s = await get(ref(db, "users/" + currentUser.uid));
+  if (!s.exists()) return;
+  currentUserData = s.val();
   await calculateRateAndTeam();
-  let balance = currentUserData.balance || 0;
-  let sessionMined = 0;
+  let bal = currentUserData.balance || 0;
+  let sess = 0;
   if (currentUserData.isMining) {
-    const hours = (Date.now() - currentUserData.miningStart) / 3600000;
-    sessionMined = hours * myRate;
-    balance = (currentUserData.miningBase || 0) + sessionMined;
-    const elapsedHours = Math.floor(hours);
-    const elapsedMinutes = Math.floor((hours - elapsedHours) * 60);
-    getEl("elapsedText").textContent = elapsedHours + "h " + elapsedMinutes + "m";
-  } else {
-    getEl("elapsedText").textContent = "0h 0m";
-  }
-  getEl("balanceText").textContent = balance.toFixed(4);
-  getEl("sessionText").textContent = sessionMined.toFixed(4);
+    const hrs = (Date.now() - currentUserData.miningStart) / 3600000;
+    sess = hrs * myRate;
+    bal = (currentUserData.miningBase || 0) + sess;
+    const eh = Math.floor(hrs); const em = Math.floor((hrs - eh) * 60);
+    getEl("elapsedText").textContent = eh + "h " + em + "m";
+  } else { getEl("elapsedText").textContent = "0h 0m"; }
+  getEl("balanceText").textContent = bal.toFixed(4);
+  getEl("sessionText").textContent = sess.toFixed(4);
   getEl("totalMinedText").textContent = (currentUserData.totalMined || 0).toFixed(4);
   getEl("baseText").textContent = (currentUserData.miningBase || 0).toFixed(4);
   getEl("mineButton").textContent = currentUserData.isMining ? "STOP MINING" : "START MINING";
@@ -507,32 +314,24 @@ async function loadMyData() {
   getEl("deviceIdText").textContent = currentUserData.deviceId || getDeviceId();
   getEl("tonAddressInput").value = currentUserData.tonAddress || "";
   getEl("claimStatus").textContent = currentUserData.kycStatus;
-  const myLink = window.location.origin + window.location.pathname + "?ref=" + currentUser.uid;
-  getEl("myReferralLink").textContent = myLink;
-  if (currentUserData.email === "founder@bitnova.com") {
+  getEl("myReferralLink").textContent = window.location.origin + window.location.pathname + "?ref=" + currentUser.uid;
+  if (currentUserData.email === "ifnpak533@gmail.com") {
     getEl("founderCard").style.display = "block";
     loadFounderPanel();
   }
 }
 
-// ===== FOUNDER PANEL =====
 async function loadFounderPanel() {
-  const snapshot = await get(ref(db, "users"));
-  let html = "";
-  snapshot.forEach(function(child) {
-    const u = child.val();
-    html += '<div class="kv"><span>' + u.email + '<br><small class="muted">' + u.kycStatus + ' - ' + (u.balance || 0).toFixed(2) + ' BNVA - Team: ' + (u.referralCount || 0) + '</small></span><button class="btn btn-success" style="width:auto" onclick="approveKyc(\'' + u.uid + '\')">Approve</button></div>';
+  const s = await get(ref(db, "users"));
+  let h = "";
+  s.forEach(function(c) {
+    const u = c.val();
+    h += '<div class="kv"><span>' + u.email + '<br><small class="muted">' + u.kycStatus + ' - ' + (u.balance || 0).toFixed(2) + ' BNVA - Team: ' + (u.referralCount || 0) + '</small></span><button class="btn btn-success" style="width:auto" onclick="approveKyc(\'' + u.uid + '\')">Approve</button></div>';
   });
-  getEl("founderList").innerHTML = html || "No users yet";
+  getEl("founderList").innerHTML = h || "No users yet";
 }
+window.approveKyc = async function(uid) { await update(ref(db, "users/" + uid), { kycStatus: "Approved" }); alert("Approved!"); loadFounderPanel(); };
 
-window.approveKyc = async function(uid) {
-  await update(ref(db, "users/" + uid), { kycStatus: "Approved" });
-  alert("Approved!");
-  loadFounderPanel();
-};
-
-// ===== AUTH STATE =====
 onAuthStateChanged(auth, async function(user) {
   currentUser = user;
   if (user) {
