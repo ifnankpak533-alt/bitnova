@@ -1,5 +1,7 @@
 {
   "url": "https://bitnovatoken-ten.vercel.app",
   "name": "BitNova",
-  "iconUrl": "https://bitnovatoken-ten.vercel.app/bitnova-coin.png"
+  "iconUrl": "https://bitnovatoken-ten.vercel.app/bitnova-coin.svg",
+  "termsOfUseUrl": "https://bitnovatoken-ten.vercel.app",
+  "privacyPolicyUrl": "https://bitnovatoken-ten.vercel.app"
 }
