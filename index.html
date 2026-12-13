@@ -24,11 +24,21 @@ input, select, textarea { color:#000 !important; }
 .top-action { width:56px; height:56px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; }
 button:disabled { opacity:0.5; }
 .kyc-badge { padding:4px 10px; border-radius:999px; font-size:11px; font-weight:700; }
+.page { display:none; }
+.page.active { display:block; }
+.coin-row { display:flex; align-items:center; justify-content:space-between; padding:12px; background:rgba(0,0,0,0.3); border-radius:14px; margin-bottom:8px; }
+.coin-icon { width:42px; height:42px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; flex-shrink:0; }
+.supply-bar { width:100%; height:10px; background:#1e2e28; border-radius:999px; overflow:hidden; }
+.supply-fill { height:100%; background:linear-gradient(to right,#ff7a00,#00e676); transition:width 0.5s; }
+.wp h3 { font-weight:700; font-size:16px; margin-top:16px; margin-bottom:6px; color:#ff9500; }
+.wp p, .wp li { font-size:13px; line-height:1.6; color:#d1d5db; }
+.wp li { margin-bottom:4px; }
+.wp b { color:#fff; }
 </style>
 </head>
 <body class="max-w-md mx-auto p-4">
 
-<!-- TOP - CLEAN -->
+<!-- TOP -->
 <div class="flex justify-between items-center mb-4">
 <div class="flex items-center gap-2">
 <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-2xl font-bold">B</div>
@@ -43,23 +53,28 @@ button:disabled { opacity:0.5; }
 </div>
 </div>
 
-<!-- MENU - VERSION INSIDE -->
+<!-- MENU -->
 <div id="menu" class="card p-4 mb-4 hidden">
 <div class="flex justify-between items-center mb-3">
 <p class="font-bold">BitNova Menu</p>
-<span class="text-[10px] bg-orange-500 px-2 py-1 rounded-full font-bold">V1.3.5</span>
+<span class="text-[10px] bg-orange-500 px-2 py-1 rounded-full font-bold">V1.4.2</span>
 </div>
 <div class="bg-black/30 p-3 rounded-xl mb-3 text-xs text-gray-300">
-<p>📦 Version: <b class="text-white">V1.3.5 - KYC Before Claim</b></p>
-<p>⚡ Mining Rate: <b class="text-green-400">0.14 BNVA/h</b></p>
-<p>💎 Wallet: <b class="text-white">TON + USDT via TonConnect</b></p>
-<p>🪪 KYC: <b class="text-white">Required for Real Claim</b></p>
-<p>📢 Ads: <b class="text-white">No Ad = No Reward</b></p>
+<p>📦 Version: <b class="text-white">V1.4.2 - White Paper Inside App</b></p>
+<p>💰 Total Supply: <b class="text-white">5,000,000,000 BNVA</b></p>
+<p>⛏️ Total Mined: <b class="text-green-400" id="menuMined">Loading...</b></p>
+<p>📦 Remaining: <b class="text-orange-400" id="menuRemaining">Loading...</b></p>
 </div>
 <button type="button" onclick="showPage('home')" class="w-full text-left py-2">🏠 Home</button>
 <button type="button" onclick="showPage('wallet')" class="w-full text-left py-2">💼 Wallet</button>
 <button type="button" onclick="showPage('kyc')" class="w-full text-left py-2">🪪 KYC Verification</button>
 <button type="button" onclick="showPage('team')" class="w-full text-left py-2">👥 Referral Team</button>
+<button type="button" onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 White Paper</button>
+<div id="founderMenuBtn" class="hidden">
+<div class="bg-yellow-500/20 border border-yellow-500 rounded-xl p-2 mt-2 mb-1">
+<button type="button" onclick="showPage('founder')" class="w-full text-left py-1 font-bold text-yellow-300">👑 Founder Panel - Owner Only</button>
+</div>
+</div>
 <button type="button" onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
 </div>
 
@@ -74,9 +89,22 @@ button:disabled { opacity:0.5; }
 <p id="authMsg" class="text-sm text-yellow-300 mt-2"></p>
 </div>
 
-<!-- HOME -->
-<div id="homePage">
+<!-- PAGE 1: HOME -->
+<div id="homePage" class="page active">
 <div id="appBox" class="hidden">
+<div class="card p-4 mb-3">
+<div class="flex justify-between items-center">
+<p class="font-bold">💰 BNVA Supply</p>
+<span class="text-[10px] bg-green-900 text-green-300 px-2 py-1 rounded-full">● LIVE • Auto Update</span>
+</div>
+<div class="grid grid-cols-3 gap-2 mt-3 text-center">
+<div class="bg-black/30 p-2 rounded-xl"><p class="text-[10px] text-gray-400">TOTAL SUPPLY</p><p class="font-bold text-sm">5.0B</p><p class="text-[10px] text-gray-400">5,000,000,000</p></div>
+<div class="bg-black/30 p-2 rounded-xl"><p class="text-[10px] text-gray-400">TOTAL MINED</p><p class="font-bold text-sm text-green-400 supply-mined">0.0000</p><p class="text-[10px] text-gray-400">All users</p></div>
+<div class="bg-black/30 p-2 rounded-xl"><p class="text-[10px] text-gray-400">REMAINING</p><p class="font-bold text-sm text-orange-400 supply-remaining">5,000,000,000</p><p class="text-[10px] text-gray-400">Left to mine</p></div>
+</div>
+<div class="supply-bar mt-3"><div class="supply-fill supply-fill-bar" style="width:0%"></div></div>
+<p class="text-xs mt-2 text-center text-gray-400"><span class="supply-pct">0.0000%</span> mined • <span class="supply-remaining2">5,000,000,000</span> BNVA left • Updates every 10s</p>
+</div>
 <div class="card p-5">
 <p class="text-[11px] tracking-widest text-gray-400">BALANCE</p>
 <h1 class="text-4xl font-bold mt-1"><span id="balance">0.0000</span> <span class="text-base text-orange-400">BNVA</span></h1>
@@ -89,6 +117,10 @@ button:disabled { opacity:0.5; }
 <div><p class="text-xs text-gray-400">KYC STATUS</p><p class="font-bold text-sm" id="kycStatusHome">Not Submitted</p></div>
 <span id="kycBadgeHome" class="kyc-badge bg-red-900 text-red-200">NOT VERIFIED</span>
 </div>
+<div id="founderBannerHome" class="hidden mt-3 p-3 bg-yellow-500/20 border border-yellow-500 rounded-xl">
+<p class="font-bold text-yellow-300 text-sm">👑 Welcome Founder!</p>
+<button type="button" onclick="showPage('founder')" class="w-full py-2 rounded-xl bg-yellow-500 text-black font-bold mt-2 text-sm">Open Founder Panel</button>
+</div>
 <div class="flex items-center gap-4 mt-4">
 <div class="circle"><img src="bitnova-coin.svg" style="width:90px;height:90px;border-radius:50%;" class="spin" /></div>
 <div><p class="text-xl font-bold">0.14 BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">24H SESSION</p></div>
@@ -96,29 +128,26 @@ button:disabled { opacity:0.5; }
 <button id="mineBtn" type="button" class="orange w-full py-4 rounded-xl font-bold mt-5 text-lg">⛏️ TAP TO START MINING</button>
 <p id="miningStatus" class="text-center text-green-400 text-sm mt-2"></p>
 <button type="button" onclick="showPage('kyc')" class="w-full py-3 rounded-xl bg-yellow-500 text-black font-bold mt-3">🪪 Complete KYC to Unlock Claim</button>
+<button type="button" onclick="showPage('whitepaper')" class="w-full py-3 rounded-xl bg-white text-black font-bold mt-2">📄 Read White Paper</button>
 <button type="button" onclick="restoreBalance()" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">♻️ Restore My Balance (If 0.0000)</button>
 </div>
-
 <div style="margin:14px 0;text-align:center;">
 <button onclick="installApp()" style="background:#ff7a00;color:#fff;border:none;padding:12px 20px;border-radius:12px;font-weight:700;width:100%;cursor:pointer;">📲 INSTALL BITNOVA APP</button>
 <a href="BitNova-unsigned.apk" download style="display:block;margin-top:10px;background:#1a2a22;color:#00ff88;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none;">⬇️ DOWNLOAD APK (Android)</a>
 </div>
-
 <div class="grid grid-cols-2 gap-3 mt-3">
 <div class="card p-4"><p class="text-[11px] text-gray-400">👥 YOUR TEAM</p><p class="font-bold text-lg"><span id="teamCount">0</span> / 0 mining</p></div>
 <div class="card p-4"><p class="text-[11px] text-gray-400">🛡️ BOOST</p><p class="font-bold text-lg text-green-400">0%</p></div>
 </div>
-
 <div class="flex justify-between mt-5 mb-3"><p class="font-bold">Quick actions</p><p class="text-orange-400 text-sm">All</p></div>
 <div class="grid grid-cols-3 gap-3">
 <button type="button" onclick="showPage('wallet')" class="card p-4 text-center"><div class="text-2xl">💼</div><p class="text-xs mt-1">Wallet</p></button>
 <button type="button" onclick="showPage('kyc')" class="card p-4 text-center"><div class="text-2xl">🪪</div><p class="text-xs mt-1">KYC</p></button>
-<button type="button" onclick="alert('NFT coming soon')" class="card p-4 text-center"><div class="text-2xl">🖼️</div><p class="text-xs mt-1">NFT</p></button>
+<button type="button" onclick="showPage('whitepaper')" class="card p-4 text-center"><div class="text-2xl">📄</div><p class="text-xs mt-1">White Paper</p></button>
 <button type="button" onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p></button>
 <button type="button" onclick="alert('NFT Market coming soon')" class="card p-4 text-center"><div class="text-2xl">🛒</div><p class="text-xs mt-1">NFT Market</p></button>
 <button type="button" onclick="alert('Apps coming soon')" class="card p-4 text-center"><div class="text-2xl">📱</div><p class="text-xs mt-1">Apps</p></button>
 </div>
-
 <div class="card p-4 mt-4">
 <p class="font-bold">📢 Advertisement</p>
 <p id="adStatus" class="text-xs text-yellow-300 mt-1">Tap Watch Ad, watch FULL ad, then you get +1. No ad = No reward.</p>
@@ -128,16 +157,48 @@ button:disabled { opacity:0.5; }
 </div>
 </div>
 
-<!-- WALLET - CLAIM GATED BY KYC -->
-<div id="walletPage" class="hidden">
+<!-- PAGE 2: WALLET -->
+<div id="walletPage" class="page">
 <div class="flex justify-around mb-4">
 <button type="button" onclick="walletAction('send')" class="text-center"><div class="top-action bg-purple-600">↗</div><p class="text-xs mt-1">Send</p></button>
 <button type="button" onclick="walletAction('receive')" class="text-center"><div class="top-action bg-blue-600">↙</div><p class="text-xs mt-1">Receive</p></button>
 <button type="button" onclick="tryClaim()" class="text-center"><div class="top-action bg-yellow-500">🔒</div><p class="text-xs mt-1">Claim</p></button>
 <button type="button" onclick="alert('Swap coming soon')" class="text-center"><div class="top-action bg-green-600">⇄</div><p class="text-xs mt-1">Swap</p></button>
 </div>
-
-<div class="card p-5">
+<div class="card p-5 text-center">
+<p class="text-gray-400 text-xs">TOTAL WALLET VALUE</p>
+<p class="text-3xl font-bold mt-1">$0.00</p>
+<p class="text-xs text-gray-400 mt-1">BNVA <span id="balance2">0.0000</span> • TON • USDT • PI</p>
+<p id="userEmail" class="text-xs text-gray-400 mt-1"></p>
+</div>
+<div class="card p-4 mt-3">
+<p class="font-bold">💰 BNVA Supply - Live</p>
+<div class="grid grid-cols-3 gap-2 mt-2 text-center">
+<div class="bg-black/30 p-2 rounded-xl"><p class="text-[10px] text-gray-400">SUPPLY</p><p class="font-bold text-sm">5.0B</p></div>
+<div class="bg-black/30 p-2 rounded-xl"><p class="text-[10px] text-gray-400">MINED</p><p class="font-bold text-sm text-green-400 supply-mined">0.0000</p></div>
+<div class="bg-black/30 p-2 rounded-xl"><p class="text-[10px] text-gray-400">REMAINING</p><p class="font-bold text-sm text-orange-400 supply-remaining">5,000,000,000</p></div>
+</div>
+<div class="supply-bar mt-2"><div class="supply-fill supply-fill-bar" style="width:0%"></div></div>
+<p class="text-xs mt-2 text-center text-gray-400"><span class="supply-pct">0.0000%</span> mined</p>
+</div>
+<div class="card p-4 mt-3">
+<div class="flex justify-between items-center mb-3"><p class="font-bold">💰 My Coins</p><p class="text-xs text-gray-400">6 coins</p></div>
+<div class="coin-row" onclick="alert('BNVA - Your mined BitNova token. Claim after KYC.')"><div class="flex items-center gap-3"><div class="coin-icon bg-orange-500">B</div><div><p class="font-bold">BitNova</p><p class="text-xs text-gray-400">BNVA • BitNova Network</p></div></div><div class="text-right"><p class="font-bold"><span class="coin-bal" data-coin="BNVA">0.0000</span> BNVA</p><p class="text-xs text-gray-400">$0.00</p></div></div>
+<div class="coin-row" onclick="alert('TON - Toncoin.')"><div class="flex items-center gap-3"><div class="coin-icon bg-blue-500">T</div><div><p class="font-bold">Toncoin</p><p class="text-xs text-gray-400">TON • TON Network</p></div></div><div class="text-right"><p class="font-bold">0.00 TON</p><p class="text-xs text-gray-400">$0.00</p></div></div>
+<div class="coin-row" onclick="alert('USDT - Tether on TON.')"><div class="flex items-center gap-3"><div class="coin-icon bg-teal-500">₮</div><div><p class="font-bold">Tether</p><p class="text-xs text-gray-400">USDT • TON Network</p></div></div><div class="text-right"><p class="font-bold">0.00 USDT</p><p class="text-xs text-green-400">$0.00</p></div></div>
+<div class="coin-row" onclick="showPiInfo()" style="border:1px solid #a855f7;"><div class="flex items-center gap-3"><div class="coin-icon bg-purple-500">π</div><div><p class="font-bold">Pi Coin <span class="text-[10px] bg-purple-500 px-2 py-0.5 rounded-full">PI NETWORK</span></p><p class="text-xs text-gray-400">PI • Pi Network</p></div></div><div class="text-right"><p class="font-bold"><span id="piBalance">0.00</span> PI</p><p class="text-xs text-purple-300">Tap for Pi Wallet</p></div></div>
+<div class="coin-row" onclick="alert('Bitcoin coming soon')"><div class="flex items-center gap-3"><div class="coin-icon bg-yellow-500 text-black">₿</div><div><p class="font-bold">Bitcoin</p><p class="text-xs text-gray-400">BTC • Coming Soon</p></div></div><div class="text-right"><p class="font-bold">0.00 BTC</p><p class="text-xs text-gray-400">$0.00</p></div></div>
+<div class="coin-row" onclick="alert('Ethereum coming soon')"><div class="flex items-center gap-3"><div class="coin-icon bg-indigo-500">Ξ</div><div><p class="font-bold">Ethereum</p><p class="text-xs text-gray-400">ETH • Coming Soon</p></div></div><div class="text-right"><p class="font-bold">0.00 ETH</p><p class="text-xs text-gray-400">$0.00</p></div></div>
+<div id="piPanel" class="hidden mt-3 p-3 bg-purple-900/30 border border-purple-500 rounded-xl">
+<p class="font-bold text-purple-200">π Pi Coin Wallet</p>
+<label class="text-xs text-gray-400">Your Pi Wallet Address (G...)</label>
+<input id="piAddress" type="text" placeholder="G..." class="w-full p-3 rounded-xl mt-1 mb-2" />
+<label class="text-xs text-gray-400">Pi Balance (from Pi App)</label>
+<input id="piAmountInput" type="number" placeholder="0.00" class="w-full p-3 rounded-xl mt-1 mb-2" />
+<button type="button" onclick="savePi()" class="w-full py-3 rounded-xl bg-purple-600 font-bold">Save Pi Wallet</button>
+</div>
+</div>
+<div class="card p-5 mt-3">
 <p class="font-bold">💎 TON WALLET • SEND TON/USDT</p>
 <p id="tonStatus" class="text-sm mt-3 bg-black/40 p-3 rounded-xl break-all">Not connected</p>
 <p id="tonVerified" class="text-sm mt-2">🔴 Not Connected<br />✅ TonConnect ready</p>
@@ -152,44 +213,37 @@ button:disabled { opacity:0.5; }
 </div>
 <button type="button" onclick="disconnectWallet()" class="w-full py-3 rounded-xl bg-[#1a1a1a] font-bold mt-3">Disconnect</button>
 </div>
-
 <div class="card p-5 mt-3">
 <p class="font-bold">🎁 CLAIM BNVA - KYC REQUIRED</p>
-<p class="text-xs text-gray-400 mt-1">Real claim only after KYC approved. This stops bots and fake accounts.</p>
 <div class="flex justify-between items-center mt-3 bg-black/30 p-3 rounded-xl">
 <p class="text-sm">KYC Status: <b id="kycStatusWallet">Not Submitted</b></p>
 <span id="kycBadgeWallet" class="kyc-badge bg-red-900 text-red-200">LOCKED</span>
 </div>
 <p class="text-xs mt-2">Claimable Balance: <b><span id="claimBalance">0.0000</span> BNVA</b></p>
+<p class="text-xs mt-1">Claim Wallet: <b id="claimWalletDisplay">Connect wallet above</b></p>
 <button id="claimBtn" type="button" onclick="tryClaim()" class="w-full py-3 rounded-xl bg-gray-700 font-bold mt-3">🔒 Claim Locked - Complete KYC First</button>
 <p id="claimMsg" class="text-xs text-yellow-300 mt-2"></p>
 </div>
-
-<div class="card p-5 mt-3 text-center">
-<p class="text-gray-400 text-xs">WALLET BALANCE (BNVA Mining)</p>
-<p class="text-3xl font-bold mt-1"><span id="balance2">0.0000</span> BNVA</p>
-<p id="userEmail" class="text-xs text-gray-400 mt-1"></p>
-</div>
-
 <div id="sendPanel" class="card p-5 mt-3 hidden">
-<p class="font-bold">Send TON / USDT</p>
-<select id="sendToken" class="w-full p-3 rounded-xl mt-2"><option value="TON">TON</option><option value="USDT">USDT (TON)</option></select>
-<input id="sendTo" type="text" placeholder="UQ..." class="w-full p-3 rounded-xl mt-2" />
+<p class="font-bold">Send TON / USDT / PI</p>
+<select id="sendToken" class="w-full p-3 rounded-xl mt-2"><option value="TON">TON</option><option value="USDT">USDT (TON)</option><option value="PI">PI - via Pi App</option></select>
+<input id="sendTo" type="text" placeholder="UQ... or G... for Pi" class="w-full p-3 rounded-xl mt-2" />
 <input id="sendAmount" type="number" placeholder="0.01" class="w-full p-3 rounded-xl mt-2" />
-<button type="button" onclick="sendTon()" class="orange w-full py-3 rounded-xl font-bold mt-3">Send via Tonkeeper</button>
+<button type="button" onclick="sendTon()" class="orange w-full py-3 rounded-xl font-bold mt-3">Send</button>
 </div>
 <div id="receivePanel" class="card p-5 mt-3 hidden">
-<p class="font-bold">Receive TON / USDT</p>
+<p class="font-bold">Receive TON / USDT / PI</p>
 <p id="receiveAddr" class="text-xs bg-black/40 p-3 rounded-xl mt-2 break-all">Connect wallet first</p>
-<button type="button" onclick="copyReceive()" class="orange w-full py-3 rounded-xl font-bold mt-2">Copy Address</button>
+<p class="text-xs mt-2">Pi Address: <b id="receivePiAddr">No Pi address saved</b></p>
+<button type="button" onclick="copyReceive()" class="orange w-full py-3 rounded-xl font-bold mt-2">Copy TON Address</button>
 </div>
 </div>
 
-<!-- KYC PAGE -->
-<div id="kycPage" class="hidden">
+<!-- PAGE 3: KYC -->
+<div id="kycPage" class="page">
 <div class="card p-5">
 <p class="font-bold text-lg">🪪 KYC Verification</p>
-<p class="text-xs text-gray-400 mt-1">Required before Real Claim. One account = One person. We never share your ID.</p>
+<p class="text-xs text-gray-400 mt-1">Required before Real Claim. No liveness. Just ID + Selfie. No wallet here.</p>
 <div class="bg-black/30 p-3 rounded-xl mt-3 flex justify-between items-center">
 <p class="text-sm">Status: <b id="kycStatusPage">Not Submitted</b></p>
 <span id="kycBadgePage" class="kyc-badge bg-red-900 text-red-200">NOT VERIFIED</span>
@@ -201,15 +255,12 @@ button:disabled { opacity:0.5; }
 <select id="kycIdType" class="w-full p-3 rounded-xl mt-1 mb-3"><option>NIN</option><option>Passport</option><option>Driver's License</option><option>Voter's Card</option></select>
 <label class="text-xs text-gray-400">ID Number</label>
 <input id="kycIdNumber" type="text" placeholder="ID Number" class="w-full p-3 rounded-xl mt-1 mb-3" />
-<label class="text-xs text-gray-400">TON Wallet Address (UQ... for Claim)</label>
-<input id="kycWallet" type="text" placeholder="UQ..." class="w-full p-3 rounded-xl mt-1 mb-3" />
 <label class="text-xs text-gray-400">Photo of ID (Front)</label>
 <input id="kycIdPhoto" type="file" accept="image/*" class="w-full p-3 rounded-xl mt-1 mb-3 bg-white" />
 <label class="text-xs text-gray-400">Selfie Holding ID</label>
 <input id="kycSelfie" type="file" accept="image/*" class="w-full p-3 rounded-xl mt-1 mb-3 bg-white" />
 <label class="text-xs text-gray-400"><input id="kycAgree" type="checkbox" /> I confirm this info is true and I am one person</label>
 <button type="button" onclick="submitKYC()" class="orange w-full py-3 rounded-xl font-bold mt-3">Submit KYC for Review</button>
-<p class="text-[11px] text-gray-400 mt-2">After submit, status becomes PENDING. Admin will approve in Firebase. Then Claim unlocks.</p>
 </div>
 <div id="kycDone" class="hidden mt-4 p-4 bg-green-900/40 rounded-xl">
 <p class="font-bold text-green-300">✅ KYC Submitted!</p>
@@ -217,14 +268,10 @@ button:disabled { opacity:0.5; }
 <button type="button" onclick="showPage('wallet')" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-3">Go to Wallet / Claim</button>
 </div>
 </div>
-<div class="card p-4 mt-3">
-<p class="font-bold text-sm">How Admin Approves (For You, Owner)</p>
-<p class="text-xs text-gray-300 mt-1">1. Go to Firebase Console → Realtime Database → users → [user UID] → kyc<br />2. Change <b>status</b> from <b>pending</b> to <b>approved</b><br />3. User reopens app → Claim unlocks automatically</p>
-</div>
 </div>
 
-<!-- TEAM -->
-<div id="teamPage" class="hidden">
+<!-- PAGE 4: TEAM -->
+<div id="teamPage" class="page">
 <div class="card p-5">
 <p class="font-bold">👥 Referral Team</p>
 <p class="text-xs bg-black/40 p-3 rounded-xl mt-3 break-all" id="refLink">Login to get your link</p>
@@ -232,60 +279,136 @@ button:disabled { opacity:0.5; }
 </div>
 </div>
 
+<!-- PAGE 5: WHITE PAPER - SEPARATE PAGE -->
+<div id="whitepaperPage" class="page">
+<div class="card p-5 wp">
+<div class="text-center">
+<div class="w-16 h-16 rounded-2xl bg-orange-500 flex items-center justify-center text-3xl font-bold mx-auto">B</div>
+<h1 class="text-2xl font-bold mt-3">BitNova White Paper</h1>
+<p class="text-xs text-gray-400">V1.0 • Mine • Verify • Claim • Own</p>
+<p class="text-xs mt-2 bg-orange-500/20 p-2 rounded-xl">Total Supply: <b>5,000,000,000 BNVA</b> • Rate: <b>0.14 BNVA/h</b> • Network: <b>TON</b></p>
+</div>
+<h3>1. What is BitNova?</h3>
+<p>BitNova (BNVA) is a mobile mining network built for everyday people. No expensive hardware. No trading knowledge. Just tap, mine, verify, and claim real BNVA.</p>
+<p>Our mission: Make crypto mining accessible to everyone in Africa and the world.</p>
+<h3>2. The Problem</h3>
+<ul>
+<li>• Bitcoin mining needs expensive machines</li>
+<li>• Most mining apps are fake, no KYC, bots drain supply</li>
+<li>• Users mine for months and never receive real tokens</li>
+<li>• 1 wallet holding all supply scares users</li>
+</ul>
+<h3>3. The BitNova Solution</h3>
+<ul>
+<li>• <b>Mine on Phone:</b> Tap to start 24H session, earn 0.14 BNVA/hour</li>
+<li>• <b>KYC Before Claim:</b> ID + Selfie only. No liveness. No wallet in KYC. One person = One account. Stops bots.</li>
+<li>• <b>Real Claim:</b> After KYC approved, claim real BNVA to TON wallet (UQ...)</li>
+<li>• <b>Multi-Coin Wallet:</b> BNVA, TON, USDT, PI Coin, BTC, ETH in one wallet</li>
+<li>• <b>Transparent Supply:</b> Total Supply, Total Mined, Remaining — live auto-update every 10 seconds</li>
+</ul>
+<h3>4. Tokenomics - BNVA</h3>
+<p><b>Token Name:</b> BitNova<br /><b>Symbol:</b> BNVA<br /><b>Network:</b> TON (The Open Network)<br /><b>Total Supply:</b> 5,000,000,000 BNVA (5 Billion - Fixed, No More Mint)<br /><b>Mining Rate:</b> 0.14 BNVA/hour<br /><b>Mining Session:</b> 24 Hours<br /><b>Daily Bonus:</b> +5 BNVA<br /><b>Ad Reward:</b> +1 BNVA per full ad watched</p>
+<p><b>Supply Allocation:</b></p>
+<ul>
+<li>• 40% - Mining Rewards (2,000,000,000)</li>
+<li>• 20% - Liquidity Pool (1,000,000,000)</li>
+<li>• 15% - Team & Development - Locked 1 Year (750,000,000)</li>
+<li>• 15% - Marketing & CEX Listings (750,000,000)</li>
+<li>• 10% - Reserve & Partnerships (500,000,000)</li>
+</ul>
+<h3>5. How Mining Works</h3>
+<p>1. Create Account (Email / Google)<br />2. Tap TAP TO START MINING<br />3. Balance grows: Balance = Base + (Hours Mined x 0.14)<br />4. Timer counts 24:00:00 → 00:00:00<br />5. Session ends → Tap again<br />6. Total Mined = Sum of ALL users → Remaining = 5B - Total Mined</p>
+<h3>6. KYC &amp; Claim</h3>
+<p>1. Mine BNVA (Points)<br />2. Complete KYC: Full Name, ID Type, ID Number, Photo of ID, Selfie Holding ID<br />3. Founder reviews in Founder Panel → Approve / Reject<br />4. Connect TON Wallet in Wallet page (UQ...)<br />5. Tap Claim → Claim request sent → Founder sends real BNVA<br />6. User becomes Holder on Tonscan</p>
+<p><b>No KYC = No Claim.</b> This protects 5B supply from bots.</p>
+<h3>7. Wallet</h3>
+<ul>
+<li>• <b>BNVA</b> - Mined, claim after KYC</li>
+<li>• <b>TON</b> - Send / Receive via TonConnect</li>
+<li>• <b>USDT (TON)</b> - Send via Tonkeeper</li>
+<li>• <b>PI Coin</b> - Track Pi wallet (G...), send in Pi App</li>
+<li>• <b>BTC / ETH</b> - Coming Soon</li>
+</ul>
+<h3>8. Ads &amp; Revenue</h3>
+<p>Users watch ads to earn +1 BNVA. No ad = No reward. This keeps app free and funds development, liquidity and listings.</p>
+<h3>9. Roadmap</h3>
+<p><b>Phase 1 - Done:</b> App Launch, Mining 0.14/h, TON Wallet, Ads<br /><b>Phase 2 - Now:</b> KYC (ID+Selfie), Founder Panel, Supply Live 5B, Pi Wallet, White Paper<br /><b>Phase 3 - Next:</b> Auto-Claim via Smart Contract, Swap BNVA ↔ TON, NFT<br /><b>Phase 4 - Future:</b> CEX Listing, Pi Integration, Games &amp; Market<br /><b>Phase 5 - Mainnet:</b> BNVA Mainnet Claim for all KYC users</p>
+<h3>10. Security &amp; Trust</h3>
+<ul>
+<li>• Supply fixed at 5B — no hidden mint</li>
+<li>• Founder does NOT hold all in 1 wallet to dump — distributed via mining</li>
+<li>• KYC stops multi-accounts</li>
+<li>• Claim only to verified TON wallet</li>
+<li>• All mining data saved in Firebase, verifiable</li>
+</ul>
+<h3>11. Disclaimer</h3>
+<p>BNVA is currently $0.00 and NOT listed on any exchange. Mining in app is points until Mainnet Claim. Crypto is risky. Never invest money you cannot afford to lose. BitNova does not guarantee price.</p>
+<div class="mt-4 p-3 bg-black/30 rounded-xl text-center">
+<p class="font-bold">BitNova Network</p>
+<p class="text-xs text-gray-400">Mine • Verify • Claim • Own</p>
+</div>
+<button type="button" onclick="showPage('home')" class="orange w-full py-3 rounded-xl font-bold mt-4">Back to Mining</button>
+<button type="button" onclick="showPage('kyc')" class="w-full py-3 rounded-xl bg-yellow-500 text-black font-bold mt-2">Complete KYC to Claim</button>
+</div>
+</div>
+
+<!-- PAGE 6: FOUNDER -->
+<div id="founderPage" class="page">
+<div class="card p-5">
+<p class="font-bold text-lg">👑 Founder Panel</p>
+<p class="text-xs text-gray-400 mt-1">Owner Only.</p>
+<p class="text-xs mt-2 bg-yellow-500/20 p-2 rounded-xl">Founder Email: <b id="founderEmailDisplay">-</b></p>
+<div class="grid grid-cols-2 gap-3 mt-3">
+<div class="bg-black/30 p-3 rounded-xl"><p class="text-[11px] text-gray-400">TOTAL USERS</p><p class="font-bold text-xl" id="fTotalUsers">0</p></div>
+<div class="bg-black/30 p-3 rounded-xl"><p class="text-[11px] text-gray-400">TOTAL MINED</p><p class="font-bold text-xl" id="fTotalMined">0.0000</p></div>
+<div class="bg-black/30 p-3 rounded-xl"><p class="text-[11px] text-gray-400">KYC PENDING</p><p class="font-bold text-xl" id="fPendingKYC">0</p></div>
+<div class="bg-black/30 p-3 rounded-xl"><p class="text-[11px] text-gray-400">REMAINING</p><p class="font-bold text-xl text-orange-400" id="fRemaining">5,000,000,000</p></div>
+</div>
+<div class="supply-bar mt-3"><div class="supply-fill" id="fSupplyBar" style="width:0%"></div></div>
+<button type="button" onclick="loadFounderData()" class="orange w-full py-3 rounded-xl font-bold mt-3">🔄 Refresh Founder Data</button>
+</div>
+<div class="card p-5 mt-3">
+<p class="font-bold">🪪 KYC Requests</p>
+<div id="founderKYCList" class="mt-3"><p class="text-xs text-gray-400">Tap Refresh to load.</p></div>
+</div>
+<div class="card p-5 mt-3">
+<p class="font-bold">📋 Recent Claim Requests</p>
+<div id="founderClaimList" class="mt-3"><p class="text-xs text-gray-400">Tap Refresh to load.</p></div>
+</div>
+</div>
+
 <!-- BOTTOM NAV -->
 <div class="bottom max-w-md mx-auto">
-<button type="button" onclick="showPage('home')" class="nav-btn active">🏠<br />Home</button>
-<button type="button" onclick="showPage('wallet')" class="nav-btn">💼<br />Wallet</button>
+<button type="button" onclick="showPage('home')" id="navHome" class="nav-btn active">🏠<br />Home</button>
+<button type="button" onclick="showPage('wallet')" id="navWallet" class="nav-btn">💼<br />Wallet</button>
 <div class="mine-center" onclick="document.getElementById('mineBtn')?.click()">⚡</div>
-<button type="button" onclick="showPage('kyc')" class="nav-btn">🪪<br />KYC</button>
-<button type="button" onclick="showPage('team')" class="nav-btn">👥<br />Team</button>
+<button type="button" onclick="showPage('kyc')" id="navKyc" class="nav-btn">🪪<br />KYC</button>
+<button type="button" onclick="showPage('whitepaper')" id="navWhitepaper" class="nav-btn">📄<br />Paper</button>
+<button type="button" onclick="showPage('founder')" id="founderNavBtn" class="nav-btn hidden">👑<br />Founder</button>
 </div>
 
 <script>
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
-function installApp() {
-if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
-else { alert('Android Chrome: 3 dots → Add to Home screen. iPhone Safari: Share → Add to Home Screen.'); }
-}
+function installApp() { if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; } else { alert('Android Chrome: 3 dots → Add to Home screen. iPhone Safari: Share → Add to Home Screen.'); } }
+function showPiInfo() { document.getElementById('piPanel').classList.toggle('hidden'); }
+function savePi() { const addr = document.getElementById('piAddress').value.trim(); const amt = document.getElementById('piAmountInput').value.trim(); if (!addr) { alert('Enter your Pi G... address'); return; } document.getElementById('piBalance').textContent = amt || "0.00"; document.getElementById('receivePiAddr').textContent = addr; localStorage.setItem('bitnova_pi_addr', addr); localStorage.setItem('bitnova_pi_bal', amt || "0"); alert('✅ Pi Wallet Saved'); }
+window.addEventListener('load', () => { const a = localStorage.getItem('bitnova_pi_addr'); const b = localStorage.getItem('bitnova_pi_bal'); if (a) { document.getElementById('receivePiAddr').textContent = a; document.getElementById('piAddress').value = a; } if (b) { document.getElementById('piBalance').textContent = b; document.getElementById('piAmountInput').value = b; } });
 </script>
 
 <script>
-// TON CONNECT - AUTO FIX 0: TO UQ
-let tonConnectUI = null;
-let connectedAddress = "";
+let tonConnectUI = null; let connectedAddress = "";
 function toUQ(a) { if (!a) return a; if (a.startsWith('0:')) return 'UQ' + a.slice(2); return a; }
-try {
-tonConnectUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: window.location.origin + '/tonconnect-manifest.json', buttonRootId: 'tonConnectRoot' });
-tonConnectUI.onStatusChange((wallet) => {
-if (wallet && wallet.account && wallet.account.address) { connectedAddress = toUQ(wallet.account.address); updateTonUI(true); }
-else { connectedAddress = ""; updateTonUI(false); }
-});
-} catch (e) { console.log(e); }
-function updateTonUI(c) {
-const s = document.getElementById('tonStatus'); const v = document.getElementById('tonVerified'); const r = document.getElementById('receiveAddr');
-if (c) { s.textContent = connectedAddress; s.style.color = '#00ff88'; v.innerHTML = '✅ Connected & Verified<br />✅ TonConnect ready<br />✅ Verified by TonConnect'; if (r) r.textContent = connectedAddress; }
-else { s.textContent = 'Not connected'; s.style.color = '#fff'; v.innerHTML = '🔴 Not Connected<br />✅ TonConnect ready'; if (r) r.textContent = 'Connect wallet first'; }
-}
+try { tonConnectUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: window.location.origin + '/tonconnect-manifest.json', buttonRootId: 'tonConnectRoot' }); tonConnectUI.onStatusChange((wallet) => { if (wallet && wallet.account && wallet.account.address) { connectedAddress = toUQ(wallet.account.address); updateTonUI(true); } else { connectedAddress = ""; updateTonUI(false); } }); } catch (e) { console.log(e); }
+function updateTonUI(c) { const s = document.getElementById('tonStatus'); const v = document.getElementById('tonVerified'); const r = document.getElementById('receiveAddr'); const cw = document.getElementById('claimWalletDisplay'); if (c) { s.textContent = connectedAddress; s.style.color = '#00ff88'; v.innerHTML = '✅ Connected & Verified<br />✅ TonConnect ready<br />✅ Verified by TonConnect'; if (r) r.textContent = connectedAddress; if (cw) cw.textContent = connectedAddress; } else { s.textContent = 'Not connected'; s.style.color = '#fff'; v.innerHTML = '🔴 Not Connected<br />✅ TonConnect ready'; if (r) r.textContent = 'Connect wallet first'; if (cw) cw.textContent = 'Connect wallet above'; } }
 function connectDirect() { if (tonConnectUI) tonConnectUI.openModal(); else alert('Reload page'); }
 function fixToUQ() { if (!connectedAddress) { alert('Connect first'); return; } connectedAddress = toUQ(connectedAddress); updateTonUI(true); alert('Fixed: ' + connectedAddress); }
 function testManifest() { fetch(window.location.origin + '/tonconnect-manifest.json').then(r => r.text()).then(t => alert('Manifest OK:\n' + t.slice(0,300))).catch(e => alert('Manifest NOT FOUND')); }
 function savePastedAddress() { let v = document.getElementById('pasteAddr').value.trim(); if (!v) { alert('Paste address'); return; } connectedAddress = toUQ(v); updateTonUI(true); alert('Saved: ' + connectedAddress); }
 function disconnectWallet() { if (tonConnectUI) tonConnectUI.disconnect(); connectedAddress = ""; updateTonUI(false); }
-function walletAction(t) {
-if (t === 'send') { document.getElementById('sendPanel').classList.remove('hidden'); document.getElementById('receivePanel').classList.add('hidden'); }
-if (t === 'receive') { document.getElementById('receivePanel').classList.remove('hidden'); document.getElementById('sendPanel').classList.add('hidden'); }
-}
+function walletAction(t) { if (t === 'send') { document.getElementById('sendPanel').classList.remove('hidden'); document.getElementById('receivePanel').classList.add('hidden'); } if (t === 'receive') { document.getElementById('receivePanel').classList.remove('hidden'); document.getElementById('sendPanel').classList.add('hidden'); } }
 function copyReceive() { if (!connectedAddress) { alert('Connect first'); return; } navigator.clipboard.writeText(connectedAddress); alert('Copied!'); }
-async function sendTon() {
-if (!connectedAddress) { alert('Connect first'); return; }
-const to = document.getElementById('sendTo').value.trim(); const amt = document.getElementById('sendAmount').value.trim(); const token = document.getElementById('sendToken').value;
-if (!to || !amt) { alert('Enter address + amount'); return; }
-if (token === 'TON') {
-const nano = Math.floor(parseFloat(amt) * 1000000000).toString();
-try { await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now()/1000)+600, messages: [{ address: to, amount: nano }] }); alert('✅ TON sent!'); } catch (e) { alert('Cancelled: ' + e.message); }
-} else { alert('USDT: Send USDT from Tonkeeper directly for now.'); }
-}
+async function sendTon() { const token = document.getElementById('sendToken').value; if (token === 'PI') { alert('π Pi: Open Pi Browser App → Wallet → Send. Pi is not on TON.'); return; } if (!connectedAddress) { alert('Connect first'); return; } const to = document.getElementById('sendTo').value.trim(); const amt = document.getElementById('sendAmount').value.trim(); if (!to || !amt) { alert('Enter address + amount'); return; } if (token === 'TON') { const nano = Math.floor(parseFloat(amt) * 1000000000).toString(); try { await tonConnectUI.sendTransaction({ validUntil: Math.floor(Date.now()/1000)+600, messages: [{ address: to, amount: nano }] }); alert('✅ TON sent!'); } catch (e) { alert('Cancelled: ' + e.message); } } else { alert('USDT: Send USDT from Tonkeeper directly for now.'); } }
 </script>
 
 <script type="module">
@@ -294,131 +417,67 @@ import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, si
 import { getDatabase, ref, set, get, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 const firebaseConfig = { apiKey: "AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk", authDomain: "bitnova-b7a29.firebaseapp.com", databaseURL: "https://bitnova-b7a29-default-rtdb.firebaseio.com", projectId: "bitnova-b7a29", storageBucket: "bitnova-b7a29.firebasestorage.app", messagingSenderId: "871537343779", appId: "1:871537343779:web:11e0f61eba0b24048a6096" };
 const app = initializeApp(firebaseConfig); const auth = getAuth(app); const db = getDatabase(app); const provider = new GoogleAuthProvider();
+const FOUNDER_EMAIL = "YOUR_EMAIL_HERE";
+const TOTAL_SUPPLY = 5000000000;
 const RATE = 0.14;
 let balance = 0, minedTotal = 0, mining = false, currentUid = null, miningStart = 0, sessionEnd = 0, timerInt = null;
-let adWatching = false, adCooldownUntil = 0, kycStatus = "none";
+let adWatching = false, adCooldownUntil = 0, kycStatus = "none", isFounder = false, currentUserEmail = "";
 const $ = (id) => document.getElementById(id);
+const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 4 });
 window.toggleMenu = () => { $("menu").classList.toggle("hidden"); };
 window.showPage = (p) => {
-$("homePage").classList.toggle("hidden", p !== "home");
-$("walletPage").classList.toggle("hidden", p !== "wallet");
-$("kycPage").classList.toggle("hidden", p !== "kyc");
-$("teamPage").classList.toggle("hidden", p !== "team");
+if (p === "founder" && !isFounder) { alert("⛔ Founder Only!"); return; }
+["home","wallet","kyc","team","whitepaper","founder"].forEach(name => { const el = $(name + "Page"); if (el) { el.classList.remove("active"); el.style.display = "none"; } });
+const target = $(p + "Page"); if (target) { target.classList.add("active"); target.style.display = "block"; }
+["navHome","navWallet","navKyc","navTeam","navWhitepaper"].forEach(id => { const b = $(id); if (b) b.classList.remove("active"); });
+const navMap = { home:"navHome", wallet:"navWallet", kyc:"navKyc", team:"navTeam", whitepaper:"navWhitepaper" };
+if (navMap[p]) $(navMap[p]).classList.add("active");
 $("menu").classList.add("hidden"); window.scrollTo(0,0);
+if (p === "founder") loadFounderData();
 };
+function updateSupplyUI(mined) {
+const remaining = Math.max(0, TOTAL_SUPPLY - mined);
+const pct = (mined / TOTAL_SUPPLY) * 100;
+document.querySelectorAll('.supply-mined').forEach(el => el.textContent = fmt(mined));
+document.querySelectorAll('.supply-remaining').forEach(el => el.textContent = fmt(remaining));
+document.querySelectorAll('.supply-remaining2').forEach(el => el.textContent = fmt(remaining));
+document.querySelectorAll('.supply-pct').forEach(el => el.textContent = pct.toFixed(4) + "%");
+document.querySelectorAll('.supply-fill-bar').forEach(el => el.style.width = Math.min(100, pct) + "%");
+const mm = $("menuMined"); if (mm) mm.textContent = fmt(mined) + " BNVA";
+const mr = $("menuRemaining"); if (mr) mr.textContent = fmt(remaining) + " BNVA";
+const fr = $("fRemaining"); if (fr) fr.textContent = fmt(remaining);
+const fb = $("fSupplyBar"); if (fb) fb.style.width = Math.min(100, pct) + "%";
+}
+async function refreshSupply() {
+try {
+const snap = await get(ref(db, "users"));
+if (!snap.exists()) { updateSupplyUI(0); return; }
+const users = snap.val(); let total = 0;
+for (const uid in users) { total += (users[uid].balance || 0); }
+updateSupplyUI(total);
+} catch (e) { console.log("Supply error", e); }
+}
+setInterval(refreshSupply, 10000);
 window.copyRef = () => { navigator.clipboard.writeText($("refLink").textContent); alert("Copied!"); };
 window.logout = async () => { await signOut(auth); };
-window.restoreBalance = async () => {
-if (!currentUid) return;
-const s = await get(ref(db, "users/" + currentUid));
-if (s.exists() && s.val().balance > 0) { balance = s.val().balance; minedTotal = s.val().minedTotal || 0; window._baseBalance = balance; window._baseMined = minedTotal; upd(); alert("✅ Restored: " + balance.toFixed(4) + " BNVA"); }
-else alert("No saved balance");
-};
-// KYC UI UPDATE
-function updateKYCUI() {
-const labels = { none: "Not Submitted", pending: "Pending Review", approved: "Approved ✅", rejected: "Rejected ❌" };
-const label = labels[kycStatus] || "Not Submitted";
-$("kycStatusHome").textContent = label; $("kycStatusWallet").textContent = label; $("kycStatusPage").textContent = label;
-const badgeHome = $("kycBadgeHome"), badgeWallet = $("kycBadgeWallet"), badgePage = $("kycBadgePage");
-const claimBtn = $("claimBtn"), claimMsg = $("claimMsg");
-if (kycStatus === "approved") {
-[badgeHome,badgeWallet,badgePage].forEach(b => { b.textContent = "VERIFIED"; b.className = "kyc-badge bg-green-900 text-green-200"; });
-claimBtn.textContent = "✅ Claim Now - KYC Approved"; claimBtn.className = "w-full py-3 rounded-xl bg-green-600 font-bold mt-3"; claimMsg.textContent = "Your KYC is approved. You can claim real BNVA now.";
-} else if (kycStatus === "pending") {
-[badgeHome,badgeWallet,badgePage].forEach(b => { b.textContent = "PENDING"; b.className = "kyc-badge bg-yellow-900 text-yellow-200"; });
-claimBtn.textContent = "⏳ Claim Locked - KYC Pending"; claimBtn.className = "w-full py-3 rounded-xl bg-gray-700 font-bold mt-3"; claimMsg.textContent = "KYC submitted, waiting for admin approval.";
-} else if (kycStatus === "rejected") {
-[badgeHome,badgeWallet,badgePage].forEach(b => { b.textContent = "REJECTED"; b.className = "kyc-badge bg-red-900 text-red-200"; });
-claimBtn.textContent = "❌ Claim Locked - KYC Rejected, Resubmit"; claimBtn.className = "w-full py-3 rounded-xl bg-red-600 font-bold mt-3"; claimMsg.textContent = "KYC rejected. Please resubmit with clear photos.";
-} else {
-[badgeHome,badgeWallet,badgePage].forEach(b => { b.textContent = "NOT VERIFIED"; b.className = "kyc-badge bg-red-900 text-red-200"; });
-claimBtn.textContent = "🔒 Claim Locked - Complete KYC First"; claimBtn.className = "w-full py-3 rounded-xl bg-gray-700 font-bold mt-3"; claimMsg.textContent = "Complete KYC to unlock real claim.";
-}
-}
-window.tryClaim = async () => {
-if (!currentUid) { alert("Login first"); return; }
-if (kycStatus !== "approved") {
-if (kycStatus === "pending") alert("⏳ KYC Pending - Wait for approval. Claim is locked.");
-else if (kycStatus === "rejected") { alert("❌ KYC Rejected - Please resubmit."); showPage('kyc'); }
-else { alert("🔒 Claim Locked - Complete KYC First!"); showPage('kyc'); }
-return;
-}
-if (balance <= 0) { alert("No balance to claim yet. Mine more!"); return; }
-alert("✅ KYC Approved!\n\nYou can claim " + balance.toFixed(4) + " BNVA.\n\nFor V1.3.5, claim is a REQUEST - Admin will send real BNVA to your KYC wallet: " + ($("kycWallet").value || connectedAddress || "your wallet") + "\n\nIn V1.3.6 we will make it auto-send via TonConnect.");
-await update(ref(db, "users/" + currentUid), { lastClaimRequest: Date.now(), claimRequestedAmount: Number(balance.toFixed(4)) });
-$("claimMsg").textContent = "✅ Claim request sent! Admin will send " + balance.toFixed(4) + " BNVA to your wallet.";
-};
-window.submitKYC = async () => {
-if (!currentUid) { alert("Login first"); return; }
-const name = $("kycName").value.trim(); const idType = $("kycIdType").value; const idNum = $("kycIdNumber").value.trim(); const wallet = $("kycWallet").value.trim();
-const agree = $("kycAgree").checked;
-if (!name || !idNum || !wallet) { alert("Fill Name, ID Number, and TON Wallet"); return; }
-if (!wallet.startsWith("UQ") && !wallet.startsWith("EQ") && !wallet.startsWith("0:")) { alert("Wallet must be UQ / EQ / 0:..."); return; }
-if (!agree) { alert("Tick the agreement checkbox"); return; }
-await set(ref(db, "users/" + currentUid + "/kyc"), { fullName: name, idType, idNumber: idNum, walletAddress: wallet, status: "pending", submittedAt: Date.now(), idPhoto: $("kycIdPhoto").files.length ? "uploaded" : "not-uploaded", selfie: $("kycSelfie").files.length ? "uploaded" : "not-uploaded" });
-kycStatus = "pending"; updateKYCUI();
-$("kycForm").classList.add("hidden"); $("kycDone").classList.remove("hidden");
-$("kycSubmittedText").textContent = "Name: " + name + " | Wallet: " + wallet + " | Status: PENDING. Admin will review.";
-alert("✅ KYC Submitted! Wait for approval. Claim is still locked until approved.");
-};
-function upd() {
-$("balance").textContent = balance.toFixed(4); $("balance2").textContent = balance.toFixed(4); $("minedTotal").textContent = minedTotal.toFixed(4); $("claimBalance").textContent = balance.toFixed(4);
-$("mineBtn").textContent = mining ? "⛏️ MINING ACTIVE - 0.14 /H" : "⛏️ TAP TO START MINING";
-$("miningStatus").textContent = mining ? "⛏️ Mining active - Balance growing" : "";
-}
+window.restoreBalance = async () => { if (!currentUid) return; const s = await get(ref(db, "users/" + currentUid)); if (s.exists() && s.val().balance > 0) { balance = s.val().balance; minedTotal = s.val().minedTotal || 0; window._baseBalance = balance; window._baseMined = minedTotal; upd(); alert("✅ Restored: " + balance.toFixed(4) + " BNVA"); } else alert("No saved balance"); };
+function checkFounder(email) { isFounder = false; if (!email) return; if (email.toLowerCase().trim() === FOUNDER_EMAIL.toLowerCase().trim()) isFounder = true; if (isFounder) { $("founderMenuBtn").classList.remove("hidden"); $("founderNavBtn").classList.remove("hidden"); $("founderBannerHome").classList.remove("hidden"); $("founderEmailDisplay").textContent = email + " (Founder)"; } else { $("founderMenuBtn").classList.add("hidden"); $("founderNavBtn").classList.add("hidden"); $("founderBannerHome").classList.add("hidden"); } }
+window.loadFounderData = async () => { if (!isFounder) { alert("Founder only"); return; } const snap = await get(ref(db, "users")); if (!snap.exists()) return; const users = snap.val(); let totalUsers = 0, totalMined = 0, pending = 0, approved = 0; let kycHtml = "", claimHtml = ""; for (const uid in users) { const u = users[uid]; totalUsers++; totalMined += (u.minedTotal || 0); if (u.kyc) { if (u.kyc.status === "pending") { pending++; kycHtml += `<div class="bg-black/30 p-3 rounded-xl mb-2"><p class="font-bold text-sm">${u.kyc.fullName || "No Name"}</p><p class="text-xs text-gray-400">${u.email || ""} • ${u.kyc.idType || ""} • ${u.kyc.idNumber || ""}</p><div class="flex gap-2 mt-2"><button onclick="approveKYC('${uid}')" class="flex-1 py-2 rounded-xl bg-green-600 font-bold text-sm">✅ Approve</button><button onclick="rejectKYC('${uid}')" class="flex-1 py-2 rounded-xl bg-red-600 font-bold text-sm">❌ Reject</button></div></div>`; } if (u.kyc.status === "approved") approved++; } if (u.lastClaimRequest) { claimHtml += `<div class="bg-black/30 p-3 rounded-xl mb-2"><p class="text-sm font-bold">${u.email || uid}</p><p class="text-xs">Amount: ${u.claimRequestedAmount || 0} BNVA</p><p class="text-xs break-all">Wallet: ${u.claimWallet || "No wallet"}</p></div>`; } } $("fTotalUsers").textContent = totalUsers; $("fTotalMined").textContent = totalMined.toFixed(4); $("fPendingKYC").textContent = pending; $("fApprovedKYC").textContent = approved; updateSupplyUI(totalMined); $("founderKYCList").innerHTML = kycHtml || "<p class='text-xs text-gray-400'>No pending KYC.</p>"; $("founderClaimList").innerHTML = claimHtml || "<p class='text-xs text-gray-400'>No claim requests yet.</p>"; };
+window.approveKYC = async (uid) => { await update(ref(db, "users/" + uid + "/kyc"), { status: "approved" }); alert("✅ Approved!"); loadFounderData(); };
+window.rejectKYC = async (uid) => { await update(ref(db, "users/" + uid + "/kyc"), { status: "rejected" }); alert("❌ Rejected."); loadFounderData(); };
+function updateKYCUI() { const labels = { none: "Not Submitted", pending: "Pending Review", approved: "Approved ✅", rejected: "Rejected ❌" }; const label = labels[kycStatus] || "Not Submitted"; $("kycStatusHome").textContent = label; $("kycStatusWallet").textContent = label; $("kycStatusPage").textContent = label; const claimBtn = $("claimBtn"), claimMsg = $("claimMsg"); if (kycStatus === "approved") { ["kycBadgeHome","kycBadgeWallet","kycBadgePage"].forEach(id => { const b = $(id); b.textContent = "VERIFIED"; b.className = "kyc-badge bg-green-900 text-green-200"; }); claimBtn.textContent = "✅ Claim Now - KYC Approved"; claimBtn.className = "w-full py-3 rounded-xl bg-green-600 font-bold mt-3"; claimMsg.textContent = "Your KYC is approved. Connect wallet above, then claim."; } else if (kycStatus === "pending") { ["kycBadgeHome","kycBadgeWallet","kycBadgePage"].forEach(id => { const b = $(id); b.textContent = "PENDING"; b.className = "kyc-badge bg-yellow-900 text-yellow-200"; }); claimBtn.textContent = "⏳ Claim Locked - KYC Pending"; claimBtn.className = "w-full py-3 rounded-xl bg-gray-700 font-bold mt-3"; claimMsg.textContent = "KYC submitted, waiting for approval."; } else if (kycStatus === "rejected") { ["kycBadgeHome","kycBadgeWallet","kycBadgePage"].forEach(id => { const b = $(id); b.textContent = "REJECTED"; b.className = "kyc-badge bg-red-900 text-red-200"; }); claimBtn.textContent = "❌ Claim Locked - KYC Rejected, Resubmit"; claimBtn.className = "w-full py-3 rounded-xl bg-red-600 font-bold mt-3"; claimMsg.textContent = "KYC rejected. Resubmit with clear photos."; } else { ["kycBadgeHome","kycBadgeWallet","kycBadgePage"].forEach(id => { const b = $(id); b.textContent = "NOT VERIFIED"; b.className = "kyc-badge bg-red-900 text-red-200"; }); claimBtn.textContent = "🔒 Claim Locked - Complete KYC First"; claimBtn.className = "w-full py-3 rounded-xl bg-gray-700 font-bold mt-3"; claimMsg.textContent = "Complete KYC to unlock real claim."; } }
+window.tryClaim = async () => { if (!currentUid) { alert("Login first"); return; } if (kycStatus !== "approved") { if (kycStatus === "pending") alert("⏳ KYC Pending"); else if (kycStatus === "rejected") { alert("❌ KYC Rejected - Resubmit."); showPage('kyc'); } else { alert("🔒 Claim Locked - Complete KYC First!"); showPage('kyc'); } return; } if (!connectedAddress) { alert("Connect your TON wallet in Wallet page first!"); return; } if (balance <= 0) { alert("No balance to claim yet. Mine more!"); return; } alert("✅ KYC Approved!\n\nClaim " + balance.toFixed(4) + " BNVA to:\n" + connectedAddress); await update(ref(db, "users/" + currentUid), { lastClaimRequest: Date.now(), claimRequestedAmount: Number(balance.toFixed(4)), claimWallet: connectedAddress }); $("claimMsg").textContent = "✅ Claim request sent! " + balance.toFixed(4) + " BNVA to " + connectedAddress; };
+window.submitKYC = async () => { if (!currentUid) { alert("Login first"); return; } const name = $("kycName").value.trim(); const idType = $("kycIdType").value; const idNum = $("kycIdNumber").value.trim(); const agree = $("kycAgree").checked; if (!name || !idNum) { alert("Fill Name + ID Number"); return; } if (!agree) { alert("Tick the agreement checkbox"); return; } if (!$("kycIdPhoto").files.length) { alert("Upload Photo of ID"); return; } if (!$("kycSelfie").files.length) { alert("Upload Selfie Holding ID"); return; } await set(ref(db, "users/" + currentUid + "/kyc"), { fullName: name, idType, idNumber: idNum, status: "pending", submittedAt: Date.now(), idPhoto: "uploaded", selfie: "uploaded" }); kycStatus = "pending"; updateKYCUI(); $("kycForm").classList.add("hidden"); $("kycDone").classList.remove("hidden"); $("kycSubmittedText").textContent = "Name: " + name + " | Status: PENDING."; alert("✅ KYC Submitted!"); };
+function upd() { $("balance").textContent = balance.toFixed(4); $("balance2").textContent = balance.toFixed(4); $("minedTotal").textContent = minedTotal.toFixed(4); $("claimBalance").textContent = balance.toFixed(4); document.querySelectorAll('.coin-bal').forEach(el => { if (el.dataset.coin === 'BNVA') el.textContent = balance.toFixed(4); }); $("mineBtn").textContent = mining ? "⛏️ MINING ACTIVE - 0.14 /H" : "⛏️ TAP TO START MINING"; $("miningStatus").textContent = mining ? "⛏️ Mining active - Balance growing" : ""; }
 function calcMined() { if (!mining || !miningStart) return 0; const end = Math.min(Date.now(), sessionEnd); if (end <= miningStart) return 0; return ((end - miningStart) / 3600000) * RATE; }
-function tick() {
-if (!mining) return;
-const m = calcMined(); const lb = window._baseBalance + m; const lm = window._baseMined + m;
-$("balance").textContent = lb.toFixed(4); $("balance2").textContent = lb.toFixed(4); $("minedTotal").textContent = lm.toFixed(4); $("claimBalance").textContent = lb.toFixed(4);
-const left = Math.max(0, sessionEnd - Date.now()); const h = Math.floor(left/3600000); const mi = Math.floor((left%3600000)/60000); const se = Math.floor((left%60000)/1000);
-$("timer").textContent = String(h).padStart(2,"0") + ":" + String(mi).padStart(2,"0") + ":" + String(se).padStart(2,"0");
-if (Math.floor(Date.now()/1000) % 10 === 0 && currentUid) { balance = lb; minedTotal = lm; update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining: true }); }
-if (left <= 0) { mining = false; clearInterval(timerInt); balance = window._baseBalance + calcMined(); minedTotal = window._baseMined + calcMined(); upd(); if (currentUid) update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), mining: false }); alert("24H Session ended!"); }
-}
-$("signupBtn").addEventListener("click", async () => {
-const e = $("email").value.trim(); const p = $("password").value.trim();
-if (!e || !p) { $("authMsg").textContent = "Enter email + password"; return; }
-try { const c = await createUserWithEmailAndPassword(auth, e, p); await set(ref(db, "users/" + c.user.uid), { email: e, balance: 0, minedTotal: 0, createdAt: Date.now(), mining: false }); $("authMsg").textContent = "✅ Created!"; } catch (err) { $("authMsg").textContent = err.message; }
-});
-$("loginBtn").addEventListener("click", async () => {
-const e = $("email").value.trim(); const p = $("password").value.trim();
-try { await signInWithEmailAndPassword(auth, e, p); } catch (err) { $("authMsg").textContent = err.message; }
-});
-$("googleBtn").addEventListener("click", async () => {
-try { const r = await signInWithPopup(auth, provider); const s = await get(ref(db, "users/" + r.user.uid)); if (!s.exists()) await set(ref(db, "users/" + r.user.uid), { email: r.user.email, balance: 0, minedTotal: 0, createdAt: Date.now(), mining: false }); } catch (err) { $("authMsg").textContent = err.message; }
-});
-$("mineBtn").addEventListener("click", async () => {
-if (!currentUid) { alert("Login first"); return; }
-if (!mining) { miningStart = Date.now(); sessionEnd = Date.now() + 24*3600*1000; window._baseBalance = balance; window._baseMined = minedTotal; mining = true; upd(); await update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining: true }); clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick(); }
-else { mining = false; clearInterval(timerInt); balance = window._baseBalance + calcMined(); minedTotal = window._baseMined + calcMined(); upd(); if (currentUid) update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), mining: false }); }
-});
-$("adBtn").addEventListener("click", async () => {
-if (!currentUid) { alert("Login first"); return; }
-if (adWatching) { alert("Ad already playing..."); return; }
-if (Date.now() < adCooldownUntil) { alert("Wait a bit"); return; }
-const btn = $("adBtn"); const status = $("adStatus"); adWatching = true; btn.disabled = true; btn.textContent = "⏳ Loading Ad..."; status.textContent = "Loading ad... If no ad in 10s, no ad available - NO reward.";
-try {
-if (typeof window.show_9a3897807592ca0f6a10d33a74a1e4e0 === 'function') { await window.show_9a3897807592ca0f6a10d33a74a1e4e0(); balance += 1; window._baseBalance = balance; upd(); if (currentUid) await update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)) }); status.textContent = "✅ Ad watched! +1 BNVA"; alert("🎉 +1 BNVA"); }
-else if (typeof window.showAd === 'function') { await window.showAd(); balance += 1; window._baseBalance = balance; upd(); if (currentUid) await update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)) }); status.textContent = "✅ Ad watched! +1 BNVA"; alert("🎉 +1 BNVA"); }
-else { status.textContent = "❌ Ad NOT working - Script not loaded. NO reward. Turn OFF AdBlock, use HTTPS Vercel link."; alert("❌ Ad NOT working - No reward.\nTurn OFF AdBlock, use https://bitnovatoken-ten.vercel.app"); }
-} catch (e) { status.textContent = "❌ Ad closed early - NO reward."; alert("❌ Ad not completed - No reward."); }
-adWatching = false; btn.disabled = false; btn.textContent = "🎬 Watch Ad + Earn 1 Point"; adCooldownUntil = Date.now() + 5000;
-});
+function tick() { if (!mining) return; const m = calcMined(); const lb = window._baseBalance + m; const lm = window._baseMined + m; $("balance").textContent = lb.toFixed(4); $("balance2").textContent = lb.toFixed(4); $("minedTotal").textContent = lm.toFixed(4); $("claimBalance").textContent = lb.toFixed(4); document.querySelectorAll('.coin-bal').forEach(el => { if (el.dataset.coin === 'BNVA') el.textContent = lb.toFixed(4); }); const left = Math.max(0, sessionEnd - Date.now()); const h = Math.floor(left/3600000); const mi = Math.floor((left%3600000)/60000); const se = Math.floor((left%60000)/1000); $("timer").textContent = String(h).padStart(2,"0") + ":" + String(mi).padStart(2,"0") + ":" + String(se).padStart(2,"0"); if (Math.floor(Date.now()/1000) % 10 === 0 && currentUid) { balance = lb; minedTotal = lm; update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining: true }); } if (left <= 0) { mining = false; clearInterval(timerInt); balance = window._baseBalance + calcMined(); minedTotal = window._baseMined + calcMined(); upd(); if (currentUid) update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), mining: false }); alert("24H Session ended!"); } }
+$("signupBtn").addEventListener("click", async () => { const e = $("email").value.trim(); const p = $("password").value.trim(); if (!e || !p) { $("authMsg").textContent = "Enter email + password"; return; } try { const c = await createUserWithEmailAndPassword(auth, e, p); await set(ref(db, "users/" + c.user.uid), { email: e, balance: 0, minedTotal: 0, createdAt: Date.now(), mining: false }); $("authMsg").textContent = "✅ Created!"; } catch (err) { $("authMsg").textContent = err.message; } });
+$("loginBtn").addEventListener("click", async () => { const e = $("email").value.trim(); const p = $("password").value.trim(); try { await signInWithEmailAndPassword(auth, e, p); } catch (err) { $("authMsg").textContent = err.message; } });
+$("googleBtn").addEventListener("click", async () => { try { const r = await signInWithPopup(auth, provider); const s = await get(ref(db, "users/" + r.user.uid)); if (!s.exists()) await set(ref(db, "users/" + r.user.uid), { email: r.user.email, balance: 0, minedTotal: 0, createdAt: Date.now(), mining: false }); } catch (err) { $("authMsg").textContent = err.message; } });
+$("mineBtn").addEventListener("click", async () => { if (!currentUid) { alert("Login first"); return; } if (!mining) { miningStart = Date.now(); sessionEnd = Date.now() + 24*3600*1000; window._baseBalance = balance; window._baseMined = minedTotal; mining = true; upd(); await update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), miningStart, sessionEnd, mining: true }); clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick(); } else { mining = false; clearInterval(timerInt); balance = window._baseBalance + calcMined(); minedTotal = window._baseMined + calcMined(); upd(); if (currentUid) update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)), minedTotal: Number(minedTotal.toFixed(4)), mining: false }); } });
+$("adBtn").addEventListener("click", async () => { if (!currentUid) { alert("Login first"); return; } if (adWatching) { alert("Ad already playing..."); return; } if (Date.now() < adCooldownUntil) { alert("Wait a bit"); return; } const btn = $("adBtn"); const status = $("adStatus"); adWatching = true; btn.disabled = true; btn.textContent = "⏳ Loading Ad..."; status.textContent = "Loading ad... If no ad in 10s, no ad available - NO reward."; try { if (typeof window.show_9a3897807592ca0f6a10d33a74a1e4e0 === 'function') { await window.show_9a3897807592ca0f6a10d33a74a1e4e0(); balance += 1; window._baseBalance = balance; upd(); if (currentUid) await update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)) }); status.textContent = "✅ Ad watched! +1 BNVA"; alert("🎉 +1 BNVA"); } else if (typeof window.showAd === 'function') { await window.showAd(); balance += 1; window._baseBalance = balance; upd(); if (currentUid) await update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)) }); status.textContent = "✅ Ad watched! +1 BNVA"; alert("🎉 +1 BNVA"); } else { status.textContent = "❌ Ad NOT working - Script not loaded. NO reward. Turn OFF AdBlock, use HTTPS Vercel link."; alert("❌ Ad NOT working - No reward.\nTurn OFF AdBlock, use https://bitnovatoken-ten.vercel.app"); } } catch (e) { status.textContent = "❌ Ad closed early - NO reward."; alert("❌ Ad not completed - No reward."); } adWatching = false; btn.disabled = false; btn.textContent = "🎬 Watch Ad + Earn 1 Point"; adCooldownUntil = Date.now() + 5000; });
 $("dailyBtn").addEventListener("click", async () => { balance += 5; window._baseBalance = balance; upd(); if (currentUid) await update(ref(db, "users/" + currentUid), { balance: Number(balance.toFixed(4)) }); alert("🎁 +5"); });
-onAuthStateChanged(auth, async (user) => {
-if (user) {
-currentUid = user.uid; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent = user.email; $("refLink").textContent = "https://bitnovatoken-ten.vercel.app/?ref=" + user.uid;
-const snap = await get(ref(db, "users/" + user.uid));
-if (snap.exists()) {
-const d = snap.val(); balance = d.balance || 0; minedTotal = d.minedTotal || 0; window._baseBalance = balance; window._baseMined = minedTotal;
-if (d.kyc && d.kyc.status) { kycStatus = d.kyc.status; if (d.kyc.fullName) $("kycName").value = d.kyc.fullName; if (d.kyc.walletAddress) $("kycWallet").value = d.kyc.walletAddress; }
-updateKYCUI();
-if (d.mining && d.miningStart && d.sessionEnd) { const now = Date.now(); if (now < d.sessionEnd) { mining = true; miningStart = d.miningStart; sessionEnd = d.sessionEnd; clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick(); upd(); } else { mining = false; await update(ref(db, "users/" + user.uid), { mining: false }); } }
-upd();
-} else { updateKYCUI(); }
-} else { currentUid = null; kycStatus = "none"; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); }
-});
+onAuthStateChanged(auth, async (user) => { if (user) { currentUid = user.uid; currentUserEmail = user.email || ""; $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent = user.email; $("refLink").textContent = "https://bitnovatoken-ten.vercel.app/?ref=" + user.uid; checkFounder(currentUserEmail); const snap = await get(ref(db, "users/" + user.uid)); if (snap.exists()) { const d = snap.val(); balance = d.balance || 0; minedTotal = d.minedTotal || 0; window._baseBalance = balance; window._baseMined = minedTotal; if (d.isFounder === true) { isFounder = true; checkFounder(currentUserEmail); $("founderMenuBtn").classList.remove("hidden"); $("founderNavBtn").classList.remove("hidden"); $("founderBannerHome").classList.remove("hidden"); } if (d.kyc && d.kyc.status) { kycStatus = d.kyc.status; if (d.kyc.fullName) $("kycName").value = d.kyc.fullName; if (d.kyc.idNumber) $("kycIdNumber").value = d.kyc.idNumber; } updateKYCUI(); if (d.mining && d.miningStart && d.sessionEnd) { const now = Date.now(); if (now < d.sessionEnd) { mining = true; miningStart = d.miningStart; sessionEnd = d.sessionEnd; clearInterval(timerInt); timerInt = setInterval(tick, 1000); tick(); upd(); } else { mining = false; await update(ref(db, "users/" + user.uid), { mining: false }); } } upd(); } else { updateKYCUI(); } showPage('home'); refreshSupply(); } else { currentUid = null; kycStatus = "none"; isFounder = false; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); } });
 </script>
 </body>
 </html>
