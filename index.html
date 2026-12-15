@@ -27,7 +27,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div class="w-10 h-10 rounded-xl bg-orange-500 flex items-center justify-center text-2xl font-bold">B</div>
 <div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] tracking-widest text-gray-400">NETWORK</p></div>
 </div>
-<div class="flex gap-2"><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
+<div class="flex gap-2"><button onclick="alert('No new notifications')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">🔔</button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
 
 <div id="menu" class="card p-4 mb-4 hidden">
@@ -36,8 +36,8 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button onclick="showPage('wallet')" class="w-full text-left py-2">💼 Wallet</button>
 <button onclick="showPage('team')" class="w-full text-left py-2">👥 Referral Team</button>
 <button onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper</button>
-<button id="founderMenuBtn" onclick="showPage('founder')" class="w-full text-left py-2 text-yellow-400 font-bold hidden">👑 Founder Dashboard</button>
-<button onclick="doLogout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
+<button onclick="showPage('founder')" class="w-full text-left py-2 text-yellow-400 font-bold">👑 Founder Dashboard</button>
+<button onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
 </div>
 
 <div id="authBox" class="card p-4">
@@ -56,13 +56,17 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <p class="text-[11px] tracking-widest text-gray-400">YOUR BITNOVA BALANCE</p>
 <h1 class="text-4xl font-bold mt-1"><span id="balance">0.0000</span> <span class="text-base text-orange-400">BNVA</span></h1>
 <p class="text-xs mt-2"><span class="bg-green-900 text-green-300 px-2 py-1 rounded-full">⚡ 0.1 BNVA/h</span> <span class="text-gray-400">• session: <span id="timer">24:00:00</span></span></p>
-<p id="founderBadge" class="hidden mt-2"><span class="bg-yellow-500 text-black px-2 py-1 rounded-full text-xs font-bold">👑 FOUNDER - OWNER</span></p>
 <div class="flex items-center gap-4 mt-5">
 <div class="circle" id="mineCircle">⚡</div>
 <div><p class="text-xl font-bold">0.1 BNVA/h</p><p class="text-[11px] text-gray-400 tracking-widest">MINING RATE</p><p class="text-green-400 font-bold mt-1">24H SESSION</p><p class="text-[11px] text-gray-400">AUTO-SAVES - KEEPS MINING</p></div>
 </div>
 <button id="mineBtn" class="orange w-full py-4 rounded-xl font-bold mt-5 text-lg">⚡ TAP TO START MINING - 24H</button>
 <p id="miningNote" class="text-center text-xs text-green-400 mt-2 hidden">⛏️ Mining active - auto-saves even if you close app</p>
+<div class="grid grid-cols-2 gap-2 mt-4">
+<button id="dailyBtn" class="py-3 rounded-xl bg-yellow-500 text-black font-bold text-sm">🎁 Daily Claim</button>
+<button id="adsBtn" class="py-3 rounded-xl bg-[#1e2e28] font-bold text-sm">📺 Watch Ads</button>
+</div>
+<p id="dailyStatus" class="text-xs text-yellow-300 mt-2 text-center"></p>
 </div>
 <div class="grid grid-cols-2 gap-3 mt-3">
 <div class="card p-4"><p class="text-[11px] text-gray-400">👥 YOUR TEAM</p><p class="font-bold text-lg"><span id="teamCount">0</span> / 0 mining</p></div>
@@ -73,6 +77,9 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button onclick="showPage('wallet')" class="card p-4 text-center"><div class="text-2xl">💼</div><p class="text-xs mt-1">Wallet</p></button>
 <button onclick="showPage('whitepaper')" class="card p-4 text-center"><div class="text-2xl">📄</div><p class="text-xs mt-1">Whitepaper</p></button>
 <button onclick="openTonviewer()" class="card p-4 text-center"><div class="text-2xl">🔍</div><p class="text-xs mt-1">Tonviewer</p></button>
+<button onclick="alert('KYC coming soon')" class="card p-4 text-center"><div class="text-2xl">🪪</div><p class="text-xs mt-1">KYC</p></button>
+<button onclick="alert('NFT Market coming soon')" class="card p-4 text-center"><div class="text-2xl">🖼️</div><p class="text-xs mt-1">NFT</p></button>
+<button onclick="alert('Games coming soon')" class="card p-4 text-center"><div class="text-2xl">🎮</div><p class="text-xs mt-1">Games</p></button>
 </div>
 <div class="mt-5"><p class="font-bold mb-2">Network updates</p>
 <div class="card p-4 mb-3"><p class="text-orange-400 text-xs">@BitNova Core team • Today</p><p class="font-bold mt-1">BNVA VERIFIED ON TON - 5 BILLION</p><p class="text-sm text-gray-300 mt-1">Token BNVA is live on TON. Minted 5,000,000,000 BNVA. Verify on Tonviewer.</p></div>
@@ -94,6 +101,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 </div>
 <input id="withdrawAmt" type="number" placeholder="Amount to withdraw (Min 100000)" class="w-full p-3 rounded-xl mt-3">
 <button onclick="requestWithdraw()" class="orange w-full py-3 rounded-xl font-bold mt-2">Request Withdrawal</button>
+<p class="text-[11px] text-gray-400 mt-2">Withdraws are MANUAL. Uses your connected TON wallet address.</p>
 <p id="withdrawStatus" class="text-xs text-yellow-300 mt-2"></p>
 <button onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 font-bold mt-3">🔍 Verify Token on Tonviewer</button>
 <button onclick="copyContract()" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold mt-2">📋 Copy Contract Address</button>
@@ -106,8 +114,7 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 
 <div id="founderPage" class="hidden">
 <div class="card p-5">
-<p class="font-bold text-yellow-400">👑 Founder Dashboard - OWNER ONLY</p>
-<p class="text-xs text-gray-400 mt-1">Only you can see this page.</p>
+<p class="font-bold text-yellow-400">👑 Founder Dashboard</p>
 <div class="grid grid-cols-2 gap-3 mt-4">
 <div class="card p-4"><p class="text-[11px] text-gray-400">TOTAL WITHDRAW REQUESTS</p><p class="font-bold text-lg" id="founderWithdrawCount">0</p></div>
 <div class="card p-4"><p class="text-[11px] text-gray-400">TOTAL BNVA REQUESTED</p><p class="font-bold text-lg" id="founderWithdrawTotal">0</p></div>
@@ -122,9 +129,11 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <div class="whitepaper p-5">
 <h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
 <p class="text-center text-xs text-gray-500">Version 1.0 • December 2026 • TON Ecosystem</p>
-<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining token on TON.</p>
-<h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON<br>Total Supply: 5,000,000,000 BNVA<br>Decimals: 9<br>Mining Rate: 0.1 BNVA / hour<br><br><b>Contract:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour = 2.4 BNVA per day<br>• Referral: Invite friends<br>• Daily Bonus: REMOVED<br>• Watch Ads: REMOVED — Mining Only</p>
+<h2 class="font-bold mt-4">1. What is BitNova?</h2><p class="text-sm mt-1">BitNova (BNVA) is a community mining token on TON. Users mine BNVA by tapping and inviting friends.</p>
+<h2 class="font-bold mt-3">2. Token Details</h2><p class="text-sm mt-1">Name: BitNova<br>Symbol: BNVA<br>Blockchain: TON<br>Total Supply: 5,000,000,000 BNVA<br>Decimals: 9<br>Mining Rate: 0.1 BNVA / hour<br>Session: 24 Hours<br><br><b>Contract:</b><br>EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
+<h2 class="font-bold mt-3">3. How To Earn</h2><p class="text-sm mt-1">• Mining: 0.1 BNVA/hour = 2.4 BNVA per day<br>• Referral: Invite friends, boost your rate<br>• Daily Bonus: Claim daily reward<br>• Watch Ads: Earn extra BNVA</p>
+<h2 class="font-bold mt-3">4. Token Distribution</h2><p class="text-sm mt-1">• 60% - Community Mining = 3,000,000,000 BNVA<br>• 20% - Team & Development = 1,000,000,000 BNVA<br>• 10% - Marketing = 500,000,000 BNVA<br>• 10% - Liquidity = 500,000,000 BNVA</p>
+<h2 class="font-bold mt-3">5. Disclaimer</h2><p class="text-sm mt-1">BNVA is a rewards points token. No guarantee of price. Never share your seed phrase.</p>
 <button onclick="openTonviewer()" class="w-full py-3 rounded-xl bg-blue-600 text-white font-bold mt-4">🔍 Verify on Tonviewer</button>
 <button onclick="copyContract()" class="w-full py-3 rounded-xl bg-gray-200 text-black font-bold mt-2">📋 Copy Contract Address</button>
 <button onclick="showPage('home')" class="w-full py-3 rounded-xl bg-black text-white font-bold mt-2">Back to Home</button>
@@ -139,84 +148,39 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button onclick="showPage('whitepaper')" class="nav-btn">📄<br>Paper</button>
 </div>
 
-<script>
-window.isFounder = false;
-window.showPage = function(p){
-  if(p==="founder" && !window.isFounder){ alert("Access denied"); return; }
-  document.getElementById('homePage').classList.toggle('hidden', p!=="home" && p!=="founder");
-  document.getElementById('walletPage').classList.toggle('hidden', p!=="wallet");
-  document.getElementById('teamPage').classList.toggle('hidden', p!=="team");
-  document.getElementById('whitepaperPage').classList.toggle('hidden', p!=="whitepaper");
-  document.getElementById('founderPage').classList.toggle('hidden', p!=="founder");
-  document.getElementById('menu').classList.add('hidden');
-  window.scrollTo(0,0);
-  if(p==="founder" && window.loadFounder) window.loadFounder();
-};
-window.toggleMenu = function(){ document.getElementById('menu').classList.toggle('hidden'); };
-window.openTonviewer = function(){ window.open("https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c","_blank"); };
-window.copyContract = function(){ navigator.clipboard.writeText("EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c"); alert("Contract copied"); };
-window.copyRef = function(){ navigator.clipboard.writeText(document.getElementById('refLink').textContent); alert("Invite link copied!"); };
-window.disconnectTon = function(){ if(window.tonUI) window.tonUI.disconnect(); };
-</script>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, set, get, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
-// ===== PASTE YOUR VALUES FROM YOUR FIREBASE SNIPPET HERE =====
-// apiKey = the value after apiKey: in your snippet (starts with AIza...)
-// messagingSenderId = the value after messagingSenderId: in your snippet
-// appId = the value after appId: in your snippet - USE THE NEW ONE ending with 2aec... NOT the old 11e0f... one
 const firebaseConfig = {
-  apiKey: "PASTE_YOUR_APIKEY_FROM_SNIPPET_HERE",
+  apiKey: "YOUR_API_KEY_HERE",
   authDomain: "bitnova-b7a29.firebaseapp.com",
   databaseURL: "https://bitnova-b7a29-default-rtdb.firebaseio.com",
   projectId: "bitnova-b7a29",
   storageBucket: "bitnova-b7a29.firebasestorage.app",
-  messagingSenderId: "PASTE_YOUR_SENDERID_FROM_SNIPPET_HERE",
-  appId: "PASTE_YOUR_APPID_FROM_SNIPPET_HERE"
+  messagingSenderId: "YOUR_SENDER_ID_HERE",
+  appId: "YOUR_APP_ID_HERE"
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const provider = new GoogleAuthProvider();
-const FOUNDER_EMAIL = "PASTE_YOUR_FOUNDER_EMAIL_HERE";
 
 let balance = 0, mining = false, timerInt = null, currentUid = null;
 let miningStart = 0, lastSaveTime = 0, tonAddress = "";
 const RATE_PER_SEC = 0.1 / 3600;
 const SESSION = 86400;
+const BNV_CONTRACT = "EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
 const $ = id => document.getElementById(id);
 
-window.tonUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://bitnovatoken-ten.vercel.app/tonconnect-manifest.json', buttonRootId: 'ton-connect' });
-window.tonUI.onStatusChange(w => {
+const tonUI = new TON_CONNECT_UI.TonConnectUI({ manifestUrl: 'https://bitnovatoken-ten.vercel.app/tonconnect-manifest.json', buttonRootId: 'ton-connect' });
+tonUI.onStatusChange(w => {
   if (w && w.account && w.account.address) { tonAddress = w.account.address; $("tonAddrText").textContent = "✅ Connected: " + tonAddress; }
   else { tonAddress = ""; $("tonAddrText").textContent = "Not connected — Connect Tonkeeper / TON Wallet to withdraw."; }
 });
-window.loadFounder = async () => {
-  if(!window.isFounder) return;
-  try{
-    const snap = await get(ref(db,"withdrawals"));
-    let count=0, total=0, html="";
-    if(snap.exists()){ snap.forEach(c=>{ const v=c.val(); count++; total+=Number(v.amount||0); html += `<div class="card p-3 mb-2" style="background:#0a120f"><p class="font-bold">${v.email||""}</p><p class="text-xs break-all text-gray-400">${v.address||""}</p><p class="text-sm mt-1">${v.amount} BNVA • ${v.status||"Pending"}</p></div>`; }); }
-    $("founderWithdrawCount").textContent = count;
-    $("founderWithdrawTotal").textContent = total.toFixed(0);
-    $("founderWithdrawList").innerHTML = html || "<p class='text-gray-400'>No requests yet</p>";
-  }catch(e){ $("founderWithdrawList").textContent = "Error: "+e.message; }
-};
-window.doLogout = async()=>{ try{ if(currentUid) await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), miningStart: miningStart}); }catch(e){} await signOut(auth); };
-window.requestWithdraw = async()=>{
-  if(!currentUid) return alert("Login first");
-  if(!tonAddress) return alert("Connect your TON Wallet first!");
-  const amt=parseFloat($("withdrawAmt").value);
-  if(!amt||amt<100000) return alert("Min withdraw is 100000 BNVA");
-  if(amt>balance) return alert("Not enough balance");
-  balance-=amt; $("balance").textContent = balance.toFixed(4); $("balance2").textContent = balance.toFixed(4);
-  await push(ref(db,"withdrawals"),{uid:currentUid,email:auth.currentUser?auth.currentUser.email:"",amount:amt,address:tonAddress,status:"Pending",createdAt:Date.now()});
-  $("withdrawStatus").textContent="✅ Request sent! To: "+tonAddress+" Status: Pending.";
-  alert("Withdrawal request sent!");
-};
+window.disconnectTon = async () => { try { await tonUI.disconnect(); } catch(e){} tonAddress = ""; $("tonAddrText").textContent = "Not connected — Connect Tonkeeper / TON Wallet to withdraw."; };
+
 function fmt(s){ let h=Math.floor(s/3600), m=Math.floor((s%3600)/60), ss=s%60; return String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":"+String(ss).padStart(2,"0"); }
 function upd(){ $("balance").textContent = balance.toFixed(4); $("balance2").textContent = balance.toFixed(4); }
 async function saveBalance(){ if(!currentUid) return; localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_miningStart_"+currentUid, miningStart.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); try{ await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)), miningStart: miningStart, tonAddress: tonAddress||""}); }catch(e){} }
@@ -234,15 +198,66 @@ function runTimer(){
     if(elapsedSec%10===0) await saveBalance();
   },1000);
 }
+function resumeMining(savedStart, savedBalance){
+  miningStart=savedStart; balance=savedBalance; lastSaveTime=Date.now();
+  const elapsedSec=Math.floor((Date.now()-miningStart)/1000);
+  if(elapsedSec>=SESSION){ localStorage.removeItem("bitnova_miningStart_"+currentUid); stopTimerUI(); return; }
+  const lastSave=parseInt(localStorage.getItem("bitnova_lastSave_"+currentUid)||Date.now());
+  const offlineSec=Math.floor((Date.now()-lastSave)/1000);
+  if(offlineSec>0 && offlineSec<SESSION){ const earn=offlineSec*RATE_PER_SEC; if(earn>0){ balance+=earn; alert("Welcome back! You mined +"+earn.toFixed(4)+" BNVA while away"); } }
+  mining=true; startTimerUI(); upd(); runTimer();
+}
+async function loadFounder(){
+  try{
+    const snap = await get(ref(db,"withdrawals"));
+    let count=0, total=0, html="";
+    if(snap.exists()){
+      snap.forEach(c=>{
+        const v=c.val(); count++; total+=Number(v.amount||0);
+        html += `<div class="card p-3 mb-2" style="background:#0a120f"><p class="font-bold">${v.email||""}</p><p class="text-xs break-all text-gray-400">${v.address||""}</p><p class="text-sm mt-1">${v.amount} BNVA • ${v.status||"Pending"}</p></div>`;
+      });
+    }
+    $("founderWithdrawCount").textContent = count;
+    $("founderWithdrawTotal").textContent = total.toFixed(0);
+    $("founderWithdrawList").innerHTML = html || "<p class='text-gray-400'>No requests yet</p>";
+  }catch(e){ $("founderWithdrawList").textContent = "Error: "+e.message; }
+}
+window.toggleMenu=()=>{ $("menu").classList.toggle("hidden"); };
+window.showPage=(p)=>{
+  $("homePage").classList.toggle("hidden", p!=="home" && p!=="founder");
+  $("walletPage").classList.toggle("hidden", p!=="wallet");
+  $("teamPage").classList.toggle("hidden", p!=="team");
+  $("whitepaperPage").classList.toggle("hidden", p!=="whitepaper");
+  $("founderPage").classList.toggle("hidden", p!=="founder");
+  if(p==="founder") loadFounder();
+  $("menu").classList.add("hidden"); window.scrollTo(0,0);
+};
+window.openTonviewer=()=>{ window.open("https://tonviewer.com/"+BNV_CONTRACT, "_blank"); };
+window.copyContract=()=>{ navigator.clipboard.writeText(BNV_CONTRACT); alert("Contract copied: "+BNV_CONTRACT); };
+window.copyRef=()=>{ navigator.clipboard.writeText($("refLink").textContent); alert("Invite link copied!"); };
+window.logout=async()=>{ await saveBalance(); await signOut(auth); };
+window.requestWithdraw=async()=>{
+  if(!currentUid) return alert("Login first");
+  if(!tonAddress) return alert("Connect your TON Wallet first — tap Connect Wallet in Wallet page!");
+  const amt=parseFloat($("withdrawAmt").value);
+  if(!amt||amt<100000) return alert("Min withdraw is 100000 BNVA");
+  if(amt>balance) return alert("Not enough balance");
+  balance-=amt; upd(); await saveBalance();
+  await push(ref(db,"withdrawals"),{uid:currentUid,email:auth.currentUser?auth.currentUser.email:"",amount:amt,address:tonAddress,status:"Pending",createdAt:Date.now()});
+  $("withdrawStatus").textContent="✅ Request sent! To: "+tonAddress+" Status: Pending.";
+  alert("Withdrawal request sent!");
+};
 $("signupBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); if(!e||!p){ $("authMsg").textContent="Enter email + password"; return; } $("authMsg").textContent="Creating account..."; try{ const c=await createUserWithEmailAndPassword(auth,e,p); await set(ref(db,"users/"+c.user.uid),{email:e,balance:0,createdAt:Date.now(),miningStart:0}); $("authMsg").textContent="✅ Account created!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("loginBtn").addEventListener("click", async()=>{ const e=$("email").value.trim(), p=$("password").value.trim(); $("authMsg").textContent="Logging in..."; try{ await signInWithEmailAndPassword(auth,e,p); $("authMsg").textContent="✅ Logged in!"; }catch(err){ $("authMsg").textContent="Error: "+err.message; } });
 $("googleBtn").addEventListener("click", async()=>{ try{ const r=await signInWithPopup(auth,provider); const s=await get(ref(db,"users/"+r.user.uid)); if(!s.exists()) await set(ref(db,"users/"+r.user.uid),{email:r.user.email,balance:0,createdAt:Date.now(),miningStart:0}); }catch(err){ $("authMsg").textContent="Google Error: "+err.message; } });
 $("mineBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } if(mining){ alert("Mining already active"); return; } mining=true; miningStart=Date.now(); lastSaveTime=Date.now(); startTimerUI(); upd(); await saveBalance(); runTimer(); });
+$("dailyBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } const today=new Date().toDateString(); const last=localStorage.getItem("bitnova_daily_"+currentUid); if(last===today){ $("dailyStatus").textContent="Already claimed today. Come back tomorrow!"; return; } balance+=1; localStorage.setItem("bitnova_daily_"+currentUid, today); upd(); await saveBalance(); $("dailyStatus").textContent="✅ +1 BNVA Daily Claim!"; });
+$("adsBtn").addEventListener("click", async()=>{ if(!currentUid){ alert("Please login first"); return; } alert("Wat
+window.addEventListener("beforeunload", ()=>{ if(currentUid){ localStorage.setItem("bitnova_balance_"+currentUid, balance.toString()); localStorage.setItem("bitnova_lastSave_"+currentUid, Date.now().toString()); } });
+document.addEventListener("visibilitychange", ()=>{ if(document.hidden && currentUid) saveBalance(); });
 onAuthStateChanged(auth, async(user)=>{
   if(user){
     currentUid=user.uid;
-    window.isFounder = (user.email && user.email.toLowerCase() === FOUNDER_EMAIL.toLowerCase());
-    if(window.isFounder){ $("founderMenuBtn").classList.remove("hidden"); $("founderBadge").classList.remove("hidden"); } else { $("founderMenuBtn").classList.add("hidden"); $("founderBadge").classList.add("hidden"); }
     $("authBox").classList.add("hidden"); $("appBox").classList.remove("hidden"); $("userEmail").textContent=user.email; $("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
     const snap=await get(ref(db,"users/"+user.uid));
     let dbBalance=0, dbStart=0;
@@ -250,14 +265,11 @@ onAuthStateChanged(auth, async(user)=>{
     const localBal=parseFloat(localStorage.getItem("bitnova_balance_"+currentUid)||"0");
     const localStart=parseInt(localStorage.getItem("bitnova_miningStart_"+currentUid)||"0");
     const useStart=localStart||dbStart;
-    balance=Math.max(dbBalance, localBal); upd();
-    if(useStart && useStart>0){
-      miningStart=useStart; lastSaveTime=Date.now();
-      const elapsedSec=Math.floor((Date.now()-miningStart)/1000);
-      if(elapsedSec<SESSION){ mining=true; startTimerUI(); runTimer(); } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
-    } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
-  } else{ currentUid=null; window.isFounder=false; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearIn
-         });
+    balance=Math.max(dbBalance, localBal);
+    upd();
+    if(useStart && useStart>0){ resumeMining(useStart, balance); } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
+  } else{ currentUid=null; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearInterval(timerInt); mining=false; }
+});
 </script>
 </body>
 </html>
