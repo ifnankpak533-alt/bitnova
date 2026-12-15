@@ -257,3 +257,7 @@ onAuthStateChanged(auth, async(user)=>{
       if(elapsedSec<SESSION){ mining=true; startTimerUI(); runTimer(); } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
     } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
   } else{ currentUid=null; window.isFounder=false; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearIn
+         });
+</script>
+</body>
+</html>
