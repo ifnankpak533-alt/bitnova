@@ -42,7 +42,6 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 
 <div id="authBox" class="card p-4">
 <h2 class="font-bold mb-2">Login / Create Account</h2>
-<p class="text-xs text-yellow-300 mb-2" id="tapTest">Tap Test: If you tap Home below and page changes, taps are working.</p>
 <input id="email" type="email" placeholder="Email" class="w-full p-3 rounded-xl mb-2">
 <input id="password" type="password" placeholder="Password" class="w-full p-3 rounded-xl mb-2">
 <button id="signupBtn" class="orange w-full py-3 rounded-xl font-bold mb-2">Sign Up</button>
@@ -140,7 +139,6 @@ input{background:#0a120f!important;color:white!important;border:1px solid #1e2e2
 <button onclick="showPage('whitepaper')" class="nav-btn">📄<br>Paper</button>
 </div>
 
-<!-- FIX 1: NAVIGATION IN NORMAL SCRIPT - ALWAYS WORKS, EVEN IF FIREBASE FAILS -->
 <script>
 window.isFounder = false;
 window.showPage = function(p){
@@ -159,7 +157,6 @@ window.openTonviewer = function(){ window.open("https://tonviewer.com/EQA0umWOSJ
 window.copyContract = function(){ navigator.clipboard.writeText("EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c"); alert("Contract copied"); };
 window.copyRef = function(){ navigator.clipboard.writeText(document.getElementById('refLink').textContent); alert("Invite link copied!"); };
 window.disconnectTon = function(){ if(window.tonUI) window.tonUI.disconnect(); };
-console.log("NAV LOADED - taps should work now");
 </script>
 
 <script type="module">
@@ -167,20 +164,24 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getDatabase, ref, set, get, update, push } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
 
+// ===== PASTE YOUR VALUES FROM YOUR FIREBASE SNIPPET HERE =====
+// apiKey = the value after apiKey: in your snippet (starts with AIza...)
+// messagingSenderId = the value after messagingSenderId: in your snippet
+// appId = the value after appId: in your snippet - USE THE NEW ONE ending with 2aec... NOT the old 11e0f... one
 const firebaseConfig = {
-  apiKey: "PUT_YOUR_REAL_API_KEY_HERE",
+  apiKey: "PASTE_YOUR_APIKEY_FROM_SNIPPET_HERE",
   authDomain: "bitnova-b7a29.firebaseapp.com",
   databaseURL: "https://bitnova-b7a29-default-rtdb.firebaseio.com",
   projectId: "bitnova-b7a29",
   storageBucket: "bitnova-b7a29.firebasestorage.app",
-  messagingSenderId: "PUT_YOUR_REAL_SENDER_ID_HERE",
-  appId: "PUT_YOUR_REAL_APP_ID_HERE"
+  messagingSenderId: "PASTE_YOUR_SENDERID_FROM_SNIPPET_HERE",
+  appId: "PASTE_YOUR_APPID_FROM_SNIPPET_HERE"
 };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const provider = new GoogleAuthProvider();
-const FOUNDER_EMAIL = "PUT_YOUR_FOUNDER_EMAIL_HERE";
+const FOUNDER_EMAIL = "PASTE_YOUR_FOUNDER_EMAIL_HERE";
 
 let balance = 0, mining = false, timerInt = null, currentUid = null;
 let miningStart = 0, lastSaveTime = 0, tonAddress = "";
@@ -255,8 +256,4 @@ onAuthStateChanged(auth, async(user)=>{
       const elapsedSec=Math.floor((Date.now()-miningStart)/1000);
       if(elapsedSec<SESSION){ mining=true; startTimerUI(); runTimer(); } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
     } else { stopTimerUI(); $("timer").textContent="24:00:00"; }
-  } else{ currentUid=null; window.isFounder=false; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearInterval(timerInt); mining=false; }
-});
-</script>
-</body>
-</html>
+  } else{ currentUid=null; window.isFounder=false; $("authBox").classList.remove("hidden"); $("appBox").classList.add("hidden"); if(timerInt) clearIn
