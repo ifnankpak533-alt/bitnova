@@ -24,18 +24,18 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 </head>
 <body class="max-w-md mx-auto p-4">
 <div class="flex justify-between items-center mb-3">
-<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.7.5 • LIVE • AUTO-UPDATE</p></div></div>
+<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.7.6 • LIVE</p></div></div>
 <div class="flex gap-2"><button onclick="openNotifications()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">🔔<span id="notifDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span></button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
 <div class="bg-orange-500 text-black text-center text-xs font-bold py-1.5 rounded-xl mb-3">⚡ 0.18/h • +5% REFERRAL • 🔒 LOCKED UNTIL MAINNET</div>
-<div id="updateBanner" class="hidden card p-4 mb-3"><p class="font-bold text-green-400">✅ New version available!</p><button onclick="location.reload(true)" class="w-full py-3 bg-green-600 rounded-xl font-bold mt-2">UPDATE NOW</button></div>
+<div id="updateBanner" class="hidden card p-4 mb-3"><p class="font-bold text-green-400">New version available!</p><button onclick="location.reload(true)" class="w-full py-3 bg-green-600 rounded-xl font-bold mt-2">UPDATE NOW</button></div>
 <div id="installBanner" class="hidden card p-4 mb-3"><p class="font-bold">📲 Install BitNova</p><button onclick="installApp()" class="orange w-full py-3 rounded-xl font-bold mt-2">INSTALL NOW</button></div>
 <div id="menu" class="card p-4 mb-4 hidden">
 <button onclick="showPage('home')" class="w-full text-left py-2">🏠 Home</button>
 <button onclick="showPage('wallet')" class="w-full text-left py-2">💼 Wallet</button>
 <button onclick="showPage('kyc')" class="w-full text-left py-2">🪪 KYC</button>
 <button onclick="showPage('team')" class="w-full text-left py-2">👥 Team</button>
-<button onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper</button>
+<button onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper - Complete</button>
 <button onclick="installApp()" class="w-full text-left py-2">📲 Install App</button>
 <button onclick="forceUpdate()" class="w-full text-left py-2">🔄 Check for Update</button>
 <button id="menuFounder" onclick="showPage('founder')" class="w-full text-left py-2 text-yellow-400 font-bold hidden">🛡️ Core Team</button>
@@ -48,8 +48,7 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <p id="refBanner" class="hidden text-xs bg-green-900 text-green-300 p-2 rounded-xl mb-2">🎉 You were invited!</p>
 <input id="email" type="email" placeholder="Email" class="w-full p-3 rounded-xl mb-2">
 <input id="password" type="password" placeholder="Password" class="w-full p-3 rounded-xl mb-3">
-<label class="small">🌍 COUNTRY</label>
-<select id="regCountry" class="w-full p-3 rounded-xl mb-3 mt-1"><option value="">Select Country</option></select>
+<label class="small">🌍 COUNTRY</label><select id="regCountry" class="w-full p-3 rounded-xl mb-3 mt-1"><option value="">Select Country</option></select>
 <button id="signupBtn" class="orange w-full py-3 rounded-xl font-bold mb-2">Sign Up</button>
 <button id="loginBtn" class="dark-btn w-full py-3 rounded-xl font-bold mb-2">Login</button>
 <button id="googleBtn" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold">Login with Google</button>
@@ -78,7 +77,7 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <button onclick="installApp()" class="card p-4 text-center">📲<p class="text-xs">Install</p></button>
 <button onclick="showPage('founder')" class="card p-4 text-center" id="quickFounder" style="display:none">🛡️<p class="text-xs">Core Team</p></button>
 </div>
-<div class="card p-4 mt-5"><p class="font-bold">V1.7.5 - Core Team + Change PIN</p></div>
+<div class="card p-4 mt-5"><p class="font-bold">V1.7.6 - Complete Whitepaper + Core Team</p></div>
 </div></div>
 
 <div id="walletPage" class="hidden">
@@ -98,7 +97,7 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 
 <div id="kycPage" class="hidden"><div class="card p-5">
 <div class="flex justify-between"><p class="font-bold text-lg">🪪 KYC Verification</p><span id="kycBadge" class="kyc-badge kyc-pending">NOT SUBMITTED</span></div>
-<p class="text-xs text-gray-400 mt-1">DOB only here for KYC, verify 18+ and match ID. Core Team reviews.</p>
+<p class="text-xs text-gray-400 mt-1">DOB only here for KYC. Core Team reviews manually.</p>
 <label class="small">FULL NAME</label><input id="kycName" class="w-full p-3 rounded-xl mt-1 mb-2" placeholder="Full name">
 <label class="small">🎂 DATE OF BIRTH</label><input id="kycDob" type="date" class="w-full p-3 rounded-xl mt-1 mb-2">
 <label class="small">🌍 COUNTRY</label><select id="kycCountry" class="w-full p-3 rounded-xl mt-1 mb-2"><option value="">Select Country</option></select>
@@ -110,30 +109,36 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 </div></div>
 
 <div id="teamPage" class="hidden"><div class="card p-5"><p class="font-bold text-lg">👥 Team +5% each</p><div class="grid grid-cols-3 gap-2 mt-3 text-center"><div class="card p-3">TEAM<b class="block" id="refTotal">0</b></div><div class="card p-3">BOOST<b class="block text-green-400">+<span id="refBoost">0</span>%</b></div><div class="card p-3">RATE<b class="block text-orange-400"><span id="refRate">0.18</span>/h</b></div></div><p class="text-xs bg-black/40 p-3 rounded-xl mt-3 break-all" id="refLink"></p><button onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Invite Link</button><div id="teamList" class="text-sm mt-3"></div></div></div>
-<div id="whitepaperPage" class="hidden"><div class="whitepaper p-5"><h1 class="text-2xl font-bold text-center">Whitepaper</h1><p class="text-sm mt-3">BNVA 5B TON, 0.18/h +5%, Country at registration, DOB in KYC, Core Team reviews, locked until Mainnet.</p><button onclick="showPage('home')" class="w-full py-3 bg-black text-white rounded-xl font-bold mt-4">Back</button></div></div>
+
+<div id="whitepaperPage" class="hidden"><div class="whitepaper p-5">
+<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
+<p class="text-center text-xs text-gray-500">Version 1.7.6 • December 2026 • TON Ecosystem • Complete Edition</p>
+<h2 class="font-bold mt-4">1. Abstract</h2><p class="text-sm mt-1">BitNova (BNVA) is a community-driven mobile mining token on The Open Network (TON). Our mission is to make crypto accessible to everyone with just a phone, no expensive hardware and no technical knowledge. Users tap to start a 24-hour mining session, invite friends to increase their rate, complete KYC, and prepare for Mainnet where withdrawals will open.</p>
+<h2 class="font-bold mt-4">2. What is BitNova?</h2><p class="text-sm mt-1">BitNova is a tap-to-mine rewards network. One person = one account. One Gmail = one account. Mining continues automatically for 24 hours after you tap, even if you close the app, and your balance is saved in Firebase and on your device. The Core Team manages KYC review, announcements, and Mainnet preparation. No bots, no multi-accounts, no cheating.</p>
+<h2 class="font-bold mt-4">3. Token Details</h2><p class="text-sm mt-1"><b>Name:</b> BitNova<br><b>Symbol:</b> BNVA<br><b>Blockchain:</b> TON<br><b>Total Supply:</b> 5,000,000,000 BNVA<br><b>Decimals:</b> 9<br><b>Base Mining Rate:</b> 0.18 BNVA per hour<br><b>Daily Earning:</b> 4.32 BNVA per day<br><b>Referral Boost:</b> +5% per referral<br><b>Mining Session:</b> 24 hours<br><b>Withdrawal:</b> Locked until Mainnet<br><b>Contract:</b><br><span class="break-all">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</span><br><b>Verification:</b> Tonviewer.com</p>
+<h2 class="font-bold mt-4">4. How To Earn BNVA</h2><p class="text-sm mt-1">• <b>Mining:</b> Tap START MINING, earn 0.18/hour for 24 hours.<br>• <b>Referral:</b> Each referral +5%. 1 referral = 0.189/h, 10 = 0.27/h, 20 = 0.36/h.<br>• <b>Team:</b> Count, boost and rate update live.<br>• <b>Daily:</b> Return every 24 hours to start new session.</p>
+<h2 class="font-bold mt-4">5. Token Distribution</h2><p class="text-sm mt-1">• <b>60% Community Mining</b> - 3,000,000,000 BNVA<br>• <b>20% Core Team &amp; Development</b> - 1,000,000,000 BNVA<br>• <b>10% Marketing &amp; Partnerships</b> - 500,000,000 BNVA<br>• <b>10% Liquidity &amp; Exchange</b> - 500,000,000 BNVA<br>Total mined and remaining shown live on Home.</p>
+<h2 class="font-bold mt-4">6. Registration &amp; Country</h2><p class="text-sm mt-1">New users choose their <b>Country</b> when registering for the first time. Date of Birth is <b>not</b> asked at registration, so users do not feel we are collecting personal information for no reason.</p>
+<h2 class="font-bold mt-4">7. KYC Verification</h2><p class="text-sm mt-1">KYC required before Mainnet withdrawal. When applying for KYC only, users provide: Full name, <b>Date of Birth</b> to verify 18+ and match ID, Country, ID number/type, front of ID photo, selfie holding ID. Core Team reviews manually and approves or rejects.</p>
+<h2 class="font-bold mt-4">8. Wallet</h2><p class="text-sm mt-1">• <b>TON Wallet:</b> Connect Tonkeeper via TON Connect for Mainnet withdrawals.<br>• <b>BNVA Internal Wallet:</b> Create wallet inside app with 12-word seed. Never share seed with anyone, not even Core Team.</p>
+<h2 class="font-bold mt-4">9. Withdrawal Locked Until Mainnet</h2><p class="text-sm mt-1">Withdrawals are <b>locked until Mainnet launch</b>. This protects token, prevents early dumping, and allows KYC and supply verification to complete. Keep mining, complete KYC, connect TON wallet. Core Team will announce Mainnet via push notification.</p>
+<h2 class="font-bold mt-4">10. Technology</h2><p class="text-sm mt-1">• Frontend: HTML, Tailwind, Vercel, installable PWA<br>• Backend: Firebase Auth and Realtime Database<br>• Live Stats: Users, mined, remaining, KYC auto-update<br>• Prices: Live PI, TON, BTC, ETH, SOL from CoinGecko<br>• Security: Core Team PIN, KYC review, one account per person</p>
+<h2 class="font-bold mt-4">11. Core Team</h2><p class="text-sm mt-1">Core Team manages network, reviews KYC, sends push notifications, monitors supply, prepares Mainnet and exchange listing. Core Team access is restricted and PIN protected. Normal users do not have Core Team access.</p>
+<h2 class="font-bold mt-4">12. Roadmap</h2><p class="text-sm mt-1"><b>Phase 1 Done:</b> App, Mining 0.18/h, Referral +5%, KYC, Country<br><b>Phase 2 Now:</b> Installable app, live stats, live prices including Pi, push, Core Team dashboard<br><b>Phase 3:</b> Mainnet, withdrawals open for KYC approved<br><b>Phase 4:</b> Liquidity, exchange listing<br><b>Phase 5:</b> Staking, games, NFT, merchant payments</p>
+<h2 class="font-bold mt-4">13. Disclaimer &amp; Risks</h2><p class="text-sm mt-1">BNVA is a community rewards token. No guarantee of price or profit. Crypto is volatile. Never share password, PIN, or seed phrase. Core Team will never ask for seed phrase. Verify contract on Tonviewer. Do your own research. By using BitNova you agree to one account per person and 18+ KYC rule.</p>
+<p class="text-xs text-gray-500 text-center mt-4">© 2026 BitNova Network • Core Team</p>
+<button onclick="window.open('https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c','_blank')" class="w-full py-3 bg-blue-600 text-white rounded-xl font-bold mt-4">🔍 Verify on Tonviewer</button>
+<button onclick="navigator.clipboard.writeText('EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c');alert('Contract copied')" class="w-full py-3 bg-gray-200 text-black rounded-xl font-bold mt-2">📋 Copy Contract</button>
+<button onclick="installApp()" class="w-full py-3 bg-orange-500 text-black rounded-xl font-bold mt-2">📲 Install App</button>
+<button onclick="showPage('home')" class="w-full py-3 bg-black text-white rounded-xl font-bold mt-2">Back to Home</button>
+</div></div>
 
 <div id="founderPage" class="hidden"><div class="card p-5">
-<p class="font-bold text-yellow-400 text-lg">🛡️ Core Team Dashboard LIVE</p>
-<p class="text-xs text-gray-400">Core Team only • PIN protected</p>
-<div id="founderPinBox" class="mt-3">
-<input id="founderPinInput" type="password" inputmode="numeric" placeholder="Enter Core Team PIN" class="w-full p-3 rounded-xl">
-<button onclick="checkFounderPin()" class="orange w-full py-3 rounded-xl font-bold mt-2">Unlock Core Team</button>
-<p class="text-[11px] text-gray-500 text-center mt-1">Default PIN 1234 - change it inside after unlock</p>
-</div>
+<p class="font-bold text-yellow-400 text-lg">🛡️ Core Team Dashboard LIVE</p><p class="text-xs text-gray-400">Core Team only • PIN protected</p>
+<div id="founderPinBox" class="mt-3"><input id="founderPinInput" type="password" inputmode="numeric" placeholder="Enter Core Team PIN" class="w-full p-3 rounded-xl"><button onclick="checkFounderPin()" class="orange w-full py-3 rounded-xl font-bold mt-2">Unlock Core Team</button><p class="text-[11px] text-gray-500 text-center mt-1">Default 1234 - change inside</p></div>
 <div id="founderContent" class="hidden">
 <div class="grid grid-cols-2 gap-3 mt-4"><div class="card p-3">USERS<p class="font-bold" id="fTotalUsers">0</p></div><div class="card p-3">MINED<p class="font-bold" id="fTotalMined">0</p></div><div class="card p-3">REMAINING<p class="font-bold text-orange-400" id="fRemaining">0</p></div><div class="card p-3">KYC PENDING<p class="font-bold" id="fKycPending">0</p></div><div class="card p-3">KYC APPROVED<p class="font-bold" id="fKycApproved">0</p></div></div>
-
-<div class="card p-4 mt-4" style="background:#0a120f;border:1px solid #facc15">
-<p class="font-bold text-yellow-300">🔐 Change Core Team PIN</p>
-<p class="text-xs text-gray-400 mt-1">Change default 1234 to your secret PIN. Saved in Firebase.</p>
-<input id="oldPin" type="password" inputmode="numeric" placeholder="Old PIN" class="w-full p-3 rounded-xl mt-2">
-<input id="newPin" type="password" inputmode="numeric" placeholder="New PIN - at least 4 numbers" class="w-full p-3 rounded-xl mt-2">
-<input id="confirmPin" type="password" inputmode="numeric" placeholder="Confirm New PIN" class="w-full p-3 rounded-xl mt-2">
-<button onclick="changePin()" class="w-full py-3 bg-yellow-500 text-black rounded-xl font-bold mt-2">CHANGE PIN</button>
-<p id="pinMsg" class="text-xs text-green-400 mt-1"></p>
-<button onclick="lockCoreTeam()" class="w-full py-2 bg-[#1e2e28] rounded-xl font-bold mt-2 text-sm">🔒 Lock Core Team</button>
-</div>
-
+<div class="card p-4 mt-4" style="background:#0a120f;border:1px solid #facc15"><p class="font-bold text-yellow-300">🔐 Change Core Team PIN</p><input id="oldPin" type="password" inputmode="numeric" placeholder="Old PIN" class="w-full p-3 rounded-xl mt-2"><input id="newPin" type="password" inputmode="numeric" placeholder="New PIN" class="w-full p-3 rounded-xl mt-2"><input id="confirmPin" type="password" inputmode="numeric" placeholder="Confirm New PIN" class="w-full p-3 rounded-xl mt-2"><button onclick="changePin()" class="w-full py-3 bg-yellow-500 text-black rounded-xl font-bold mt-2">CHANGE PIN</button><p id="pinMsg" class="text-xs text-green-400 mt-1"></p><button onclick="lockCoreTeam()" class="w-full py-2 bg-[#1e2e28] rounded-xl font-bold mt-2 text-sm">🔒 Lock Core Team</button></div>
 <div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold text-yellow-300">📣 Push Notifications</p><input id="founderMsgTitle" placeholder="Title" class="w-full p-3 rounded-xl mt-2"><textarea id="founderMsgText" placeholder="Message" class="w-full p-3 rounded-xl mt-2"></textarea><button onclick="sendToAll()" class="orange w-full py-3 rounded-xl font-bold mt-2">SEND TO ALL</button><p id="founderMsgStatus" class="text-xs text-green-400"></p></div>
 <p class="font-bold mt-4">KYC Review</p><div id="founderKycList"></div>
 <p class="font-bold mt-4">All Users</p><div id="founderUserList"></div>
@@ -146,7 +151,7 @@ const COUNTRIES=["Nigeria","Ghana","Kenya","South Africa","Cameroon","Uganda","T
 function fill(id){const s=document.getElementById(id);COUNTRIES.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;s.appendChild(o);});}
 fill('regCountry');fill('kycCountry');document.getElementById('regCountry').value='Nigeria';
 (function(){const r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('bitnova_ref',r);})();
-window.isFounder=false;window.isCoreTeam=false;window.kycData={};let deferredPrompt=null;
+window.isCoreTeam=false;window.kycData={};let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner')?.classList.remove('hidden');});
 if('serviceWorker' in navigator){
  window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('/sw.js');reg.update();setInterval(()=>reg.update(),60000);reg.addEventListener('updatefound',()=>{const w=reg.installing;w.addEventListener('statechange',()=>{if(w.state==='installed'&&navigator.serviceWorker.controller)document.getElementById('updateBanner')?.classList.remove('hidden');});});}catch(e){}});
@@ -177,39 +182,12 @@ function updRate(){const r=rate();$("rateText").textContent=r.toFixed(3);$("rate
 function upd(){$("balance").textContent=balance.toFixed(4);$("balance2").textContent=balance.toFixed(4);$("minedBalance").textContent=balance.toFixed(4);}
 async function save(){if(!currentUid)return;localStorage.setItem("bitnova_balance_"+currentUid,balance);try{await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)),miningStart,kycStatus,country:userCountry});}catch(e){}}
 function runTimer(){clearInterval(timerInt);timerInt=setInterval(()=>{const now=Date.now(),el=Math.floor((now-miningStart)/1000);if(el>=86400){mining=false;clearInterval(timerInt);return;}$("timer").textContent=new Date((86400-el)*1000).toISOString().substr(11,8);const s=Math.floor((now-lastSave)/1000);if(s>0){balance+=s*(rate()/3600);lastSave=now;upd();}if(el%5===0)save();},1000);}
-async function loadPin(){
- try{
-  const snap=await get(ref(db,"settings/coreTeamPin"));
-  if(snap.exists()&&snap.val()) corePin=String(snap.val());
-  else { corePin="1234"; await set(ref(db,"settings/coreTeamPin"),"1234"); }
- }catch(e){ corePin=localStorage.getItem("bitnova_core_pin")||"1234"; }
-}
-window.checkFounderPin=async()=>{
- await loadPin();
- if($("founderPinInput").value===corePin){
-  $("founderPinBox").classList.add("hidden");$("founderContent").classList.remove("hidden");
-  if(corePin==="1234") $("pinMsg").textContent="⚠️ You are still using default PIN 1234. Change it above.";
- }else alert("Wrong Core Team PIN");
-};
-window.changePin=async()=>{
- await loadPin();
- const oldP=$("oldPin").value.trim(),newP=$("newPin").value.trim(),conf=$("confirmPin").value.trim();
- if(oldP!==corePin)return $("pinMsg").textContent="❌ Old PIN is wrong";
- if(newP.length<4)return $("pinMsg").textContent="❌ New PIN must be at least 4 numbers";
- if(!/^\d+$/.test(newP))return $("pinMsg").textContent="❌ PIN must be numbers only";
- if(newP!==conf)return $("pinMsg").textContent="❌ New PIN and Confirm do not match";
- if(newP==="1234")return $("pinMsg").textContent="❌ Choose a PIN different from default 1234";
- try{
-  await set(ref(db,"settings/coreTeamPin"),newP);
-  corePin=newP;localStorage.setItem("bitnova_core_pin",newP);
-  $("oldPin").value="";$("newPin").value="";$("confirmPin").value="";
-  $("pinMsg").textContent="✅ PIN changed successfully! Use new PIN next time. Do not forget it.";
-  alert("✅ Core Team PIN changed!");
- }catch(e){$("pinMsg").textContent="Error: "+e.message;}
-};
+async function loadPin(){try{const s=await get(ref(db,"settings/coreTeamPin"));if(s.exists()&&s.val())corePin=String(s.val());else{corePin="1234";await set(ref(db,"settings/coreTeamPin"),"1234");}}catch(e){corePin=localStorage.getItem("bitnova_core_pin")||"1234";}}
+window.checkFounderPin=async()=>{await loadPin();if($("founderPinInput").value===corePin){$("founderPinBox").classList.add("hidden");$("founderContent").classList.remove("hidden");if(corePin==="1234")$("pinMsg").textContent="⚠️ Still default PIN, change it.";}else alert("Wrong Core Team PIN");};
+window.changePin=async()=>{await loadPin();const o=$("oldPin").value.trim(),n=$("newPin").value.trim(),c=$("confirmPin").value.trim();if(o!==corePin)return $("pinMsg").textContent="❌ Old PIN wrong";if(n.length<4||!/^\d+$/.test(n))return $("pinMsg").textContent="❌ At least 4 numbers";if(n!==c)return $("pinMsg").textContent="❌ Confirm mismatch";if(n==="1234")return $("pinMsg").textContent="❌ Different from 1234";await set(ref(db,"settings/coreTeamPin"),n);corePin=n;localStorage.setItem("bitnova_core_pin",n);$("pinMsg").textContent="✅ PIN changed!";alert("✅ PIN changed");};
 window.lockCoreTeam=()=>{$("founderContent").classList.add("hidden");$("founderPinBox").classList.remove("hidden");$("founderPinInput").value="";};
 function startLive(){
- onValue(ref(db,"users"),snap=>{let total=0,count=0,my=0,team="",users="";if(snap.exists())snap.forEach(c=>{const v=c.val();count++;total+=Number(v.balance||0);if(v.referredBy===currentUid){my++;team+=`<div class="flex justify-between border-b py-2"><span class="text-xs truncate">${v.email} • ${v.country||""}</span><span class="text-green-400 text-xs">+5%</span></div>`;}users+=`<div class="border-b py-1"><p class="text-xs truncate">${v.email}</p><p class="text-[11px] text-gray-400">🌍 ${v.country||"No country"} • ${Number(v.balance||0).toFixed(2)} BNVA</p></div>`;});refs=my;updRate();$("teamList").innerHTML=team||"No referrals yet";$("globalMined").textContent=fmt(total);$("globalRemaining").textContent=fmt(TOTAL-total);$("globalUsers").textContent=count;$("supplyBar").style.width=Math.max(.1,total/TOTAL*100)+"%";if($("fTotalUsers"))$("fTotalUsers").textContent=count;if($("fTotalMined"))$("fTotalMined").textContent=fmt(total);if($("fRemaining"))$("fRemaining").textContent=fmt(TOTAL-total);if($("founderUserList"))$("founderUserList").innerHTML=users;});
+ onValue(ref(db,"users"),snap=>{let total=0,count=0,my=0,team="",users="";if(snap.exists())snap.forEach(c=>{const v=c.val();count++;total+=Number(v.balance||0);if(v.referredBy===currentUid){my++;team+=`<div class="flex justify-between border-b py-2"><span class="text-xs truncate">${v.email} • ${v.country||""}</span><span class="text-green-400 text-xs">+5%</span></div>`;}users+=`<div class="border-b py-1"><p class="text-xs truncate">${v.email}</p><p class="text-[11px] text-gray-400">🌍 ${v.country||""} • ${Number(v.balance||0).toFixed(2)} BNVA</p></div>`;});refs=my;updRate();$("teamList").innerHTML=team||"No referrals yet";$("globalMined").textContent=fmt(total);$("globalRemaining").textContent=fmt(TOTAL-total);$("globalUsers").textContent=count;$("supplyBar").style.width=Math.max(.1,total/TOTAL*100)+"%";if($("fTotalUsers"))$("fTotalUsers").textContent=count;if($("fTotalMined"))$("fTotalMined").textContent=fmt(total);if($("fRemaining"))$("fRemaining").textContent=fmt(TOTAL-total);if($("founderUserList"))$("founderUserList").innerHTML=users;});
  onValue(ref(db,"kyc"),snap=>{let kp=0,ka=0,html="";if(snap.exists())snap.forEach(c=>{const v=c.val();if(v.status==="PENDING")kp++;if(v.status==="APPROVED")ka++;html+=`<div class="card p-3 mb-2" style="background:#0a120f"><p class="font-bold">${v.name} (${v.email})</p><p class="text-xs">🌍 ${v.country||""} • 🎂 ${v.dob||""} • Age ${v.age||calcAge(v.dob)}<br>${v.idType} • ${v.idNumber} • ${v.status}</p><div class="grid grid-cols-2 gap-2 mt-2"><img src="${v.idPhoto}" class="w-full rounded-xl" style="height:110px;object-fit:cover"><img src="${v.selfie}" class="w-full rounded-xl" style="height:110px;object-fit:cover"></div><div class="flex gap-2 mt-2"><button onclick="reviewKYC('${c.key}','APPROVED')" class="flex-1 py-2 bg-green-600 rounded-xl font-bold">Approve</button><button onclick="reviewKYC('${c.key}','REJECTED')" class="flex-1 py-2 bg-red-600 rounded-xl font-bold">Reject</button></div></div>`;});$("globalKycPending").textContent=kp;$("globalKycApproved").textContent=ka;if($("fKycPending"))$("fKycPending").textContent=kp;if($("fKycApproved"))$("fKycApproved").textContent=ka;if($("founderKycList"))$("founderKycList").innerHTML=html||"No KYC";});
 }
 window.refreshPrices=async()=>{try{const d=await(await fetch("https://api.coingecko.com/api/v3/simple/price?ids=pi-network,the-open-network,bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true")).json();const s=(id,ch,v)=>{if(v){$(id).textContent="$"+Number(v.usd).toLocaleString(undefined,{maximumFractionDigits:v.usd<1?4:2});$(ch).textContent=(v.usd_24h_change||0).toFixed(2)+"%";}};s("pricePI","changePI",d["pi-network"]);s("priceTON","changeTON",d["the-open-network"]);s("priceBTC","changeBTC",d.bitcoin);s("priceETH","changeETH",d.ethereum);s("priceSOL","changeSOL",d.solana);}catch(e){}};
@@ -218,16 +196,7 @@ window.createInternalWallet=()=>{const addr="UQ"+btoa(Date.now()+"").replace(/[^
 function showWallet(){const r=localStorage.getItem("bitnova_internal_"+currentUid);if(!r)return;const w=JSON.parse(r);$("internalNoWallet").classList.add("hidden");$("internalHasWallet").classList.remove("hidden");$("internalAddr").textContent=w.addr;$("internalSeed").textContent=w.seed;}
 function photo(id,prev,st,key){$(id).onchange=e=>{const r=new FileReader();r.onload=()=>{window.kycData[key]=r.result;$(prev).src=r.result;$(prev).classList.remove("hidden");$(st).textContent="✅ Selected";};r.readAsDataURL(e.target.files[0]);};}
 photo("kycIdFile","kycIdPreview","kycIdStatus","idPhoto");photo("kycSelfieFile","kycSelfiePreview","kycSelfieStatus","selfie");
-window.submitKYC=async()=>{
- const dob=$("kycDob").value,country=$("kycCountry").value;
- if(!$("kycName").value)return alert("Enter name");
- if(!dob||calcAge(dob)<18)return alert("DOB required, must be 18+");
- if(!country)return alert("Select Country");
- if(!window.kycData.idPhoto||!window.kycData.selfie)return alert("Front + Selfie required");
- userCountry=country;
- await set(ref(db,"kyc/"+currentUid),{email:auth.currentUser.email,name:$("kycName").value,dob,age:calcAge(dob),country,idNumber:$("kycIdNumber").value,idType:$("kycIdType").value,idPhoto:window.kycData.idPhoto,selfie:window.kycData.selfie,status:"PENDING",createdAt:Date.now()});
- kycStatus="PENDING";$("kycBadge").textContent="PENDING";$("kycBadgeHome").textContent="PENDING";await save();$("kycMsg").textContent="✅ Submitted - Core Team will review";
-};
+window.submitKYC=async()=>{const dob=$("kycDob").value,country=$("kycCountry").value;if(!$("kycName").value)return alert("Enter name");if(!dob||calcAge(dob)<18)return alert("DOB required 18+");if(!country)return alert("Select Country");if(!window.kycData.idPhoto||!window.kycData.selfie)return alert("Front + Selfie required");userCountry=country;await set(ref(db,"kyc/"+currentUid),{email:auth.currentUser.email,name:$("kycName").value,dob,age:calcAge(dob),country,idNumber:$("kycIdNumber").value,idType:$("kycIdType").value,idPhoto:window.kycData.idPhoto,selfie:window.kycData.selfie,status:"PENDING",createdAt:Date.now()});kycStatus="PENDING";$("kycBadge").textContent="PENDING";$("kycBadgeHome").textContent="PENDING";await save();$("kycMsg").textContent="✅ Submitted - Core Team will review";};
 window.reviewKYC=async(uid,st)=>{await update(ref(db,"kyc/"+uid),{status:st});await update(ref(db,"users/"+uid),{kycStatus:st});alert(st);};
 window.sendToAll=async()=>{const s=await get(ref(db,"users"));if(s.exists())s.forEach(c=>push(ref(db,"notifications/"+c.key),{title:$("founderMsgTitle").value,text:$("founderMsgText").value,createdAt:Date.now(),read:false}));$("founderMsgStatus").textContent="Sent by Core Team";};
 window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-ten.vercel.app/tonconnect-manifest.json',buttonRootId:'ton-connect'});
@@ -237,7 +206,7 @@ $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("ema
 $("googleBtn").onclick=async()=>{try{const r=await signInWithPopup(auth,provider);const s=await get(ref(db,"users/"+r.user.uid));if(!s.exists())await createRecord(r.user);}catch(e){$("authMsg").textContent=e.message;}};
 $("mineBtn").onclick=async()=>{if(mining)return alert("Already mining");mining=true;miningStart=Date.now();lastSave=Date.now();$("mineBtn").textContent="⛏️ MINING ACTIVE";await save();runTimer();};
 onAuthStateChanged(auth,async user=>{
- if(user){currentUid=user.uid;window.isCoreTeam=user.email.toLowerCase()===CORE_TEAM_EMAIL;window.isFounder=window.isCoreTeam;
+ if(user){currentUid=user.uid;window.isCoreTeam=user.email.toLowerCase()===CORE_TEAM_EMAIL;
   $("menuFounder").classList.toggle("hidden",!window.isCoreTeam);$("founderBadge").classList.toggle("hidden",!window.isCoreTeam);if(window.isCoreTeam)$("quickFounder").style.display="block";
   $("authBox").classList.add("hidden");$("appBox").classList.remove("hidden");$("userEmail").textContent=user.email;$("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
   showWallet();refreshPrices();startLive();updRate();loadPin();
