@@ -16,18 +16,18 @@ html,body{overflow-x:hidden}body{background:#050807;color:white;font-family:sans
 .nav-btn{font-size:11px;text-align:center;color:#9ca3af}.mine-center{width:58px;height:58px;background:#ff7a00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin-top:-28px;border:4px solid #050807}
 input,select,textarea{background:#0a120f!important;color:white!important;border:1px solid #1e2e28;color-scheme:dark}
 .kyc-badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}.kyc-pending{background:#3b2f00;color:#facc15}
-.token-item{display:flex;align-items:center;gap:10px;padding:12px;border-bottom:1px solid #1e2e28}
 .tab-btn{flex:1;padding:8px;border-radius:12px;font-size:13px;font-weight:700;background:#1e2e28}.tab-btn.active{background:#ff7a00;color:black}
 .progress{height:10px;background:#1e2e28;border-radius:999px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(to right,#00e676,#ff7a00)}
 .locked{background:#374151!important;color:#9ca3af!important}label.small{font-size:11px;color:#9ca3af}
 .chat-box{height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:10px;background:#0a120f;border-radius:16px}
 .msg-me{align-self:flex-end;background:#ff7a00;color:black;padding:8px 12px;border-radius:16px;max-width:80%;font-size:14px}
 .msg-them{align-self:flex-start;background:#1e2e28;padding:8px 12px;border-radius:16px;max-width:80%;font-size:14px}
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
 </style>
 </head>
 <body class="max-w-md mx-auto p-4">
 <div class="flex justify-between items-center mb-3">
-<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.8.2 • LIVE</p></div></div>
+<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.8.3 • LIVE</p></div></div>
 <div class="flex gap-2"><button onclick="openNotifications()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">🔔<span id="notifDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span></button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
 <div class="bg-orange-500 text-black text-center text-xs font-bold py-1.5 rounded-xl mb-3">⚡ 0.18/h • +5% • 🔔 AUTO REMINDER • 🔒 MAINNET</div>
@@ -84,28 +84,75 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <button onclick="showPage('chat')" class="card p-4 text-center">💬<p class="text-xs">Chat</p></button>
 <button onclick="showPage('founder')" class="card p-4 text-center" id="quickFounder" style="display:none">🛡️<p class="text-xs">Core Team</p></button>
 </div>
-<div class="card p-4 mt-5"><p class="font-bold">V1.8.2 - Core Team Unlock Fixed</p></div>
+<div class="card p-4 mt-5"><p class="font-bold">V1.8.3 - New Wallet Design</p></div>
 </div></div>
 
 <div id="chatPage" class="hidden"><div class="card p-5"><p class="font-bold text-lg">💬 Chat Core Team</p><div id="chatBox" class="chat-box mt-3"></div><div class="flex gap-2 mt-3"><input id="chatInput" placeholder="Message" class="flex-1 p-3 rounded-xl"><button onclick="sendChat()" class="orange px-5 rounded-xl font-bold">Send</button></div><button onclick="showPage('home')" class="w-full py-3 bg-black rounded-xl font-bold mt-3">Back</button></div></div>
 
+<!-- 💼 WALLET NEW DESIGN -->
 <div id="walletPage" class="hidden">
-<div class="card p-5 text-center"><p class="text-3xl font-bold"><span id="balance2">0</span> BNVA</p><p id="userEmail" class="text-xs text-gray-400"></p>
-<div class="flex gap-2 mt-4"><button onclick="showWalletTab('ton')" class="tab-btn active">TON</button><button onclick="showWalletTab('internal')" class="tab-btn">BNVA Wallet</button></div>
-<div id="tonTab" class="mt-3"><div class="card p-4" style="background:#0a120f"><p class="text-xs text-left font-bold">💎 TON</p><p id="tonAddrText" class="text-xs break-all text-left">Not connected</p><div id="ton-connect" class="mt-3 flex justify-center"></div></div><button class="locked w-full py-3 rounded-xl font-bold mt-3" onclick="alert('Locked until Mainnet')">🔒 LOCKED UNTIL MAINNET</button></div>
+<div class="flex justify-between items-center mb-3">
+<button class="w-10 h-10 rounded-full bg-[#121c18]">⛶</button>
+<button class="px-5 py-2.5 rounded-full bg-[#16211d] font-bold">👛 Wallet ⌄</button>
+<div class="flex gap-2"><button onclick="openNotifications()" class="w-10 h-10 rounded-full bg-[#121c18]">🕐</button><button onclick="toggleMenu()" class="w-10 h-10 rounded-full bg-[#121c18]">⚙️</button></div>
+</div>
+<p id="userEmail" class="text-center text-xs text-gray-400 mb-3"></p>
+<div class="flex justify-between items-center"><p class="font-bold text-lg">Crypto <span class="text-gray-500">›</span></p><button onclick="refreshPrices()" class="text-sm text-gray-300">Manage ⚙️</button></div>
+
+<div class="rounded-[24px] bg-[#121c18] mt-2 overflow-hidden">
+<div class="flex items-center gap-3 p-4 border-b border-white/5">
+<img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-12 h-12 rounded-full">
+<div class="flex-1 text-left"><p class="font-bold">TON <span class="text-blue-400">✔</span> <span class="bg-green-500/20 text-green-400 text-[11px] px-2 py-0.5 rounded-md font-bold">Mining</span></p><p class="text-sm text-gray-400"><span id="priceTON">$--</span> <span id="changeTON" class="text-green-400 font-bold"></span></p></div>
+<div class="text-right"><p class="font-bold">0</p><p class="text-sm text-gray-400">$0</p></div>
+</div>
+
+<div class="flex items-center gap-3 p-4 border-b border-white/5">
+<div class="relative shrink-0"><img src="/icon-192.png" class="w-12 h-12 rounded-full bg-[#1e2e28]"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-5 h-5 rounded-full absolute -bottom-1 -right-1 border-2 border-[#121c18]"></div>
+<div class="flex-1 text-left"><p class="font-bold">BNVA <span class="bg-white/10 text-gray-300 text-[11px] px-2 py-0.5 rounded-md">TON</span></p><p class="text-sm text-orange-400">Unverified Token</p></div>
+<div class="text-right"><p class="font-bold" id="balance2">0.0000</p><p class="text-sm text-gray-400">🔒 Mainnet</p></div>
+</div>
+
+<div class="flex items-center gap-3 p-4 border-b border-white/5">
+<img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" class="w-12 h-12 rounded-full">
+<div class="flex-1 text-left"><p class="font-bold">ETH <span class="text-blue-400">✔</span></p><p class="text-sm text-gray-400"><span id="priceETH">$--</span> <span id="changeETH" class="text-green-400 font-bold"></span></p></div>
+<div class="text-right"><p class="font-bold">0</p><p class="text-sm text-gray-400">$0</p></div>
+</div>
+
+<button onclick="document.getElementById('moreAssets').classList.toggle('hidden')" class="w-full flex items-center gap-3 p-4 text-left">
+<span class="flex -space-x-2"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-8 h-8 rounded-full border-2 border-[#121c18]"><img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" class="w-8 h-8 rounded-full border-2 border-[#121c18]"></span>
+<span class="flex-1 font-bold">More assets <span class="text-gray-500">›</span></span><span class="text-gray-400">•••</span>
+</button>
+
+<div id="moreAssets" class="hidden">
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">USDT</p><p class="text-sm text-gray-400"><span id="priceUSDT">$1.00</span> <span id="changeUSDT" class="text-green-400"></span></p></div><b>0</b></div>
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">BNB</p><p class="text-sm text-gray-400"><span id="priceBNB">$--</span> <span id="changeBNB" class="text-green-400"></span></p></div><b>0</b></div>
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">PI</p><p class="text-sm text-gray-400"><span id="pricePI">$--</span> <span id="changePI" class="text-green-400"></span></p></div><b>0</b></div>
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">BTC</p><p class="text-sm text-gray-400"><span id="priceBTC">$--</span> <span id="changeBTC" class="text-green-400"></span></p></div><b>0</b></div>
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">SOL</p><p class="text-sm text-gray-400"><span id="priceSOL">$--</span> <span id="changeSOL" class="text-green-400"></span></p></div><b>0</b></div>
+</div>
+</div>
+
+<p class="font-bold text-lg mt-5">Perpetuals <span class="text-gray-500">›</span></p>
+<div class="flex gap-3 overflow-x-auto mt-2 pb-1 no-scrollbar">
+<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">BTC <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">50X</span></p><p class="text-green-400 text-sm font-bold" id="perpBTC">+0.00%</p></button>
+<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">ETH <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">50X</span></p><p class="text-green-400 text-sm font-bold" id="perpETH">+0.00%</p></button>
+<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">TON <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">20X</span></p><p class="text-green-400 text-sm font-bold" id="perpTON">+0.00%</p></button>
+<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">BNB <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">20X</span></p><p class="text-green-400 text-sm font-bold" id="perpBNB">+0.00%</p></button>
+</div>
+
+<p class="font-bold text-lg mt-5">Earn <span class="text-gray-500">›</span></p>
+<button onclick="showPage('home')" class="w-full bg-[#121c18] rounded-[22px] p-4 flex items-center gap-3 text-left mt-2">
+<img src="/icon-192.png" class="w-12 h-12 rounded-full"><div class="flex-1"><p class="font-bold">Mine BNVA</p><p class="text-sm text-green-400 font-bold">0.18/h +5% referral</p></div><span class="text-2xl text-gray-500">›</span>
+</button>
+
+<div class="card p-5 mt-4">
+<div class="flex gap-2"><button onclick="showWalletTab('ton')" class="tab-btn active">TON</button><button onclick="showWalletTab('internal')" class="tab-btn">BNVA Wallet</button></div>
+<div id="tonTab" class="mt-3"><div class="card p-4" style="background:#0a120f"><p class="text-xs font-bold">💎 TON Wallet</p><p id="tonAddrText" class="text-xs break-all">Not connected</p><div id="ton-connect" class="mt-3 flex justify-center"></div></div><button class="locked w-full py-3 rounded-xl font-bold mt-3" onclick="alert('Locked until Mainnet')">🔒 LOCKED UNTIL MAINNET</button></div>
 <div id="internalTab" class="mt-3 hidden"><div class="card p-4" style="background:#0a120f">
-<div id="internalNoWallet"><button onclick="createInternalWallet()" class="orange w-full py-3 rounded-xl font-bold">CREATE BNVA WALLET</button><p class="text-xs my-3">- OR IMPORT -</p><textarea id="importSeedInput" placeholder="12 or 24 word seed" class="w-full p-3 rounded-xl" rows="3"></textarea><button onclick="importInternalWallet()" class="w-full py-3 bg-blue-600 rounded-xl font-bold mt-2">📥 IMPORT SEED</button></div>
-<div id="internalHasWallet" class="hidden"><p id="internalAddr" class="text-[11px] break-all bg-black/40 p-2 rounded-xl text-left"></p><p id="internalSeed" class="text-xs break-all bg-yellow-500/10 p-2 rounded-xl mt-2 text-left text-yellow-200"></p><button onclick="removeInternalWallet()" class="w-full py-2 bg-red-600 rounded-xl font-bold mt-3 text-sm">Remove Wallet</button></div>
-</div></div></div>
-<div class="card p-4 mt-3"><p class="font-bold">📈 Live Prices</p>
-<div class="token-item"><img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" class="w-8 h-8 rounded-full"><div class="flex-1 text-left"><b>USDT</b><p class="text-xs text-gray-400">Tether</p></div><div class="text-right"><b id="priceUSDT">$1.00</b><p class="text-xs" id="changeUSDT"></p></div></div>
-<div class="token-item"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-8 h-8 rounded-full"><div class="flex-1 text-left"><b>BNB</b><p class="text-xs text-gray-400">BNB Chain</p></div><div class="text-right"><b id="priceBNB">$--</b><p class="text-xs" id="changeBNB"></p></div></div>
-<div class="token-item"><img src="https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg" class="w-8 h-8 rounded-full"><div class="flex-1 text-left"><b>PI</b></div><div class="text-right"><b id="pricePI">$--</b><p class="text-xs" id="changePI"></p></div></div>
-<div class="token-item"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-8 h-8 rounded-full"><div class="flex-1 text-left"><b>TON</b></div><div class="text-right"><b id="priceTON">$--</b><p class="text-xs" id="changeTON"></p></div></div>
-<div class="token-item"><img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-8 h-8 rounded-full"><div class="flex-1 text-left"><b>BTC</b></div><div class="text-right"><b id="priceBTC">$--</b><p class="text-xs" id="changeBTC"></p></div></div>
-<div class="token-item"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" class="w-8 h-8 rounded-full"><div class="flex-1 text-left"><b>ETH</b></div><div class="text-right"><b id="priceETH">$--</b><p class="text-xs" id="changeETH"></p></div></div>
-<div class="token-item"><img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" class="w-8 h-8 rounded-full"><div class="flex-1 text-left"><b>SOL</b></div><div class="text-right"><b id="priceSOL">$--</b><p class="text-xs" id="changeSOL"></p></div></div>
-<button onclick="refreshPrices()" class="w-full py-2 bg-[#1e2e28] rounded-xl font-bold mt-2">Refresh</button></div>
+<div id="internalNoWallet"><button onclick="createInternalWallet()" class="orange w-full py-3 rounded-xl font-bold">CREATE BNVA WALLET</button><p class="text-xs my-3 text-center">- OR IMPORT -</p><textarea id="importSeedInput" placeholder="12 or 24 word seed" class="w-full p-3 rounded-xl" rows="3"></textarea><button onclick="importInternalWallet()" class="w-full py-3 bg-blue-600 rounded-xl font-bold mt-2">📥 IMPORT SEED</button></div>
+<div id="internalHasWallet" class="hidden"><p id="internalAddr" class="text-[11px] break-all bg-black/40 p-2 rounded-xl"></p><p id="internalSeed" class="text-xs break-all bg-yellow-500/10 p-2 rounded-xl mt-2 text-yellow-200"></p><button onclick="removeInternalWallet()" class="w-full py-2 bg-red-600 rounded-xl font-bold mt-3 text-sm">Remove Wallet</button></div>
+</div></div>
+</div>
 </div>
 
 <div id="kycPage" class="hidden"><div class="card p-5">
@@ -125,7 +172,7 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 
 <div id="whitepaperPage" class="hidden"><div class="whitepaper p-5">
 <h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
-<p class="text-center text-xs text-gray-500">Version 1.8.2 • December 2026 • TON Ecosystem • Complete Edition</p>
+<p class="text-center text-xs text-gray-500">Version 1.8.3 • December 2026 • TON Ecosystem • Complete Edition</p>
 <h2 class="font-bold mt-4">1. Abstract</h2><p class="text-sm mt-1">BitNova (BNVA) is a community-driven mobile mining token on The Open Network (TON). Our mission is to make crypto accessible to everyone with just a phone, no expensive hardware and no technical knowledge. Users tap to start a 24-hour mining session, invite friends to increase their rate, complete KYC, and prepare for Mainnet where withdrawals will open. When mining finishes, app auto sends notification: time to tap mine again.</p>
 <h2 class="font-bold mt-4">2. What is BitNova?</h2><p class="text-sm mt-1">BitNova is a tap-to-mine rewards network. One person = one account. One Gmail = one account. Mining continues automatically for 24 hours after you tap, even if you close the app, and balance is saved in Firebase and on your device. Core Team manages KYC review, chat support, announcements, ban/remove cheats, and Mainnet preparation. No bots, no multi-accounts, no cheating.</p>
 <h2 class="font-bold mt-4">3. Token Details</h2><p class="text-sm mt-1"><b>Name:</b> BitNova<br><b>Symbol:</b> BNVA<br><b>Blockchain:</b> TON<br><b>Total Supply:</b> 5,000,000,000 BNVA<br><b>Decimals:</b> 9<br><b>Base Mining Rate:</b> 0.18 BNVA per hour<br><b>Daily Earning:</b> 4.32 BNVA per day<br><b>Referral Boost:</b> +5% per referral<br><b>Mining Session:</b> 24 hours<br><b>Withdrawal:</b> Locked until Mainnet<br><b>Contract:</b><br><span class="break-all">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</span><br><b>Verification:</b> Tonviewer.com</p>
@@ -133,11 +180,11 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <h2 class="font-bold mt-4">5. Token Distribution</h2><p class="text-sm mt-1">• <b>60% Community Mining</b> - 3,000,000,000<br>• <b>20% Core Team &amp; Development</b> - 1,000,000,000<br>• <b>10% Marketing &amp; Partnerships</b> - 500,000,000<br>• <b>10% Liquidity &amp; Exchange</b> - 500,000,000<br>Live mined/remaining on Home.</p>
 <h2 class="font-bold mt-4">6. Registration &amp; Country</h2><p class="text-sm mt-1">New users choose <b>Country</b> at registration. Date of Birth is <b>not</b> asked at registration.</p>
 <h2 class="font-bold mt-4">7. KYC Verification &amp; Auto Bot</h2><p class="text-sm mt-1">KYC required before Mainnet. In KYC only: Full name, <b>Date of Birth</b> 18+, Country, ID number/type, front ID, selfie holding ID.<br><br>🤖 <b>Auto Bot:</b> Auto-rejects duplicate ID number/photo/selfie, same image twice, under 18, fake DOB, tiny/blurry image, spam, with reason. Passed go to Core Team manual review. Core can override.</p>
-<h2 class="font-bold mt-4">8. Wallet, Prices &amp; Chat</h2><p class="text-sm mt-1">• <b>TON Wallet:</b> Tonkeeper via TON Connect.<br>• <b>BNVA Wallet:</b> Create 12-word seed or Import 12/24 word seed. Never share seed.<br>• <b>Prices with logos:</b> USDT, BNB, PI, TON, BTC, ETH, SOL.<br>• <b>Chat Core Team</b> in app for support.</p>
+<h2 class="font-bold mt-4">8. Wallet, Prices &amp; Chat</h2><p class="text-sm mt-1">• <b>TON Wallet:</b> Tonkeeper via TON Connect.<br>• <b>BNVA Wallet:</b> Create 12-word seed or Import 12/24 word seed. Never share seed.<br>• <b>Wallet Design:</b> Crypto list with TON, BNVA Unverified Token, ETH, More assets USDT/BNB/PI/BTC/SOL, Perpetuals and Earn sections. Prices with logos live.<br>• <b>Chat Core Team</b> in app for support.</p>
 <h2 class="font-bold mt-4">9. Withdrawal Locked Until Mainnet</h2><p class="text-sm mt-1">Withdrawals <b>locked until Mainnet</b> to protect token and complete KYC. Core Team announces via push notification.</p>
 <h2 class="font-bold mt-4">10. Technology &amp; Notifications</h2><p class="text-sm mt-1">PWA/Vercel, Firebase, live stats, CoinGecko prices, Core PIN, ban/remove, balance protection.<br><b>Auto Mining Notification:</b> At end of 24h, phone notification + in-app 🔔: "⚡ Time to tap mine again!"</p>
 <h2 class="font-bold mt-4">11. Core Team</h2><p class="text-sm mt-1">Manages KYC, chat, push, ban/remove, restore balance, supply, Mainnet/listing. PIN protected.</p>
-<h2 class="font-bold mt-4">12. Roadmap</h2><p class="text-sm mt-1"><b>Phase 1 Done:</b> Mining, Referral, KYC, Country<br><b>Phase 2 Now:</b> Install, live prices, chat, ban/remove, auto bot KYC, import seed, auto reminder<br><b>Phase 3:</b> Mainnet withdrawals<br><b>Phase 4:</b> Liquidity, exchange<br><b>Phase 5:</b> Staking, games, NFT, merchant payments</p>
+<h2 class="font-bold mt-4">12. Roadmap</h2><p class="text-sm mt-1"><b>Phase 1 Done:</b> Mining, Referral, KYC, Country<br><b>Phase 2 Now:</b> Install, live prices, new wallet design, chat, ban/remove, auto bot KYC, import seed, auto reminder<br><b>Phase 3:</b> Mainnet withdrawals<br><b>Phase 4:</b> Liquidity, exchange<br><b>Phase 5:</b> Staking, games, NFT, merchant payments</p>
 <h2 class="font-bold mt-4">13. Disclaimer &amp; Risks</h2><p class="text-sm mt-1">No guarantee of price/profit. Crypto volatile. Never share password, PIN, seed. Core Team never asks seed. Verify contract on Tonviewer. One account per person, 18+ KYC.</p>
 <p class="text-xs text-gray-500 text-center mt-4">© 2026 BitNova Network • Core Team</p>
 <button onclick="window.open('https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c','_blank')" class="w-full py-3 bg-blue-600 text-white rounded-xl font-bold mt-4">🔍 Verify on Tonviewer</button>
@@ -201,34 +248,17 @@ async function sendInAppMineReminder(){if(!currentUid||!miningStart)return;const
 function scheduleMineReminder(){clearTimeout(mineReminderTimer);if(!miningStart)return;const wait=(miningStart+86400000)-Date.now();if(wait<=0){sendInAppMineReminder();return;}mineReminderTimer=setTimeout(sendInAppMineReminder,Math.min(wait,2147483647));}
 window.enableMineNotifications=async()=>{if(!("Notification" in window))return alert("Not supported");const p=await Notification.requestPermission();if(p==="granted"){alert("✅ Reminder ON");showMineNotification("🔔 BitNova Reminder ON","We will tell you when to tap mine.");scheduleMineReminder();}else alert("❌ Blocked in Chrome settings");};
 function runTimer(){clearInterval(timerInt);timerInt=setInterval(()=>{if(window.isBanned)return;const now=Date.now(),el=Math.floor((now-miningStart)/1000);if(el>=86400){mining=false;clearInterval(timerInt);$("mineBtn").textContent="⚡ START MINING - 24H";$("timer").textContent="00:00:00";save();sendInAppMineReminder();return;}$("timer").textContent=new Date((86400-el)*1000).toISOString().substr(11,8);const s=Math.floor((now-lastSave)/1000);if(s>0){balance+=s*(rate()/3600);lastSave=now;upd();localStorage.setItem("bitnova_balance_"+currentUid,balance);}if(el%10===0)save();},1000);}
-/* 🔓 UNLOCK FIXED - never hangs */
 window.checkFounderPin=async()=>{
  const entered=$("founderPinInput").value.trim(),msg=$("unlockMsg"),btn=$("unlockBtn");
  if(!entered){msg.textContent="❌ Enter PIN";return;}
  btn.textContent="Checking...";msg.textContent="Checking PIN...";
- try{
-  const snap=await Promise.race([get(ref(db,"settings/coreTeamPin")),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))]);
-  if(snap.exists()&&snap.val()){corePin=String(snap.val()).trim();localStorage.setItem("bitnova_core_pin",corePin);}
- }catch(e){corePin=localStorage.getItem("bitnova_core_pin")||corePin||"1234";}
+ try{const snap=await Promise.race([get(ref(db,"settings/coreTeamPin")),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))]);if(snap.exists()&&snap.val()){corePin=String(snap.val()).trim();localStorage.setItem("bitnova_core_pin",corePin);}}catch(e){corePin=localStorage.getItem("bitnova_core_pin")||corePin||"1234";}
  btn.textContent="Unlock";
- if(entered===String(corePin).trim()){
-  $("founderPinBox").classList.add("hidden");$("founderContent").classList.remove("hidden");msg.textContent="";
- }else{
-  msg.textContent="❌ Wrong PIN. Try again. If forgot, reset settings/coreTeamPin in Firebase to 1234";
-  $("founderPinInput").value="";$("founderPinInput").focus();
- }
+ if(entered===String(corePin).trim()){$("founderPinBox").classList.add("hidden");$("founderContent").classList.remove("hidden");msg.textContent="";}
+ else{msg.textContent="❌ Wrong PIN. Reset settings/coreTeamPin in Firebase to 1234 if forgot.";$("founderPinInput").value="";}
 };
-$("founderPinInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")checkFounderPin();});
-window.changePin=async()=>{
- const o=$("oldPin").value.trim(),n=$("newPin").value.trim(),c=$("confirmPin").value.trim();
- if(o!==String(corePin).trim())return $("pinMsg").textContent="❌ Old PIN wrong";
- if(n.length<4||!/^\d+$/.test(n))return $("pinMsg").textContent="❌ 4+ numbers";
- if(n!==c)return $("pinMsg").textContent="❌ Confirm mismatch";
- corePin=n;localStorage.setItem("bitnova_core_pin",n);
- try{await set(ref(db,"settings/coreTeamPin"),n);}catch(e){}
- $("pinMsg").textContent="✅ PIN changed";alert("✅ PIN changed");
-};
-window.lockCoreTeam=()=>{$("founderContent").classList.add("hidden");$("founderPinBox").classList.remove("hidden");$("founderPinInput").value="";$("unlockMsg").textContent="";};
+window.changePin=async()=>{const o=$("oldPin").value.trim(),n=$("newPin").value.trim(),c=$("confirmPin").value.trim();if(o!==String(corePin).trim())return $("pinMsg").textContent="❌ Old wrong";if(n.length<4)return $("pinMsg").textContent="❌ 4+";if(n!==c)return $("pinMsg").textContent="❌ Mismatch";corePin=n;localStorage.setItem("bitnova_core_pin",n);try{await set(ref(db,"settings/coreTeamPin"),n);}catch(e){}$("pinMsg").textContent="✅ Changed";};
+window.lockCoreTeam=()=>{$("founderContent").classList.add("hidden");$("founderPinBox").classList.remove("hidden");$("founderPinInput").value="";};
 window.restoreBalance=async(mode)=>{const email=$("restoreEmail").value.trim().toLowerCase(),amt=parseFloat($("restoreAmount").value);if(!email||isNaN(amt))return;let found=null;Object.entries(allUsers).forEach(([uid,v])=>{if((v.email||"").toLowerCase()===email)found=[uid,v];});if(!found)return $("restoreMsg").textContent="❌ Not found";const[uid,v]=found,old=Number(v.balance||0),newBal=mode==="add"?old+amt:amt;if(!confirm(email+"\n"+old.toFixed(4)+" → "+newBal.toFixed(4)))return;await update(ref(db,"users/"+uid),{balance:Number(newBal.toFixed(4))});await push(ref(db,"notifications/"+uid),{title:"💰 Balance Restored",text:"Balance now "+newBal.toFixed(4),createdAt:Date.now(),read:false});if(uid===currentUid){balance=newBal;upd();}$("restoreMsg").textContent="✅ "+newBal.toFixed(4);};
 window.quickRestore=email=>{$("restoreEmail").value=email;window.scrollTo(0,0);};
 window.banUser=async(uid,e)=>{if(confirm("Ban "+e))await update(ref(db,"users/"+uid),{banned:true});};
@@ -244,7 +274,12 @@ function startLive(){
  onValue(ref(db,"users"),s=>{let total=0,count=0,my=0,team="",banned=0;allUsers={};if(s.exists())s.forEach(c=>{const v=c.val();allUsers[c.key]=v;count++;total+=Number(v.balance||0);if(v.banned)banned++;if(v.referredBy===currentUid&&!v.banned){my++;team+=`<div class="border-b py-2 text-xs">${esc(v.email)} +5%</div>`;}});refs=my;updRate();$("teamList").innerHTML=team;$("globalMined").textContent=fmt(total);$("globalRemaining").textContent=fmt(TOTAL-total);$("globalUsers").textContent=count;$("supplyBar").style.width=Math.max(.1,total/TOTAL*100)+"%";$("fTotalUsers").textContent=count;$("fTotalMined").textContent=fmt(total);$("fRemaining").textContent=fmt(TOTAL-total);$("fBanned").textContent=banned;renderUsers();const me=allUsers[currentUid];if(me&&balanceLoaded&&Number(me.balance||0)>balance){balance=Number(me.balance);upd();}if(me&&!window.isCoreTeam){window.isBanned=!!me.banned;$("bannedBox").classList.toggle("hidden",!window.isBanned);}});
  onValue(ref(db,"kyc"),s=>{let kp=0,ka=0,auto=0,html="";if(s.exists())s.forEach(c=>{const v=c.val();if(v.status==="PENDING")kp++;if(v.status==="APPROVED")ka++;if(v.autoRejected)auto++;html+=`<div class="card p-3 mb-2" style="background:#0a120f"><p class="font-bold text-sm">${esc(v.name)} (${esc(v.email)})</p><p class="text-xs">${esc(v.country||"")} ${esc(v.dob||"")} ${esc(v.idNumber)} <b>${esc(v.status)}</b></p>${v.autoReason?`<p class="text-xs text-red-400">🤖 ${esc(v.autoReason)}</p>`:""}<div class="grid grid-cols-2 gap-2 mt-2"><img src="${v.idPhoto}" class="w-full rounded-xl" style="height:110px;object-fit:cover"><img src="${v.selfie}" class="w-full rounded-xl" style="height:110px;object-fit:cover"></div><div class="flex gap-2 mt-2"><button onclick="reviewKYC('${c.key}','APPROVED')" class="flex-1 py-2 bg-green-600 rounded-xl font-bold">Approve</button><button onclick="reviewKYC('${c.key}','REJECTED')" class="flex-1 py-2 bg-red-600 rounded-xl font-bold">Reject</button></div></div>`;});$("globalKycPending").textContent=kp;$("globalKycApproved").textContent=ka;$("globalKycAuto").textContent=auto;$("fKycPending").textContent=kp;$("fKycAuto").textContent=auto;$("founderKycList").innerHTML=html;});
 }
-window.refreshPrices=async()=>{try{const d=await(await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,pi-network,the-open-network,bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true")).json();const s=(i,c,v)=>{if(v&&$(i)){$(i).textContent="$"+Number(v.usd).toLocaleString(undefined,{maximumFractionDigits:v.usd<1?4:2});$(c).textContent=(v.usd_24h_change||0).toFixed(2)+"%";}};s("priceUSDT","changeUSDT",d.tether);s("priceBNB","changeBNB",d.binancecoin);s("pricePI","changePI",d["pi-network"]);s("priceTON","changeTON",d["the-open-network"]);s("priceBTC","changeBTC",d.bitcoin);s("priceETH","changeETH",d.ethereum);s("priceSOL","changeSOL",d.solana);}catch(e){}};
+window.refreshPrices=async()=>{try{const d=await(await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,pi-network,the-open-network,bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true")).json();
+const s=(i,c,v)=>{if(v&&$(i)){$(i).textContent="$"+Number(v.usd).toLocaleString(undefined,{maximumFractionDigits:v.usd<1?4:2});const ch=v.usd_24h_change||0;$(c).textContent=(ch>=0?"+":"")+ch.toFixed(2)+"%";$(c).style.color=ch>=0?"#4ade80":"#f87171";}};
+s("priceUSDT","changeUSDT",d.tether);s("priceBNB","changeBNB",d.binancecoin);s("pricePI","changePI",d["pi-network"]);s("priceTON","changeTON",d["the-open-network"]);s("priceBTC","changeBTC",d.bitcoin);s("priceETH","changeETH",d.ethereum);s("priceSOL","changeSOL",d.solana);
+const p=(id,v)=>{if(v&&$(id)){const ch=v.usd_24h_change||0;$(id).textContent=(ch>=0?"+":"")+ch.toFixed(2)+"%";$(id).style.color=ch>=0?"#4ade80":"#f87171";}};
+p("perpBTC",d.bitcoin);p("perpETH",d.ethereum);p("perpTON",d["the-open-network"]);p("perpBNB",d.binancecoin);
+}catch(e){}};
 window.logout=async()=>{await save();await signOut(auth);location.reload();};
 const SEED_WORDS="apple river ocean mountain silver golden nova bitcoin wallet crypto future freedom secure private digital token chain block energy solar lunar star planet rocket tiger eagle lion falcon bridge castle forest desert island valley harbor crystal diamond emerald ruby sapphire thunder lightning rainbow sunset sunrise winter summer spring autumn north south east west".split(" ");
 function addrFromSeed(seed){let h=0;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;return "UQ"+btoa(seed+h).replace(/[^A-Za-z0-9_-]/g,"").slice(0,46);}
