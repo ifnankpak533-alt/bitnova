@@ -1,4 +1,4 @@
-const CACHE = 'bitnova-v183';
+const CACHE = 'bitnova-v184';
 self.addEventListener('install', e => { self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(
