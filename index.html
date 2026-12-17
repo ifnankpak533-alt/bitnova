@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#050807"><meta name="mobile-web-app-capable" content="yes">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+<script src="https://unpkg.com/tonweb@0.0.66/dist/tonweb.js"></script>
 <style>
 html,body{overflow-x:hidden}body{background:#050807;color:white;font-family:sans-serif;padding-bottom:180px;min-height:100vh}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px}.whitepaper{background:white;color:black;border-radius:20px}
@@ -15,7 +16,7 @@ html,body{overflow-x:hidden}body{background:#050807;color:white;font-family:sans
 .bottom{position:fixed;bottom:0;left:0;right:0;background:#0a120f;border-top:1px solid #1e2e28;display:flex;justify-content:space-around;padding:10px 0 14px;z-index:50}
 .nav-btn{font-size:11px;text-align:center;color:#9ca3af}.mine-center{width:58px;height:58px;background:#ff7a00;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;margin-top:-28px;border:4px solid #050807}
 input,select,textarea{background:#0a120f!important;color:white!important;border:1px solid #1e2e28;color-scheme:dark}
-.kyc-badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}.kyc-pending{background:#3b2f00;color:#facc15}
+.kyc-badge{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700}.kyc-pending{background:#3b2f00;color:#facc15}.kyc-approved{background:#052e16;color:#4ade80}
 .tab-btn{flex:1;padding:8px;border-radius:12px;font-size:13px;font-weight:700;background:#1e2e28}.tab-btn.active{background:#ff7a00;color:black}
 .progress{height:10px;background:#1e2e28;border-radius:999px;overflow:hidden}.progress-fill{height:100%;background:linear-gradient(to right,#00e676,#ff7a00)}
 .locked{background:#374151!important;color:#9ca3af!important}label.small{font-size:11px;color:#9ca3af}
@@ -23,39 +24,19 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 .msg-me{align-self:flex-end;background:#ff7a00;color:black;padding:8px 12px;border-radius:16px;max-width:80%;font-size:14px}
 .msg-them{align-self:flex-start;background:#1e2e28;padding:8px 12px;border-radius:16px;max-width:80%;font-size:14px}
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
-/* KYC SUBMIT FIX */
-#kycPage{padding-bottom:120px}
-#kycSubmitWrap{position:sticky;bottom:92px;z-index:40;background:#0e1a17;padding:10px 0 4px}
-#kycSubmitBtn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;pointer-events:auto!important}
+#kycPage{padding-bottom:120px}#kycSubmitWrap{position:sticky;bottom:92px;z-index:40;background:#0e1a17;padding:10px 0 4px}
+#kycSubmitBtn{touch-action:manipulation;cursor:pointer}
 </style>
 <script>
-/* Load tap handler FIRST, before Firebase */
-window.tapSubmitKYC=function(e){
- if(e){e.preventDefault();e.stopPropagation();}
- var btn=document.getElementById('kycSubmitBtn');
- var msg=document.getElementById('kycMsg');
- if(btn)btn.textContent='⏳ Checking...';
- if(msg)msg.textContent='⏳ Submitting KYC, please wait...';
- if(typeof window.submitKYC==='function'){
-   Promise.resolve(window.submitKYC()).catch(function(err){
-     if(btn)btn.textContent='🤖 SUBMIT KYC';
-     if(msg)msg.textContent='❌ Error: '+err.message;
-     alert('KYC Error: '+err.message);
-   });
- }else{
-   if(btn)btn.textContent='🤖 SUBMIT KYC';
-   if(msg)msg.textContent='❌ App still loading. Wait 5 seconds, check internet, tap again.';
-   alert('App still loading, wait 5 seconds and tap again');
- }
-};
+window.tapSubmitKYC=function(e){if(e){e.preventDefault();e.stopPropagation();}var b=document.getElementById('kycSubmitBtn'),m=document.getElementById('kycMsg');if(b)b.textContent='⏳ Checking...';if(m)m.textContent='⏳ Submitting...';if(typeof window.submitKYC==='function'){Promise.resolve(window.submitKYC()).catch(function(err){if(b)b.textContent='🤖 SUBMIT KYC';if(m)m.textContent='❌ '+err.message;alert('❌ '+err.message);});}else{if(b)b.textContent='🤖 SUBMIT KYC';alert('App loading, wait 5s');}};
 </script>
 </head>
 <body class="max-w-md mx-auto p-4">
 <div class="flex justify-between items-center mb-3">
-<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.8.6 • LIVE</p></div></div>
+<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.8.7 • LIVE</p></div></div>
 <div class="flex gap-2"><button onclick="openNotifications()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">🔔<span id="notifDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span></button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
-<div class="bg-orange-500 text-black text-center text-xs font-bold py-1.5 rounded-xl mb-3">⚡ 0.18/h • +5% • 🔔 AUTO REMINDER • 🔒 MAINNET</div>
+<div class="bg-orange-500 text-black text-center text-xs font-bold py-1.5 rounded-xl mb-3">⚡ 0.18/h • 💎 REAL TON/USDT • 🔒 BNVA MAINNET</div>
 <div id="installBanner" class="hidden card p-4 mb-3"><button onclick="installApp()" class="orange w-full py-3 rounded-xl font-bold">📲 INSTALL</button></div>
 <div id="menu" class="card p-4 mb-4 hidden">
 <button onclick="showPage('home')" class="w-full text-left py-2">🏠 Home</button>
@@ -63,7 +44,7 @@ window.tapSubmitKYC=function(e){
 <button onclick="showPage('kyc')" class="w-full text-left py-2">🪪 KYC</button>
 <button onclick="showPage('team')" class="w-full text-left py-2">👥 Team</button>
 <button onclick="showPage('chat')" class="w-full text-left py-2">💬 Chat Core Team</button>
-<button onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper - Complete</button>
+<button onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper</button>
 <button onclick="enableMineNotifications()" class="w-full text-left py-2">🔔 Mining Reminder</button>
 <button onclick="installApp()" class="w-full text-left py-2">📲 Install</button>
 <button onclick="forceUpdate()" class="w-full text-left py-2">🔄 Check Update</button>
@@ -71,11 +52,10 @@ window.tapSubmitKYC=function(e){
 <button onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
 </div>
 <div id="notifPanel" class="card p-4 mb-4 hidden"><div class="flex justify-between"><p class="font-bold">🔔 Notifications</p><button onclick="closeNotifications()">✕</button></div><div id="notifList" class="text-sm mt-2">None</div></div>
-<div id="bannedBox" class="hidden card p-6 text-center" style="border:1px solid red"><p class="text-4xl">🚫</p><p class="font-bold text-red-400 text-xl">BANNED</p><button onclick="showPage('chat')" class="orange w-full py-3 rounded-xl font-bold mt-4">💬 Appeal</button><button onclick="logout()" class="w-full py-3 bg-[#1e2e28] rounded-xl font-bold mt-2">Sign out</button></div>
+<div id="bannedBox" class="hidden card p-6 text-center" style="border:1px solid red"><p class="font-bold text-red-400 text-xl">🚫 BANNED</p><button onclick="showPage('chat')" class="orange w-full py-3 rounded-xl font-bold mt-4">💬 Appeal</button></div>
 
 <div id="authBox" class="card p-4">
 <h2 class="font-bold">Login / Create Account</h2><p class="text-xs text-gray-400 mb-3">New: choose Country, Sign Up</p>
-<p id="refBanner" class="hidden text-xs bg-green-900 text-green-300 p-2 rounded-xl mb-2">🎉 Invited!</p>
 <input id="email" type="email" placeholder="Email" class="w-full p-3 rounded-xl mb-2">
 <input id="password" type="password" placeholder="Password" class="w-full p-3 rounded-xl mb-3">
 <label class="small">🌍 COUNTRY</label><select id="regCountry" class="w-full p-3 rounded-xl mb-3 mt-1"><option value="">Select Country</option></select>
@@ -96,9 +76,12 @@ window.tapSubmitKYC=function(e){
 <div class="flex items-center gap-4 mt-5"><div class="circle">⚡</div><div><p class="text-xl font-bold"><span id="rateText2">0.18</span>/h</p><p class="text-green-400 font-bold">24H SESSION</p><p class="text-xs"><span id="dailyText">4.32</span>/day</p></div></div>
 <button id="mineBtn" class="orange w-full py-4 rounded-xl font-bold mt-5">⚡ START MINING - 24H</button>
 <button onclick="enableMineNotifications()" class="w-full py-2.5 bg-green-600 rounded-xl font-bold mt-2 text-sm">🔔 Enable Mining Reminder</button>
-<div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3 mt-4"><p class="text-xs font-bold text-red-300">🔒 LOCKED UNTIL MAINNET</p><button onclick="showPage('kyc')" class="w-full py-2.5 bg-yellow-500 text-black rounded-xl font-bold mt-2 text-sm">🪪 START KYC</button></div></div>
+<div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3 mt-4"><p class="text-xs font-bold text-red-300">🔒 BNVA LOCKED UNTIL MAINNET</p><button onclick="showPage('kyc')" class="w-full py-2.5 bg-yellow-500 text-black rounded-xl font-bold mt-2 text-sm">🪪 KYC</button></div></div>
 <div class="grid grid-cols-2 gap-3 mt-3"><div class="card p-4">👥 TEAM<p class="font-bold text-lg"><span id="teamCount">0</span></p></div><div class="card p-4">BOOST<p class="font-bold text-lg text-green-400">+<span id="boost2">0</span>%</p></div></div>
-<div class="card p-5 mt-3"><p class="font-bold">🌍 Global Supply LIVE</p><div class="flex justify-between text-sm mt-2"><span class="text-green-400 font-bold">Mined: <span id="globalMined">0</span></span><span class="text-orange-400 font-bold">Remaining: <span id="globalRemaining">5,000,000,000</span></span></div><div class="progress mt-2"><div id="supplyBar" class="progress-fill"></div></div><p class="text-[11px] mt-2">Users: <span id="globalUsers">0</span> • KYC Approved: <span id="globalKycApproved">0</span> • Pending: <span id="globalKycPending">0</span> • Auto-Rejected: <span id="globalKycAuto">0</span></p>
+<div class="card p-5 mt-3"><p class="font-bold">🌍 Global Supply LIVE</p>
+<div class="flex justify-between text-sm mt-2"><span class="text-green-400 font-bold">Mined: <span id="globalMined">0</span></span><span class="text-orange-400 font-bold">Remaining: <span id="globalRemaining">5,000,000,000</span></span></div>
+<div class="progress mt-2"><div id="supplyBar" class="progress-fill"></div></div>
+<p class="text-[11px] mt-2">Users: <span id="globalUsers">0</span> • KYC Approved: <span id="globalKycApproved">0</span> • Pending: <span id="globalKycPending">0</span> • Auto-Rejected: <span id="globalKycAuto">0</span></p>
 <button onclick="window.open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="w-full py-2.5 bg-green-600 rounded-xl font-bold mt-3 text-sm">🔍 Verify 3B Mining Pool</button></div>
 <button onclick="showPage('chat')" class="w-full py-4 bg-green-600 rounded-xl font-bold mt-3">💬 CHAT CORE TEAM</button>
 <div class="card p-5 mt-3"><button onclick="installApp()" class="orange w-full py-3 rounded-xl font-bold">📲 INSTALL</button><button onclick="forceUpdate()" class="w-full py-3 bg-[#1e2e28] rounded-xl font-bold mt-2">🔄 Check Update</button></div>
@@ -110,7 +93,7 @@ window.tapSubmitKYC=function(e){
 <button onclick="showPage('chat')" class="card p-4 text-center">💬<p class="text-xs">Chat</p></button>
 <button onclick="showPage('founder')" class="card p-4 text-center" id="quickFounder" style="display:none">🛡️<p class="text-xs">Core Team</p></button>
 </div>
-<div class="card p-4 mt-5"><p class="font-bold">V1.8.6 - KYC Submit Tap Fixed</p></div>
+<div class="card p-4 mt-5"><p class="font-bold">V1.8.7 - Real TON/USDT, Seed Hidden, KYC Count Fixed</p></div>
 </div></div>
 
 <div id="chatPage" class="hidden"><div class="card p-5"><p class="font-bold text-lg">💬 Chat Core Team</p><div id="chatBox" class="chat-box mt-3"></div><div class="flex gap-2 mt-3"><input id="chatInput" placeholder="Message" class="flex-1 p-3 rounded-xl"><button onclick="sendChat()" class="orange px-5 rounded-xl font-bold">Send</button></div><button onclick="showPage('home')" class="w-full py-3 bg-black rounded-xl font-bold mt-3">Back</button></div></div>
@@ -118,96 +101,126 @@ window.tapSubmitKYC=function(e){
 <div id="walletPage" class="hidden">
 <div class="flex justify-between items-center mb-3"><button class="w-10 h-10 rounded-full bg-[#121c18]">⛶</button><button class="px-5 py-2.5 rounded-full bg-[#16211d] font-bold">👛 Wallet ⌄</button><div class="flex gap-2"><button onclick="openNotifications()" class="w-10 h-10 rounded-full bg-[#121c18]">🕐</button><button onclick="toggleMenu()" class="w-10 h-10 rounded-full bg-[#121c18]">⚙️</button></div></div>
 <p id="userEmail" class="text-center text-xs text-gray-400 mb-3"></p>
-<div class="flex justify-between items-center"><p class="font-bold text-lg">Crypto <span class="text-gray-500">›</span></p><button onclick="refreshPrices()" class="text-sm text-gray-300">Manage ⚙️</button></div>
-<div class="rounded-[24px] bg-[#121c18] mt-2 overflow-hidden">
-<div class="flex items-center gap-3 p-4 border-b border-white/5"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-12 h-12 rounded-full"><div class="flex-1 text-left"><p class="font-bold">TON <span class="text-blue-400">✔</span> <span class="bg-green-500/20 text-green-400 text-[11px] px-2 py-0.5 rounded-md font-bold">Mining</span></p><p class="text-sm text-gray-400"><span id="priceTON">$--</span> <span id="changeTON" class="font-bold"></span></p></div><div class="text-right"><p class="font-bold">0</p><p class="text-sm text-gray-400">$0</p></div></div>
-<div class="flex items-center gap-3 p-4 border-b border-white/5"><div class="relative shrink-0"><img src="/icon-192.png" class="w-12 h-12 rounded-full bg-[#1e2e28]"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-5 h-5 rounded-full absolute -bottom-1 -right-1 border-2 border-[#121c18]"></div><div class="flex-1 text-left"><p class="font-bold">BNVA <span class="bg-white/10 text-gray-300 text-[11px] px-2 py-0.5 rounded-md">TON</span></p><p class="text-sm text-orange-400">Unverified Token</p></div><div class="text-right"><p class="font-bold" id="balance2">0.0000</p><p class="text-sm text-gray-400">🔒 Mainnet</p></div></div>
-<div class="flex items-center gap-3 p-4 border-b border-white/5"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" class="w-12 h-12 rounded-full"><div class="flex-1 text-left"><p class="font-bold">ETH <span class="text-blue-400">✔</span></p><p class="text-sm text-gray-400"><span id="priceETH">$--</span> <span id="changeETH" class="font-bold"></span></p></div><div class="text-right"><p class="font-bold">0</p><p class="text-sm text-gray-400">$0</p></div></div>
-<button onclick="document.getElementById('moreAssets').classList.toggle('hidden')" class="w-full flex items-center gap-3 p-4 text-left"><span class="flex -space-x-2"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-8 h-8 rounded-full border-2 border-[#121c18]"><img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" class="w-8 h-8 rounded-full border-2 border-[#121c18]"></span><span class="flex-1 font-bold">More assets <span class="text-gray-500">›</span></span><span class="text-gray-400">•••</span></button>
-<div id="moreAssets" class="hidden">
-<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">USDT</p><p class="text-sm text-gray-400"><span id="priceUSDT">$1.00</span> <span id="changeUSDT"></span></p></div><b>0</b></div>
-<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">BNB</p><p class="text-sm text-gray-400"><span id="priceBNB">$--</span> <span id="changeBNB"></span></p></div><b>0</b></div>
-<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">PI</p><p class="text-sm text-gray-400"><span id="pricePI">$--</span> <span id="changePI"></span></p></div><b>0</b></div>
-<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">BTC</p><p class="text-sm text-gray-400"><span id="priceBTC">$--</span> <span id="changeBTC"></span></p></div><b>0</b></div>
-<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" class="w-11 h-11 rounded-full"><div class="flex-1 text-left"><p class="font-bold">SOL</p><p class="text-sm text-gray-400"><span id="priceSOL">$--</span> <span id="changeSOL"></span></p></div><b>0</b></div>
-</div></div>
-<p class="font-bold text-lg mt-5">Perpetuals <span class="text-gray-500">›</span></p>
-<div class="flex gap-3 overflow-x-auto mt-2 pb-1 no-scrollbar">
-<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">BTC <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">50X</span></p><p class="text-sm font-bold" id="perpBTC">+0.00%</p></button>
-<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">ETH <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">50X</span></p><p class="text-sm font-bold" id="perpETH">+0.00%</p></button>
-<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">TON <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">20X</span></p><p class="text-sm font-bold" id="perpTON">+0.00%</p></button>
-<button onclick="alert('🔒 Trading locked until Mainnet')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">BNB <span class="bg-white/10 text-xs px-1.5 py-0.5 rounded">20X</span></p><p class="text-sm font-bold" id="perpBNB">+0.00%</p></button>
+
+<!-- REAL TON / USDT -->
+<div class="card p-5" style="border:1px solid #22c55e">
+<p class="font-bold">💎 Real TON &amp; USDT Wallet</p>
+<p class="text-xs text-gray-400 mt-1">Connect Tonkeeper. Receive TON and USDT (TON network) to same address. Send real TON / USDT, confirm in Tonkeeper.</p>
+<p id="tonAddrText" class="text-xs break-all mt-3 bg-black/40 p-3 rounded-xl">Not connected</p>
+<div id="ton-connect" class="mt-3 flex justify-center"></div>
+<div class="grid grid-cols-2 gap-3 mt-3 text-center">
+<div class="card p-3" style="background:#0a120f"><p class="text-xs text-gray-400">TON Balance</p><p class="font-bold text-lg" id="realTonBal">0</p></div>
+<div class="card p-3" style="background:#0a120f"><p class="text-xs text-gray-400">USDT Balance</p><p class="font-bold text-lg" id="realUsdtBal">0</p></div>
 </div>
-<p class="font-bold text-lg mt-5">Earn <span class="text-gray-500">›</span></p>
-<button onclick="showPage('home')" class="w-full bg-[#121c18] rounded-[22px] p-4 flex items-center gap-3 text-left mt-2"><img src="/icon-192.png" class="w-12 h-12 rounded-full"><div class="flex-1"><p class="font-bold">Mine BNVA</p><p class="text-sm text-green-400 font-bold">0.18/h +5% referral</p></div><span class="text-2xl text-gray-500">›</span></button>
-<div class="card p-5 mt-4">
-<div class="flex gap-2"><button onclick="showWalletTab('ton')" class="tab-btn active">TON</button><button onclick="showWalletTab('internal')" class="tab-btn">BNVA Wallet</button></div>
-<div id="tonTab" class="mt-3"><div class="card p-4" style="background:#0a120f"><p class="text-xs font-bold">💎 TON Wallet</p><p id="tonAddrText" class="text-xs break-all mt-1">Not connected</p><button id="copyTonBtn" onclick="copyTonAddress()" class="hidden w-full py-2 bg-[#1e2e28] rounded-xl font-bold mt-2 text-sm">📋 Copy TON Address</button><div id="ton-connect" class="mt-3 flex justify-center"></div></div><button class="locked w-full py-3 rounded-xl font-bold mt-3" onclick="alert('Locked until Mainnet')">🔒 LOCKED UNTIL MAINNET</button></div>
-<div id="internalTab" class="mt-3 hidden"><div class="card p-4" style="background:#0a120f">
-<div id="internalNoWallet"><button onclick="createInternalWallet()" class="orange w-full py-3 rounded-xl font-bold">CREATE BNVA WALLET</button><p class="text-xs my-3 text-center">- OR IMPORT -</p><textarea id="importSeedInput" placeholder="12 or 24 word seed" class="w-full p-3 rounded-xl" rows="3"></textarea><button onclick="importInternalWallet()" class="w-full py-3 bg-blue-600 rounded-xl font-bold mt-2">📥 IMPORT SEED</button></div>
-<div id="internalHasWallet" class="hidden"><p id="internalAddr" class="text-[11px] break-all bg-black/40 p-2 rounded-xl"></p><p id="internalSeed" class="text-xs break-all bg-yellow-500/10 p-2 rounded-xl mt-2 text-yellow-200"></p><button onclick="removeInternalWallet()" class="w-full py-2 bg-red-600 rounded-xl font-bold mt-3 text-sm">Remove Wallet</button></div>
-</div></div>
+<button onclick="refreshRealBalances()" class="w-full py-2.5 bg-[#1e2e28] rounded-xl font-bold mt-3 text-sm">🔄 Refresh TON/USDT Balance</button>
+
+<div class="flex gap-2 mt-4">
+<button onclick="showSendReceive('receive')" id="receiveTabBtn" class="tab-btn active">⬇️ Receive</button>
+<button onclick="showSendReceive('send')" id="sendTabBtn" class="tab-btn">⬆️ Send</button>
+</div>
+
+<div id="receiveBox" class="mt-3 text-center">
+<p class="text-xs text-gray-400">Send only <b>TON</b> or <b>USDT on TON network</b> to this address. Wrong network = lost.</p>
+<img id="receiveQr" class="w-44 h-44 mx-auto rounded-xl bg-white p-2 mt-3 hidden">
+<p id="receiveAddr" class="text-[11px] break-all bg-black/40 p-3 rounded-xl mt-3">Connect wallet first</p>
+<button onclick="copyTonAddress()" class="orange w-full py-3 rounded-xl font-bold mt-3">📋 Copy Receive Address</button>
+</div>
+
+<div id="sendBox" class="mt-3 hidden">
+<label class="small">COIN</label>
+<select id="sendCoin" class="w-full p-3 rounded-xl mt-1 mb-2"><option value="TON">TON - Toncoin</option><option value="USDT">USDT - Tether (TON)</option></select>
+<label class="small">RECEIVER TON ADDRESS</label>
+<input id="sendTo" placeholder="UQ... or EQ..." class="w-full p-3 rounded-xl mt-1 mb-2">
+<label class="small">AMOUNT</label>
+<input id="sendAmount" type="number" step="0.000001" min="0" placeholder="0.1" class="w-full p-3 rounded-xl mt-1 mb-2">
+<p class="text-[11px] text-yellow-300">⚠️ Check address carefully. USDT send needs ~0.05 TON gas in wallet. Transaction cannot be reversed.</p>
+<button onclick="sendRealCrypto()" id="sendRealBtn" class="w-full py-4 bg-green-600 rounded-xl font-bold mt-3">⬆️ SEND REAL</button>
+<p id="sendMsg" class="text-xs text-center mt-2 text-yellow-300"></p>
 </div>
 </div>
 
-<!-- KYC FIXED -->
+<div class="flex justify-between items-center mt-5"><p class="font-bold text-lg">Crypto <span class="text-gray-500">›</span></p><button onclick="refreshPrices()" class="text-sm text-gray-300">Manage ⚙️</button></div>
+<div class="rounded-[24px] bg-[#121c18] mt-2 overflow-hidden">
+<div class="flex items-center gap-3 p-4 border-b border-white/5"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-12 h-12 rounded-full"><div class="flex-1"><p class="font-bold">TON <span class="text-blue-400">✔</span></p><p class="text-sm text-gray-400"><span id="priceTON">$--</span> <span id="changeTON"></span></p></div><div class="text-right"><p class="font-bold" id="listTonBal">0</p></div></div>
+<div class="flex items-center gap-3 p-4 border-b border-white/5"><div class="relative"><img src="/icon-192.png" class="w-12 h-12 rounded-full bg-[#1e2e28]"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-5 h-5 rounded-full absolute -bottom-1 -right-1 border-2 border-[#121c18]"></div><div class="flex-1"><p class="font-bold">BNVA <span class="bg-white/10 text-xs px-2 py-0.5 rounded">TON</span></p><p class="text-sm text-orange-400">Unverified Token</p></div><div class="text-right"><p class="font-bold" id="balance2">0.0000</p><p class="text-sm text-gray-400">🔒 Mainnet</p></div></div>
+<div class="flex items-center gap-3 p-4 border-b border-white/5"><img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" class="w-12 h-12 rounded-full"><div class="flex-1"><p class="font-bold">USDT <span class="bg-white/10 text-xs px-2 py-0.5 rounded">TON</span></p><p class="text-sm text-gray-400"><span id="priceUSDT">$1.00</span> <span id="changeUSDT"></span></p></div><div class="text-right"><p class="font-bold" id="listUsdtBal">0</p></div></div>
+<div class="flex items-center gap-3 p-4 border-b border-white/5"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" class="w-12 h-12 rounded-full"><div class="flex-1"><p class="font-bold">ETH</p><p class="text-sm text-gray-400"><span id="priceETH">$--</span> <span id="changeETH"></span></p></div><b>0</b></div>
+<button onclick="document.getElementById('moreAssets').classList.toggle('hidden')" class="w-full flex items-center gap-3 p-4 text-left"><span class="flex-1 font-bold">More assets ›</span></button>
+<div id="moreAssets" class="hidden">
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png" class="w-11 h-11 rounded-full"><div class="flex-1"><p class="font-bold">BNB</p><p class="text-sm text-gray-400"><span id="priceBNB">$--</span> <span id="changeBNB"></span></p></div><b>0</b></div>
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/54342/large/pi_network.jpg" class="w-11 h-11 rounded-full"><div class="flex-1"><p class="font-bold">PI</p><p class="text-sm text-gray-400"><span id="pricePI">$--</span> <span id="changePI"></span></p></div><b>0</b></div>
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-11 h-11 rounded-full"><div class="flex-1"><p class="font-bold">BTC</p><p class="text-sm text-gray-400"><span id="priceBTC">$--</span> <span id="changeBTC"></span></p></div><b>0</b></div>
+<div class="flex items-center gap-3 p-4 border-t border-white/5"><img src="https://assets.coingecko.com/coins/images/4128/large/solana.png" class="w-11 h-11 rounded-full"><div class="flex-1"><p class="font-bold">SOL</p><p class="text-sm text-gray-400"><span id="priceSOL">$--</span> <span id="changeSOL"></span></p></div><b>0</b></div>
+</div></div>
+
+<p class="font-bold text-lg mt-5">Perpetuals ›</p>
+<div class="flex gap-3 overflow-x-auto mt-2 no-scrollbar">
+<button onclick="alert('🔒 Locked')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/1/large/bitcoin.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">BTC 50X</p><p id="perpBTC" class="font-bold">+0%</p></button>
+<button onclick="alert('🔒 Locked')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/279/large/ethereum.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">ETH 50X</p><p id="perpETH" class="font-bold">+0%</p></button>
+<button onclick="alert('🔒 Locked')" class="min-w-[118px] bg-[#121c18] rounded-[22px] p-4 text-left"><img src="https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png" class="w-12 h-12 rounded-full"><p class="font-bold mt-3">TON 20X</p><p id="perpTON" class="font-bold">+0%</p></button>
+</div>
+
+<div class="card p-5 mt-4">
+<p class="font-bold">🔐 BNVA Internal Wallet</p>
+<p class="text-xs text-gray-400">Seed phrase is hidden for safety.</p>
+<div id="internalNoWallet" class="mt-3">
+<button onclick="createInternalWallet()" class="orange w-full py-3 rounded-xl font-bold">CREATE BNVA WALLET</button>
+<p class="text-xs my-3 text-center">- OR IMPORT -</p>
+<textarea id="importSeedInput" placeholder="12 or 24 word seed" class="w-full p-3 rounded-xl" rows="3"></textarea>
+<button onclick="importInternalWallet()" class="w-full py-3 bg-blue-600 rounded-xl font-bold mt-2">📥 IMPORT SEED</button>
+</div>
+<div id="internalHasWallet" class="hidden mt-3">
+<p class="text-xs text-gray-400">Address</p>
+<p id="internalAddr" class="text-[11px] break-all bg-black/40 p-3 rounded-xl"></p>
+<p class="text-xs text-gray-400 mt-3">Seed Phrase</p>
+<p id="internalSeed" class="text-sm bg-black/40 p-3 rounded-xl text-gray-400">•••• •••• •••• •••• •••• ••••</p>
+<button id="seedToggleBtn" onclick="toggleSeed()" class="w-full py-3 bg-yellow-500 text-black rounded-xl font-bold mt-3">👁️ Show Seed Phrase</button>
+<button onclick="removeInternalWallet()" class="w-full py-2 bg-red-600 rounded-xl font-bold mt-2 text-sm">Remove Wallet</button>
+</div>
+<button class="locked w-full py-3 rounded-xl font-bold mt-4" onclick="alert('BNVA locked until Mainnet. TON/USDT above are real.')">🔒 BNVA LOCKED UNTIL MAINNET</button>
+</div>
+</div>
+
 <div id="kycPage" class="hidden"><div class="card p-5">
 <div class="flex justify-between"><p class="font-bold text-lg">🪪 KYC</p><span id="kycBadge" class="kyc-badge kyc-pending">NOT SUBMITTED</span></div>
 <p class="text-xs text-gray-400">🤖 Auto bot check. DOB only here.</p>
-<label class="small">FULL NAME</label><input id="kycName" class="w-full p-3 rounded-xl mt-1 mb-2" placeholder="Full name as on ID">
+<label class="small">FULL NAME</label><input id="kycName" class="w-full p-3 rounded-xl mt-1 mb-2">
 <label class="small">🎂 DOB</label><input id="kycDob" type="date" class="w-full p-3 rounded-xl mt-1 mb-2">
 <label class="small">🌍 COUNTRY</label><select id="kycCountry" class="w-full p-3 rounded-xl mt-1 mb-2"><option value="">Select</option></select>
-<label class="small">ID NUMBER</label><input id="kycIdNumber" class="w-full p-3 rounded-xl mt-1 mb-2" placeholder="ID / NIN">
+<label class="small">ID NUMBER</label><input id="kycIdNumber" class="w-full p-3 rounded-xl mt-1 mb-2">
 <select id="kycIdType" class="w-full p-3 rounded-xl mb-3"><option>National ID</option><option>Passport</option><option>Driver License</option><option>Voter Card</option><option>NIN Slip</option></select>
 <label class="block w-full py-3 bg-[#1e2e28] rounded-xl font-bold text-center cursor-pointer">📸 FRONT ID<input type="file" id="kycIdFile" accept="image/*" class="hidden"></label>
-<p id="kycIdStatus" class="text-xs mt-1">❌ No front ID yet</p>
-<img id="kycIdPreview" class="w-full rounded-xl mt-2 hidden" style="max-height:200px;object-fit:cover;pointer-events:none">
+<p id="kycIdStatus" class="text-xs mt-1">❌ No front ID</p><img id="kycIdPreview" class="w-full rounded-xl mt-2 hidden" style="max-height:200px;object-fit:cover;pointer-events:none">
 <label class="block w-full py-4 bg-yellow-500 text-black rounded-xl font-bold text-center cursor-pointer mt-3">📸 SELFIE WITH ID<input type="file" id="kycSelfieFile" accept="image/*" class="hidden"></label>
-<p id="kycSelfieStatus" class="text-xs mt-1">❌ No selfie yet</p>
-<img id="kycSelfiePreview" class="w-full rounded-xl mt-2 hidden" style="max-height:240px;object-fit:cover;pointer-events:none">
-<div id="kycSubmitWrap">
-<button type="button" id="kycSubmitBtn" onclick="tapSubmitKYC(event)" class="orange w-full py-4 rounded-xl font-bold">🤖 SUBMIT KYC</button>
-<p id="kycMsg" class="text-xs text-yellow-300 text-center mt-2">Tap SUBMIT after filling all</p>
-</div>
+<p id="kycSelfieStatus" class="text-xs mt-1">❌ No selfie</p><img id="kycSelfiePreview" class="w-full rounded-xl mt-2 hidden" style="max-height:240px;object-fit:cover;pointer-events:none">
+<div id="kycSubmitWrap"><button type="button" id="kycSubmitBtn" onclick="tapSubmitKYC(event)" class="orange w-full py-4 rounded-xl font-bold">🤖 SUBMIT KYC</button><p id="kycMsg" class="text-xs text-yellow-300 text-center mt-2"></p></div>
 <div style="height:80px"></div>
 </div></div>
 
 <div id="teamPage" class="hidden"><div class="card p-5"><p class="font-bold">👥 Team +5%</p><div class="grid grid-cols-3 gap-2 mt-3 text-center"><div class="card p-3">TEAM<b class="block" id="refTotal">0</b></div><div class="card p-3">BOOST<b class="block text-green-400">+<span id="refBoost">0</span>%</b></div><div class="card p-3">RATE<b class="block"><span id="refRate">0.18</span>/h</b></div></div><p class="text-xs bg-black/40 p-3 rounded-xl mt-3 break-all" id="refLink"></p><button onclick="copyRef()" class="orange w-full py-3 rounded-xl font-bold mt-3">Copy Link</button><div id="teamList" class="mt-3"></div></div></div>
 
 <div id="whitepaperPage" class="hidden"><div class="whitepaper p-5">
-<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
-<p class="text-center text-xs text-gray-500">Version 1.8.6 • December 2026 • TON Ecosystem • Complete Edition</p>
-<h2 class="font-bold mt-4">1. Abstract</h2><p class="text-sm mt-1">BitNova (BNVA) is a community-driven mobile mining token on The Open Network (TON). Our mission is to make crypto accessible to everyone with just a phone, no expensive hardware and no technical knowledge. Users tap to start a 24-hour mining session, invite friends to increase their rate, complete KYC, and prepare for Mainnet where withdrawals will open. When mining finishes, app auto sends notification: time to tap mine again.</p>
-<h2 class="font-bold mt-4">2. What is BitNova?</h2><p class="text-sm mt-1">BitNova is a tap-to-mine rewards network. One person = one account. One Gmail = one account. Mining continues automatically for 24 hours after you tap, even if you close the app, and balance is saved in Firebase and on your device. Core Team manages KYC review, chat support, announcements, ban/remove cheats, and Mainnet preparation. No bots, no multi-accounts, no cheating.</p>
-<h2 class="font-bold mt-4">3. Token Details</h2><p class="text-sm mt-1"><b>Name:</b> BitNova<br><b>Symbol:</b> BNVA<br><b>Blockchain:</b> TON<br><b>Total Supply:</b> 5,000,000,000 BNVA<br><b>Decimals:</b> 9<br><b>Base Mining Rate:</b> 0.18 BNVA per hour<br><b>Daily Earning:</b> 4.32 BNVA per day<br><b>Referral Boost:</b> +5% per referral<br><b>Mining Session:</b> 24 hours<br><b>Withdrawal:</b> Locked until Mainnet<br><b>Contract:</b><br><span class="break-all">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</span></p>
-<h2 class="font-bold mt-4">4. How To Earn BNVA</h2><p class="text-sm mt-1">• Mining 0.18/hour 24h.<br>• Auto Reminder when finished.<br>• Referral +5% each: 1=0.189/h, 10=0.27/h, 20=0.36/h.</p>
-<h2 class="font-bold mt-4">5. Token Distribution &amp; Mining Pool</h2>
-<p class="text-sm mt-1">• <b>60% Community Mining / Referral Pool</b> - 3,000,000,000 BNVA<br>• <b>20% Core Team</b> - 1,000,000,000<br>• <b>10% Marketing</b> - 500,000,000<br>• <b>10% Liquidity</b> - 500,000,000<br><br><b>🔍 Transparency:</b> 3,000,000,000 BNVA sent separately to <b>BitNova Mining Pool</b> wallet, reserved for miners/referral at Mainnet, not sold.<br><br><b>Mining Pool Wallet:</b><br><span class="break-all font-bold">UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_</span><br><br><b>Contract:</b><br><span class="break-all">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</span><br>Verify on Tonviewer.com.</p>
-<button onclick="window.open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="w-full py-3 bg-green-600 text-white rounded-xl font-bold mt-3">🔍 Verify Mining Pool - 3B BNVA</button>
-<button onclick="navigator.clipboard.writeText('UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_');alert('Copied')" class="w-full py-3 bg-gray-200 text-black rounded-xl font-bold mt-2">📋 Copy Mining Pool Address</button>
-<h2 class="font-bold mt-4">6. Registration &amp; Country</h2><p class="text-sm mt-1">Country at registration. DOB not asked at registration.</p>
-<h2 class="font-bold mt-4">7. KYC Verification &amp; Auto Bot</h2><p class="text-sm mt-1">KYC before Mainnet: name, DOB 18+, country, ID, front ID, selfie with ID. 🤖 Auto-rejects duplicate ID/photo/selfie, under 18, fake DOB, blurry, spam. Passed go to Core Team manual review.</p>
-<h2 class="font-bold mt-4">8. Wallet, Prices &amp; Chat</h2><p class="text-sm mt-1">TON Connect, BNVA create/import seed, never share seed. Wallet list TON, BNVA Unverified, ETH, More assets USDT/BNB/PI/BTC/SOL, Perpetuals, Earn. Chat Core Team in app.</p>
-<h2 class="font-bold mt-4">9. Withdrawal Locked Until Mainnet</h2><p class="text-sm mt-1">Locked until Mainnet, announced via push.</p>
-<h2 class="font-bold mt-4">10. Technology &amp; Notifications</h2><p class="text-sm mt-1">PWA, Firebase, live prices, Core PIN, ban/remove, auto mining reminder 🔔.</p>
-<h2 class="font-bold mt-4">11. Core Team</h2><p class="text-sm mt-1">KYC, chat, push, ban/remove, restore balance, Mining Pool, Mainnet/listing. PIN protected.</p>
-<h2 class="font-bold mt-4">12. Roadmap</h2><p class="text-sm mt-1">Phase1 Mining/KYC done. Phase2 Wallet/chat/auto bot/import/reminder/pool transparency now. Phase3 Mainnet withdrawals. Phase4 Liquidity/exchange. Phase5 Staking/games/NFT.</p>
-<h2 class="font-bold mt-4">13. Disclaimer</h2><p class="text-sm mt-1">No guaranteed price. Never share seed/PIN. Verify contract and pool on Tonviewer. 18+ KYC, one account per person.</p>
-<p class="text-xs text-gray-500 text-center mt-4">© 2026 BitNova Network</p>
-<button onclick="window.open('https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c','_blank')" class="w-full py-3 bg-blue-600 text-white rounded-xl font-bold mt-4">🔍 Verify Contract</button>
-<button onclick="showPage('home')" class="w-full py-3 bg-black text-white rounded-xl font-bold mt-2">Back</button>
+<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1><p class="text-center text-xs text-gray-500">Version 1.8.7 • TON Ecosystem</p>
+<h2 class="font-bold mt-4">1. Abstract</h2><p class="text-sm mt-1">BitNova (BNVA) mobile mining on TON, 0.18/h, 24h session, +5% referral, KYC, Mainnet withdrawals, auto reminder.</p>
+<h2 class="font-bold mt-4">2. Token</h2><p class="text-sm mt-1">Supply 5,000,000,000 BNVA, Decimals 9, Contract <span class="break-all">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</span></p>
+<h2 class="font-bold mt-4">3. Distribution &amp; Mining Pool</h2><p class="text-sm mt-1">60% Community 3B, 20% Core 1B, 10% Marketing 500M, 10% Liquidity 500M.<br><b>Mining Pool:</b> <span class="break-all font-bold">UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_</span></p>
+<button onclick="window.open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="w-full py-3 bg-green-600 text-white rounded-xl font-bold mt-3">🔍 Verify Mining Pool 3B</button>
+<h2 class="font-bold mt-4">4. KYC</h2><p class="text-sm mt-1">Country at registration, DOB in KYC only, auto bot duplicate/under18 check, Core manual approve. Approved cannot be auto-rejected.</p>
+<h2 class="font-bold mt-4">5. Wallet</h2><p class="text-sm mt-1">Real TON/USDT send/receive via Tonkeeper. BNVA locked until Mainnet. Seed hidden, never share.</p>
+<h2 class="font-bold mt-4">6. Roadmap / Disclaimer</h2><p class="text-sm mt-1">Mainnet, liquidity, exchange, staking. No guaranteed price. Verify on Tonviewer.</p>
+<button onclick="showPage('home')" class="w-full py-3 bg-black text-white rounded-xl font-bold mt-4">Back</button>
 </div></div>
 
 <div id="founderPage" class="hidden"><div class="card p-5">
-<p class="font-bold text-yellow-400 text-lg">🛡️ Core Team Dashboard</p>
-<div id="founderPinBox" class="mt-3"><input id="founderPinInput" type="password" inputmode="numeric" placeholder="Enter PIN" class="w-full p-3 rounded-xl"><button id="unlockBtn" onclick="checkFounderPin()" class="orange w-full py-3 rounded-xl font-bold mt-2">Unlock</button><p id="unlockMsg" class="text-xs text-yellow-300 text-center mt-2"></p></div>
+<p class="font-bold text-yellow-400 text-lg">🛡️ Core Team</p>
+<div id="founderPinBox" class="mt-3"><input id="founderPinInput" type="password" inputmode="numeric" placeholder="PIN" class="w-full p-3 rounded-xl"><button id="unlockBtn" onclick="checkFounderPin()" class="orange w-full py-3 rounded-xl font-bold mt-2">Unlock</button><p id="unlockMsg" class="text-xs text-yellow-300 text-center mt-2"></p></div>
 <div id="founderContent" class="hidden">
-<div class="grid grid-cols-2 gap-3 mt-4"><div class="card p-3">USERS<p class="font-bold" id="fTotalUsers">0</p></div><div class="card p-3">MINED<p class="font-bold" id="fTotalMined">0</p></div><div class="card p-3">REMAINING<p class="font-bold text-orange-400" id="fRemaining">0</p></div><div class="card p-3">BANNED<p class="font-bold text-red-400" id="fBanned">0</p></div><div class="card p-3">KYC PENDING<p class="font-bold" id="fKycPending">0</p></div><div class="card p-3">🤖 AUTO-REJ<p class="font-bold text-red-400" id="fKycAuto">0</p></div></div>
-<div class="card p-4 mt-4" style="background:#0a120f;border:1px solid #22c55e"><p class="font-bold text-green-300">💰 Restore Balance</p><input id="restoreEmail" placeholder="Email" class="w-full p-3 rounded-xl mt-2"><input id="restoreAmount" type="number" step="0.0001" placeholder="Amount" class="w-full p-3 rounded-xl mt-2"><div class="flex gap-2 mt-2"><button onclick="restoreBalance('add')" class="flex-1 py-3 bg-green-600 rounded-xl font-bold">➕ ADD</button><button onclick="restoreBalance('set')" class="flex-1 py-3 bg-yellow-500 text-black rounded-xl font-bold">SET</button></div><p id="restoreMsg" class="text-xs text-green-400 mt-2"></p></div>
-<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold text-green-300">💬 Chats</p><div id="coreChatList" class="mt-2"></div><div id="coreChatReplyBox" class="hidden mt-3"><p class="text-xs font-bold" id="coreChatWith"></p><div id="coreChatBox" class="chat-box mt-2" style="height:260px"></div><div class="flex gap-2 mt-2"><input id="coreChatInput" class="flex-1 p-3 rounded-xl"><button onclick="sendCoreChat()" class="bg-green-600 px-4 rounded-xl font-bold">Send</button></div></div></div>
-<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold text-red-300">👥 Users</p><input id="userSearch" placeholder="Search" class="w-full p-3 rounded-xl mt-2" oninput="renderUsers()"><div id="founderUserList" class="mt-2"></div></div>
-<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold text-yellow-300">🔐 PIN</p><input id="oldPin" type="password" placeholder="Old" class="w-full p-3 rounded-xl mt-2"><input id="newPin" type="password" placeholder="New" class="w-full p-3 rounded-xl mt-2"><input id="confirmPin" type="password" placeholder="Confirm" class="w-full p-3 rounded-xl mt-2"><button onclick="changePin()" class="w-full py-3 bg-yellow-500 text-black rounded-xl font-bold mt-2">CHANGE</button><p id="pinMsg" class="text-xs"></p><button onclick="lockCoreTeam()" class="w-full py-2 bg-[#1e2e28] rounded-xl font-bold mt-2">Lock</button></div>
-<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold">📣 Push All</p><input id="founderMsgTitle" placeholder="Title" class="w-full p-3 rounded-xl mt-2"><textarea id="founderMsgText" placeholder="Message" class="w-full p-3 rounded-xl mt-2"></textarea><button onclick="sendToAll()" class="orange w-full py-3 rounded-xl font-bold mt-2">SEND</button><p id="founderMsgStatus" class="text-xs text-green-400"></p></div>
+<div class="grid grid-cols-2 gap-3 mt-4"><div class="card p-3">USERS<p class="font-bold" id="fTotalUsers">0</p></div><div class="card p-3">MINED<p class="font-bold" id="fTotalMined">0</p></div><div class="card p-3">KYC APPROVED<p class="font-bold text-green-400" id="fKycApproved">0</p></div><div class="card p-3">KYC PENDING<p class="font-bold" id="fKycPending">0</p></div><div class="card p-3">🤖 AUTO-REJ<p class="font-bold text-red-400" id="fKycAuto">0</p></div><div class="card p-3">BANNED<p class="font-bold" id="fBanned">0</p></div></div>
+<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold text-green-300">💰 Restore Balance</p><input id="restoreEmail" placeholder="Email" class="w-full p-3 rounded-xl mt-2"><input id="restoreAmount" type="number" step="0.0001" class="w-full p-3 rounded-xl mt-2"><div class="flex gap-2 mt-2"><button onclick="restoreBalance('add')" class="flex-1 py-3 bg-green-600 rounded-xl font-bold">ADD</button><button onclick="restoreBalance('set')" class="flex-1 py-3 bg-yellow-500 text-black rounded-xl font-bold">SET</button></div><p id="restoreMsg" class="text-xs text-green-400"></p></div>
+<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold">💬 Chats</p><div id="coreChatList"></div><div id="coreChatReplyBox" class="hidden"><p id="coreChatWith" class="text-xs font-bold"></p><div id="coreChatBox" class="chat-box" style="height:240px"></div><div class="flex gap-2 mt-2"><input id="coreChatInput" class="flex-1 p-3 rounded-xl"><button onclick="sendCoreChat()" class="bg-green-600 px-4 rounded-xl font-bold">Send</button></div></div></div>
+<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold">👥 Users</p><input id="userSearch" class="w-full p-3 rounded-xl mt-2" oninput="renderUsers()"><div id="founderUserList"></div></div>
+<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold">🔐 PIN</p><input id="oldPin" type="password" placeholder="Old" class="w-full p-3 rounded-xl mt-2"><input id="newPin" type="password" placeholder="New" class="w-full p-3 rounded-xl mt-2"><input id="confirmPin" type="password" placeholder="Confirm" class="w-full p-3 rounded-xl mt-2"><button onclick="changePin()" class="w-full py-3 bg-yellow-500 text-black rounded-xl font-bold mt-2">CHANGE</button><p id="pinMsg" class="text-xs"></p></div>
+<div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold">📣 Push All</p><input id="founderMsgTitle" class="w-full p-3 rounded-xl mt-2"><textarea id="founderMsgText" class="w-full p-3 rounded-xl mt-2"></textarea><button onclick="sendToAll()" class="orange w-full py-3 rounded-xl font-bold mt-2">SEND</button></div>
 <p class="font-bold mt-4">KYC Review</p><div id="founderKycList"></div>
 </div><button onclick="showPage('home')" class="w-full py-3 bg-black rounded-xl font-bold mt-4">Back</button></div></div>
 
@@ -215,22 +228,22 @@ window.tapSubmitKYC=function(e){
 <div class="bottom max-w-md mx-auto"><button onclick="showPage('home')" class="nav-btn">🏠<br>Home</button><button onclick="showPage('wallet')" class="nav-btn">💼<br>Wallet</button><div class="mine-center" onclick="document.getElementById('mineBtn')?.click()">⚡</div><button onclick="showPage('chat')" class="nav-btn">💬<br>Chat</button><button onclick="showPage('team')" class="nav-btn">👥<br>Team</button></div>
 
 <script>
-const COUNTRIES=["Nigeria","Ghana","Kenya","South Africa","Cameroon","Uganda","Tanzania","Ethiopia","Egypt","Morocco","Algeria","Senegal","Ivory Coast","Mali","Burkina Faso","Niger","Chad","Sudan","Angola","Zambia","Zimbabwe","Mozambique","Madagascar","Botswana","Namibia","Rwanda","Somalia","Liberia","Sierra Leone","Guinea","Benin","Togo","Congo","DR Congo","Gabon","Mauritania","Gambia","Malawi","Libya","Tunisia","United States","United Kingdom","Canada","India","Pakistan","Bangladesh","Indonesia","Philippines","Vietnam","Thailand","Malaysia","Singapore","China","Japan","South Korea","Australia","Germany","France","Spain","Italy","Portugal","Netherlands","Poland","Ukraine","Russia","Turkey","Saudi Arabia","UAE","Qatar","Kuwait","Iraq","Iran","Brazil","Mexico","Argentina","Colombia","Chile","Peru","Afghanistan","Nepal","Sri Lanka","Myanmar","Cambodia","Other"];
+const COUNTRIES=["Nigeria","Ghana","Kenya","South Africa","Cameroon","Uganda","Tanzania","Ethiopia","Egypt","Morocco","Senegal","Ivory Coast","United States","United Kingdom","Canada","India","Pakistan","Indonesia","Philippines","Vietnam","Thailand","Malaysia","China","Japan","Australia","Germany","France","Spain","Italy","Turkey","Saudi Arabia","UAE","Brazil","Mexico","Other"];
 function fill(id){const s=document.getElementById(id);COUNTRIES.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;s.appendChild(o);});}
 fill('regCountry');fill('kycCountry');document.getElementById('regCountry').value='Nigeria';
 (function(){const r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('bitnova_ref',r);})();
 window.isCoreTeam=false;window.kycData={};window.isBanned=false;let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner')?.classList.remove('hidden');});
-if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('/sw.js');reg.update();setInterval(()=>reg.update(),60000);}catch(e){}});let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r){r=true;location.reload();}});}
+if('serviceWorker' in navigator){window.addEventListener('load',async()=>{try{const reg=await navigator.serviceWorker.register('/sw.js');reg.update();}catch(e){}});let r=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!r){r=true;location.reload();}});}
 window.forceUpdate=async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.update();for(const k of await caches.keys())await caches.delete(k);}catch(e){}location.href=location.pathname+'?v='+Date.now();};
-window.installApp=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;}else alert('Chrome ⋮ → Install');};
-window.showPage=function(p){if(p==="founder"&&!window.isCoreTeam)return alert("Core only");['homePage','walletPage','kycPage','teamPage','whitepaperPage','founderPage','chatPage'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(p+'Page').classList.remove('hidden');document.getElementById('menu').classList.add('hidden');window.scrollTo(0,0);if(p==='wallet'){refreshPrices();try{updateTonStatus(tonUI.wallet);}catch(e){}}};
+window.installApp=async()=>{if(deferredPrompt){deferredPrompt.prompt();}else alert('Chrome ⋮ → Install');};
+window.showPage=function(p){if(p==="founder"&&!window.isCoreTeam)return alert("Core only");['homePage','walletPage','kycPage','teamPage','whitepaperPage','founderPage','chatPage'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(p+'Page').classList.remove('hidden');document.getElementById('menu').classList.add('hidden');window.scrollTo(0,0);if(p==='wallet'){refreshPrices();refreshRealBalances();try{updateTonStatus(tonUI.wallet);}catch(e){}}};
 window.toggleMenu=()=>document.getElementById('menu').classList.toggle('hidden');
 window.openNotifications=()=>document.getElementById('notifPanel').classList.remove('hidden');
 window.closeNotifications=()=>document.getElementById('notifPanel').classList.add('hidden');
-window.showWalletTab=function(t){document.getElementById('tonTab').classList.toggle('hidden',t!=="ton");document.getElementById('internalTab').classList.toggle('hidden',t!=="internal");document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',(t==="ton"&&i===0)||(t==="internal"&&i===1)));};
+window.showSendReceive=function(t){document.getElementById('receiveBox').classList.toggle('hidden',t!=='receive');document.getElementById('sendBox').classList.toggle('hidden',t!=='send');document.getElementById('receiveTabBtn').classList.toggle('active',t==='receive');document.getElementById('sendTabBtn').classList.toggle('active',t==='send');};
 window.copyRef=()=>{navigator.clipboard.writeText(document.getElementById('refLink').textContent);alert("Copied");};
-window.copyTonAddress=()=>{const a=localStorage.getItem("bitnova_ton_addr");if(a){navigator.clipboard.writeText(a);alert("Copied");}};
+window.copyTonAddress=()=>{const a=localStorage.getItem("bitnova_ton_addr");if(a){navigator.clipboard.writeText(a);alert("Receive address copied");}else alert("Connect Tonkeeper first");};
 function calcAge(d){if(!d)return 0;const x=new Date(d),n=new Date();let a=n.getFullYear()-x.getFullYear();if(n<new Date(n.getFullYear(),x.getMonth(),x.getDate()))a--;return a;}
 window.calcAge=calcAge;
 </script>
@@ -242,88 +255,195 @@ import { getDatabase, ref, set, get, update, push, onValue, remove } from "https
 const firebaseConfig={apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDomain:"bitnova-b7a29.firebaseapp.com",databaseURL:"https://bitnova-b7a29-default-rtdb.firebaseio.com",projectId:"bitnova-b7a29",storageBucket:"bitnova-b7a29.firebasestorage.app",messagingSenderId:"871537343779",appId:"1:871537343779:web:2aec83d659feef9e8a6096"};
 const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getDatabase(app),provider=new GoogleAuthProvider();
 const CORE_TEAM_EMAIL="ifnankpak533@gmail.com",TOTAL=5000000000,BASE=0.18;
-let balance=0,balanceLoaded=false,mining=false,timerInt=null,currentUid=null,miningStart=0,lastSave=0,kycStatus="NOT SUBMITTED",refs=0,userCountry="",corePin=localStorage.getItem("bitnova_core_pin")||"1234",allUsers={},selectedChatUid=null,mineReminderTimer=null;
+const USDT_MASTER="EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs";
+let balance=0,balanceLoaded=false,mining=false,timerInt=null,currentUid=null,miningStart=0,lastSave=0,kycStatus="NOT SUBMITTED",refs=0,userCountry="",corePin=localStorage.getItem("bitnova_core_pin")||"1234",allUsers={},allKyc={},selectedChatUid=null,mineReminderTimer=null,seedVisible=false,seedTimer=null;
 const $=id=>document.getElementById(id),rate=()=>BASE*(1+refs*0.05),fmt=n=>Number(Math.floor(n)).toLocaleString(),esc=s=>String(s||"").replace(/</g,"&lt;");
 function updRate(){const r=rate();$("rateText").textContent=r.toFixed(3);$("rateText2").textContent=r.toFixed(3);$("dailyText").textContent=(r*24).toFixed(2);$("boostText").textContent=(refs*5)+"%";$("boost2").textContent=refs*5;$("teamCount").textContent=refs;$("teamCountText").textContent=refs;$("refTotal").textContent=refs;$("refBoost").textContent=refs*5;$("refRate").textContent=r.toFixed(3);}
 function upd(){$("balance").textContent=balance.toFixed(4);$("balance2").textContent=balance.toFixed(4);$("minedBalance").textContent=balance.toFixed(4);}
-async function save(){if(!currentUid||window.isBanned||!balanceLoaded)return;try{const snap=await get(ref(db,"users/"+currentUid));const dbBal=snap.exists()?Number(snap.val().balance||0):0;const dbStart=snap.exists()?Number(snap.val().miningStart||0):0;if(balance<dbBal){balance=dbBal;upd();}if(!miningStart&&dbStart)miningStart=dbStart;localStorage.setItem("bitnova_balance_"+currentUid,balance);await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)),miningStart,kycStatus,country:userCountry});}catch(e){}}
-async function showMineNotification(t,b){try{if("serviceWorker" in navigator){const reg=await navigator.serviceWorker.ready;await reg.showNotification(t,{body:b,icon:"/icon-192.png"});return;}}catch(e){}if("Notification" in window&&Notification.permission==="granted")new Notification(t,{body:b,icon:"/icon-192.png"});}
+function setKycUI(st){
+ kycStatus=String(st||"NOT SUBMITTED").trim().toUpperCase();
+ $("kycBadge").textContent=kycStatus;$("kycBadgeHome").textContent=kycStatus;
+ const cls=kycStatus==="APPROVED"?"kyc-badge kyc-approved":"kyc-badge kyc-pending";
+ $("kycBadge").className=cls;$("kycBadgeHome").className=cls;
+ if(kycStatus==="APPROVED"){$("kycSubmitBtn").textContent="✅ KYC APPROVED";$("kycMsg").textContent="✅ Approved by Core Team";}
+}
+function updateKycCounts(){
+ const approvedUids=new Set(),pendingUids=new Set(),autoUids=new Set();
+ Object.entries(allKyc).forEach(([uid,v])=>{
+   const st=String(v.status||"").trim().toUpperCase();
+   if(st==="APPROVED")approvedUids.add(uid);
+   else if(st==="PENDING")pendingUids.add(uid);
+   if(v.autoRejected===true&&st!=="APPROVED")autoUids.add(uid);
+ });
+ Object.entries(allUsers).forEach(([uid,v])=>{
+   const st=String(v.kycStatus||"").trim().toUpperCase();
+   if(st==="APPROVED"){approvedUids.add(uid);pendingUids.delete(uid);autoUids.delete(uid);}
+ });
+ $("globalKycApproved").textContent=approvedUids.size;
+ $("globalKycPending").textContent=pendingUids.size;
+ $("globalKycAuto").textContent=autoUids.size;
+ if($("fKycApproved"))$("fKycApproved").textContent=approvedUids.size;
+ if($("fKycPending"))$("fKycPending").textContent=pendingUids.size;
+ if($("fKycAuto"))$("fKycAuto").textContent=autoUids.size;
+ if(currentUid&&approvedUids.has(currentUid))setKycUI("APPROVED");
+}
+async function save(){if(!currentUid||!balanceLoaded)return;try{const snap=await get(ref(db,"users/"+currentUid));const dbBal=snap.exists()?Number(snap.val().balance||0):0;if(balance<dbBal){balance=dbBal;upd();}localStorage.setItem("bitnova_balance_"+currentUid,balance);await update(ref(db,"users/"+currentUid),{balance:Number(balance.toFixed(4)),miningStart,kycStatus,country:userCountry});}catch(e){}}
+async function showMineNotification(t,b){try{const reg=await navigator.serviceWorker.ready;await reg.showNotification(t,{body:b,icon:"/icon-192.png"});}catch(e){}}
 async function sendInAppMineReminder(){if(!currentUid||!miningStart)return;const key="mine_reminded_"+currentUid+"_"+miningStart;if(localStorage.getItem(key))return;localStorage.setItem(key,"1");await push(ref(db,"notifications/"+currentUid),{title:"⚡ Time to tap mine again!",text:"Tap START MINING",createdAt:Date.now(),read:false});showMineNotification("⚡ Time to tap mine again!","24h finished");}
 function scheduleMineReminder(){clearTimeout(mineReminderTimer);if(!miningStart)return;const wait=(miningStart+86400000)-Date.now();if(wait<=0){sendInAppMineReminder();return;}mineReminderTimer=setTimeout(sendInAppMineReminder,Math.min(wait,2147483647));}
-window.enableMineNotifications=async()=>{if(!("Notification" in window))return alert("Not supported");const p=await Notification.requestPermission();if(p==="granted"){alert("✅ Reminder ON");showMineNotification("🔔 Reminder ON","We will tell you");scheduleMineReminder();}else alert("❌ Blocked");};
+window.enableMineNotifications=async()=>{const p=await Notification.requestPermission();alert(p==="granted"?"✅ Reminder ON":"❌ Blocked");scheduleMineReminder();};
 function runTimer(){clearInterval(timerInt);timerInt=setInterval(()=>{const now=Date.now(),el=Math.floor((now-miningStart)/1000);if(el>=86400){mining=false;clearInterval(timerInt);$("mineBtn").textContent="⚡ START MINING - 24H";save();sendInAppMineReminder();return;}$("timer").textContent=new Date((86400-el)*1000).toISOString().substr(11,8);const s=Math.floor((now-lastSave)/1000);if(s>0){balance+=s*(rate()/3600);lastSave=now;upd();}if(el%10===0)save();},1000);}
-window.checkFounderPin=async()=>{const entered=$("founderPinInput").value.trim(),msg=$("unlockMsg"),btn=$("unlockBtn");if(!entered){msg.textContent="❌ Enter PIN";return;}btn.textContent="Checking...";try{const snap=await Promise.race([get(ref(db,"settings/coreTeamPin")),new Promise((_,rej)=>setTimeout(()=>rej(new Error("timeout")),4000))]);if(snap.exists()&&snap.val()){corePin=String(snap.val()).trim();localStorage.setItem("bitnova_core_pin",corePin);}}catch(e){}btn.textContent="Unlock";if(entered===String(corePin).trim()){$("founderPinBox").classList.add("hidden");$("founderContent").classList.remove("hidden");}else{msg.textContent="❌ Wrong PIN";$("founderPinInput").value="";}};
-window.changePin=async()=>{const o=$("oldPin").value.trim(),n=$("newPin").value.trim(),c=$("confirmPin").value.trim();if(o!==String(corePin).trim())return $("pinMsg").textContent="❌ Old wrong";if(n!==c)return $("pinMsg").textContent="❌ Mismatch";corePin=n;localStorage.setItem("bitnova_core_pin",n);try{await set(ref(db,"settings/coreTeamPin"),n);}catch(e){}$("pinMsg").textContent="✅";};
-window.lockCoreTeam=()=>{$("founderContent").classList.add("hidden");$("founderPinBox").classList.remove("hidden");};
-window.restoreBalance=async(mode)=>{const email=$("restoreEmail").value.trim().toLowerCase(),amt=parseFloat($("restoreAmount").value);let found=null;Object.entries(allUsers).forEach(([uid,v])=>{if((v.email||"").toLowerCase()===email)found=[uid,v];});if(!found)return $("restoreMsg").textContent="❌ Not found";const[uid,v]=found,old=Number(v.balance||0),newBal=mode==="add"?old+amt:amt;if(!confirm(email+" "+old+" → "+newBal))return;await update(ref(db,"users/"+uid),{balance:Number(newBal.toFixed(4))});if(uid===currentUid){balance=newBal;upd();}$("restoreMsg").textContent="✅ "+newBal;};
-window.quickRestore=email=>{$("restoreEmail").value=email;window.scrollTo(0,0);};
+window.checkFounderPin=async()=>{const entered=$("founderPinInput").value.trim();try{const snap=await Promise.race([get(ref(db,"settings/coreTeamPin")),new Promise((_,rej)=>setTimeout(rej,4000))]);if(snap.exists()&&snap.val())corePin=String(snap.val()).trim();}catch(e){}if(entered===String(corePin).trim()){$("founderPinBox").classList.add("hidden");$("founderContent").classList.remove("hidden");}else $("unlockMsg").textContent="❌ Wrong PIN";};
+window.changePin=async()=>{if($("oldPin").value.trim()!==String(corePin).trim())return $("pinMsg").textContent="❌ Old wrong";if($("newPin").value.trim()!==$("confirmPin").value.trim())return $("pinMsg").textContent="❌ Mismatch";corePin=$("newPin").value.trim();localStorage.setItem("bitnova_core_pin",corePin);await set(ref(db,"settings/coreTeamPin"),corePin);$("pinMsg").textContent="✅";};
+window.restoreBalance=async(mode)=>{const email=$("restoreEmail").value.trim().toLowerCase(),amt=parseFloat($("restoreAmount").value);let f=null;Object.entries(allUsers).forEach(([uid,v])=>{if((v.email||"").toLowerCase()===email)f=[uid,v];});if(!f)return;const[uid,v]=f,newBal=mode==="add"?Number(v.balance||0)+amt:amt;if(!confirm(email+" → "+newBal))return;await update(ref(db,"users/"+uid),{balance:Number(newBal.toFixed(4))});if(uid===currentUid){balance=newBal;upd();}};
+window.quickRestore=e=>{$("restoreEmail").value=e;window.scrollTo(0,0);};
 window.banUser=async(uid,e)=>{if(confirm("Ban "+e))await update(ref(db,"users/"+uid),{banned:true});};
-window.unbanUser=async(uid)=>await update(ref(db,"users/"+uid),{banned:false});
-window.removeUser=async(uid,e)=>{if(e.toLowerCase()===CORE_TEAM_EMAIL)return;if(!confirm("REMOVE "+e))return;await remove(ref(db,"users/"+uid));await remove(ref(db,"kyc/"+uid));};
-window.renderUsers=function(){const q=($("userSearch")?.value||"").toLowerCase();let h="";Object.entries(allUsers).forEach(([uid,v])=>{if(q&&!((v.email||"")+(v.country||"")).toLowerCase().includes(q))return;h+=`<div class="card p-3 mb-2" style="background:#0a120f"><p class="text-xs font-bold break-all">${esc(v.email)}</p><p class="text-[11px] text-gray-400">${esc(v.country||"")} • ${Number(v.balance||0).toFixed(4)} • ${esc(v.kycStatus||"")}</p><div class="flex gap-2 mt-2"><button onclick="quickRestore('${esc(v.email)}')" class="flex-1 py-2 bg-green-600 rounded-xl text-xs font-bold">Restore</button><button onclick="banUser('${uid}','${esc(v.email)}')" class="flex-1 py-2 bg-yellow-500 text-black rounded-xl text-xs font-bold">Ban</button><button onclick="openCoreChat('${uid}','${esc(v.email)}')" class="flex-1 py-2 bg-blue-600 rounded-xl text-xs font-bold">Chat</button><button onclick="removeUser('${uid}','${esc(v.email)}')" class="flex-1 py-2 bg-red-600 rounded-xl text-xs font-bold">Remove</button></div></div>`;});if($("founderUserList"))$("founderUserList").innerHTML=h;};
-window.sendChat=async()=>{const t=$("chatInput").value.trim();if(!t)return;$("chatInput").value="";await push(ref(db,"chats/"+currentUid+"/messages"),{from:"user",email:auth.currentUser.email,text:t,createdAt:Date.now()});await update(ref(db,"chats/"+currentUid),{email:auth.currentUser.email,lastText:t,lastAt:Date.now(),unreadCore:true});};
+window.removeUser=async(uid,e)=>{if(confirm("REMOVE "+e)){await remove(ref(db,"users/"+uid));await remove(ref(db,"kyc/"+uid));}};
+window.renderUsers=function(){const q=($("userSearch")?.value||"").toLowerCase();let h="";Object.entries(allUsers).forEach(([uid,v])=>{if(q&&!(v.email||"").toLowerCase().includes(q))return;h+=`<div class="card p-3 mb-2" style="background:#0a120f"><p class="text-xs font-bold break-all">${esc(v.email)}</p><p class="text-[11px] text-gray-400">${Number(v.balance||0).toFixed(4)} • ${esc(v.kycStatus||"")}</p><div class="flex gap-2 mt-2"><button onclick="quickRestore('${esc(v.email)}')" class="flex-1 py-2 bg-green-600 rounded-xl text-xs font-bold">Restore</button><button onclick="openCoreChat('${uid}','${esc(v.email)}')" class="flex-1 py-2 bg-blue-600 rounded-xl text-xs font-bold">Chat</button><button onclick="removeUser('${uid}','${esc(v.email)}')" class="flex-1 py-2 bg-red-600 rounded-xl text-xs font-bold">Remove</button></div></div>`;});if($("founderUserList"))$("founderUserList").innerHTML=h;};
+window.sendChat=async()=>{const t=$("chatInput").value.trim();if(!t)return;$("chatInput").value="";await push(ref(db,"chats/"+currentUid+"/messages"),{from:"user",email:auth.currentUser.email,text:t,createdAt:Date.now()});await update(ref(db,"chats/"+currentUid),{email:auth.currentUser.email,lastText:t,lastAt:Date.now()});};
 function listenMyChat(){onValue(ref(db,"chats/"+currentUid+"/messages"),s=>{let h="";if(s.exists())s.forEach(c=>h+=`<div class="${c.val().from==="user"?"msg-me":"msg-them"}">${esc(c.val().text)}</div>`);$("chatBox").innerHTML=h;});}
 window.openCoreChat=(uid,email)=>{selectedChatUid=uid;$("coreChatReplyBox").classList.remove("hidden");$("coreChatWith").textContent=email;onValue(ref(db,"chats/"+uid+"/messages"),s=>{let h="";if(s.exists())s.forEach(c=>h+=`<div class="${c.val().from==="core"?"msg-me":"msg-them"}">${esc(c.val().text)}</div>`);$("coreChatBox").innerHTML=h;});};
 window.sendCoreChat=async()=>{const t=$("coreChatInput").value.trim();if(!t)return;$("coreChatInput").value="";await push(ref(db,"chats/"+selectedChatUid+"/messages"),{from:"core",text:t,createdAt:Date.now()});};
-function listenAllChats(){if(!window.isCoreTeam)return;onValue(ref(db,"chats"),s=>{let h="";if(s.exists())s.forEach(c=>h+=`<button onclick="openCoreChat('${c.key}','${esc(c.val().email||"")}')" class="w-full text-left card p-3 mb-2" style="background:#0a120f"><p class="text-xs font-bold truncate">${esc(c.val().email||"")}</p><p class="text-xs truncate">${esc(c.val().lastText||"")}</p></button>`);$("coreChatList").innerHTML=h;});}
 function startLive(){
- onValue(ref(db,"users"),s=>{let total=0,count=0,my=0,team="",banned=0;allUsers={};if(s.exists())s.forEach(c=>{const v=c.val();allUsers[c.key]=v;count++;total+=Number(v.balance||0);if(v.banned)banned++;if(v.referredBy===currentUid&&!v.banned){my++;team+=`<div class="border-b py-2 text-xs">${esc(v.email)} +5%</div>`;}});refs=my;updRate();$("teamList").innerHTML=team;$("globalMined").textContent=fmt(total);$("globalRemaining").textContent=fmt(TOTAL-total);$("globalUsers").textContent=count;$("fTotalUsers").textContent=count;$("fTotalMined").textContent=fmt(total);$("fRemaining").textContent=fmt(TOTAL-total);$("fBanned").textContent=banned;renderUsers();const me=allUsers[currentUid];if(me&&balanceLoaded&&Number(me.balance||0)>balance){balance=Number(me.balance);upd();}});
- onValue(ref(db,"kyc"),s=>{let kp=0,ka=0,auto=0,html="";if(s.exists())s.forEach(c=>{const v=c.val();if(v.status==="PENDING")kp++;if(v.status==="APPROVED")ka++;if(v.autoRejected)auto++;html+=`<div class="card p-3 mb-2" style="background:#0a120f"><p class="font-bold text-sm">${esc(v.name)} (${esc(v.email)})</p><p class="text-xs">${esc(v.country||"")} ${esc(v.dob||"")} ${esc(v.idNumber)} <b>${esc(v.status)}</b></p>${v.autoReason?`<p class="text-xs text-red-400">🤖 ${esc(v.autoReason)}</p>`:""}<div class="grid grid-cols-2 gap-2 mt-2"><img src="${v.idPhoto}" class="w-full rounded-xl" style="height:110px;object-fit:cover"><img src="${v.selfie}" class="w-full rounded-xl" style="height:110px;object-fit:cover"></div><div class="flex gap-2 mt-2"><button onclick="reviewKYC('${c.key}','APPROVED')" class="flex-1 py-2 bg-green-600 rounded-xl font-bold">Approve</button><button onclick="reviewKYC('${c.key}','REJECTED')" class="flex-1 py-2 bg-red-600 rounded-xl font-bold">Reject</button></div></div>`;});$("globalKycPending").textContent=kp;$("globalKycApproved").textContent=ka;$("globalKycAuto").textContent=auto;$("fKycPending").textContent=kp;$("fKycAuto").textContent=auto;$("founderKycList").innerHTML=html;});
+ onValue(ref(db,"users"),s=>{let total=0,count=0,my=0,team="",banned=0;allUsers={};if(s.exists())s.forEach(c=>{const v=c.val();allUsers[c.key]=v;count++;total+=Number(v.balance||0);if(v.banned)banned++;if(v.referredBy===currentUid&&!v.banned){my++;team+=`<div class="border-b py-2 text-xs">${esc(v.email)} +5%</div>`;}});refs=my;updRate();$("teamList").innerHTML=team;$("globalMined").textContent=fmt(total);$("globalRemaining").textContent=fmt(TOTAL-total);$("globalUsers").textContent=count;$("fTotalUsers").textContent=count;$("fTotalMined").textContent=fmt(total);$("fBanned").textContent=banned;renderUsers();updateKycCounts();});
+ onValue(ref(db,"kyc"),s=>{allKyc={};let html="";if(s.exists())s.forEach(c=>{const v=c.val();allKyc[c.key]=v;html+=`<div class="card p-3 mb-2" style="background:#0a120f"><p class="font-bold text-sm">${esc(v.name)} (${esc(v.email)})</p><p class="text-xs">${esc(v.country||"")} ${esc(v.idNumber)} <b>${esc(v.status)}</b></p>${v.autoReason&&String(v.status).toUpperCase()!=="APPROVED"?`<p class="text-xs text-red-400">🤖 ${esc(v.autoReason)}</p>`:""}<div class="grid grid-cols-2 gap-2 mt-2"><img src="${v.idPhoto}" class="w-full rounded-xl" style="height:110px;object-fit:cover"><img src="${v.selfie}" class="w-full rounded-xl" style="height:110px;object-fit:cover"></div><div class="flex gap-2 mt-2"><button onclick="reviewKYC('${c.key}','APPROVED')" class="flex-1 py-2 bg-green-600 rounded-xl font-bold">✅ Approve</button><button onclick="reviewKYC('${c.key}','REJECTED')" class="flex-1 py-2 bg-red-600 rounded-xl font-bold">Reject</button></div></div>`;});$("founderKycList").innerHTML=html;updateKycCounts();});
+ if(window.isCoreTeam)onValue(ref(db,"chats"),s=>{let h="";if(s.exists())s.forEach(c=>h+=`<button onclick="openCoreChat('${c.key}','${esc(c.val().email||"")}')" class="w-full text-left card p-3 mb-2" style="background:#0a120f"><p class="text-xs font-bold truncate">${esc(c.val().email||"")}</p><p class="text-xs truncate">${esc(c.val().lastText||"")}</p></button>`);$("coreChatList").innerHTML=h;});
 }
-window.refreshPrices=async()=>{try{const d=await(await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,pi-network,the-open-network,bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true")).json();const s=(i,c,v)=>{if(v&&$(i)){$(i).textContent="$"+Number(v.usd).toLocaleString(undefined,{maximumFractionDigits:v.usd<1?4:2});const ch=v.usd_24h_change||0;$(c).textContent=(ch>=0?"+":"")+ch.toFixed(2)+"%";$(c).style.color=ch>=0?"#4ade80":"#f87171";}};s("priceUSDT","changeUSDT",d.tether);s("priceBNB","changeBNB",d.binancecoin);s("pricePI","changePI",d["pi-network"]);s("priceTON","changeTON",d["the-open-network"]);s("priceBTC","changeBTC",d.bitcoin);s("priceETH","changeETH",d.ethereum);s("priceSOL","changeSOL",d.solana);const p=(id,v)=>{if(v&&$(id)){const ch=v.usd_24h_change||0;$(id).textContent=(ch>=0?"+":"")+ch.toFixed(2)+"%";$(id).style.color=ch>=0?"#4ade80":"#f87171";}};p("perpBTC",d.bitcoin);p("perpETH",d.ethereum);p("perpTON",d["the-open-network"]);p("perpBNB",d.binancecoin);}catch(e){}};
+window.refreshPrices=async()=>{try{const d=await(await fetch("https://api.coingecko.com/api/v3/simple/price?ids=tether,binancecoin,pi-network,the-open-network,bitcoin,ethereum,solana&vs_currencies=usd&include_24hr_change=true")).json();const s=(i,c,v)=>{if(v&&$(i)){$(i).textContent="$"+Number(v.usd).toLocaleString(undefined,{maximumFractionDigits:v.usd<1?4:2});const ch=v.usd_24h_change||0;if($(c)){$(c).textContent=(ch>=0?"+":"")+ch.toFixed(2)+"%";$(c).style.color=ch>=0?"#4ade80":"#f87171";}}};s("priceUSDT","changeUSDT",d.tether);s("priceBNB","changeBNB",d.binancecoin);s("pricePI","changePI",d["pi-network"]);s("priceTON","changeTON",d["the-open-network"]);s("priceBTC","changeBTC",d.bitcoin);s("priceETH","changeETH",d.ethereum);s("priceSOL","changeSOL",d.solana);const p=(id,v)=>{if(v&&$(id)){const ch=v.usd_24h_change||0;$(id).textContent=(ch>=0?"+":"")+ch.toFixed(2)+"%";$(id).style.color=ch>=0?"#4ade80":"#f87171";}};p("perpBTC",d.bitcoin);p("perpETH",d.ethereum);p("perpTON",d["the-open-network"]);}catch(e){}};
 window.logout=async()=>{await save();await signOut(auth);location.reload();};
+
+/* SEED HIDDEN */
 const SEED_WORDS="apple river ocean mountain silver golden nova bitcoin wallet crypto future freedom secure private digital token chain block energy solar lunar star planet rocket tiger eagle lion falcon bridge castle forest desert island valley harbor crystal diamond emerald ruby sapphire thunder lightning rainbow sunset sunrise winter summer spring autumn north south east west".split(" ");
 function addrFromSeed(seed){let h=0;for(let i=0;i<seed.length;i++)h=(h*31+seed.charCodeAt(i))>>>0;return "UQ"+btoa(seed+h).replace(/[^A-Za-z0-9_-]/g,"").slice(0,46);}
-window.createInternalWallet=()=>{const seed=Array.from({length:12},()=>SEED_WORDS[Math.floor(Math.random()*SEED_WORDS.length)]).join(" ");localStorage.setItem("bitnova_internal_"+currentUid,JSON.stringify({seed,addr:addrFromSeed(seed)}));showWallet();};
-window.importInternalWallet=()=>{const seed=$("importSeedInput").value.trim().toLowerCase().replace(/\s+/g," ");if(![12,24].includes(seed.split(" ").length))return alert("12/24 words");localStorage.setItem("bitnova_internal_"+currentUid,JSON.stringify({seed,addr:addrFromSeed(seed)}));showWallet();};
-window.removeInternalWallet=()=>{if(confirm("Remove?")){localStorage.removeItem("bitnova_internal_"+currentUid);location.reload();}};
-function showWallet(){const r=localStorage.getItem("bitnova_internal_"+currentUid);if(!r)return;const w=JSON.parse(r);$("internalNoWallet").classList.add("hidden");$("internalHasWallet").classList.remove("hidden");$("internalAddr").textContent=w.addr;$("internalSeed").textContent=w.seed;}
-function hashStr(str){let h=0;for(let i=0;i<str.length;i+=7)h=(h*31+str.charCodeAt(i))>>>0;return h.toString(16)+"-"+str.length;}
-function imgInfo(d){return new Promise(r=>{const im=new Image();im.onload=()=>r({w:im.width,h:im.height});im.onerror=()=>r({w:0,h:0});im.src=d;});}
-function photo(id,prev,st,key){$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;window.kycData[key+"Size"]=f.size;const r=new FileReader();r.onload=()=>{window.kycData[key]=r.result;$(prev).src=r.result;$(prev).classList.remove("hidden");$(st).textContent="✅ Selected "+Math.round(f.size/1024)+"KB";};r.readAsDataURL(f);};}
-photo("kycIdFile","kycIdPreview","kycIdStatus","idPhoto");photo("kycSelfieFile","kycSelfiePreview","kycSelfieStatus","selfie");
-
-window.submitKYC=async()=>{
- const reset=()=>{$("kycSubmitBtn").textContent="🤖 SUBMIT KYC";};
- try{
-  if(!currentUid){reset();$("kycMsg").textContent="❌ Login first";return alert("Login first");}
-  const name=$("kycName").value.trim(),dob=$("kycDob").value,country=$("kycCountry").value,idNum=$("kycIdNumber").value.trim().toUpperCase().replace(/[\s-]/g,"");
-  if(!name||!dob||!country||!idNum||!window.kycData.idPhoto||!window.kycData.selfie){
-    reset();$("kycMsg").textContent="❌ Fill name, DOB, country, ID number, front ID + selfie";
-    return alert("❌ Fill all:\nName\nDOB\nCountry\nID number\nFront ID photo\nSelfie photo");
-  }
-  $("kycMsg").textContent="🤖 Auto bot checking...";
-  const idHash=hashStr(window.kycData.idPhoto),selfieHash=hashStr(window.kycData.selfie);
-  const [a,b]=await Promise.all([imgInfo(window.kycData.idPhoto),imgInfo(window.kycData.selfie)]);
-  let reason="",age=calcAge(dob);
-  let tries=JSON.parse(localStorage.getItem("kyc_tries_"+currentUid)||"[]").filter(t=>Date.now()-t<3600000);
-  if(kycStatus==="APPROVED")reason="Already approved";
-  else if(tries.length>=3)reason="Spam submissions";
-  else if(name.length<5||!name.includes(" "))reason="Full name incomplete";
-  else if(idNum.length<5)reason="Fake ID number";
-  else if(age<18)reason="Under 18";
-  else if(age>100)reason="Fake DOB";
-  else if(idHash===selfieHash)reason="Same image twice";
-  else if(window.kycData.idPhotoSize<20000||window.kycData.selfieSize<20000)reason="Image too small/blurry";
-  else if(a.w<400||b.w<400)reason="Resolution too low";
-  if(!reason){
-    const snap=await Promise.race([get(ref(db,"kyc")),new Promise((_,rej)=>setTimeout(()=>rej(new Error("Firebase timeout, check internet")),8000))]);
-    if(snap.exists())snap.forEach(c=>{if(reason||c.key===currentUid)return;const v=c.val();if((v.idNumber||"").toUpperCase().replace(/[\s-]/g,"")===idNum)reason="Duplicate ID number";else if(v.idHash===idHash)reason="Duplicate ID photo";else if(v.selfieHash===selfieHash)reason="Duplicate selfie";});
-  }
-  tries.push(Date.now());localStorage.setItem("kyc_tries_"+currentUid,JSON.stringify(tries));
-  const status=reason?"REJECTED":"PENDING";userCountry=country;
-  await set(ref(db,"kyc/"+currentUid),{email:auth.currentUser.email,name,dob,age,country,idNumber:idNum,idType:$("kycIdType").value,idPhoto:window.kycData.idPhoto,selfie:window.kycData.selfie,idHash,selfieHash,status,autoRejected:!!reason,autoReason:reason?("AUTO-REJECTED: "+reason):"",createdAt:Date.now()});
-  kycStatus=status;$("kycBadge").textContent=status;$("kycBadgeHome").textContent=status;await save();reset();
-  $("kycMsg").textContent=reason?("🤖 AUTO-REJECTED: "+reason):"✅ Passed auto check, PENDING Core Team review";
-  alert($("kycMsg").textContent);
- }catch(err){reset();$("kycMsg").textContent="❌ "+err.message;alert("❌ "+err.message);}
+window.createInternalWallet=()=>{const seed=Array.from({length:12},()=>SEED_WORDS[Math.floor(Math.random()*SEED_WORDS.length)]).join(" ");localStorage.setItem("bitnova_internal_"+currentUid,JSON.stringify({seed,addr:addrFromSeed(seed)}));showWallet();alert("Wallet created. Seed is hidden, tap Show Seed to backup.");};
+window.importInternalWallet=()=>{const seed=$("importSeedInput").value.trim().toLowerCase().replace(/\s+/g," ");if(![12,24].includes(seed.split(" ").length))return alert("12/24 words");localStorage.setItem("bitnova_internal_"+currentUid,JSON.stringify({seed,addr:addrFromSeed(seed)}));$("importSeedInput").value="";showWallet();};
+window.removeInternalWallet=()=>{if(confirm("Remove wallet?")){localStorage.removeItem("bitnova_internal_"+currentUid);location.reload();}};
+function hideSeed(){seedVisible=false;clearTimeout(seedTimer);if($("internalSeed")){$("internalSeed").textContent="•••• •••• •••• •••• •••• ••••";$("internalSeed").className="text-sm bg-black/40 p-3 rounded-xl text-gray-400";}if($("seedToggleBtn"))$("seedToggleBtn").textContent="👁️ Show Seed Phrase";}
+window.toggleSeed=()=>{
+ if(seedVisible){hideSeed();return;}
+ if(!confirm("⚠️ Anyone who sees seed can steal wallet.\nMake sure nobody is watching.\nShow seed?"))return;
+ const r=localStorage.getItem("bitnova_internal_"+currentUid);if(!r)return;
+ const w=JSON.parse(r);seedVisible=true;
+ $("internalSeed").textContent=w.seed;
+ $("internalSeed").className="text-sm bg-yellow-500/10 p-3 rounded-xl text-yellow-200 break-all";
+ $("seedToggleBtn").textContent="🙈 Hide Seed Phrase";
+ seedTimer=setTimeout(hideSeed,30000);
 };
-window.reviewKYC=async(uid,st)=>{await update(ref(db,"kyc/"+uid),{status:st,autoRejected:false,autoReason:""});await update(ref(db,"users/"+uid),{kycStatus:st});alert(st);};
-window.sendToAll=async()=>{const s=await get(ref(db,"users"));if(s.exists())s.forEach(c=>push(ref(db,"notifications/"+c.key),{title:$("founderMsgTitle").value,text:$("founderMsgText").value,createdAt:Date.now(),read:false}));$("founderMsgStatus").textContent="Sent";};
+function showWallet(){const r=localStorage.getItem("bitnova_internal_"+currentUid);if(!r)return;const w=JSON.parse(r);$("internalNoWallet").classList.add("hidden");$("internalHasWallet").classList.remove("hidden");$("internalAddr").textContent=w.addr;hideSeed();}
+
+/* KYC */
+function hashStr(str){let h=0;for(let i=0;i<str.length;i+=7)h=(h*31+str.charCodeAt(i))>>>0;return h.toString(16)+"-"+str.length;}
+function imgInfo(d){return new Promise(r=>{const im=new Image();im.onload=()=>r({w:im.width});im.onerror=()=>r({w:0});im.src=d;});}
+function photo(id,prev,st,key){$(id).onchange=e=>{const f=e.target.files[0];if(!f)return;window.kycData[key+"Size"]=f.size;const r=new FileReader();r.onload=()=>{window.kycData[key]=r.result;$(prev).src=r.result;$(prev).classList.remove("hidden");$(st).textContent="✅ Selected";};r.readAsDataURL(f);};}
+photo("kycIdFile","kycIdPreview","kycIdStatus","idPhoto");photo("kycSelfieFile","kycSelfiePreview","kycSelfieStatus","selfie");
+window.submitKYC=async()=>{
+ const reset=()=>{if(kycStatus!=="APPROVED")$("kycSubmitBtn").textContent="🤖 SUBMIT KYC";};
+ if(kycStatus==="APPROVED"){setKycUI("APPROVED");return alert("✅ KYC already APPROVED");}
+ if(!currentUid){reset();return alert("Login first");}
+ const name=$("kycName").value.trim(),dob=$("kycDob").value,country=$("kycCountry").value,idNum=$("kycIdNumber").value.trim().toUpperCase().replace(/[\s-]/g,"");
+ if(!name||!dob||!country||!idNum||!window.kycData.idPhoto||!window.kycData.selfie){reset();$("kycMsg").textContent="❌ Fill all + photos";return alert("Fill all + photos");}
+ const idHash=hashStr(window.kycData.idPhoto),selfieHash=hashStr(window.kycData.selfie);
+ const[a,b]=await Promise.all([imgInfo(window.kycData.idPhoto),imgInfo(window.kycData.selfie)]);
+ let reason="",age=calcAge(dob);
+ if(name.length<5||!name.includes(" "))reason="Full name incomplete";
+ else if(idNum.length<5)reason="Fake ID";
+ else if(age<18)reason="Under 18";
+ else if(idHash===selfieHash)reason="Same image twice";
+ else if(window.kycData.idPhotoSize<20000||window.kycData.selfieSize<20000)reason="Image too small";
+ else if(a.w<400||b.w<400)reason="Resolution low";
+ if(!reason){const snap=await get(ref(db,"kyc"));if(snap.exists())snap.forEach(c=>{if(reason||c.key===currentUid)return;const v=c.val();if(String(v.status||"").toUpperCase()==="APPROVED"||true){if((v.idNumber||"").toUpperCase().replace(/[\s-]/g,"")===idNum)reason="Duplicate ID number";else if(v.idHash===idHash)reason="Duplicate ID photo";else if(v.selfieHash===selfieHash)reason="Duplicate selfie";}});}
+ const status=reason?"REJECTED":"PENDING";userCountry=country;
+ await set(ref(db,"kyc/"+currentUid),{email:auth.currentUser.email,name,dob,age,country,idNumber:idNum,idType:$("kycIdType").value,idPhoto:window.kycData.idPhoto,selfie:window.kycData.selfie,idHash,selfieHash,status,autoRejected:!!reason,autoReason:reason?("AUTO-REJECTED: "+reason):"",createdAt:Date.now()});
+ setKycUI(status);await save();reset();
+ $("kycMsg").textContent=reason?("🤖 AUTO-REJECTED: "+reason):"✅ PENDING Core Team review";
+ alert($("kycMsg").textContent);
+};
+window.reviewKYC=async(uid,st)=>{
+ await update(ref(db,"kyc/"+uid),{status:st,autoRejected:false,autoReason:""});
+ await update(ref(db,"users/"+uid),{kycStatus:st});
+ if(uid===currentUid)setKycUI(st);
+ alert("KYC "+st);
+};
+window.sendToAll=async()=>{const s=await get(ref(db,"users"));if(s.exists())s.forEach(c=>push(ref(db,"notifications/"+c.key),{title:$("founderMsgTitle").value,text:$("founderMsgText").value,createdAt:Date.now(),read:false}));alert("Sent");};
+
+/* REAL TON / USDT */
 window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-ten.vercel.app/tonconnect-manifest.json',buttonRootId:'ton-connect'});
-window.updateTonStatus=function(wallet){const el=$("tonAddrText");if(!el)return;if(wallet&&wallet.account&&wallet.account.address){const addr=wallet.account.address;el.innerHTML="✅ Connected<br><span class='text-green-400 break-all'>"+addr+"</span>";$("copyTonBtn")?.classList.remove("hidden");localStorage.setItem("bitnova_ton_addr",addr);if(currentUid&&balanceLoaded)update(ref(db,"users/"+currentUid),{tonAddress:addr,tonConnected:true}).catch(()=>{});}else{const saved=localStorage.getItem("bitnova_ton_addr");if(saved){el.innerHTML="✅ Connected<br><span class='text-green-400 break-all'>"+saved+"</span>";$("copyTonBtn")?.classList.remove("hidden");}else el.textContent="Not connected";}};
-tonUI.onStatusChange(wallet=>{if(wallet)updateTonStatus(wallet);else{localStorage.removeItem("bitnova_ton_addr");$("tonAddrText").textContent="Not connected";}});
-setTimeout(()=>{try{updateTonStatus(tonUI.wallet);}catch(e){}},1000);
+function friendlyAddr(raw){
+ try{return new TonWeb.utils.Address(raw).toString(true,true,true);}catch(e){return raw;}
+}
+window.updateTonStatus=function(wallet){
+ let addr=null;
+ if(wallet&&wallet.account&&wallet.account.address)addr=friendlyAddr(wallet.account.address);
+ else addr=localStorage.getItem("bitnova_ton_addr");
+ if(addr){
+  localStorage.setItem("bitnova_ton_addr",addr);
+  $("tonAddrText").innerHTML="✅ Connected<br><span class='text-green-400'>"+addr+"</span>";
+  $("receiveAddr").textContent=addr;
+  $("receiveQr").src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(addr);
+  $("receiveQr").classList.remove("hidden");
+  if(currentUid&&balanceLoaded)update(ref(db,"users/"+currentUid),{tonAddress:addr,tonConnected:true}).catch(()=>{});
+  refreshRealBalances();
+ }else{
+  $("tonAddrText").textContent="Not connected";$("receiveAddr").textContent="Connect wallet first";$("receiveQr").classList.add("hidden");
+ }
+};
+tonUI.onStatusChange(wallet=>{
+ if(wallet)updateTonStatus(wallet);
+ else{localStorage.removeItem("bitnova_ton_addr");updateTonStatus(null);$("realTonBal").textContent="0";$("realUsdtBal").textContent="0";$("listTonBal").textContent="0";$("listUsdtBal").textContent="0";}
+});
+window.refreshRealBalances=async()=>{
+ const addr=localStorage.getItem("bitnova_ton_addr");if(!addr)return;
+ try{
+  const acc=await(await fetch("https://tonapi.io/v2/accounts/"+encodeURIComponent(addr))).json();
+  const tonBal=acc.balance?Number(acc.balance)/1e9:0;
+  $("realTonBal").textContent=tonBal.toFixed(4);$("listTonBal").textContent=tonBal.toFixed(4);
+ }catch(e){}
+ try{
+  const j=await(await fetch("https://tonapi.io/v2/accounts/"+encodeURIComponent(addr)+"/jettons/"+USDT_MASTER)).json();
+  const usdtBal=j.balance?Number(j.balance)/1e6:0;
+  $("realUsdtBal").textContent=usdtBal.toFixed(2);$("listUsdtBal").textContent=usdtBal.toFixed(2);
+ }catch(e){$("realUsdtBal").textContent="0.00";$("listUsdtBal").textContent="0.00";}
+};
+window.sendRealCrypto=async()=>{
+ const coin=$("sendCoin").value,to=$("sendTo").value.trim(),amt=parseFloat($("sendAmount").value);
+ const msg=$("sendMsg"),btn=$("sendRealBtn");
+ if(!tonUI.wallet)return alert("Connect Tonkeeper first");
+ if(!to||to.length<40)return alert("Enter correct receiver TON address");
+ if(!amt||amt<=0)return alert("Enter amount");
+ if(!confirm("Send "+amt+" "+coin+"\nTo: "+to+"\n\nReal transaction, cannot reverse. Continue?"))return;
+ btn.textContent="⏳ Opening Tonkeeper...";msg.textContent="Confirm in Tonkeeper...";
+ try{
+  let tx;
+  if(coin==="TON"){
+   tx={validUntil:Math.floor(Date.now()/1000)+300,messages:[{address:to,amount:String(Math.round(amt*1e9))}]};
+  }else{
+   const myAddr=friendlyAddr(tonUI.wallet.account.address);
+   const j=await(await fetch("https://tonapi.io/v2/accounts/"+encodeURIComponent(myAddr)+"/jettons/"+USDT_MASTER)).json();
+   if(!j.wallet_address||!j.wallet_address.address)throw new Error("No USDT wallet / 0 USDT balance");
+   const jettonWalletAddr=j.wallet_address.address;
+   const tonweb=new TonWeb();
+   const body=await tonweb.token.jetton.JettonWallet.createTransferBody({
+     jettonAmount:new TonWeb.utils.BN(Math.round(amt*1e6)),
+     toAddress:new TonWeb.utils.Address(to),
+     forwardAmount:new TonWeb.utils.BN(1),
+     forwardPayload:null,
+     responseAddress:new TonWeb.utils.Address(myAddr)
+   });
+   const boc=await body.toBoc(false);
+   const payload=TonWeb.utils.bytesToBase64(boc);
+   tx={validUntil:Math.floor(Date.now()/1000)+300,messages:[{address:jettonWalletAddr,amount:"50000000",payload}]};
+  }
+  await tonUI.sendTransaction(tx);
+  msg.textContent="✅ Sent! Wait few seconds, refresh balance.";
+  alert("✅ Transaction sent. Check Tonkeeper / Tonviewer.");
+  setTimeout(refreshRealBalances,5000);
+ }catch(e){
+  msg.textContent="❌ "+(e.message||"Cancelled");
+  alert("❌ "+(e.message||"Cancelled / failed"));
+ }
+ btn.textContent="⬆️ SEND REAL";
+};
+
 async function createRecord(user){const country=$("regCountry").value;if(!country)return;const r=localStorage.getItem('bitnova_ref')||"";await set(ref(db,"users/"+user.uid),{email:user.email,balance:0,createdAt:Date.now(),miningStart:0,kycStatus:"NOT SUBMITTED",referredBy:(r&&r!==user.uid)?r:"",country,banned:false});}
 $("signupBtn").onclick=async()=>{try{const c=await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);await createRecord(c.user);}catch(e){$("authMsg").textContent=e.message;}};
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);}catch(e){$("authMsg").textContent=e.message;}};
@@ -335,10 +455,12 @@ onAuthStateChanged(auth,async user=>{
   $("menuFounder").classList.toggle("hidden",!window.isCoreTeam);$("founderBadge").classList.toggle("hidden",!window.isCoreTeam);if(window.isCoreTeam)$("quickFounder").style.display="block";
   $("authBox").classList.add("hidden");$("appBox").classList.remove("hidden");$("userEmail").textContent=user.email;$("refLink").textContent="https://bitnovatoken-ten.vercel.app/?ref="+user.uid;
   const snap=await get(ref(db,"users/"+user.uid));let dbBal=0,dbStart=0;
-  if(snap.exists()){const v=snap.val();dbBal=Number(v.balance||0);dbStart=Number(v.miningStart||0);kycStatus=v.kycStatus||kycStatus;userCountry=v.country||"";$("kycBadge").textContent=kycStatus;$("kycBadgeHome").textContent=kycStatus;if(userCountry)$("kycCountry").value=userCountry;$("userCountryText").textContent=userCountry?("🌍 "+userCountry):"";if(v.tonAddress)localStorage.setItem("bitnova_ton_addr",v.tonAddress);}
+  if(snap.exists()){const v=snap.val();dbBal=Number(v.balance||0);dbStart=Number(v.miningStart||0);setKycUI(v.kycStatus||"NOT SUBMITTED");userCountry=v.country||"";if(userCountry)$("kycCountry").value=userCountry;$("userCountryText").textContent=userCountry?("🌍 "+userCountry):"";if(v.tonAddress)localStorage.setItem("bitnova_ton_addr",v.tonAddress);}
+  /* Also check kyc node for APPROVED, in case only kyc was edited */
+  try{const ks=await get(ref(db,"kyc/"+user.uid));if(ks.exists()&&String(ks.val().status||"").trim().toUpperCase()==="APPROVED"){setKycUI("APPROVED");await update(ref(db,"users/"+user.uid),{kycStatus:"APPROVED"});}}catch(e){}
   balance=Math.max(dbBal,parseFloat(localStorage.getItem("bitnova_balance_"+currentUid)||0));upd();balanceLoaded=true;
-  const savedTon=localStorage.getItem("bitnova_ton_addr");if(savedTon){$("tonAddrText").innerHTML="✅ Connected<br><span class='text-green-400 break-all'>"+savedTon+"</span>";$("copyTonBtn")?.classList.remove("hidden");}
-  showWallet();refreshPrices();startLive();updRate();listenMyChat();listenAllChats();
+  try{updateTonStatus(tonUI.wallet);}catch(e){updateTonStatus(null);}
+  showWallet();refreshPrices();startLive();updRate();listenMyChat();
   onValue(ref(db,"notifications/"+currentUid),s=>{let h="",un=false;if(s.exists())s.forEach(c=>{if(!c.val().read)un=true;h+=`<div class="border-b py-2"><b>${esc(c.val().title)}</b><p>${esc(c.val().text)}</p></div>`;});$("notifList").innerHTML=h||"None";$("notifDot").classList.toggle("hidden",!un);});
   if(dbStart&&Date.now()-dbStart<86400000){mining=true;miningStart=dbStart;lastSave=Date.now();$("mineBtn").textContent="⛏️ MINING ACTIVE";runTimer();scheduleMineReminder();}
  }else{$("authBox").classList.remove("hidden");$("appBox").classList.add("hidden");}
