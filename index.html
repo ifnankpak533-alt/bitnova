@@ -24,10 +24,11 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 </head>
 <body class="max-w-md mx-auto p-4">
 <div class="flex justify-between items-center mb-3">
-<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.7.3 • LIVE</p></div></div>
+<div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl" onerror="this.style.display='none'"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V1.7.4 • LIVE • AUTO-UPDATE</p></div></div>
 <div class="flex gap-2"><button onclick="openNotifications()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">🔔<span id="notifDot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 bg-red-500 rounded-full"></span></button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div>
 </div>
 <div class="bg-orange-500 text-black text-center text-xs font-bold py-1.5 rounded-xl mb-3">⚡ 0.18/h • +5% REFERRAL • 🔒 LOCKED UNTIL MAINNET</div>
+<div id="updateBanner" class="hidden card p-4 mb-3" style="border:1px solid #4ade80"><p class="font-bold text-green-400">✅ New version available!</p><button onclick="location.reload(true)" class="w-full py-3 bg-green-600 rounded-xl font-bold mt-2">UPDATE NOW</button></div>
 <div id="installBanner" class="hidden card p-4 mb-3"><p class="font-bold">📲 Install BitNova</p><button onclick="installApp()" class="orange w-full py-3 rounded-xl font-bold mt-2">INSTALL NOW</button></div>
 <div id="menu" class="card p-4 mb-4 hidden">
 <button onclick="showPage('home')" class="w-full text-left py-2">🏠 Home</button>
@@ -36,13 +37,14 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <button onclick="showPage('team')" class="w-full text-left py-2">👥 Team</button>
 <button onclick="showPage('whitepaper')" class="w-full text-left py-2">📄 Whitepaper</button>
 <button onclick="installApp()" class="w-full text-left py-2">📲 Install App</button>
+<button onclick="forceUpdate()" class="w-full text-left py-2">🔄 Check for Update</button>
 <button id="menuFounder" onclick="showPage('founder')" class="w-full text-left py-2 text-yellow-400 font-bold hidden">👑 Founder</button>
 <button onclick="logout()" class="w-full text-left py-2 text-red-400">🚪 Sign out</button>
 </div>
 <div id="notifPanel" class="card p-4 mb-4 hidden"><div class="flex justify-between"><p class="font-bold">🔔 Notifications</p><button onclick="closeNotifications()">✕</button></div><div id="notifList" class="text-sm mt-2">None</div></div>
 
 <div id="authBox" class="card p-4">
-<h2 class="font-bold">Login / Create Account</h2><p class="text-xs text-gray-400 mb-3">New users: choose your Country, then Sign Up</p>
+<h2 class="font-bold">Login / Create Account</h2><p class="text-xs text-gray-400 mb-3">New users: choose Country, then Sign Up</p>
 <p id="refBanner" class="hidden text-xs bg-green-900 text-green-300 p-2 rounded-xl mb-2">🎉 You were invited!</p>
 <input id="email" type="email" placeholder="Email" class="w-full p-3 rounded-xl mb-2">
 <input id="password" type="password" placeholder="Password" class="w-full p-3 rounded-xl mb-3">
@@ -51,7 +53,6 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <button id="signupBtn" class="orange w-full py-3 rounded-xl font-bold mb-2">Sign Up</button>
 <button id="loginBtn" class="dark-btn w-full py-3 rounded-xl font-bold mb-2">Login</button>
 <button id="googleBtn" class="w-full py-3 rounded-xl bg-[#1e2e28] font-bold">Login with Google</button>
-<p class="text-[11px] text-gray-500 mt-2 text-center">Google first time? Select Country above first.</p>
 <button onclick="installApp()" class="w-full py-3 rounded-xl bg-green-600 font-bold mt-2">📲 INSTALL APP</button>
 <p id="authMsg" class="text-sm text-yellow-300 mt-2"></p>
 </div>
@@ -68,7 +69,7 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <div class="bg-red-500/10 border border-red-500/30 rounded-xl p-3 mt-4"><p class="text-xs font-bold text-red-300">🔒 WITHDRAWAL LOCKED UNTIL MAINNET</p><button onclick="showPage('kyc')" class="w-full py-2.5 bg-yellow-500 text-black rounded-xl font-bold mt-2 text-sm">🪪 START KYC</button></div></div>
 <div class="grid grid-cols-2 gap-3 mt-3"><div class="card p-4">👥 TEAM<p class="font-bold text-lg"><span id="teamCount">0</span></p></div><div class="card p-4">BOOST<p class="font-bold text-lg text-green-400">+<span id="boost2">0</span>%</p></div></div>
 <div class="card p-5 mt-3"><p class="font-bold">🌍 Global Supply LIVE</p><div class="flex justify-between text-sm mt-2"><span class="text-green-400 font-bold">Mined: <span id="globalMined">0</span></span><span class="text-orange-400 font-bold">Remaining: <span id="globalRemaining">5,000,000,000</span></span></div><div class="progress mt-2"><div id="supplyBar" class="progress-fill"></div></div><p class="text-[11px] mt-2">Users: <span id="globalUsers">0</span> • KYC Approved: <span id="globalKycApproved">0</span> • Pending: <span id="globalKycPending">0</span></p></div>
-<div class="card p-5 mt-3"><p class="font-bold">📲 Install App</p><button onclick="installApp()" class="orange w-full py-3 rounded-xl font-bold mt-2">INSTALL TO HOME SCREEN</button></div>
+<div class="card p-5 mt-3"><p class="font-bold">📲 Install App</p><button onclick="installApp()" class="orange w-full py-3 rounded-xl font-bold mt-2">INSTALL TO HOME SCREEN</button><button onclick="forceUpdate()" class="w-full py-3 bg-[#1e2e28] rounded-xl font-bold mt-2">🔄 Check for Update</button></div>
 <div class="grid grid-cols-3 gap-3 mt-3">
 <button onclick="showPage('wallet')" class="card p-4 text-center">💼<p class="text-xs">Wallet</p></button>
 <button onclick="showPage('kyc')" class="card p-4 text-center">🪪<p class="text-xs">KYC</p></button>
@@ -77,7 +78,7 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <button onclick="installApp()" class="card p-4 text-center">📲<p class="text-xs">Install</p></button>
 <button onclick="showPage('founder')" class="card p-4 text-center" id="quickFounder" style="display:none">👑<p class="text-xs">Founder</p></button>
 </div>
-<div class="card p-4 mt-5"><p class="font-bold">V1.7.3 - Country at Registration, DOB in KYC only</p></div>
+<div class="card p-4 mt-5"><p class="font-bold">V1.7.4 - Auto-Update Fixed</p><p class="text-sm text-gray-300">Country at registration, DOB in KYC only.</p></div>
 </div></div>
 
 <div id="walletPage" class="hidden">
@@ -97,7 +98,7 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 
 <div id="kycPage" class="hidden"><div class="card p-5">
 <div class="flex justify-between"><p class="font-bold text-lg">🪪 KYC Verification</p><span id="kycBadge" class="kyc-badge kyc-pending">NOT SUBMITTED</span></div>
-<p class="text-xs text-gray-400 mt-1">DOB is only asked here for KYC, to verify you are 18+ and match your ID.</p>
+<p class="text-xs text-gray-400 mt-1">DOB is only asked here for KYC, to verify 18+ and match ID.</p>
 <label class="small">FULL NAME</label><input id="kycName" placeholder="Full name as on ID" class="w-full p-3 rounded-xl mt-1 mb-2">
 <label class="small">🎂 DATE OF BIRTH</label><input id="kycDob" type="date" class="w-full p-3 rounded-xl mt-1 mb-2">
 <label class="small">🌍 COUNTRY</label><select id="kycCountry" class="w-full p-3 rounded-xl mt-1 mb-2"><option value="">Select Country</option></select>
@@ -116,8 +117,8 @@ input,select,textarea{background:#0a120f!important;color:white!important;border:
 <div id="founderContent" class="hidden">
 <div class="grid grid-cols-2 gap-3 mt-4"><div class="card p-3">USERS<p class="font-bold" id="fTotalUsers">0</p></div><div class="card p-3">MINED<p class="font-bold" id="fTotalMined">0</p></div><div class="card p-3">REMAINING<p class="font-bold text-orange-400" id="fRemaining">0</p></div><div class="card p-3">KYC PENDING<p class="font-bold" id="fKycPending">0</p></div><div class="card p-3">KYC APPROVED<p class="font-bold" id="fKycApproved">0</p></div></div>
 <div class="card p-4 mt-4" style="background:#0a120f"><p class="font-bold text-yellow-300">📣 Push</p><input id="founderMsgTitle" placeholder="Title" class="w-full p-3 rounded-xl mt-2"><textarea id="founderMsgText" placeholder="Message" class="w-full p-3 rounded-xl mt-2"></textarea><button onclick="sendToAll()" class="orange w-full py-3 rounded-xl font-bold mt-2">SEND TO ALL</button><p id="founderMsgStatus" class="text-xs text-green-400"></p></div>
-<p class="font-bold mt-4">KYC Review - DOB / Country</p><div id="founderKycList"></div>
-<p class="font-bold mt-4">All Users - Country</p><div id="founderUserList"></div>
+<p class="font-bold mt-4">KYC Review</p><div id="founderKycList"></div>
+<p class="font-bold mt-4">All Users</p><div id="founderUserList"></div>
 </div><button onclick="showPage('home')" class="w-full py-3 bg-black rounded-xl font-bold mt-4">Back</button></div></div>
 
 <div style="height:140px"></div>
@@ -129,7 +130,45 @@ fill('regCountry');fill('kycCountry');document.getElementById('regCountry').valu
 (function(){const r=new URLSearchParams(location.search).get('ref');if(r)localStorage.setItem('bitnova_ref',r);})();
 window.isFounder=false;window.kycData={};let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBanner')?.classList.remove('hidden');});
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+
+// === AUTO-UPDATE SERVICE WORKER ===
+if('serviceWorker' in navigator){
+  window.addEventListener('load', async () => {
+    try{
+      const reg = await navigator.serviceWorker.register('/sw.js');
+      reg.update();
+      // check for update every 60 seconds
+      setInterval(()=>reg.update(), 60000);
+      reg.addEventListener('updatefound', () => {
+        const newWorker = reg.installing;
+        newWorker.addEventListener('statechange', () => {
+          if(newWorker.state === 'installed' && navigator.serviceWorker.controller){
+            document.getElementById('updateBanner')?.classList.remove('hidden');
+          }
+        });
+      });
+    }catch(e){console.log('SW failed',e);}
+  });
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!refreshing){refreshing=true;location.reload();}
+  });
+}
+window.forceUpdate=async function(){
+  alert('Checking for update...');
+  try{
+    if('serviceWorker' in navigator){
+      const regs=await navigator.serviceWorker.getRegistrations();
+      for(const r of regs) await r.update();
+    }
+    if('caches' in window){
+      const keys=await caches.keys();
+      for(const k of keys) await caches.delete(k);
+    }
+  }catch(e){}
+  location.href=location.pathname+'?v='+Date.now();
+};
+
 window.installApp=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;}else alert('Chrome ⋮ → Install app');};
 window.showPage=function(p){if(p==="founder"&&!window.isFounder)return alert("Founder only");['homePage','walletPage','kycPage','teamPage','whitepaperPage','founderPage'].forEach(id=>document.getElementById(id).classList.add('hidden'));document.getElementById(p+'Page').classList.remove('hidden');document.getElementById('menu').classList.add('hidden');window.scrollTo(0,0);if(p==='wallet')refreshPrices();};
 window.toggleMenu=()=>document.getElementById('menu').classList.toggle('hidden');
@@ -167,8 +206,8 @@ photo("kycIdFile","kycIdPreview","kycIdStatus","idPhoto");photo("kycSelfieFile",
 window.submitKYC=async()=>{
  const dob=$("kycDob").value,country=$("kycCountry").value;
  if(!$("kycName").value)return alert("Enter name");
- if(!dob)return alert("Enter Date of Birth in KYC");
- if(calcAge(dob)<18)return alert("Must be 18+. Age "+calcAge(dob));
+ if(!dob)return alert("Enter DOB in KYC");
+ if(calcAge(dob)<18)return alert("Must be 18+");
  if(!country)return alert("Select Country");
  if(!window.kycData.idPhoto||!window.kycData.selfie)return alert("Front + Selfie required");
  userCountry=country;
@@ -180,7 +219,7 @@ window.reviewKYC=async(uid,st)=>{await update(ref(db,"kyc/"+uid),{status:st});aw
 window.sendToAll=async()=>{const s=await get(ref(db,"users"));if(s.exists())s.forEach(c=>push(ref(db,"notifications/"+c.key),{title:$("founderMsgTitle").value,text:$("founderMsgText").value,createdAt:Date.now(),read:false}));$("founderMsgStatus").textContent="Sent";};
 window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-ten.vercel.app/tonconnect-manifest.json',buttonRootId:'ton-connect'});
 async function createRecord(user){const country=$("regCountry").value;if(!country){$("authMsg").textContent="Select Country first";return false;}const r=localStorage.getItem('bitnova_ref')||"";await set(ref(db,"users/"+user.uid),{email:user.email,balance:0,createdAt:Date.now(),miningStart:0,kycStatus:"NOT SUBMITTED",referredBy:(r&&r!==user.uid)?r:"",country,rate:BASE});return true;}
-$("signupBtn").onclick=async()=>{if(!$("regCountry").value)return $("authMsg").textContent="🌍 Select Country first";try{const c=await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);await createRecord(c.user);}catch(e){$("authMsg").textContent=e.message;}};
+$("signupBtn").onclick=async()=>{if(!$("regCountry").value)return $("authMsg").textContent="Select Country";try{const c=await createUserWithEmailAndPassword(auth,$("email").value,$("password").value);await createRecord(c.user);}catch(e){$("authMsg").textContent=e.message;}};
 $("loginBtn").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("email").value,$("password").value);}catch(e){$("authMsg").textContent=e.message;}};
 $("googleBtn").onclick=async()=>{try{const r=await signInWithPopup(auth,provider);const s=await get(ref(db,"users/"+r.user.uid));if(!s.exists())await createRecord(r.user);}catch(e){$("authMsg").textContent=e.message;}};
 $("mineBtn").onclick=async()=>{if(mining)return alert("Already mining");mining=true;miningStart=Date.now();lastSave=Date.now();$("mineBtn").textContent="⛏️ MINING ACTIVE";await save();runTimer();};
