@@ -46,7 +46,7 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p id="postPhotoStatus" class="small">No photo</p><img id="postPhotoPreview" class="w-full rounded-xl hidden">
 <input id="postVideoUrl" placeholder="OR https video.mp4"><button onclick="publishPost()" class="btn" style="background:#ff2e7a">🚀 POST</button></div></div>
 
-<div class="flex justify-between items-center"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.3.8 Fixed</p></div></div>
+<div class="flex justify-between items-center"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.3.9 E2EE Fixed</p></div></div>
 <div class="flex gap-2"><button onclick="openAnnouncements()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">📣<span id="announceBadge" class="unread hidden absolute -top-1 -right-1">!</span></button>
 <button onclick="showPage('private')" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">💬<span id="chatBadge" class="unread hidden absolute -top-1 -right-1">0</span></button>
 <button onclick="showPage('profile')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">👤</button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div></div>
@@ -212,7 +212,7 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p class="font-bold mt-4">Members</p><div id="teamList"></div></div></div>
 
 <div id="whitepaperPage" class="hidden"><div class="paper">
-<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1><p class="text-center small">Version 2.3.8 • Complete</p><p class="text-center font-bold">Mine. Socialize. Chat. Call. Own.</p>
+<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1><p class="text-center small">Version 2.3.9 • Complete</p><p class="text-center font-bold">Mine. Socialize. Chat. Call. Own.</p>
 <h2>1. Abstract</h2><p>BNVA mining/social ecosystem on TON with KYC, NovaSocial, E2EE chat, calls, emoji, announcements, notifications, wallet.</p>
 <h2>2. Problem</h2><p>Mining apps lack community, identity, private communication, real wallet, pool proof.</p>
 <h2>3. Solution</h2><p>Accurate mining, referral, nickname, KYC, social, E2EE chat, call, announcements, wallet, live supply, 3B pool.</p>
@@ -228,15 +228,15 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <h2>11. KYC</h2><p>18+, ID + selfie with ID, Core approval, Mainnet required.</p>
 <h2>12. NovaSocial</h2><p>Posts, like, comment, share, follow, delete own.</p>
 <h2>13. Private Chat/Emoji</h2><p>Search, WhatsApp bubbles, text/photo/camera/voice, emoji categories.</p>
-<h2>14. E2EE</h2><p>ECDH P-256 + AES-GCM 256, Core cannot read, lost key cannot open old chats.</p>
-<h2>15. Call</h2><p>Voice/video, mute, camera, switch, timer, call bubbles.</p>
+<h2>14. E2EE</h2><p>ECDH P-256 + AES-GCM 256, fresh V2 keys, Core cannot read text/photo/voice note.</p>
+<h2>15. Call</h2><p>Voice/video WebRTC encrypted, mute, camera, switch, timer, call bubbles.</p>
 <h2>16. Announcements/Notifications</h2><p>Core announcements all users read. Message/call/mining/KYC/report alerts. Closed push needs FCM.</p>
 <h2>17. Wallet</h2><p>GRAM, BNVA Unverified, ETH, BNB, SOL, USDT, USDC, prices, Send/Buy/Swap/Stake/Receive, seed, QR.</p>
 <h2>18. Mainnet Lock</h2><p>No withdraw before Mainnet, KYC users from 3B pool.</p>
 <h2>19. Sponsor</h2><p>Ads with countdown/link/expiry/views.</p>
 <h2>20. Transparency</h2><p>Live supply/users/KYC/contract/pool/announcements.</p>
 <h2>21. Technology</h2><p>PWA, Firebase, TON Connect, TonWeb, TONAPI, CoinGecko, STON.fi, WebCrypto, WebRTC.</p>
-<h2>22. Security</h2><p>Never share seed/PIN/password.</p>
+<h2>22. Security</h2><p>Never share seed/PIN/password. Private chat rules only 2 users.</p>
 <h2>23. Roadmap</h2><p>Done mining/KYC/wallet/social/E2EE/emoji/call/announcements. Coming FCM/Mainnet/liquidity/staking/games.</p>
 <h2>24. Rules/Disclaimer</h2><p>No scam/abuse. No guaranteed profit/listing. KYC + anti-bot review.</p>
 <div class="grid grid-cols-2 gap-2 mt-5"><button onclick="showPage('profile')" class="btn bg-purple-600 text-white">👤 Profile</button><button onclick="showPage('private')" class="btn bg-green-600 text-white">🔒 Chat</button>
@@ -342,13 +342,13 @@ googleBtn.onclick=async()=>{let r=await signInWithPopup(auth,provider);if((await
 window.completeGoogleSignup=async()=>{try{if(!checkCaptcha('g'))throw Error("Captcha");let{full,nick}=await validateProfile(gFullName.value,gNickname.value),referrer=await resolveRef(gRefCode.value);await createRecord(pendingGoogle,{full,nick,country:gCountry.value,referrer});location.reload()}catch(e){gMsg.textContent=e.message}};
 window.cancelGoogleSignup=async()=>{try{await deleteUser(pendingGoogle)}catch(e){await signOut(auth)}googleModal.classList.remove("show")};
 const b64=buf=>{let s="",a=new Uint8Array(buf);for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)},unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function initE2EE(){try{let saved=localStorage.getItem("bitnova_e2ee_"+uid);
-if(saved){myPrivateKey=await crypto.subtle.importKey("jwk",JSON.parse(saved),{name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);let j=JSON.parse(saved);delete j.d;await update(ref(db,"users/"+uid),{publicKey:j})}
-else{let kp=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);myPrivateKey=kp.privateKey;localStorage.setItem("bitnova_e2ee_"+uid,JSON.stringify(await crypto.subtle.exportKey("jwk",kp.privateKey)));await update(ref(db,"users/"+uid),{publicKey:await crypto.subtle.exportKey("jwk",kp.publicKey)})}
-e2eeStatus.textContent="Active 🔒"}catch(e){e2eeStatus.textContent="Not supported"}}
-async function sharedKey(other){if(sharedKeys[other])return sharedKeys[other];let pub=allUsers[other]?.publicKey;if(!pub||!myPrivateKey)return null;let pubKey=await crypto.subtle.importKey("jwk",pub,{name:"ECDH",namedCurve:"P-256"},true,[]);let key=await crypto.subtle.deriveKey({name:"ECDH",public:pubKey},myPrivateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);sharedKeys[other]=key;return key}
-async function encryptText(other,text){let key=await sharedKey(other);if(!key)return{encrypted:false,text};let iv=crypto.getRandomValues(new Uint8Array(12));let data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(text));return{encrypted:true,cipher:b64(data),iv:b64(iv)}}
-async function decryptText(other,m){if(!m.encrypted)return m.text||m.mediaUrl||"";let key=await sharedKey(other);if(!key)return"🔒 Encrypted";try{let data=await Promise.race([crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},key,unb64(m.cipher)),new Promise((_,rej)=>setTimeout(rej,1500))]);return new TextDecoder().decode(data)}catch(e){return m.text||"🔒 Cannot decrypt"}}
+async function initE2EE(){try{let saved=localStorage.getItem("bitnova_e2ee_v2_"+uid),pub;
+if(saved){let j=JSON.parse(saved);myPrivateKey=await crypto.subtle.importKey("jwk",j,{name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);pub={kty:j.kty,crv:j.crv,x:j.x,y:j.y}}
+else{let kp=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveKey"]);myPrivateKey=kp.privateKey;localStorage.setItem("bitnova_e2ee_v2_"+uid,JSON.stringify(await crypto.subtle.exportKey("jwk",kp.privateKey)));pub=await crypto.subtle.exportKey("jwk",kp.publicKey)}
+await update(ref(db,"users/"+uid),{publicKey:pub,publicKeyV2:pub,e2eeVersion:2});sharedKeys={};e2eeStatus.textContent="Active V2 🔒"}catch(e){e2eeStatus.textContent="Not supported"}}
+async function sharedKey(other){let pub=allUsers[other]?.publicKeyV2||allUsers[other]?.publicKey;if(!pub||!myPrivateKey)return null;let cacheKey=other+"_"+pub.x;if(sharedKeys[cacheKey])return sharedKeys[cacheKey];let pubKey=await crypto.subtle.importKey("jwk",{kty:pub.kty,crv:pub.crv,x:pub.x,y:pub.y},{name:"ECDH",namedCurve:"P-256"},true,[]);let key=await crypto.subtle.deriveKey({name:"ECDH",public:pubKey},myPrivateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);sharedKeys[cacheKey]=key;return key}
+async function encryptText(other,text){let key=await sharedKey(other);if(!key)throw Error("Receiver must open BitNova once for E2EE key");let iv=crypto.getRandomValues(new Uint8Array(12));let data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(text));return{encrypted:true,cipher:b64(data),iv:b64(iv)}}
+async function decryptText(other,m){if(!m.encrypted)return m.text||m.mediaUrl||"";let key=await sharedKey(other);if(!key)return"🔒 Encrypted message";try{let data=await Promise.race([crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},key,unb64(m.cipher)),new Promise((_,rej)=>setTimeout(rej,1500))]);return new TextDecoder().decode(data)}catch(e){return"🔒 Cannot decrypt old message"}}
 function newPC(id,caller){pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});pc.ontrack=e=>remoteVideo.srcObject=e.streams[0];pc.onicecandidate=e=>{if(e.candidate)push(ref(db,"calls/"+id+"/"+(caller?"callerCandidates":"calleeCandidates")),e.candidate.toJSON())};return pc}
 async function getMedia(type){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode}:false});localVideo.srcObject=localStream;localVideo.style.display=type==="video"?"block":"none";remoteVideo.style.display=type==="video"?"block":"none"}
 function showCall(t,s,inc){callTitle.textContent=t;callStatus.textContent=s;callModal.classList.add("show");incomingBtns.className=inc?"flex justify-center gap-8 mt-6":"hidden";activeBtns.className=inc?"hidden":"flex justify-center gap-4 mt-6"}
@@ -393,25 +393,26 @@ window.renderChatList=()=>{let q=(chatSearch?.value||"").trim().toLowerCase().re
 let rows=Object.entries(allUsers).filter(([id,u])=>!q||(u.nickname||"").toLowerCase().includes(q)||(u.fullName||"").toLowerCase().includes(q))
 .map(([id,u])=>({id,u,last:id===uid?"👤 You":(myChats[id]?.lastText||"🔒 Tap to chat/call"),time:myChats[id]?.lastTime||0,unread:myChats[id]?.unread||0})).sort((a,b)=>b.time-a.time);
 chatList.innerHTML=rows.map(r=>`<button class="row" onclick="${r.id===uid?"showPage('profile')":`openPrivateChat('${r.id}')`}"><div class="avatar">${avatarHTML(r.u)}</div><div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">${esc(r.u.fullName||"User")} ${r.id===uid?"(You)":""} <span class="small">@${esc(r.u.nickname||"no_nickname")}</span></p><p class="small truncate">${esc(r.last)}</p></div>${r.unread?`<span class="unread">${r.unread}</span>`:""}</button>`).join("")};
-window.openPrivateChat=async other=>{if(other===uid)return;currentChatUid=other;currentChatId=chatIdFor(uid,other);let u=allUsers[other]||{};convName.textContent=u.fullName||"User";convNick.textContent="@"+(u.nickname||"")+(u.publicKey?" • 🔒 E2EE":" • waiting key");convAvatar.innerHTML=avatarHTML(u);blockBtn.textContent=myBlocks[other]?"Unblock":"Block";showPage('private');chatListBox.classList.add("hidden");conversationBox.classList.remove("hidden");await update(ref(db,"userChats/"+uid+"/"+other),{unread:0}).catch(()=>{});
+window.openPrivateChat=async other=>{if(other===uid)return;currentChatUid=other;currentChatId=chatIdFor(uid,other);let u=allUsers[other]||{};convName.textContent=u.fullName||"User";convNick.textContent="@"+(u.nickname||"")+((u.publicKeyV2||u.publicKey)?" • 🔒 E2EE V2":" • waiting key");convAvatar.innerHTML=avatarHTML(u);blockBtn.textContent=myBlocks[other]?"Unblock":"Block";showPage('private');chatListBox.classList.add("hidden");conversationBox.classList.remove("hidden");await update(ref(db,"userChats/"+uid+"/"+other),{unread:0}).catch(()=>{});
 if(convListener)off(ref(db,"privateChats/"+currentChatId+"/messages"));
 convListener=onValue(ref(db,"privateChats/"+currentChatId+"/messages"),async s=>{let msgs=[];s.forEach(c=>msgs.push(c.val()));
 let today=new Date().toLocaleDateString(undefined,{month:'long',day:'numeric',year:'numeric'});
 let h=`<div class="wadate">${today}</div><div class="wanotice">🔒 Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them. <b>Learn more</b></div><div class="wadate">Today</div>`;
 for(let m of msgs){let mine=m.from===uid,plain=await decryptText(other,m);let time=new Date(m.createdAt).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});let body;
 if(m.type==="call")body=`<div class="flex items-center gap-3" style="min-width:230px"><div class="text-2xl">${m.callType==="video"?"🎥":"📞"}</div><div><p class="font-bold">${m.callType==="video"?"Video":"Voice"} call</p><p class="text-sm text-gray-600">${esc(m.callStatus||plain)}</p></div></div>`;
-else if(m.type==="image")body=`<img src="${plain}">`;else if(m.type==="voice")body=`<audio controls src="${plain}"></audio>`;else body=esc(plain);
+else if(m.type==="image"&&plain.startsWith("data:"))body=`<img src="${plain}">`;else if(m.type==="voice"&&plain.startsWith("data:"))body=`<audio controls src="${plain}"></audio>`;else body=esc(plain||"🔒 Encrypted message");
 h+=`<div class="${mine?"wame":"wathem"}">${body}<div class="watime">${time} ${mine?"✓✓":""}</div></div>`}
 privateChatBox.innerHTML=h;privateChatBox.scrollTop=privateChatBox.scrollHeight},e=>{privateStatus.textContent="❌ "+e.message})};
 window.backToChatList=()=>{conversationBox.classList.add("hidden");chatListBox.classList.remove("hidden");currentChatUid=null;emojiPanel.classList.add("hidden");renderChatList()};
-async function sendPrivateMessage(data,preview){if(!currentChatUid)throw Error("No chat");if(myBlocks[currentChatUid])throw Error("Blocked");let other=currentChatUid,now=Date.now(),plain=data.text||data.mediaUrl||"",payload;
-try{let enc=await Promise.race([encryptText(other,plain),new Promise(r=>setTimeout(()=>r({encrypted:false}),2500))]);payload=enc.encrypted?{type:data.type,duration:data.duration||0,callType:data.callType||"",callStatus:data.callStatus||"",encrypted:true,cipher:enc.cipher,iv:enc.iv}:{...data,encrypted:false}}catch(e){payload={...data,encrypted:false}}
+async function sendPrivateMessage(data,preview){if(!currentChatUid)throw Error("No chat");if(myBlocks[currentChatUid])throw Error("Blocked");let other=currentChatUid,now=Date.now(),plain=data.text||data.mediaUrl||"";
+let enc=await encryptText(other,plain);
+let payload={type:data.type,duration:data.duration||0,callType:data.callType||"",callStatus:data.callStatus||"",encrypted:true,cipher:enc.cipher,iv:enc.iv,e2eeVersion:2};
 privateStatus.textContent="Sending to Firebase...";
 await push(ref(db,"privateChats/"+currentChatId+"/messages"),{from:uid,createdAt:now,...payload});
-privateStatus.textContent="✅ Saved to Firebase";
+privateStatus.textContent="✅ Saved encrypted";
 let them=allUsers[other]||{};await update(ref(db,"userChats/"+uid+"/"+other),{lastText:preview,lastTime:now,unread:0,fullName:them.fullName||"",nickname:them.nickname||""}).catch(()=>{});
 let s=await get(ref(db,"userChats/"+other+"/"+uid)).catch(()=>null);await update(ref(db,"userChats/"+other+"/"+uid),{lastText:preview,lastTime:now,unread:(((s&&s.val())?.unread)||0)+1,fullName:myProfile.fullName||"",nickname:myProfile.nickname||""}).catch(()=>{})}
-window.sendPrivateText=async()=>{let t=privateInput.value.trim();if(!t)return;privateInput.value="";let time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});privateChatBox.innerHTML+=`<div class="wame">${esc(t)}<div class="watime">${time} ✓</div></div>`;privateChatBox.scrollTop=privateChatBox.scrollHeight;privateStatus.textContent="Sending...";try{await sendPrivateMessage({type:"text",text:t},"🔒 Encrypted message");privateStatus.textContent=""}catch(e){privateStatus.textContent="❌ "+e.message;alert("Send failed: "+e.message)}};
+window.sendPrivateText=async()=>{let t=privateInput.value.trim();if(!t)return;privateInput.value="";let time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});privateChatBox.innerHTML+=`<div class="wame">${esc(t)}<div class="watime">${time} ✓</div></div>`;privateChatBox.scrollTop=privateChatBox.scrollHeight;privateStatus.textContent="Encrypting...";try{await sendPrivateMessage({type:"text",text:t},"🔒 Encrypted message")}catch(e){privateStatus.textContent="❌ "+e.message;alert("Send failed: "+e.message)}};
 privateInput.addEventListener("keydown",e=>{if(e.key==="Enter")sendPrivateText()});
 async function handlePhoto(f){if(!f)return;let img=new Image(),r=new FileReader();r.onload=()=>{img.onload=async()=>{let c=document.createElement("canvas"),sc=Math.min(1,700/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);await sendPrivateMessage({type:"image",mediaUrl:c.toDataURL("image/jpeg",.6)},"📸 Photo")};img.src=r.result};r.readAsDataURL(f)}
 privatePhotoFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};privateCameraFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};
