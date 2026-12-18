@@ -46,7 +46,7 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p id="postPhotoStatus" class="small">No photo</p><img id="postPhotoPreview" class="w-full rounded-xl hidden">
 <input id="postVideoUrl" placeholder="OR https video.mp4"><button onclick="publishPost()" class="btn" style="background:#ff2e7a">🚀 POST</button></div></div>
 
-<div class="flex justify-between items-center"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.3.7 Fixed</p></div></div>
+<div class="flex justify-between items-center"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.3.8 Fixed</p></div></div>
 <div class="flex gap-2"><button onclick="openAnnouncements()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">📣<span id="announceBadge" class="unread hidden absolute -top-1 -right-1">!</span></button>
 <button onclick="showPage('private')" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">💬<span id="chatBadge" class="unread hidden absolute -top-1 -right-1">0</span></button>
 <button onclick="showPage('profile')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">👤</button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div></div>
@@ -212,14 +212,14 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p class="font-bold mt-4">Members</p><div id="teamList"></div></div></div>
 
 <div id="whitepaperPage" class="hidden"><div class="paper">
-<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1><p class="text-center small">Version 2.3.7 • Complete</p><p class="text-center font-bold">Mine. Socialize. Chat. Call. Own.</p>
+<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1><p class="text-center small">Version 2.3.8 • Complete</p><p class="text-center font-bold">Mine. Socialize. Chat. Call. Own.</p>
 <h2>1. Abstract</h2><p>BNVA mining/social ecosystem on TON with KYC, NovaSocial, E2EE chat, calls, emoji, announcements, notifications, wallet.</p>
 <h2>2. Problem</h2><p>Mining apps lack community, identity, private communication, real wallet, pool proof.</p>
 <h2>3. Solution</h2><p>Accurate mining, referral, nickname, KYC, social, E2EE chat, call, announcements, wallet, live supply, 3B pool.</p>
 <h2>4. What Is BitNova?</h2><p>Community token, one person one account, 24H mining, team boost, Core manages KYC/support/announcements/Mainnet.</p>
 <h2>5. Token Details</h2><p>BNVA, TON, 5B supply, 9 decimals, 0.18/h, 4.32/day, +5% referral, locked Mainnet.</p><p class="break-all font-bold bg-gray-100 p-2 rounded text-[11px]">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
 <button onclick="open('https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c','_blank')" class="btn bg-black text-white">View Contract</button>
-<h2>6. Mining</h2><p>Per-second, 6 decimals, 24H restart, sponsor may show.</p>
+<h2>6. Mining</h2><p>Per-second, 6th decimal smooth counting, 24H restart, sponsor may show.</p>
 <h2>7. Referral</h2><p>Unique BN code, no referral no account, +5% each.</p>
 <h2>8. Distribution</h2><p>Community 60% 3B, Core 20% 1B, Marketing 10%, Liquidity 10%.</p>
 <h2>9. Pool Proof</h2><p class="break-all font-bold bg-gray-100 p-2 rounded text-[11px]">UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_</p>
@@ -291,8 +291,8 @@ window.openWalletHistory=()=>{let a=localStorage.getItem('bitnova_ton_addr');a?o
 window.calcAge=d=>{let x=new Date(d),n=new Date(),a=n.getFullYear()-x.getFullYear();if(n<new Date(n.getFullYear(),x.getMonth(),x.getDate()))a--;return a};
 window.openCreatePost=()=>createPostModal.classList.add('show');window.closeCreatePost=()=>createPostModal.classList.remove('show');
 window.EMOJIS={
-smileys:"😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😛 😜 🤪 🤓 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 😣 😖 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 🤗 🤔 🤭 🤫 😶 😐 😬 🙄 😲 🥱 😴 🤤 😪 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤑 🤠 😈 💩 👻 💀 👽 🤖 😺 😸 😹 😻 🙀 😿",
-people:"👋 🤚 ✋ 🖖 👌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 ✊ 👊 👏 🙌 🤲 🤝 🙏 💪 👀 👄 👶 👦 👧 🧑 👨 👩 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🙇 🤦 🤷 👮 🥷 👷 🤴 👸 👰 👼 🎅 🦸 🧙 🧚 💆 💇 🚶 🏃 💃 🕺 🧗 🏄 🏊 🏋️ 🚴 🤸 🧘 👭 👫 👬 💏 👪",
+smileys:"😀 😃 😄 😁 😆 😅 😂 🤣 😊 😇 🙂 😉 😍 🥰 😘 😋 😛 😜 🤪 🤓 😎 🤩 🥳 😏 😒 😞 😔 😟 😕 😣 😖 😩 🥺 😢 😭 😤 😠 😡 🤬 🤯 😳 🥵 🥶 😱 😨 😰 🤗 🤔 🤭 🤫 😶 😐 😬 🙄 😲 🥱 😴 🤤 😪 🤐 🥴 🤢 🤮 🤧 😷 🤒 🤑 🤠 😈 💩 👻 💀 👽 🤖",
+people:"👋 🤚 ✋ 🖖 👌 🤏 ✌️ 🤞 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 ✊ 👊 👏 🙌 🤲 🤝 🙏 💪 👀 👄 👶 👦 👧 🧑 👨 👩 👴 👵 🙍 🙎 🙅 🙆 💁 🙋 🙇 🤦 🤷 👮 🥷 👷 🤴 👸 👰 👼 🎅 🦸 🧙 🧚 💆 💇 🚶 🏃 💃 🕺 🧗 🏄 🏊 🏋️ 🚴 🤸 🧘",
 animals:"🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🙈 🙉 🙊 🐔 🐧 🐦 🦆 🦅 🦉 🦇 🐺 🐴 🦄 🐝 🦋 🐌 🐞 🐜 🕷️ 🦂 🐢 🐍 🦎 🦖 🐙 🦑 🦐 🦀 🐠 🐟 🐬 🐳 🦈 🐊 🐅 🦓 🦍 🐘 🦛 🦏 🐪 🦒 🐄 🐎 🐖 🐑 🐐 🦌 🐕 🐈 🐓 🦃 🦚 🦜 🦢 🕊️ 🐇 🦝 🦦 🐁 🦔 🌵 🎄 🌲 🌳 🌴 🌱 🌿 🍀 🍃 🍂 🍁 🌾 💐 🌷 🌹 🌺 🌸 🌼 🌻 🌞 🌙 🌎 ⭐ 🌟 ✨ ⚡ 🔥 🌈 ☀️ ☁️ 🌧️ ❄️ ☃️ 💧 ☔ 🌊",
 food:"🍏 🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥒 🌶️ 🌽 🥕 🧄 🧅 🥔 🥐 🍞 🧀 🥚 🍳 🥞 🧇 🥓 🥩 🍗 🍖 🌭 🍔 🍟 🍕 🥪 🌮 🌯 🥗 🍝 🍜 🍲 🍛 🍣 🍱 🥟 🍤 🍙 🍚 🍧 🍨 🍦 🧁 🍰 🎂 🍮 🍭 🍬 🍫 🍿 🍩 🍪 🍯 🥛 ☕ 🍵 🧃 🥤 🧋 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🍾 🧊 🍴 🍽️",
 activity:"⚽ 🏀 🏈 ⚾ 🎾 🏐 🏉 🎱 🏓 🏸 🏒 🏏 🥅 ⛳ 🏹 🎣 🥊 🥋 🛹 ⛸️ 🎿 🏂 🏋️ 🤸 🏌️ 🏇 🧘 🏄 🏊 🚣 🧗 🚴 🏆 🥇 🥈 🥉 🏅 🎫 🎪 🤹 🎭 🎨 🎬 🎤 🎧 🎼 🎹 🥁 🎷 🎺 🎸 🎻 🎲 🎯 🎳 🎮 🎰 🧩",
@@ -328,7 +328,7 @@ function updRate(){let r=rate();rateText.textContent=r.toFixed(3);rateText2.text
 function upd(){let b=balance.toFixed(6);$("balance").textContent=b;balance2.textContent=b;minedBalance.textContent=b;walletBnvaBalance.textContent=b;profileBalance.textContent=b}
 function setKyc(st){kycStatus=String(st||"NOT SUBMITTED").toUpperCase();kycBadge.textContent=kycStatus;kycBadgeHome.textContent=kycStatus;profileKyc.textContent=kycStatus}
 async function save(){if(!uid||!loaded)return;try{let s=await get(ref(db,"users/"+uid));if(s.exists()&&+s.val().balance>balance+.01)balance=+s.val().balance;await update(ref(db,"users/"+uid),{balance:+balance.toFixed(6),miningStart:start,kycStatus,country});upd()}catch(e){}}
-function runTimer(){clearInterval(timerInt);miningBaseBalance=balance;miningBaseTime=Date.now();lastSaveSec=-1;timerInt=setInterval(()=>{let now=Date.now(),el=Math.floor((now-start)/1000);if(el>=86400){balance=miningBaseBalance+Math.max(0,86400-(miningBaseTime-start)/1000)*rate()/3600;mining=false;clearInterval(timerInt);timer.textContent="00:00:00";mineBtn.textContent="⚡ START MINING - 24H";upd();save();notifyUser("⚡ Mining","24H finished");return}timer.textContent=new Date((86400-el)*1000).toISOString().substr(11,8);balance=miningBaseBalance+(now-miningBaseTime)/1000*rate()/3600;upd();if(el%10===0&&el!==lastSaveSec){lastSaveSec=el;save()}},200)}
+function runTimer(){clearInterval(timerInt);miningBaseBalance=balance;miningBaseTime=Date.now();lastSaveSec=-1;timerInt=setInterval(()=>{let now=Date.now(),el=Math.floor((now-start)/1000);if(el>=86400){balance=miningBaseBalance+Math.max(0,86400-(miningBaseTime-start)/1000)*rate()/3600;mining=false;clearInterval(timerInt);timer.textContent="00:00:00";mineBtn.textContent="⚡ START MINING - 24H";upd();save();notifyUser("⚡ Mining","24H finished");return}timer.textContent=new Date((86400-el)*1000).toISOString().substr(11,8);balance=miningBaseBalance+(now-miningBaseTime)/1000*rate()/3600;upd();if(el%10===0&&el!==lastSaveSec){lastSaveSec=el;save()}},20)}
 const cleanNick=n=>String(n||"").trim().toLowerCase().replace(/^@/,"");
 function makeCode(){let ch="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";return"BN-"+Array.from({length:6},()=>ch[Math.floor(Math.random()*ch.length)]).join("")}
 async function uniqueCode(){for(let i=0;i<20;i++){let c=makeCode();if(!(await get(ref(db,"referralCodes/"+c))).exists())return c}return makeCode()}
@@ -348,7 +348,7 @@ else{let kp=await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},tru
 e2eeStatus.textContent="Active 🔒"}catch(e){e2eeStatus.textContent="Not supported"}}
 async function sharedKey(other){if(sharedKeys[other])return sharedKeys[other];let pub=allUsers[other]?.publicKey;if(!pub||!myPrivateKey)return null;let pubKey=await crypto.subtle.importKey("jwk",pub,{name:"ECDH",namedCurve:"P-256"},true,[]);let key=await crypto.subtle.deriveKey({name:"ECDH",public:pubKey},myPrivateKey,{name:"AES-GCM",length:256},false,["encrypt","decrypt"]);sharedKeys[other]=key;return key}
 async function encryptText(other,text){let key=await sharedKey(other);if(!key)return{encrypted:false,text};let iv=crypto.getRandomValues(new Uint8Array(12));let data=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,new TextEncoder().encode(text));return{encrypted:true,cipher:b64(data),iv:b64(iv)}}
-async function decryptText(other,m){if(!m.encrypted)return m.text||m.mediaUrl||"";let key=await sharedKey(other);if(!key)return"🔒 Encrypted";try{let data=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},key,unb64(m.cipher));return new TextDecoder().decode(data)}catch(e){return"🔒 Cannot decrypt"}}
+async function decryptText(other,m){if(!m.encrypted)return m.text||m.mediaUrl||"";let key=await sharedKey(other);if(!key)return"🔒 Encrypted";try{let data=await Promise.race([crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(m.iv)},key,unb64(m.cipher)),new Promise((_,rej)=>setTimeout(rej,1500))]);return new TextDecoder().decode(data)}catch(e){return m.text||"🔒 Cannot decrypt"}}
 function newPC(id,caller){pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"}]});pc.ontrack=e=>remoteVideo.srcObject=e.streams[0];pc.onicecandidate=e=>{if(e.candidate)push(ref(db,"calls/"+id+"/"+(caller?"callerCandidates":"calleeCandidates")),e.candidate.toJSON())};return pc}
 async function getMedia(type){localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode}:false});localVideo.srcObject=localStream;localVideo.style.display=type==="video"?"block":"none";remoteVideo.style.display=type==="video"?"block":"none"}
 function showCall(t,s,inc){callTitle.textContent=t;callStatus.textContent=s;callModal.classList.add("show");incomingBtns.className=inc?"flex justify-center gap-8 mt-6":"hidden";activeBtns.className=inc?"hidden":"flex justify-center gap-4 mt-6"}
@@ -405,11 +405,11 @@ h+=`<div class="${mine?"wame":"wathem"}">${body}<div class="watime">${time} ${mi
 privateChatBox.innerHTML=h;privateChatBox.scrollTop=privateChatBox.scrollHeight},e=>{privateStatus.textContent="❌ "+e.message})};
 window.backToChatList=()=>{conversationBox.classList.add("hidden");chatListBox.classList.remove("hidden");currentChatUid=null;emojiPanel.classList.add("hidden");renderChatList()};
 async function sendPrivateMessage(data,preview){if(!currentChatUid)throw Error("No chat");if(myBlocks[currentChatUid])throw Error("Blocked");let other=currentChatUid,now=Date.now(),plain=data.text||data.mediaUrl||"",payload;
-try{let enc=await encryptText(other,plain);payload=enc.encrypted?{type:data.type,duration:data.duration||0,callType:data.callType||"",callStatus:data.callStatus||"",encrypted:true,cipher:enc.cipher,iv:enc.iv}:{...data,encrypted:false}}catch(e){payload={...data,encrypted:false}}
+try{let enc=await Promise.race([encryptText(other,plain),new Promise(r=>setTimeout(()=>r({encrypted:false}),2500))]);payload=enc.encrypted?{type:data.type,duration:data.duration||0,callType:data.callType||"",callStatus:data.callStatus||"",encrypted:true,cipher:enc.cipher,iv:enc.iv}:{...data,encrypted:false}}catch(e){payload={...data,encrypted:false}}
 await push(ref(db,"privateChats/"+currentChatId+"/messages"),{from:uid,createdAt:now,...payload});
 let them=allUsers[other]||{};await update(ref(db,"userChats/"+uid+"/"+other),{lastText:preview,lastTime:now,unread:0,fullName:them.fullName||"",nickname:them.nickname||""}).catch(()=>{});
 let s=await get(ref(db,"userChats/"+other+"/"+uid)).catch(()=>null);await update(ref(db,"userChats/"+other+"/"+uid),{lastText:preview,lastTime:now,unread:(((s&&s.val())?.unread)||0)+1,fullName:myProfile.fullName||"",nickname:myProfile.nickname||""}).catch(()=>{})}
-window.sendPrivateText=async()=>{let t=privateInput.value.trim();if(!t)return;privateStatus.textContent="Sending...";try{await sendPrivateMessage({type:"text",text:t},"🔒 Encrypted message");privateInput.value="";privateStatus.textContent=""}catch(e){privateStatus.textContent="❌ "+e.message;alert(e.message)}};
+window.sendPrivateText=async()=>{let t=privateInput.value.trim();if(!t)return;privateInput.value="";let time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});privateChatBox.innerHTML+=`<div class="wame">${esc(t)}<div class="watime">${time} ✓</div></div>`;privateChatBox.scrollTop=privateChatBox.scrollHeight;privateStatus.textContent="Sending...";try{await sendPrivateMessage({type:"text",text:t},"🔒 Encrypted message");privateStatus.textContent=""}catch(e){privateStatus.textContent="❌ "+e.message;alert("Send failed: "+e.message)}};
 privateInput.addEventListener("keydown",e=>{if(e.key==="Enter")sendPrivateText()});
 async function handlePhoto(f){if(!f)return;let img=new Image(),r=new FileReader();r.onload=()=>{img.onload=async()=>{let c=document.createElement("canvas"),sc=Math.min(1,700/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);await sendPrivateMessage({type:"image",mediaUrl:c.toDataURL("image/jpeg",.6)},"📸 Photo")};img.src=r.result};r.readAsDataURL(f)}
 privatePhotoFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};privateCameraFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};
