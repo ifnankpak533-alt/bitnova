@@ -28,12 +28,12 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 .chat-row{display:flex;gap:12px;align-items:center;padding:13px;border-bottom:1px solid #1e2e28;width:100%;text-align:left}
 .unread{background:#ff2e7a;font-size:10px;font-weight:900;min-width:20px;height:20px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center}
 .recording{background:#dc2626!important}.profile-row{display:flex;justify-content:space-between;width:100%;padding:15px 4px;border-bottom:1px solid #1e2e28;text-align:left;font-weight:600}
-.whitepaper{background:#fff;color:#000;border-radius:20px}.whitepaper h2{font-weight:800;margin-top:16px}.whitepaper p{font-size:14px;margin-top:3px}
+.whitepaper{background:#fff;color:#000;border-radius:20px}.whitepaper h2{font-weight:800;margin-top:16px}.whitepaper p{font-size:14px;margin-top:3px;line-height:1.45}
 #remoteVideo{width:100%;height:55vh;object-fit:cover;background:#000;border-radius:20px}
 #localVideo{width:110px;height:150px;object-fit:cover;background:#111;border-radius:16px;position:absolute;right:14px;top:14px;border:2px solid #fff}
 .call-btn{width:62px;height:62px;border-radius:50%;font-size:24px;background:#263242}
 .wa-box{height:500px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:14px 10px;border-radius:18px;color:#111;background-color:#ece5dd;background-image:radial-gradient(circle at 20px 20px,rgba(0,0,0,.05) 2px,transparent 3px),radial-gradient(circle at 70px 80px,rgba(0,0,0,.04) 3px,transparent 4px);background-size:90px 90px}
-.wa-date{align-self:center;background:#fff;color:#555;padding:6px 14px;border-radius:10px;font-size:13px;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.wa-date{align-self:center;background:#fff;color:#555;padding:6px 14px;border-radius:10px;font-size:13px}
 .wa-notice{align-self:center;background:#fef3c7;color:#444;text-align:center;padding:12px 16px;border-radius:12px;font-size:14px;line-height:1.35}
 .wa-me{align-self:flex-end;background:#d9fdd3;color:#111;padding:8px 10px;border-radius:12px 0 12px 12px;max-width:82%;word-break:break-word}
 .wa-them{align-self:flex-start;background:#fff;color:#111;padding:8px 10px;border-radius:0 12px 12px 12px;max-width:82%;word-break:break-word}
@@ -67,7 +67,7 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p id="postPhotoStatus" class="text-xs text-gray-400">No photo</p><img id="postPhotoPreview" class="w-full rounded-xl mt-2 hidden" style="max-height:280px;object-fit:cover">
 <input id="postVideoUrl" placeholder="OR https video.mp4" class="w-full p-3 rounded-xl mt-3"><button onclick="publishPost()" class="w-full py-4 rounded-xl font-bold mt-4" style="background:#ff2e7a">🚀 POST</button></div></div>
 
-<div class="flex justify-between items-center mb-3"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.3.2 • Emoji + Notifications</p></div></div>
+<div class="flex justify-between items-center mb-3"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.3.3 • Whitepaper + Notify Test</p></div></div>
 <div class="flex gap-2"><button onclick="showPage('private')" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">💬<span id="chatBadge" class="unread hidden absolute -top-1 -right-1">0</span></button><button onclick="showPage('profile')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">👤</button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div></div>
 <div class="bg-orange-500 text-black text-center text-xs font-bold py-1.5 rounded-xl mb-3">⚡ Mining • 😊 Emoji • 🔒 E2EE • 📞 Call • 🔔 Notify</div>
 <div id="menu" class="card p-4 mb-4 hidden">
@@ -116,7 +116,9 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <div class="grid grid-cols-4 gap-2 mt-4"><div class="card p-3"><b id="pFollowers">0</b><p class="text-[10px]">Followers</p></div><div class="card p-3"><b id="pFollowing">0</b><p class="text-[10px]">Following</p></div><div class="card p-3"><b id="pPosts">0</b><p class="text-[10px]">Posts</p></div><div class="card p-3"><b id="pTeam">0</b><p class="text-[10px]">Team</p></div></div>
 <p class="text-sm mt-4">Balance <b class="text-orange-400"><span id="profileBalance">0.000000</span> BNVA</b></p><p class="text-xs mt-1">KYC <span id="profileKyc" class="kyc-badge">NOT SUBMITTED</span></p>
 <p class="text-xs text-green-400 mt-2">🔒 E2EE: <span id="e2eeStatus">Creating...</span></p>
-<button onclick="enablePushNotifications()" class="w-full py-3 bg-green-600 rounded-xl font-bold mt-3">🔔 Enable Notifications</button></div>
+<button onclick="enablePushNotifications()" class="w-full py-3 bg-green-600 rounded-xl font-bold mt-3">🔔 Enable Notifications</button>
+<p class="notifyStatusText text-xs text-yellow-300 mt-2">Notification status: checking...</p>
+<button onclick="testCoreNotification()" class="w-full py-3 bg-blue-600 rounded-xl font-bold mt-2">🧪 Test Notification</button></div>
 <div class="card p-5 mt-3" style="border:1px solid #ff2e7a"><b>✏️ Create / Change Nickname</b><p class="text-xs mt-2">Current: <b id="currentNickText" class="text-yellow-300"></b></p>
 <div class="flex gap-2 mt-2"><span class="p-3 bg-[#1e2e28] rounded-xl font-bold">@</span><input id="newNicknameInput" placeholder="new_nickname" class="flex-1 p-3 rounded-xl min-w-0"></div>
 <button onclick="saveNickname()" class="w-full py-4 rounded-xl font-bold mt-3" style="background:#ff2e7a">✅ SAVE NICKNAME</button><p id="nicknameMsg" class="text-xs text-center mt-2"></p></div>
@@ -144,7 +146,6 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p class="text-center text-xs text-green-400 mb-2">🔒 E2EE • 😊 Emoji • 📞 Voice • 🎥 Video</p>
 <input id="chatSearch" placeholder="🔍 Search name or @nickname" class="w-full p-3 rounded-full mb-3" oninput="renderChatList()">
 <div class="card overflow-hidden"><div id="chatList"><p class="text-center py-8 text-gray-400">Loading...</p></div></div></div>
-
 <div id="conversationBox" class="hidden">
 <div class="flex items-center gap-2 mb-2">
 <button onclick="backToChatList()" class="w-10 h-10 rounded-full bg-[#121c18] shrink-0">‹</button><div id="convAvatar" class="avatar">B</div>
@@ -153,20 +154,12 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <button onclick="startCall('video')" class="w-10 h-10 rounded-full bg-blue-600 shrink-0">🎥</button></div>
 <div class="flex gap-2 mb-2"><button onclick="reportChatUser()" class="flex-1 py-2 bg-yellow-500 text-black rounded-full text-xs font-bold">Report</button>
 <button onclick="blockChatUser()" id="blockBtn" class="flex-1 py-2 bg-red-600 rounded-full text-xs font-bold">Block</button></div>
-
-<div id="privateChatBox" class="wa-box"></div>
-<p id="privateStatus" class="text-xs text-yellow-300 mt-2"></p>
-<div class="wa-inputbar">
-<div class="wa-inputwrap">
-<button onclick="toggleEmojiPanel()" class="text-2xl">😊</button>
-<input id="privateInput" placeholder="Message">
+<div id="privateChatBox" class="wa-box"></div><p id="privateStatus" class="text-xs text-yellow-300 mt-2"></p>
+<div class="wa-inputbar"><div class="wa-inputwrap">
+<button onclick="toggleEmojiPanel()" class="text-2xl">😊</button><input id="privateInput" placeholder="Message">
 <label class="text-xl px-1">📎<input type="file" id="privatePhotoFile" accept="image/*" class="hidden"></label>
-<label class="text-xl px-1">📷<input type="file" id="privateCameraFile" accept="image/*" capture="environment" class="hidden"></label>
-</div>
-<button id="voiceBtn" onclick="toggleVoiceRecord()" class="wa-round">🎤</button>
-<button onclick="sendPrivateText()" class="wa-round">➤</button>
-</div>
-
+<label class="text-xl px-1">📷<input type="file" id="privateCameraFile" accept="image/*" capture="environment" class="hidden"></label></div>
+<button id="voiceBtn" onclick="toggleVoiceRecord()" class="wa-round">🎤</button><button onclick="sendPrivateText()" class="wa-round">➤</button></div>
 <div id="emojiPanel" class="hidden bg-white text-black rounded-t-3xl mt-2 p-3" style="height:340px">
 <div class="flex items-center gap-3 mb-2"><span class="text-xl">🔍</span>
 <input id="emojiSearch" oninput="renderEmojis()" placeholder="Search emoji" class="flex-1 p-2 rounded-full" style="background:#f0f2f5!important;color:#111!important;border:0!important">
@@ -174,11 +167,7 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p id="emojiCatTitle" class="text-gray-500 font-bold text-sm mb-2">Smileys & People</p>
 <div id="emojiGrid" class="grid grid-cols-8 gap-1 overflow-y-auto" style="height:220px"></div>
 <div class="flex justify-around border-t pt-2 mt-2 text-xl">
-<button onclick="setEmojiCat('smileys')">😊</button><button onclick="setEmojiCat('people')">👋</button>
-<button onclick="setEmojiCat('animals')">🐶</button><button onclick="setEmojiCat('food')">🍔</button>
-<button onclick="setEmojiCat('activity')">⚽</button><button onclick="setEmojiCat('travel')">🚗</button>
-<button onclick="setEmojiCat('objects')">💡</button><button onclick="setEmojiCat('symbols')">❤️</button>
-<button onclick="setEmojiCat('flags')">🏳️</button></div></div>
+<button onclick="setEmojiCat('smileys')">😊</button><button onclick="setEmojiCat('people')">👋</button><button onclick="setEmojiCat('animals')">🐶</button><button onclick="setEmojiCat('food')">🍔</button><button onclick="setEmojiCat('activity')">⚽</button><button onclick="setEmojiCat('travel')">🚗</button><button onclick="setEmojiCat('objects')">💡</button><button onclick="setEmojiCat('symbols')">❤️</button><button onclick="setEmojiCat('flags')">🏳️</button></div></div>
 </div></div>
 
 <div id="chatPage" class="hidden"><div class="card p-5"><b>🛡️ Chat Core</b><div id="chatBox" class="chat-box mt-3"></div><div class="flex gap-2 mt-3"><input id="chatInput" class="flex-1 p-3 rounded-xl"><button onclick="sendChat()" class="orange px-5 rounded-xl font-bold">Send</button></div></div></div>
@@ -250,22 +239,45 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p class="font-bold mt-4">Members</p><div id="teamList"></div></div></div>
 
 <div id="whitepaperPage" class="hidden"><div class="whitepaper p-5">
-<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1><p class="text-center text-xs text-gray-500">V2.3.2 • Complete</p><p class="text-center font-bold">Mine. Socialize. Chat. Call. Own.</p>
-<h2>1 Abstract/Token</h2><p>BNVA on TON, 5B supply, 0.18/h, +5% referral, locked Mainnet.</p>
-<p class="break-all font-bold bg-gray-100 p-2 rounded text-[11px]">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p>
-<h2>2 Distribution/Pool</h2><p>Community 60% 3B, Core 20%, Marketing 10%, Liquidity 10%.</p>
-<p class="break-all font-bold bg-gray-100 p-2 rounded text-[11px]">UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_</p>
-<button onclick="open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="w-full py-3 bg-green-600 text-white rounded-xl font-bold mt-2">Verify 3B Pool</button>
-<h2>3 Mining/KYC/Social</h2><p>Accurate mining, referral, KYC, NovaSocial, nickname/profile.</p>
-<h2>4 E2EE Chat/Emoji/Call</h2><p>WhatsApp-style, ECDH+AES-GCM, emoji categories, voice/video, call bubbles.</p>
-<h2>5 Notifications</h2><p>Chat, call, Core KYC/report/support notifications when app open/background. Closed-app push needs FCM.</p>
-<h2>6 Wallet</h2><p>Tonkeeper style GRAM/BNVA/ETH/BNB/SOL/USDT/USDC.</p>
-<h2>7 Mainnet/Roadmap</h2><p>KYC withdraw Mainnet, liquidity, staking. No guaranteed profit.</p>
-<button onclick="showPage('private')" class="w-full py-3 bg-green-600 text-white rounded-xl font-bold mt-4">🔒 Chat + Call</button>
-<button onclick="showPage('home')" class="w-full py-3 bg-black text-white rounded-xl font-bold mt-2">Home</button><div style="height:50px"></div></div></div>
+<h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1>
+<p class="text-center text-xs text-gray-500">Version 2.3.3 • December 2026 • Complete Edition</p>
+<p class="text-center font-bold">Mine. Socialize. Chat. Call. Own.</p>
+<h2>1. Abstract</h2><p>BitNova (BNVA) is a mobile mining and social ecosystem on TON. Users mine every 24 hours, build a team, complete KYC, post on NovaSocial, chat privately with end-to-end encryption, make voice and video calls, use emoji, receive notifications, and manage real TON/USDT in a Tonkeeper-style wallet inside one standalone PWA.</p>
+<h2>2. Problem</h2><p>Many mining apps are tap-and-leave with no community, identity, private communication, real wallet, or proof of token pool. Users fear hidden supply, fake balances, and abandoned projects.</p>
+<h2>3. Solution</h2><p>BitNova combines accurate mining, compulsory referral, nickname identity, KYC anti-bot protection, NovaSocial, E2EE private chat, voice/video call, notifications, real wallet, live supply tracking, and a verifiable 3 billion BNVA community pool.</p>
+<h2>4. What Is BitNova?</h2><p>BitNova is a community-first token. One person, one account. Mining runs for 24 hours, balance is saved, and rate grows with team size. Core Team manages KYC, sponsor ads, moderation, reports, support, and Mainnet preparation. Core identity is not shown to normal users.</p>
+<h2>5. Token Details</h2><p>Name: BitNova. Symbol: BNVA. Blockchain: TON. Total Supply: 5,000,000,000. Decimals: 9. Base Rate: 0.18 per hour. Daily: 4.32. Referral Boost: +5% per member. Withdrawal: locked until Mainnet.</p><p class="break-all font-bold bg-gray-100 p-2 rounded text-[11px]">EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c</p><button onclick="open('https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c','_blank')" class="w-full py-3 bg-black text-white rounded-xl font-bold mt-2">View BNVA Contract</button>
+<h2>6. Mining System</h2><p>Mining is calculated per second: rate divided by 3600. Example 0.189/h equals 0.0000525 per second, displayed with 6 decimals for smooth counting. After 24 hours, mining stops and user restarts. Sponsor ad may show before mining starts.</p>
+<h2>7. Referral System</h2><p>Every user receives a unique code like BN-XXXXXX. No referral code, no account. Each active team member adds +5% mining boost. Fake, duplicate, or bot accounts can be removed by Core Team.</p>
+<h2>8. Token Distribution</h2><p>Community Mining: 60% = 3,000,000,000 BNVA. Core Team and Development: 20% = 1,000,000,000. Marketing and Partnerships: 10% = 500,000,000. Liquidity: 10% = 500,000,000. Total: 5,000,000,000 BNVA.</p>
+<h2>9. Community Pool Proof</h2><p>The 3 billion community pool wallet is public for verification on Tonviewer.</p><p class="break-all font-bold bg-gray-100 p-2 rounded text-[11px]">UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_</p><button onclick="open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="w-full py-3 bg-green-600 text-white rounded-xl font-bold mt-2">Verify 3B Pool</button>
+<h2>10. Registration and Nickname</h2><p>Registration requires Full Name, Nickname, Email or Google, Referral Code, Country, and Captcha. Nickname is created at signup and can be created or changed in Profile. Nickname is used for NovaSocial and Private Chat search.</p>
+<h2>11. KYC Verification</h2><p>KYC is for users 18 years and above. User submits ID front photo and selfie holding ID. System checks age, Core Team approves or rejects. KYC is required for Mainnet withdrawal and helps stop bots and duplicate accounts.</p>
+<h2>12. NovaSocial</h2><p>NovaSocial allows text, photo, and video-link posts, likes, comments, shares, follows, profile posts, and deleting own posts. Scam, pornography, hate, spam, and impersonation are prohibited.</p>
+<h2>13. Private Chat and Emoji</h2><p>Private Chat shows all miners, search by name or nickname, WhatsApp-style date and encryption notice, green and white bubbles, text, picture, camera, attachment, voice note, and full emoji picker with Smileys, People, Animals, Food, Activity, Travel, Objects, Symbols, and Flags categories.</p>
+<h2>14. End-to-End Encryption</h2><p>Each phone creates an ECDH P-256 key pair. Private key stays on the phone, public key is saved to profile. Messages, pictures, and voice notes are encrypted with AES-GCM 256 before Firebase. Core Team cannot read private chats. Old messages before E2EE are not encrypted. If a phone or key is lost, old encrypted chats cannot be opened on a new phone.</p>
+<h2>15. Voice and Video Call</h2><p>Voice and video call buttons are inside Private Chat. Incoming call shows accept and reject. Active call supports mute, camera on/off, switch camera, timer, and end call. No answer, declined, and call duration appear as call bubbles in chat. WebRTC call media is encrypted in transit.</p>
+<h2>16. Notifications</h2><p>Notifications alert users for private messages, incoming calls, and mining finish. Core Team receives notifications for new KYC, chat reports, and Core support chats. User must tap Enable Notifications and allow permission. Closed-app push requires Firebase Cloud Messaging configuration.</p>
+<h2>17. Wallet</h2><p>BitNova Wallet uses Tonkeeper-style design: total USD balance, short address, Send, Buy, Swap, Stake, Receive, Crypto list with GRAM, BNVA Unverified Token, ETH, BNB, SOL, USDT, and USDC, live prices and percentage change, asset search and network filters, Perpetuals, Earn, BNVA seed wallet, QR receive, and Tonviewer history.</p>
+<h2>18. Mainnet Lock</h2><p>BNVA cannot be withdrawn, sold, or transferred before Mainnet. At Mainnet, KYC-approved users will withdraw from the 3 billion community pool according to announced schedule, anti-bot review, and distribution rules.</p>
+<h2>19. Sponsor Revenue</h2><p>Direct sponsor ads can show before mining with countdown, media, visit link, duration, expiry, and view counting. Revenue supports servers, development, liquidity, and marketing.</p>
+<h2>20. Transparency</h2><p>Live mined amount, remaining supply, total users, KYC approved and pending counts, contract address, pool wallet, and app version are visible. Core Team controls are hidden from normal users.</p>
+<h2>21. Technology</h2><p>BitNova uses PWA technology, Firebase Authentication and Database, TON Connect, TonWeb, TONAPI, CoinGecko prices, STON.fi swap, WebCrypto for E2EE, WebRTC for calls, MediaRecorder for voice notes, and browser notifications.</p>
+<h2>22. Core Team and Security</h2><p>Core Team handles KYC, support, sponsor, reports, bans, announcements, Mainnet, and liquidity. Core will never ask for seed phrase, PIN, or password. Users must keep seed offline, verify wallet addresses, and block or report scammers.</p>
+<h2>23. Roadmap</h2><p>Completed: Mining, Referral, KYC, Wallet, Sponsor, NovaSocial, Profile, Nickname, Private Chat, E2EE, Emoji, Voice/Video Call, Notifications. Coming: Firebase closed-app push, Mainnet withdrawal, liquidity, listing preparation, staking, and games.</p>
+<h2>24. Rules and Disclaimer</h2><p>No scam, spam, pornography, hate, fake listing news, impersonation, or account selling. Accounts can be banned. BitNova does not guarantee profit, price, or listing. Pre-Mainnet balance is subject to KYC, anti-bot review, and Mainnet rules. Do your own research.</p>
+<div class="grid grid-cols-2 gap-2 mt-5">
+<button onclick="showPage('profile')" class="py-3 bg-purple-600 text-white rounded-xl font-bold">👤 Profile</button>
+<button onclick="showPage('private')" class="py-3 bg-green-600 text-white rounded-xl font-bold">🔒 Chat + Call</button>
+<button onclick="showPage('wallet')" class="py-3 bg-blue-600 text-white rounded-xl font-bold">👛 Wallet</button>
+<button onclick="showPage('social')" class="py-3 text-white rounded-xl font-bold" style="background:#ff2e7a">📱 Social</button></div>
+<button onclick="showPage('home')" class="w-full py-3 bg-black text-white rounded-xl font-bold mt-3">Back Home</button>
+<div style="height:60px"></div></div></div>
 
 <div id="founderPage" class="hidden"><div class="card p-5"><b class="text-yellow-400">👑 Core Team</b>
 <button onclick="enablePushNotifications()" class="w-full py-3 bg-green-600 rounded-xl font-bold mt-3">🔔 Enable Core Notifications</button>
+<p id="notifyStatus" class="notifyStatusText text-xs text-center text-yellow-300 mt-2">Notification status: checking...</p>
+<button onclick="testCoreNotification()" class="w-full py-3 bg-blue-600 rounded-xl font-bold mt-2">🧪 Test Core Notification</button>
 <div id="founderPinBox"><input id="founderPinInput" type="password" placeholder="PIN" class="w-full p-3 rounded-xl mt-3"><button onclick="checkFounderPin()" class="orange w-full py-3 rounded-xl font-bold mt-2">Unlock</button></div>
 <div id="founderContent" class="hidden"><div class="grid grid-cols-2 gap-3 mt-4"><div class="card p-3">USERS<b class="block" id="fTotalUsers">0</b></div><div class="card p-3">MINED<b class="block" id="fTotalMined">0</b></div><div class="card p-3">KYC OK<b class="block" id="fKycApproved">0</b></div><div class="card p-3">PENDING<b class="block" id="fKycPending">0</b></div></div>
 <div class="card p-4 mt-4"><b>📣 Sponsor</b><p class="text-xs"><span id="sponsorStatusText"></span> Views <span id="sponsorViewsText">0</span></p>
@@ -290,8 +302,9 @@ window.isCoreTeam=false;window.kycData={};window.captcha={main:0,g:0};
 window.newCaptcha=w=>{let a=2+Math.floor(Math.random()*8),b=2+Math.floor(Math.random()*8),p=Math.random()>.4;captcha[w]=p?a+b:a*b;document.getElementById(w==='g'?'gCaptchaQ':'captchaQ').textContent=(p?a+" + "+b:a+" × "+b)+" = ?"};
 newCaptcha('main');newCaptcha('g');window.checkCaptcha=w=>parseInt(document.getElementById(w==='g'?'gCaptchaA':'captchaA').value)===captcha[w];
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>r.update()).catch(()=>{});
+window.updateNotifyStatus=()=>{let s="Notification" in window?Notification.permission:"unsupported";document.querySelectorAll('.notifyStatusText').forEach(e=>e.textContent="Notification status: "+s)};
 window.forceUpdate=async()=>{for(let r of await navigator.serviceWorker.getRegistrations())await r.update();for(let k of await caches.keys())await caches.delete(k);location.href=location.pathname+'?v='+Date.now()};
-window.showPage=p=>{if(p==='founder'&&!isCoreTeam)return alert('Core only');['home','wallet','kyc','team','whitepaper','founder','chat','social','private','profile'].forEach(x=>document.getElementById(x+'Page').classList.add('hidden'));document.getElementById(p+'Page').classList.remove('hidden');menu.classList.add('hidden');scrollTo(0,0);if(p==='wallet'&&window.refreshPrices){refreshPrices();refreshRealBalances();renderAssets()}if(p==='private'&&window.renderChatList)renderChatList();if(p==='profile'&&window.renderProfile)renderProfile()};
+window.showPage=p=>{if(p==='founder'&&!isCoreTeam)return alert('Core only');['home','wallet','kyc','team','whitepaper','founder','chat','social','private','profile'].forEach(x=>document.getElementById(x+'Page').classList.add('hidden'));document.getElementById(p+'Page').classList.remove('hidden');menu.classList.add('hidden');scrollTo(0,0);updateNotifyStatus();if(p==='wallet'&&window.refreshPrices){refreshPrices();refreshRealBalances();renderAssets()}if(p==='private'&&window.renderChatList)renderChatList();if(p==='profile'&&window.renderProfile)renderProfile()};
 window.toggleMenu=()=>menu.classList.toggle('hidden');
 window.showWalletAction=t=>{['receive','send','buy','swap'].forEach(x=>document.getElementById(x+'Box').classList.toggle('hidden',x!==t))};
 window.buyCrypto=c=>localStorage.getItem('bitnova_ton_addr')?open(c==='ton'?'https://app.ston.fi/swap?ft=USDT&tt=TON':'https://app.ston.fi/swap?ft=TON&tt=USDT','_blank'):alert('Connect first');
@@ -312,12 +325,13 @@ activity:"⚽ 🏀 🏈 ⚾ 🥎 🎾 🏐 🏉 🥏 🎱 🏓 🏸 🏒 🏏 �
 travel:"🚗 🚕 🚙 🚌 🚎 🏎️ 🚓 🚑 🚒 🚐 🛻 🚚 🚛 🚜 🛴 🚲 🛵 🏍️ 🛺 🚨 🚔 🚍 🚘 🚖 🚡 🚠 🚃 🚋 🚞 🚄 🚅 🚈 🚂 🚆 🚇 🚊 🚉 ✈️ 🛫 🛬 🛩️ 💺 🛰️ 🚀 🛸 🚁 🛶 ⛵ 🚤 🛥️ 🛳️ ⛴️ 🚢 ⚓ ⛽ 🚧 🚦 🗺️ 🗿 🗽 🗼 🏰 🏯 🏟️ 🎡 🎢 🎠 ⛲ 🏖️ 🏝️ 🏜️ 🌋 ⛰️ 🏔️ 🏕️ ⛺ 🏠 🏡 🏢 🏬 🏥 🏦 🏨 🏪 🏫 💒 🏛️ ⛪ 🕌 🕍 🛕 🕋",
 objects:"⌚ 📱 📲 💻 ⌨️ 🖥️ 🖨️ 🖱️ 🕹️ 💽 💾 💿 📀 📷 📸 📹 🎥 📞 ☎️ 📺 📻 🎙️ 🧭 ⏰ ⌛ 📡 🔋 🔌 💡 🔦 🕯️ 💸 💵 💴 💶 💷 🪙 💰 💳 💎 ⚖️ 🧰 🔧 🔨 ⚒️ ⛏️ 🔩 ⚙️ 🧱 🧲 🔫 💣 🧨 🪓 🔪 ⚔️ 🛡️ 🚬 ⚰️ 🏺 🔮 📿 🧿 🔭 🔬 💊 💉 🧬 🦠 🧪 🌡️ 🧹 🧺 🧻 🚽 🚿 🛁 🧼 🪥 🧽 🧴 🔑 🗝️ 🚪 🪑 🛏️ 🛋️ 🪞 🧳 🛍️ 🛒 🎁 🎈 🎀 🎊 🎉 🏮 ✉️ 📩 📨 📧 💌 📥 📤 📦 🏷️ 📪 📫 📮 📜 📄 🧾 📊 📈 📉 📆 📅 📁 📂 📰 📚 📖 🔖 🔗 📎 📐 📏 📌 📍 ✂️ 🖊️ 📝 ✏️ 🔍 🔎 🔐 🔒 🔓",
 symbols:"❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❣️ 💕 💞 💓 💗 💖 💘 💝 💟 ☮️ ✝️ ☪️ 🕉️ ☸️ ✡️ 🔯 🕎 ☯️ 🛐 ♈ ♉ ♊ ♋ ♌ ♍ ♎ ♏ ♐ ♑ ♒ ♓ 🆔 ⚛️ ☢️ ☣️ 📴 📳 ✴️ 🆚 💮 🈴 🈵 🈹 🈲 🅰️ 🅱️ 🆎 🆑 🅾️ 🆘 ❌ ⭕ 🛑 ⛔ 🚫 💯 💢 ♨️ 🚷 🔞 📵 ❗ ❕ ❓ ❔ ‼️ ⁉️ ⚠️ 🚸 🔱 ⚜️ 🔰 ♻️ ✅ ❇️ ✳️ ❎ 🌐 💠 Ⓜ️ 🌀 💤 🏧 🚾 ♿ 🅿️ 🚹 🚺 🚼 🚻 🚮 🎦 📶 🔣 ℹ️ 🔤 🔡 🔠 🆖 🆗 🆙 🆒 🆕 🆓 0️⃣ 1️⃣ 2️⃣ 3️⃣ 4️⃣ 5️⃣ 6️⃣ 7️⃣ 8️⃣ 9️⃣ 🔟 🔢 ▶️ ⏸️ ⏯️ ⏹️ ⏺️ ⏭️ ⏮️ ⏩ ⏪ ◀️ 🔼 🔽 ➡️ ⬅️ ⬆️ ⬇️ ↗️ ↘️ ↙️ ↖️ ↕️ ↔️ ↪️ ↩️ 🔀 🔁 🔂 🔄 🎵 🎶 ➕ ➖ ➗ ✖️ ♾️ 💲 💱 ™️ ©️ ®️ 🔚 🔙 🔛 🔝 🔜 ✔️ ☑️ 🔘 🔴 🟠 🟡 🟢 🔵 🟣 🟤 ⚫ ⚪ 🟥 🟧 🟨 🟩 🟦 🟪 🟫 ⬛ ⬜ 🔶 🔷 🔸 🔹 🔺 🔻",
-flags:"🏳️ 🏴 🏁 🚩 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇳🇬 🇬🇭 🇰🇪 🇿🇦 🇨🇲 🇺🇬 🇹🇿 🇪🇹 🇪🇬 🇲🇦 🇸🇳 🇨🇮 🇲🇱 🇳🇪 🇦🇴 🇿🇲 🇷🇼 🇱🇷 🇸🇱 🇬🇳 🇧🇯 🇹🇬 🇺🇸 🇬🇧 🇨🇦 🇮🇳 🇵🇰 🇮🇩 🇵🇭 🇦🇷 🇦🇺 🇧🇷 🇨🇳 🇨🇴 🇨🇺 🇩🇰 🇫🇮 🇫🇷 🇩🇪 🇬🇷 🇮🇷 🇮🇶 🇮🇪 🇮🇱 🇮🇹 🇯🇲 🇯🇵 🇰🇼 🇱🇧 🇱🇾 🇲🇾 🇲🇽 🇲🇦 🇳🇱 🇳🇿 🇳🇴 🇴🇲 🇵🇦 🇵🇪 🇵🇱 🇵🇹 🇶🇦 🇷🇴 🇷🇺 🇸🇦 🇸🇬 🇸🇴 🇰🇷 🇪🇸 🇱🇰 🇸🇩 🇸🇪 🇨🇭 🇸🇾 🇹🇼 🇹🇭 🇹🇳 🇹🇷 🇦🇪 🇺🇦 🇺🇾 🇻🇪 🇻🇳 🇾🇪 🇿🇼"
+flags:"🏳️ 🏴 🏁 🚩 🏳️‍🌈 🏳️‍⚧️ 🏴‍☠️ 🇳🇬 🇬🇭 🇰🇪 🇿🇦 🇨🇲 🇺🇬 🇹🇿 🇪🇹 🇪🇬 🇲🇦 🇸🇳 🇨🇮 🇲🇱 🇳🇪 🇦🇴 🇿🇲 🇷🇼 🇱🇷 🇸🇱 🇬🇳 🇧🇯 🇹🇬 🇺🇸 🇬🇧 🇨🇦 🇮🇳 🇵🇰 🇮🇩 🇵🇭 🇦🇷 🇦🇺 🇧🇷 🇨🇳 🇨🇴 🇨🇺 🇩🇰 🇫🇮 🇫🇷 🇩🇪 🇬🇷 🇮🇷 🇮🇶 🇮🇪 🇮🇱 🇮🇹 🇯🇲 🇯🇵 🇰🇼 🇱🇧 🇱🇾 🇲🇾 🇲🇽 🇳🇱 🇳🇿 🇳🇴 🇴🇲 🇵🇦 🇵🇪 🇵🇱 🇵🇹 🇶🇦 🇷🇴 🇷🇺 🇸🇦 🇸🇬 🇸🇴 🇰🇷 🇪🇸 🇱🇰 🇸🇩 🇸🇪 🇨🇭 🇸🇾 🇹🇼 🇹🇭 🇹🇳 🇹🇷 🇦🇪 🇺🇦 🇺🇾 🇻🇪 🇻🇳 🇾🇪 🇿🇼"
 };
 window.emojiCat='smileys';
 window.toggleEmojiPanel=()=>{emojiPanel.classList.toggle('hidden');renderEmojis()};
 window.setEmojiCat=c=>{emojiCat=c;emojiCatTitle.textContent=c==='smileys'?'Smileys & People':c[0].toUpperCase()+c.slice(1);renderEmojis()};
 window.renderEmojis=()=>{emojiGrid.innerHTML=EMOJIS[emojiCat].split(' ').map(e=>`<button class="text-[28px] p-1" onclick="privateInput.value+='${e}';privateInput.focus()">${e}</button>`).join('')};
+updateNotifyStatus();
 </script>
 
 <script type="module">
@@ -328,8 +342,9 @@ const app=initializeApp({apiKey:"AIzaSyD3YEMrI40tSuwiDCCpAGa8JekuP6nAixk",authDo
 const auth=getAuth(app),db=getDatabase(app),provider=new GoogleAuthProvider(),CORE="ifnankpak533@gmail.com",TOTAL=5e9,BASE=.18,USDT="EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs";
 let balance=0,loaded=false,mining=false,timerInt,uid=null,start=0,kycStatus="NOT SUBMITTED",refs=0,country="",allUsers={},chatUid,seedVis=false,sponsor,sponInt,sponAfter,pendingGoogle=null,myProfile={},allPosts={},allFollows={},socialTab="feed",postPhotoData="",miningBaseBalance=0,miningBaseTime=0,lastSaveSec=-1,myChats={},myBlocks={},currentChatUid=null,currentChatId=null,convListener=null,mediaRecorder=null,voiceChunks=[],voiceTimer=null,voiceSec=0,assetPrices={},assetNetwork='all',myPrivateKey=null,sharedKeys={},pc=null,localStream=null,currentCall=null,callTimerInt=null,callSec=0,facingMode='user',firstKyc=true,firstReport=true,firstCoreChat=true,oldPending=0,oldReports=0,oldCoreChats=0;
 const $=id=>document.getElementById(id),rate=()=>BASE*(1+refs*.05),fmt=n=>Math.floor(n).toLocaleString(),esc=s=>String(s||"").replace(/</g,"&lt;"),timeAgo=t=>{let s=Math.floor((Date.now()-t)/1000);return s<60?"now":s<3600?Math.floor(s/60)+"m":s<86400?Math.floor(s/3600)+"h":Math.floor(s/86400)+"d"},chatIdFor=(a,b)=>[a,b].sort().join("_"),avatarHTML=u=>u?.profilePhoto?`<img src="${u.profilePhoto}">`:esc((u?.nickname||"B")[0].toUpperCase());
-async function notifyUser(title,body){if(!("Notification" in window)||Notification.permission!=="granted")return;try{let reg=await navigator.serviceWorker.ready;await reg.showNotification(title,{body,icon:"/icon-192.png",badge:"/icon-192.png",vibrate:[200,100,200]})}catch(e){try{new Notification(title,{body,icon:"/icon-192.png"})}catch(x){}}}
-window.enablePushNotifications=async()=>{if(!("Notification" in window))return alert("Notifications not supported");let p=await Notification.requestPermission();alert(p==="granted"?"✅ Notifications ON":"❌ Blocked in browser settings");if(p==="granted")notifyUser("BitNova","Notifications are ON 🔔")};
+async function notifyUser(title,body){if(!("Notification" in window)||Notification.permission!=="granted")return false;try{let reg=await navigator.serviceWorker.ready;await reg.showNotification(title,{body,icon:"/icon-192.png",badge:"/icon-192.png",vibrate:[200,100,200]});return true}catch(e){try{new Notification(title,{body,icon:"/icon-192.png"});return true}catch(x){return false}}}
+window.testCoreNotification=async()=>{updateNotifyStatus();if(Notification.permission!=="granted")return alert("Notification status: "+Notification.permission+"\nTap Enable Notifications first.");let ok=await notifyUser("👑 Core Team Test","If you see this, notifications work ✅");alert(ok?"✅ Test sent, check top of phone":"❌ Test failed")};
+window.enablePushNotifications=async()=>{if(!("Notification" in window))return alert("This browser does not support notifications. Open BitNova in Chrome and install app.");let before=Notification.permission;let p=before==="default"?await Notification.requestPermission():before;updateNotifyStatus();if(p==="granted"){alert("✅ Notifications ON");notifyUser("BitNova","Notifications are ON 🔔")}else alert("❌ Notifications BLOCKED.\n\nChrome: tap 🔒 beside website address > Permissions > Notifications > Allow.\nThen reload BitNova.")};
 window.enableMineNotifications=window.enablePushNotifications;
 function updRate(){let r=rate();rateText.textContent=r.toFixed(3);rateText2.textContent=r.toFixed(3);dailyText.textContent=(r*24).toFixed(2);boostText.textContent=refs*5+"%";boost2.textContent=refs*5;teamCount.textContent=refs;teamCountText.textContent=refs;refTotal.textContent=refs;refBoost.textContent=refs*5;refRate.textContent=r.toFixed(3);walletRate.textContent=r.toFixed(3);walletBoost.textContent=refs*5;pTeam.textContent=refs;if(mining){miningBaseBalance=balance;miningBaseTime=Date.now()}}
 function upd(){let b=balance.toFixed(6);$("balance").textContent=b;balance2.textContent=b;minedBalance.textContent=b;walletBnvaBalance.textContent=b;profileBalance.textContent=b}
@@ -381,7 +396,7 @@ window.toggleMute=()=>{let t=localStream?.getAudioTracks()[0];if(t){t.enabled=!t
 window.toggleCamera=()=>{let t=localStream?.getVideoTracks()[0];if(t){t.enabled=!t.enabled;cameraBtn.textContent=t.enabled?"🎥":"🚫"}};
 window.switchCamera=async()=>{facingMode=facingMode==="user"?"environment":"user";if(currentCall?.type!=="video")return;let s=await navigator.mediaDevices.getUserMedia({video:{facingMode}}),track=s.getVideoTracks()[0];let sender=pc.getSenders().find(x=>x.track?.kind==="video");await sender.replaceTrack(track);localStream.removeTrack(localStream.getVideoTracks()[0]);localStream.addTrack(track);localVideo.srcObject=localStream};
 
-window.renderProfile=()=>{mainProfileName.textContent=myProfile.fullName||"";mainProfileNick.textContent="@"+(myProfile.nickname||"");mainProfileEmail.textContent=myProfile.email||"";mainProfileLevel.textContent="Level "+(1+Math.floor(balance/10))+" • "+country;mainProfileAvatar.innerHTML=avatarHTML(myProfile);profileAvatar.innerHTML=avatarHTML(myProfile);profileName.textContent=myProfile.fullName||"";profileNick.textContent="@"+(myProfile.nickname||"");profileBio.textContent=myProfile.bio||"";profileLevel.textContent=mainProfileLevel.textContent;currentNickText.textContent="@"+(myProfile.nickname||"none");editFullName.value=myProfile.fullName||"";editBio.value=myProfile.bio||"";if(country)editCountry.value=country;helloUser.textContent="👋 "+(myProfile.fullName||"")+" @"+(myProfile.nickname||"");upd();renderSocial()};
+window.renderProfile=()=>{mainProfileName.textContent=myProfile.fullName||"";mainProfileNick.textContent="@"+(myProfile.nickname||"");mainProfileEmail.textContent=myProfile.email||"";mainProfileLevel.textContent="Level "+(1+Math.floor(balance/10))+" • "+country;mainProfileAvatar.innerHTML=avatarHTML(myProfile);profileAvatar.innerHTML=avatarHTML(myProfile);profileName.textContent=myProfile.fullName||"";profileNick.textContent="@"+(myProfile.nickname||"");profileBio.textContent=myProfile.bio||"";profileLevel.textContent=mainProfileLevel.textContent;currentNickText.textContent="@"+(myProfile.nickname||"none");editFullName.value=myProfile.fullName||"";editBio.value=myProfile.bio||"";if(country)editCountry.value=country;helloUser.textContent="👋 "+(myProfile.fullName||"")+" @"+(myProfile.nickname||"");updateNotifyStatus();upd();renderSocial()};
 window.saveNickname=async()=>{let nick=cleanNick(newNicknameInput.value);try{if(!/^[a-z0-9_]{3,20}$/.test(nick))throw Error("3-20");let s=await get(ref(db,"nicknames/"+nick));if(s.exists()&&s.val()!==uid)throw Error("Taken");let old=myProfile.nickname;await set(ref(db,"nicknames/"+nick),uid);await update(ref(db,"users/"+uid),{nickname:nick});if(old)await remove(ref(db,"nicknames/"+old));myProfile.nickname=nick;nicknameMsg.textContent="✅ @"+nick;renderProfile();renderChatList()}catch(e){nicknameMsg.textContent="❌ "+e.message}};
 window.saveProfileEdit=async()=>{country=editCountry.value||country;await update(ref(db,"users/"+uid),{fullName:editFullName.value.trim(),country,bio:editBio.value.trim()});myProfile.fullName=editFullName.value.trim();myProfile.bio=editBio.value.trim();profileEditMsg.textContent="✅ Saved";renderProfile()};
 profilePhotoFile.onchange=e=>{let f=e.target.files[0];if(!f)return;let img=new Image(),r=new FileReader();r.onload=()=>{img.onload=async()=>{let c=document.createElement("canvas"),sc=Math.min(1,400/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);let d=c.toDataURL("image/jpeg",.75);await update(ref(db,"users/"+uid),{profilePhoto:d});myProfile.profilePhoto=d;renderProfile()};img.src=r.result};r.readAsDataURL(f)};
@@ -448,7 +463,7 @@ window.saveSponsorAd=async()=>{await set(ref(db,"settings/sponsorAd"),{enabled:t
 window.stopSponsorAd=()=>update(ref(db,"settings/sponsorAd"),{enabled:false});
 function showSponsor(after){sponAfter=after;sponsorTitle.textContent=sponsor.title;sponsorMedia.innerHTML=sponsor.mediaType==="image"?`<img src="${esc(sponsor.mediaUrl)}" class="w-full">`:`<video src="${esc(sponsor.mediaUrl)}" class="w-full" autoplay controls></video>`;sponsorVisitBtn.classList.toggle("hidden",!sponsor.linkUrl);sponsorModal.classList.add("show");let left=+sponsor.duration||15,b=sponsorCloseBtn;b.disabled=true;b.className="locked w-full py-4 rounded-xl font-bold mt-3";clearInterval(sponInt);sponInt=setInterval(()=>{sponsorTimer.textContent=Math.max(0,--left)+"s";if(left<=0){clearInterval(sponInt);b.disabled=false;b.className="orange w-full py-4 rounded-xl font-bold mt-3";b.textContent="⚡ START";runTransaction(ref(db,"settings/sponsorAd/views"),v=>(+v||0)+1)}},1000)}
 window.visitSponsor=()=>open(sponsor.linkUrl,"_blank");window.closeSponsorAd=async()=>{sponsorModal.classList.remove("show");if(sponAfter)await sponAfter()};
-window.checkFounderPin=async()=>{let pin="1234";try{let s=await get(ref(db,"settings/coreTeamPin"));if(s.exists())pin=String(s.val())}catch(e){}if(founderPinInput.value===pin){founderPinBox.classList.add("hidden");founderContent.classList.remove("hidden")}};
+window.checkFounderPin=async()=>{let pin="1234";try{let s=await get(ref(db,"settings/coreTeamPin"));if(s.exists())pin=String(s.val())}catch(e){}if(founderPinInput.value===pin){founderPinBox.classList.add("hidden");founderContent.classList.remove("hidden")}else alert("Wrong PIN")};
 window.sendChat=async()=>{let t=chatInput.value.trim();if(t){chatInput.value="";await push(ref(db,"chats/"+uid+"/messages"),{from:"user",text:t,createdAt:Date.now()});await update(ref(db,"chats/"+uid),{email:auth.currentUser.email,lastText:t})}};
 window.openCoreChat=u=>{chatUid=u;coreChatReplyBox.classList.remove("hidden");onValue(ref(db,"chats/"+u+"/messages"),s=>{let h="";s.forEach(c=>h+=`<div class="${c.val().from==="core"?"msg-me":"msg-them"}">${esc(c.val().text)}</div>`);coreChatBox.innerHTML=h})};
 window.sendCoreChat=async()=>{let t=coreChatInput.value.trim();if(t){coreChatInput.value="";await push(ref(db,"chats/"+chatUid+"/messages"),{from:"core",text:t,createdAt:Date.now()})}};
@@ -479,6 +494,9 @@ window.copySeed=()=>navigator.clipboard.writeText(JSON.parse(localStorage.getIte
 window.copyInternalAddr=()=>navigator.clipboard.writeText(internalAddr.textContent);
 window.deleteInternalWallet=()=>{if(confirm("Remove?")){localStorage.removeItem("bitnova_internal_"+uid);location.reload()}};
 function showWallet(){let r=localStorage.getItem("bitnova_internal_"+uid);if(r){internalNoWallet.classList.add("hidden");internalHasWallet.classList.remove("hidden");internalAddr.textContent=JSON.parse(r).addr}}
+function photo(id,prev,st,key){$(id).onchange=e=>{let r=new FileReader();r.onload=()=>{kycData[key]=r.result;$(prevContinue from exactly where it cut. Delete the incomplete last line starting `function photo(id,prev,st,key){$(id).onchange=e=>{let r=new FileReader();r.onload=()=>{kycData[key]=r.result;$(prev` and paste this to the end:
+
+```js
 function photo(id,prev,st,key){$(id).onchange=e=>{let r=new FileReader();r.onload=()=>{kycData[key]=r.result;$(prev).src=r.result;$(prev).classList.remove("hidden");$(st).textContent="✅"};r.readAsDataURL(e.target.files[0])}}
 photo("kycIdFile","kycIdPreview","kycIdStatus","idPhoto");photo("kycSelfieFile","kycSelfiePreview","kycSelfieStatus","selfie");
 window.submitKYC=async()=>{if(!kycData.idPhoto||!kycData.selfie)return alert("ID + selfie");let status=calcAge(kycDob.value)<18?"REJECTED":"PENDING";await set(ref(db,"kyc/"+uid),{email:auth.currentUser.email,name:kycName.value,dob:kycDob.value,country:kycCountry.value,idNumber:kycIdNumber.value,idType:kycIdType.value,idPhoto:kycData.idPhoto,selfie:kycData.selfie,status,createdAt:Date.now()});setKyc(status);alert(status)};
@@ -495,7 +513,7 @@ onAuthStateChanged(auth,async user=>{if(!user)return;uid=user.uid;isCoreTeam=use
 menuFounder.classList.toggle("hidden",!isCoreTeam);quickFounder.style.display=isCoreTeam?"block":"none";
 authBox.classList.add("hidden");appBox.classList.remove("hidden");userEmail.textContent=user.email;setKyc(myProfile.kycStatus);if(country)kycCountry.value=country;if(myProfile.fullName)kycName.value=myProfile.fullName;
 let code=myProfile.referralCode||await uniqueCode();myRefCode.textContent=code;refLink.textContent="https://bitnovatoken-ten.vercel.app/?ref="+code;await set(ref(db,"referralCodes/"+code),uid).catch(()=>{});
-balance=+myProfile.balance||0;loaded=true;renderProfile();renderAssets();updateTonStatus(tonUI.wallet);showWallet();refreshPrices();startLive();updRate();await initE2EE();
+balance=+myProfile.balance||0;loaded=true;renderProfile();renderAssets();updateTonStatus(tonUI.wallet);showWallet();refreshPrices();startLive();updRate();updateNotifyStatus();await initE2EE();
 onValue(ref(db,"chats/"+uid+"/messages"),s=>{let h="";s.forEach(c=>h+=`<div class="${c.val().from==="user"?"msg-me":"msg-them"}">${esc(c.val().text)}</div>`);chatBox.innerHTML=h});
 if(myProfile.miningStart&&Date.now()-myProfile.miningStart<864e5){mining=true;start=myProfile.miningStart;mineBtn.textContent="⛏️ MINING ACTIVE";runTimer()}});
 </script></body></html>
