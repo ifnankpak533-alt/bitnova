@@ -76,7 +76,14 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <button id="googleBtn" class="btn bg-[#1e2e28]">Google</button><p id="authMsg" class="small text-yellow-300"></p></div>
 <button onclick="installApp()" class="btn bg-green-600">📲 Download App / Install</button>
 <div style="height:140px"></div>
-<div id="homePage"><div id="appBox" class="hidden"><div class="card"><p id="helloUser" class="text-sm font-bold text-green-400"></p><p class="small">BALANCE</p>
+<div id="homePage">
+<div id="followBitNovaCard" class="card"><b>📱 Follow BitNova</b><p class="small">Official accounts - follow for updates, airdrop, Mainnet news</p>
+<div class="grid grid-cols-2 gap-2 mt-3">
+<a href="https://x.com/Bitnovamine" target="_blank" class="btn bg-black text-center block" style="text-decoration:none;border:1px solid #333">𝕏 Twitter / X</a>
+<a href="https://t.me/Bitnovamine" target="_blank" class="btn bg-blue-500 text-center block" style="text-decoration:none">✈️ Telegram</a>
+<a href="https://tiktok.com/@bitnova.mine" target="_blank" class="btn bg-[#1e2e28] text-center block" style="text-decoration:none">🎵 TikTok</a>
+</div></div>
+<div id="appBox" class="hidden"><div class="card"><p id="helloUser" class="text-sm font-bold text-green-400"></p><p class="small">BALANCE</p>
 <h1 class="text-4xl font-bold"><span id="balance">0.000000</span> <span class="text-base text-orange-400">BNVA</span></h1>
 <p class="small">Mined <span id="minedBalance" class="text-green-400 font-bold">0.000000</span> • <span id="userCountryText"></span></p>
 <p class="small">⚡ <span id="rateText">0.18</span>/h • <span id="timer">24:00:00</span> • +<span id="boostText">0%</span> (<span id="teamCountText">0</span> team)</p>
@@ -456,6 +463,7 @@ window.sendPrivateText=async()=>{let t=privateInput.value.trim();if(!t)return;pr
 privateInput.addEventListener("keydown",e=>{if(e.key==="Enter")sendPrivateText()});
 async function handlePhoto(f){if(!f)return;let img=new Image(),r=new FileReader();r.onload=()=>{img.onload=async()=>{let c=document.createElement("canvas"),sc=Math.min(1,700/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);await sendPrivateMessage({type:"image",mediaUrl:c.toDataURL("image/jpeg",.6)},"📸 Photo")};img.src=r.result};r.readAsDataURL(f)}
 privatePhotoFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};privateCameraFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};
+window.toggleVoiceRecord=async()=>{if(mediaRecorder?.state==="recording")return mediaRecorder.stop();try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];voiceSec=0;mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataprivatePhotoFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};privateCameraFile.onchange=e=>{handlePhoto(e.target.files[0]);e.target.value=""};
 window.toggleVoiceRecord=async()=>{if(mediaRecorder?.state==="recording")return mediaRecorder.stop();try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});voiceChunks=[];voiceSec=0;mediaRecorder=new MediaRecorder(stream);mediaRecorder.ondataavailable=e=>voiceChunks.push(e.data);mediaRecorder.onstop=async()=>{clearInterval(voiceTimer);voiceBtn.classList.remove("rec");voiceBtn.textContent="🎤";stream.getTracks().forEach(t=>t.stop());let blob=new Blob(voiceChunks,{type:mediaRecorder.mimeType||"audio/webm"});if(blob.size>700000)return alert("Too long");let r=new FileReader();r.onload=async()=>await sendPrivateMessage({type:"voice",mediaUrl:r.result,duration:voiceSec},"🎤 Voice note");r.readAsDataURL(blob)};mediaRecorder.start();voiceBtn.classList.add("rec");voiceBtn.textContent="⏹";voiceTimer=setInterval(()=>{voiceSec++;privateStatus.textContent="🔴 "+voiceSec+"s";if(voiceSec>=45&&mediaRecorder.state==="recording")mediaRecorder.stop()},1000)}catch(e){alert("Mic needed")}};
 window.blockChatUser=async()=>{if(myBlocks[currentChatUid]){await remove(ref(db,"blocks/"+uid+"/"+currentChatUid));blockBtn.textContent="Block"}else if(confirm("Block?")){await set(ref(db,"blocks/"+uid+"/"+currentChatUid),true);blockBtn.textContent="Unblock"}};
 window.reportChatUser=async()=>{let reason=prompt("Report reason");if(!reason)return;await push(ref(db,"chatReports"),{from:uid,fromNick:myProfile.nickname||"",reported:currentChatUid,reportedNick:allUsers[currentChatUid]?.nickname||"",reason,createdAt:Date.now()});alert("✅ Sent")};
