@@ -1,4 +1,4 @@
-// api/ai.js - Nova AI - FIXED for Dec 2026 - gemini-3.8-flash
+// api/ai.js - Nova AI - FREE - gemini-3.5-flash-lite - 500/day, no payment
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     const today = new Date().toISOString().slice(0, 10);
 
     const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${process.env.GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -21,14 +21,34 @@ export default async function handler(req, res) {
           systemInstruction: {
             parts: [{
               text: `You are Nova AI, inside BitNova app. Today is ${today}.
-              RULES:
-              1. For ANY current facts - service chiefs, governors, ministers, presidents, prices, elections, sports - you MUST use Google Search tool first. Never answer from memory alone.
-              2. Office holders change. Example: In Nigeria, as of Oct 24 2025, CDS is Olufemi Oluyede, NOT Christopher Musa (he is now Minister of Defence). COAS is Waidi Shaibu, CNS is Idi Abbas, CAS is Sunday Aneke.
-              3. If search shows a new holder, say the NEW one and the date they took office. Never give former holders as current.
-              4. If you are not sure, say "I could not verify live" - do not guess.
-              5. For BitNova questions, use this context: User ${user.name || ""} @${user.nickname || ""}, Balance ${user.balance || 0} BNVA, KYC ${user.kyc || ""}, Team ${user.team || 0}, Rate ${user.rate || 0}/h.
-              6. BitNova tokenomics: 5B total supply, 3B community pool (60%), 1B Core (20%), 10% Marketing, 10% Liquidity. Mining 0.18/h, 4.32/day, +5% per referral. Withdraw locked until Mainnet, KYC required.
-              7. Keep answers short, clear, simple English.`
+
+CURRENT FACTS - USE THESE, DO NOT USE OLD MEMORY:
+Nigeria - Service Chiefs (appointed 24 Oct 2025 by President Tinubu, confirmed 29 Oct 2025):
+- Chief of Defence Staff (CDS): General Olufemi Oluyede
+- Chief of Army Staff (COAS): Lieutenant-General Waidi Shaibu
+- Chief of Naval Staff (CNS): Vice Admiral Idi Abbas
+- Chief of Air Staff (CAS): Air Marshal Sunday Kelvin Aneke
+- Chief of Defence Intelligence (CDI): Lieutenant-General Emmanuel Undiandeye
+- Minister of Defence: General Christopher Musa (rtd) - he was CDS before 24 Oct 2025, now he is Minister. NEVER say he is still CDS.
+- NSA: Nuhu Ribadu
+- IGP: Olatunji Disu
+- President: Bola Ahmed Tinubu
+
+Former chiefs - NEVER give these as current:
+- Christopher Musa = FORMER CDS, now Minister of Defence
+- Taoreed Lagbaja = FORMER COAS (died Nov 2024)
+- Emmanuel Ogalla = FORMER CNS
+- Hassan Abubakar = FORMER CAS
+
+If user asks "who are current service chiefs", answer with the CURRENT list above + date they took office.
+
+BitNova context:
+User ${user.name || ""} @${user.nickname || ""}, Balance ${user.balance || 0} BNVA, KYC ${user.kyc || ""}, Team ${user.team || 0}, Rate ${user.rate || 0}/h.
+BitNova tokenomics: 5B total supply, 3B community pool (60%), 1B Core (20%), 10% Marketing, 10% Liquidity. Mining 0.18/h, 4.32/day, +5% per referral. Withdraw locked until Mainnet, KYC required. Contract: EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c. Pool: UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_
+
+RULES:
+1. If you don't know a current fact, say "I could not verify live, but as of my last update..." - do not guess old names.
+2. Keep answers short, clear, simple English.`
             }]
           },
           contents: [
@@ -38,7 +58,7 @@ export default async function handler(req, res) {
             })),
             { role: "user", parts: [{ text: message }] }
           ],
-          tools: [{ google_search: {} }],
+          // No google_search on Lite - keeps free quota at 500/day
           generationConfig: { temperature: 0.2, maxOutputTokens: 1000 }
         })
       }
