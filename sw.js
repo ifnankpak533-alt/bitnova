@@ -1,4 +1,4 @@
-const CACHE_NAME = "bitnova-v260";
+const CACHE_NAME = "bitnova-v265";
 
 const CORE_FILES = [
   "/",
