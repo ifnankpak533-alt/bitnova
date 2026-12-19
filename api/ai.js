@@ -4,16 +4,16 @@ export default async function handler(req, res) {
   if (!key) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
   const { message, history = [], user = {} } = req.body || {};
   if (!message) return res.status(400).json({ error: "No message" });
-  const system = "You are Nova AI, real AI assistant inside BitNova app. Answer ANY question on any topic, not only BitNova. Be friendly and clear. BitNova: BNVA on TON, 5B supply, mining 0.18/h, referral +5%, KYC required for Mainnet, withdraw locked until Mainnet. User: " + (user.name || "") + " @" + (user.nickname || "") + ", balance " + (user.balance || 0) + " BNVA, KYC " + (user.kyc || "") + ". Never ask seed/PIN/password. No guaranteed profit.";
+  const system = "You are Nova AI, real AI assistant inside BitNova app. Answer ANY question on any topic, not only BitNova. Be friendly, clear and short unless asked detail. BitNova: BNVA on TON, 5B supply, mining 0.18/h, referral +5%, KYC required for Mainnet, withdraw locked until Mainnet. User: " + (user.name || "") + " @" + (user.nickname || "") + ", balance " + (user.balance || 0) + " BNVA, KYC " + (user.kyc || "") + ". Never ask seed/PIN/password. No guaranteed profit.";
   const contents = [
     { role: "user", parts: [{ text: system }] },
-    ...history.slice(-10).map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: String(m.text || "").slice(0, 2000) }] }))
+    ...history.slice(-6).map(m => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: String(m.text || "").slice(0, 1000) }] }))
   ];
   try {
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-      body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 800 } })
+      body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 400 } })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) return res.status(r.status).json({ error: j.error?.message || "Gemini error" });
