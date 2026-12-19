@@ -2,7 +2,7 @@
 <link rel="manifest" href="/manifest.json"><link rel="icon" href="/icon-192.png"><meta name="theme-color" content="#050807">
 <script src="https://cdn.tailwindcss.com"></script><script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script><script src="https://unpkg.com/tonweb@0.0.66/dist/tonweb.js"></script>
 <style>
-body{background:#050807;color:#fff;font-family:sans-serif;padding:16px 16px 170px;max-width:448px;margin:auto;overflow-x:hidden}
+body{background:#050807;color:#fff;font-family:sans-serif;padding:16px 16px 240px;max-width:448px;margin:auto;overflow-x:hidden}
 .card{background:#0e1a17;border:1px solid #1e2e28;border-radius:20px;padding:20px;margin-top:12px}.orange{background:linear-gradient(to right,#ff7a00,#ff9500)}
 input,select,textarea{background:#0a120f!important;color:#fff!important;border:1px solid #1e2e28;border-radius:12px;padding:12px;width:100%;margin-bottom:8px;color-scheme:dark}
 .btn{width:100%;padding:14px;border-radius:12px;font-weight:700;margin-top:8px}.small{font-size:12px;color:#9ca3af}.hidden{display:none!important}
@@ -74,7 +74,8 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <p id="captchaQ" class="font-bold text-xl text-yellow-300 text-center"></p><div class="flex gap-2"><input id="captchaA" type="number"><button onclick="newCaptcha('main')">🔄</button></div>
 <button id="signupBtn" class="btn orange">Sign Up</button><button id="loginBtn" class="btn bg-[#1e2e28]">Login</button>
 <button id="googleBtn" class="btn bg-[#1e2e28]">Google</button><p id="authMsg" class="small text-yellow-300"></p></div>
-<button onclick="installApp()" class="btn bg-green-600" style="margin-bottom:70px">📲 Download App / Install</button>
+<button onclick="installApp()" class="btn bg-green-600">📲 Download App / Install</button>
+<div style="height:140px"></div>
 <div id="homePage"><div id="appBox" class="hidden"><div class="card"><p id="helloUser" class="text-sm font-bold text-green-400"></p><p class="small">BALANCE</p>
 <h1 class="text-4xl font-bold"><span id="balance">0.000000</span> <span class="text-base text-orange-400">BNVA</span></h1>
 <p class="small">Mined <span id="minedBalance" class="text-green-400 font-bold">0.000000</span> • <span id="userCountryText"></span></p>
@@ -459,7 +460,7 @@ window.blockChatUser=async()=>{if(myBlocks[currentChatUid]){await remove(ref(db,
 window.reportChatUser=async()=>{let reason=prompt("Report reason");if(!reason)return;await push(ref(db,"chatReports"),{from:uid,fromNick:myProfile.nickname||"",reported:currentChatUid,reportedNick:allUsers[currentChatUid]?.nickname||"",reason,createdAt:Date.now()});alert("✅ Sent")};
 window.toggleAssetSearch=()=>assetSearchBox.classList.toggle('hidden');window.filterNetwork=n=>{assetNetwork=n;renderAssets()};
 window.renderAssets=()=>{let q=(assetSearch?.value||'').toLowerCase(),p=assetPrices,tonBal=parseFloat(realTonBal.textContent)||0,usdtBal=parseFloat(realUsdtBal.textContent)||0;walletTotalUsd.textContent=(tonBal*(p.ton?.usd||0)+usdtBal).toFixed(2);
-let ch=c=>c==null?'':`<span style="color:${c>=0?'#22c55e':'#ef4444'}">${c`+''}${c.toFixed(2)}%</span>`,pr=x=>x?'$'+Number(x).toLocaleString(undefined,{maximumFractionDigits:2}):'$--';
+let ch=c=>c==null?'':`<span style="color:${c>=0?'#22c55e':'#ef4444'}">${c>=0?'+':''}${c.toFixed(2)}%</span>`,pr=x=>x?'$'+Number(x).toLocaleString(undefined,{maximumFractionDigits:2}):'$--';
 let rows=[['GRAM','TON','https://assets.coingecko.com/coins/images/17980/large/ton_symbol.png',pr(p.ton?.usd)+' '+ch(p.ton?.usd_24h_change),tonBal.toFixed(2)],['BNVA','TON','/icon-192.png','Unverified Token',balance.toFixed(6)],['ETH','Ethereum','https://assets.coingecko.com/coins/images/279/large/ethereum.png',pr(p.eth?.usd)+' '+ch(p.eth?.usd_24h_change),'0'],['BNB','BSC','https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',pr(p.bnb?.usd)+' '+ch(p.bnb?.usd_24h_change),'0'],['SOL','Solana','https://assets.coingecko.com/coins/images/4128/large/solana.png',pr(p.sol?.usd)+' '+ch(p.sol?.usd_24h_change),'0'],['USDT','TON','https://assets.coingecko.com/coins/images/325/large/Tether.png','$1 '+ch(p.usdt?.usd_24h_change),usdtBal.toFixed(2)],['USDC','Ethereum','https://assets.coingecko.com/coins/images/6319/large/usdc.png','$1 '+ch(p.usdc?.usd_24h_change),'0']];
 assetList.innerHTML=rows.filter(r=>(assetNetwork==='all'||r[1]===assetNetwork)&&(!q||r[0].toLowerCase().includes(q))).map(r=>`<div class="flex items-center gap-3 p-4 border-b border-white/5"><img src="${r[2]}" class="w-11 h-11 rounded-full bg-white"><div class="flex-1"><p class="font-bold">${r[0]} <span class="small">${r[1]}</span></p><p class="small">${r[3]}</p></div><p class="font-bold">${r[4]}</p></div>`).join('');
 if(p.btc)btcChange.textContent=p.btc.usd_24h_change.toFixed(2)+'%';if(p.eth)ethChange2.textContent=p.eth.usd_24h_change.toFixed(2)+'%'};
