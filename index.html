@@ -35,9 +35,7 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 .watime2{font-size:12px;color:#667781;white-space:nowrap}.watime2.unreadtime{color:#00a884;font-weight:700}
 .waunread{background:#00a884;color:#fff;font-size:12px;font-weight:900;min-width:22px;height:22px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px}
 .wafab{position:fixed;right:18px;bottom:100px;width:56px;height:56px;border-radius:16px;background:#00a884;color:#fff;font-size:30px;z-index:60;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-  #topBar{flex-wrap:nowrap;position:sticky;top:0;z-index:60;background:#050807;padding:6px 0}
-#topBar .topIcons button{width:36px!important;height:36px!important;font-size:16px}
-#menu{position:fixed;top:72px;left:50%;transform:translateX(-50%);width:min(420px,92vw);z-index:80;max-height:72vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.topHeader{flex-wrap:nowrap!important;gap:8px}.topHeader>div:first-child{min-width:0;flex-shrink:1;flex-wrap:nowrap}.topHeader p{white-space:nowrap}.topIcons{flex-shrink:0;flex-wrap:nowrap!important}.topIcons button{flex-shrink:0}#menu{position:relative;z-index:60;background:#0e1a17}
 </style><script>window.tapSubmitKYC=e=>{e?.preventDefault();window.submitKYC?.()}</script></head><body>
 <div id="callModal" class="modal"><div class="w-full max-w-md relative"><p id="callTitle" class="text-center font-black text-xl"></p><p id="callStatus" class="text-center small"></p>
 <video id="remoteVideo" autoplay playsinline></video><video id="localVideo" autoplay playsinline muted></video>
@@ -56,8 +54,8 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <label class="btn bg-[#1e2e28] text-center block">📸 Add Photo<input type="file" id="postPhotoFile" accept="image/*" class="hidden"></label>
 <p id="postPhotoStatus" class="small">No photo</p><img id="postPhotoPreview" class="w-full rounded-xl hidden">
 <input id="postVideoUrl" placeholder="OR https video.mp4"><button onclick="publishPost()" class="btn" style="background:#ff2e7a">🚀 POST</button></div></div>
-<div class="<div id=''topBar'' class=''flex justify-between items-center"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.6.0 Nova Games</p></div></div>
-<div class="flex gap-2 topIcons''>button onclick="showPage('games')" class="w-10 h-10 rounded-xl bg-green-600">🎮</button><button onclick="showPage('ai')" class="w-10 h-10 rounded-xl bg-purple-600">🤖</button><button onclick="openAnnouncements()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">📣<span id="announceBadge" class="unread hidden absolute -top-1 -right-1">!</span></button>
+<div class="flex justify-between items-center topHeader"><div class="flex items-center gap-2"><img src="/icon-192.png" class="w-10 h-10 rounded-xl"><div><p class="font-bold leading-none">BitNova</p><p class="text-[10px] text-gray-400">V2.6.0 Nova Games</p></div></div>
+<div class="flex gap-2 topIcons"><button onclick="showPage('games')" class="w-10 h-10 rounded-xl bg-green-600">🎮</button><button onclick="showPage('ai')" class="w-10 h-10 rounded-xl bg-purple-600">🤖</button><button onclick="openAnnouncements()" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">📣<span id="announceBadge" class="unread hidden absolute -top-1 -right-1">!</span></button>
 <button onclick="showPage('private')" class="w-10 h-10 rounded-xl bg-[#0e1a17] relative">💬<span id="chatBadge" class="unread hidden absolute -top-1 -right-1">0</span></button>
 <button onclick="showPage('profile')" class="w-10 h-10 rounded-xl bg-[#0e1a17]">👤</button><button onclick="toggleMenu()" class="w-10 h-10 rounded-xl bg-[#0e1a17]">☰</button></div></div>
 <div class="bg-orange-500 text-black text-center text-xs font-bold py-1.5 rounded-xl mt-3">⚡ Mining • 🤖 AI • 🎮 Games • 💬 Chat • 📞 Call</div>
@@ -67,7 +65,7 @@ input,select,textarea{background:#0a120f!important;color:#fff!important;border:1
 <button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button>
 <button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button>
 <button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button>
-<button id="installBtn" onclick="installApp()" class="row">📲 Install App</button>
+<button id="installBtn" onclick="installApp()" class="row hidden">📲 Install App</button>
 <button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 <div id="authBox" class="card"><h2 class="font-bold text-lg">Login / Create Account</h2><p class="small text-yellow-300">No referral code, no sign up</p>
 <input id="regFullName" placeholder="1. Full Name"><input id="regNickname" placeholder="2. Create Nickname">
@@ -329,7 +327,7 @@ newCaptcha('main');newCaptcha('g');window.checkCaptcha=w=>parseInt(document.getE
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').then(r=>r.update()).catch(()=>{});
 window.updateNotifyStatus=()=>{let s="Notification" in window?Notification.permission:"unsupported";document.querySelectorAll('.notifyStatusText').forEach(e=>e.textContent="Notification status: "+s)};
 window.forceUpdate=async()=>{for(let r of await navigator.serviceWorker.getRegistrations())await r.update();for(let k of await caches.keys())await caches.delete(k);location.href=location.pathname+'?v='+Date.now()};
-window.showPage=p=>{authBox.classList.toggle('hidden',p!=='home'||!!window.isLoggedIn);if(!window.isLoggedIn&&p!=='home'&&p!=='whitepaper'){menu.classList.add('hidden');scrollTo(0,0);return alert('Login first')}if(p==='founder'&&!isCoreTeam)return alert('Core only');(p==='founder'&&!isCoreTeam)return alert('Core only');['home','wallet','kyc','team','whitepaper','founder','chat','social','private','profile','ai','games'].forEach(x=>document.getElementById(x+'Page').classList.add('hidden'));document.getElementById(p+'Page').classList.remove('hidden');menu.classList.add('hidden');scrollTo(0,0);updateNotifyStatus();if(p==='wallet'&&window.refreshPrices){refreshPrices();refreshRealBalances();renderAssets()}if(p==='private'&&window.resetPrivateChat)resetPrivateChat();if(p==='profile'&&window.renderProfile)renderProfile();if(p==='ai'&&window.renderAi)renderAi();if(p==='games'&&window.renderGameUsers){renderGameUsers();renderLeaderboard()}};
+window.showPage=p=>{authBox.classList.toggle('hidden',p!=='home'||!!window.isLoggedIn);if(!window.isLoggedIn&&p!=='home'&&p!=='whitepaper'){menu.classList.add('hidden');scrollTo(0,0);return alert('Login first')}if(p==='founder'&&!isCoreTeam)return alert('Core only');['home','wallet','kyc','team','whitepaper','founder','chat','social','private','profile','ai','games'].forEach(x=>document.getElementById(x+'Page').classList.add('hidden'));document.getElementById(p+'Page').classList.remove('hidden');menu.classList.add('hidden');scrollTo(0,0);updateNotifyStatus();if(p==='wallet'&&window.refreshPrices){refreshPrices();refreshRealBalances();renderAssets()}if(p==='private'&&window.resetPrivateChat)resetPrivateChat();if(p==='profile'&&window.renderProfile)renderProfile();if(p==='ai'&&window.renderAi)renderAi();if(p==='games'&&window.renderGameUsers){renderGameUsers();renderLeaderboard()}};
 window.toggleMenu=()=>menu.classList.toggle('hidden');
 let deferredPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;document.getElementById('installBtn')?.classList.remove('hidden')});
@@ -526,7 +524,7 @@ privateStatus.textContent="Sending to Firebase...";
 await push(ref(db,"privateChats/"+chatId+"/messages"),{from:uid,to:other,createdAt:now,...payload});
 privateStatus.textContent="✅ Saved • "+chatId.slice(-6);
 let them=allUsers[other]||{};await update(ref(db,"userChats/"+uid+"/"+other),{lastText:preview,lastTime:now,unread:0,fullName:them.fullName||"",nickname:them.nickname||""}).catch(()=>{});
-let s=await get(ref(db,"userChats/"+other+"/"+uid)).catch(()=>null);await update(ref(db,"userChats/"+other+"/"+uid),{lastText:preview,lastTime:now,unread:(((s&&s.val())?.unread)||0)+1,fullName:myProfile.fullName||"",nickname:myProfile.nickname||""}).catch(()=>{})}
+let s=await get(ref(db,"userChats/"+other+"/"+uid)).catch(()=>null);await update(ref(db,"userChats/"+other+"/"+uid),{lastText:preview,lastTime:now,unread:(((s&&s.val())?.unread)||0)+1,fullName:myProfile.fullName||"",nickname:myProfile.nickname||""}).catch(()=>{})```html
 window.sendPrivateText=async()=>{let t=privateInput.value.trim();if(!t)return;privateInput.value="";let time=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});privateChatBox.innerHTML+=`<div class="wame">${esc(t)}<div class="watime">${time} ✓</div></div>`;privateChatBox.scrollTop=privateChatBox.scrollHeight;privateStatus.textContent="Sending...";try{await sendPrivateMessage({type:"text",text:t},"💬 "+t)}catch(e){privateStatus.textContent="❌ "+e.message;alert("Send failed: "+e.message)}};
 privateInput.addEventListener("keydown",e=>{if(e.key==="Enter")sendPrivateText()});
 async function handlePhoto(f){if(!f)return;let img=new Image(),r=new FileReader();r.onload=()=>{img.onload=async()=>{let c=document.createElement("canvas"),sc=Math.min(1,700/img.width);c.width=img.width*sc;c.height=img.height*sc;c.getContext("2d").drawImage(img,0,0,c.width,c.height);await sendPrivateMessage({type:"image",mediaUrl:c.toDataURL("image/jpeg",.6)},"📸 Photo")};img.src=r.result};r.readAsDataURL(f)}
@@ -542,7 +540,6 @@ let rows=[['GRAM','TON','https://assets.coingecko.com/coins/images/17980/large/t
 ['ETH','Ethereum','https://assets.coingecko.com/coins/images/279/large/ethereum.png',pr(p.eth?.usd)+' '+ch(p.eth?.usd_24h_change),'0'],
 ['BNB','BSC','https://assets.coingecko.com/coins/images/825/large/bnb-icon2_2x.png',pr(p.bnb?.usd)+' '+ch(p.bnb?.usd_24h_change),'0'],
 ['SOL','Solana','https://assets.coingecko.com/coins/images/4128/large/solana.png',pr(p.sol?.usd)+' '+ch(p.sol?.usd_24h_change),'0'],
-
 ['USDT','TON','https://assets.coingecko.com/coins/images/325/large/Tether.png','$1 '+ch(p.usdt?.usd_24h_change),usdtBal.toFixed(2)],
 ['USDC','Ethereum','https://assets.coingecko.com/coins/images/6319/large/usdc.png','$1 '+ch(p.usdc?.usd_24h_change),'0']];
 assetList.innerHTML=rows.filter(r=>(assetNetwork==='all'||r[1]===assetNetwork)&&(!q||r[0].toLowerCase().includes(q))).map(r=>`<div class="flex items-center gap-3 p-4 border-b border-white/5"><img src="${r[2]}" class="w-11 h-11 rounded-full bg-white"><div class="flex-1"><p class="font-bold">${r[0]} <span class="small">${r[1]}</span></p><p class="small">${r[3]}</p></div><p class="font-bold">${r[4]}</p></div>`).join('');
