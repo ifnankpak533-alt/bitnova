@@ -91,21 +91,6 @@ var list = document.getElementById('announcementList') || document.getElementByI
     card.appendChild(b);
 
 }, 1000);
-<script>
-setInterval(function(){
-  var list = document.getElementById('announcementList');
-  if(!list) return;
-  var cards = list.querySelectorAll('div');
-  cards.forEach(function(card){
-    if(card.querySelector('.admin-del')) return;
-    if(card.textContent.length < 10) return;
-    if(card.parentElement !== list && card.parentElement.parentElement !== list) return;
-    var b = document.createElement('button');
-    b.className = 'admin-del';
-    b.textContent = '🗑️ Delete';
-    b.style.cssText = 'background:#ff4444;color:white;border:none;padding:4px 8px;border-radius:6px;float:right;cursor:pointer;';
-    b.onclick = function(){
-      if(!confirm('Delete this announcement?')) return;
-      card.remove();
+
     
 </script></body></html>
