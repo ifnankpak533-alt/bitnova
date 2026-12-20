@@ -39,4 +39,25 @@ window.logout=async()=>{await save();await signOut(auth);location.reload()};cons
 window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-ten.vercel.app/tonconnect-manifest.json',buttonRootId:'ton-connect'});const friendly=r=>{try{return new TonWeb.utils.Address(r).toString(true,true,true)}catch(e){return r}};window.updateTonStatus=w=>{let a=w?.account?.address?friendly(w.account.address):localStorage.getItem("bitnova_ton_addr");if(a){localStorage.setItem("bitnova_ton_addr",a);tonAddrShort.textContent=a.slice(0,4)+"..."+a.slice(-4);receiveAddr.textContent=a;receiveQr.src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data="+encodeURIComponent(a);receiveQr.classList.remove("hidden");refreshRealBalances()}};tonUI.onStatusChange(w=>w?updateTonStatus(w):localStorage.removeItem("bitnova_ton_addr"));window.disconnectTon=async()=>{try{await tonUI.disconnect()}catch(e){}localStorage.removeItem("bitnova_ton_addr");tonAddrShort.textContent="Connect wallet";receiveAddr.textContent="Connect first";receiveQr.classList.add("hidden")};window.refreshRealBalances=async()=>{let a=localStorage.getItem("bitnova_ton_addr");if(!a)return renderAssets();try{let j=await(await fetch("https://tonapi.io/v2/accounts/"+encodeURIComponent(a))).json();realTonBal.textContent=((+j.balance||0)/1e9).toFixed(4)}catch(e){}try{let j=await(await fetch("https://tonapi.io/v2/accounts/"+encodeURIComponent(a)+"/jettons/"+USDT)).json();realUsdtBal.textContent=((+j.balance||0)/1e6).toFixed(2)}catch(e){}renderAssets()};window.sendRealCrypto=async()=>{let to=sendTo.value.trim(),amt=parseFloat(sendAmount.value);if(!tonUI.wallet||!to||!amt)return alert("Connect/address/amount");if(sendCoin.value==="USDT")return open("https://app.ston.fi/","_blank");await tonUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+300,messages:[{address:to,amount:String(Math.round(amt*1e9))}]});alert("Sent")};
 async function startMining(){mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}mineBtn.onclick=()=>{if(loaded&&!mining)sponActive()?showSponsor(startMining):startMining()};
 onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=user.uid;isCoreTeam=user.email.toLowerCase()===CORE;let snap=await get(ref(db,"users/"+uid));if(!snap.exists()){pendingGoogle=user;googleModal.classList.add("show");return}myProfile=snap.val();country=myProfile.country||"";userCountryText.textContent=country;menuFounder.classList.toggle("hidden",!isCoreTeam);quickFounder.style.display=isCoreTeam?"block":"none";authBox.classList.add("hidden");appBox.classList.remove("hidden");userEmail.textContent=user.email;setKyc(myProfile.kycStatus);if(country)kycCountry.value=country;if(myProfile.fullName)kycName.value=myProfile.fullName;let code=myProfile.referralCode||await uniqueCode();myRefCode.textContent=code;refLink.textContent="https://bitnovatoken-ten.vercel.app/?ref="+code;await set(ref(db,"referralCodes/"+code),uid).catch(()=>{});balance=+myProfile.balance||0;loaded=true;try{let saved=JSON.parse(localStorage.getItem("bitnova_ai_chat")||"[]");if(saved.length&&!aiMsgs.length)aiMsgs=saved;}catch(e){}renderProfile();renderAssets();renderAi();updateTonStatus(tonUI.wallet);showWallet();refreshPrices();startLive();updRate();updateNotifyStatus();onValue(ref(db,"chats/"+uid+"/messages"),s=>{let h="";s.forEach(c=>h+=`<div class="${c.val().from==="user"?"me":"them"}">${esc(c.val().text)}</div>`);chatBox.innerHTML=h});if(myProfile.miningStart&&Date.now()-myProfile.miningStart<864e5){mining=true;start=myProfile.miningStart;miningBaseBalance=myProfile.miningBaseBalance!=null?+myProfile.miningBaseBalance:balance;if(!myProfile.miningBaseBalance&&myProfile.miningStart){let elapsed0=(Date.now()-start)/1000;miningBaseBalance=Math.max(0,balance-(elapsed0*rate()/3600))}let elapsed=(Date.now()-start)/1000;balance=miningBaseBalance+Math.min(elapsed,86400)*rate()/3600;mineBtn.textContent="⛏️ MINING ACTIVE";upd();runTimer()}});
+<script>
+// STEP 1 - CLEAN TOP BAR ONLY - Safe, does not delete anything
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    // Find top bar - first header area
+    let tops = document.querySelectorAll('header, .topbar, .top-bar, nav');
+    // Set page title
+    document.title = 'BitNova Network';
+    // Hide any extra text in top area except BitNova, bell, menu
+    // We only hide extra buttons that say Download, Wallet, Social, etc in top bar
+    document.querySelectorAll('button, a').forEach(b=>{
+      let t = (b.textContent||'').trim().toLowerCase();
+      let inTop = b.getBoundingClientRect().top < 120;
+      if(inTop && (t.includes('download') || t.includes('install app') || t.includes('whitepaper') || t.includes('social media'))){
+        b.style.display='none';
+      }
+    });
+    console.log('Step 1 Top Bar Clean Done');
+  }, 800);
+});
+</script>
 </script></body></html>
