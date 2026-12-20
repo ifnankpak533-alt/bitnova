@@ -81,8 +81,5 @@ var list = document.getElementById('announcementList') || document.getElementByI
       card.remove();
       // Try to delete from localStorage too
       try{
-        ['announcements','bitnova_announcements','posts'].forEach(function(k){
-          var arr = JSON.parse(localStorage.getItem(k) || '[]');
-          if(arr.length){ arr.splice(idx,1); localStorage.setItem(k, JSON.stringify(arr)); }
-      
+        
 </script></body></html>
