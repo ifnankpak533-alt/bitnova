@@ -31,7 +31,17 @@ BNVA is not just for holding. It is the fuel of BitNova:<br><br>
 <b>• Fees & Discounts:</b> Pay app fees with BNVA at a discount vs TON.<br>
 <b>• Governance:</b> BNVA holders vote on new features, pool changes and upgrades.<br>
 <b>• Sponsor & Ads:</b> Sponsors pay in BNVA to promote inside the app.<br><br>
-
+<div id="watchAdBox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:9999;text-align:center;padding:20px;">
+  <div style="background:white;border-radius:16px;padding:20px;max-width:400px;margin:40px auto;">
+    <h3>Watch Ad to Earn</h3>
+    <div style="background:#f0f0f0;height:150px;display:flex;align-items:center;justify-content:center;border-radius:10px;"><p>Ad Loading...</p></div>
+    <h1 id="adTimer" style="font-size:40px;margin:15px 0;">10</h1>
+    <p id="adStatus">Please wait... Don't close</p>
+    <button id="adClaimBtn" onclick="claimAdReward()" disabled style="padding:12px 30px;background:#ccc;border:none;border-radius:10px;font-weight:bold;">Wait...</button>
+    <br><br>
+    <button onclick="closeWatchAd()" style="background:none;border:none;color:red;">Close (No Reward)</button>
+  </div>
+</div>
 <b>6. Tokenomics</b><br>
 Total Supply: 5 Billion BNVA. Decimals: 9. Network: TON Mainnet.<br>
 Community Mining Pool: 60% - 3 Billion BNVA for miners.<br>
@@ -128,19 +138,8 @@ async function claimAdReward(){
   if(typeof upd==='function') upd();
   if(typeof save==='function') await save();
   alert('You earned +0.5 BNVA!');
-}
 <button onclick="openWatchAd()" style="width:100%;padding:14px;background:#FFD700;color:black;border:none;border-radius:12px;font-weight:bold;margin-top:10px;">🎬 Watch Ad + Earn 0.5 BNVA</button>
+}
 
-<div id="watchAdBox" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);z-index:9999;text-align:center;padding:20px;">
-  <div style="background:white;border-radius:16px;padding:20px;max-width:400px;margin:40px auto;">
-    <h3>Watch Ad to Earn</h3>
-    <div style="background:#f0f0f0;height:150px;display:flex;align-items:center;justify-content:center;border-radius:10px;"><p>Ad Loading...</p></div>
-    <h1 id="adTimer" style="font-size:40px;margin:15px 0;">10</h1>
-    <p id="adStatus">Please wait... Don't close</p>
-    <button id="adClaimBtn" onclick="claimAdReward()" disabled style="padding:12px 30px;background:#ccc;border:none;border-radius:10px;font-weight:bold;">Wait...</button>
-    <br><br>
-    <button onclick="closeWatchAd()" style="background:none;border:none;color:red;">Close (No Reward)</button>
-  </div>
-</div>
 </script>
 </body></html>
