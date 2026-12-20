@@ -74,7 +74,6 @@ async function startMining(){mining=true;start=Date.now();mineBtn.textContent="â
   <div style="background:white;border-radius:16px;padding:20px;max-width:400px;margin:40px auto;">
     <h3>Watch Ad to Earn</h3>
     <div id="adArea" style="background:#f0f0f0;height:150px;display:flex;align-items:center;justify-content:center;border-radius:10px;">
-      <!-- PASTE YOUR ADSTERRA BANNER CODE HERE -->
       <p>Ad Loading...</p>
     </div>
     <h1 id="adTimer" style="font-size:40px;margin:15px 0;">10</h1>
@@ -84,10 +83,66 @@ async function startMining(){mining=true;start=Date.now();mineBtn.textContent="â
     <button onclick="closeWatchAd()" style="background:none;border:none;color:red;">Close (No Reward)</button>
   </div>
 </div>
+
+<script>
 mineBtn.onclick=()=>{if(loaded&&!mining)sponActive()?showSponsor(startMining):startMining()};
-</script>
-<script data-cfasync="false" src="https://abscloud.org/1/2846c20a86b70161da14b3c2e0eb2aaa">
+
 function sendChat() {
+  const input = document.getElementById('chatSearch') || document.getElementById('chatInput');
+  const text = input ? input.value.trim() : '';
+  if (!text) return;
+  let box = document.getElementById('chatMessages') || document.getElementById('chatBox');
+  if (box) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    div.style.cssText = 'background:#1b2430;color:white;padding:8px 12px;border-radius:12px;margin:6px 0;text-align:right;';
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  input.value = '';
+  alert('Message sent: ' + text);
+}
+
+let adTimeLeft = 10;
+let adInterval = null;
+
+function openWatchAd() {
+  document.getElementById('watchAdBox').style.display = 'block';
+  adTimeLeft = 10;
+  document.getElementById('adTimer').textContent = adTimeLeft;
+  document.getElementById('adStatus').textContent = "Please wait... Don't close";
+  let btn = document.getElementById('adClaimBtn');
+  btn.disabled = true;
+  btn.textContent = 'Wait...';
+  btn.style.background = '#ccc';
+  clearInterval(adInterval);
+  adInterval = setInterval(() => {
+    adTimeLeft--;
+    document.getElementById('adTimer').textContent = adTimeLeft;
+    if (adTimeLeft <= 0) {
+      clearInterval(adInterval);
+      document.getElementById('adStatus').textContent = 'Done! Claim your reward';
+      btn.disabled = false;
+      btn.textContent = 'Claim +0.5 BNVA';
+      btn.style.background = '#00ff88';
+    }
+  }, 1000);
+}
+
+function closeWatchAd() {
+  clearInterval(adInterval);
+  document.getElementById('watchAdBox').style.display = 'none';
+}
+
+function claimAdReward() {
+  closeWatchAd();
+  if (typeof balance !== 'undefined') {
+    balance += 0.5;
+    if (typeof updateBalanceDisplay === 'function') updateBalanceDisplay();
+  }
+  alert('You earned +0.5 BNVA!');
+}
+</script>
   const input = document.getElementById('chatSearch') || document.getElementById('chatInput');
   const text = input ? input.value.trim() : '';
   if (!text) return;
