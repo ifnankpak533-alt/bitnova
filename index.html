@@ -67,5 +67,32 @@ onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=
 async function startMining(){mining=true;start=Date.now();mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}
 mineBtn.onclick=()=>{if(loaded&&!mining)sponActive()?showSponsor(startMining):startMining()};
 </script>
-<script data-cfasync="false" src="https://abscloud.org/1/2846c20a86b70161da14b3c2e0eb2aaa"></script>
+<script data-cfasync="false" src="https://abscloud.org/1/2846c20a86b70161da14b3c2e0eb2aaa">
+function sendChat() {
+  const input = document.getElementById('chatSearch') || document.getElementById('chatInput');
+  const text = input ? input.value.trim() : '';
+  if (!text) return;
+  
+  // 1. Show it immediately on screen
+  let box = document.getElementById('chatMessages') || document.getElementById('chatBox');
+  if (box) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    div.style.cssText = 'background:#1b2430;color:white;padding:8px 12px;border-radius:12px;margin:6px 0;text-align:right;';
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+  
+  // 2. Save to Firebase if you have db
+  try {
+    if (typeof db !== 'undefined' && typeof ref !== 'undefined') {
+      const chatRef = ref(db, 'chats/general');
+      push(chatRef, { text: text, time: Date.now(), user: (window.currentUser && window.currentUser.email) || 'Guest' });
+    }
+  } catch(e) { console.log('chat save skipped', e); }
+  
+  input.value = '';
+  alert('Message sent: ' + text);
+}
+</script>
 </body></html>
