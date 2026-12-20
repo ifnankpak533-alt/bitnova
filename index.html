@@ -69,7 +69,7 @@ setInterval(function(){
   var myEmail = (localStorage.getItem('userEmail') || '') + (localStorage.getItem('email') || '');
   var isAdmin = myEmail.includes('bitnovaofficial533@gmail.com') || document.body.innerHTML.includes('bitnovaofficial533@gmail.com');
   if(!isAdmin) return;
-  var list = document.getElementById('announcementList');
+var list = document.getElementById('announcementList') || document.getElementById('socialList') || document.getElementById('feedList') || document.getElementById('postsList');
   if(!list) return;
   list.querySelectorAll(':scope > div').forEach(function(card, idx){
     if(card.querySelector('.admin-del')) return;
