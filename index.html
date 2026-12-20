@@ -67,19 +67,5 @@ onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=
 setInterval(function(){
   // Only you can see Delete
   
-  if(!isAdmin) return;
-var list = document.getElementById('announcementList') || document.getElementById('socialList') || document.getElementById('feedList') || document.getElementById('postsList');
-  if(!list) return;
-  list.querySelectorAll(':scope > div').forEach(function(card, idx){
-    if(card.querySelector('.admin-del')) return;
-    var b = document.createElement('button');
-    b.className = 'admin-del';
-    b.textContent = '🗑️ Delete';
-    b.style.cssText = 'background:#ff4444;color:white;border:none;padding:4px 8px;border-radius:6px;float:right;cursor:pointer;';
-    b.onclick = function(){
-      if(!confirm('Delete this announcement?')) return;
-      card.remove();
-      // Try to delete from localStorage too
-      try{
-        
+  
 </script></body></html>
