@@ -108,5 +108,46 @@ async function toggleFounder(uid,val){await db.collection('users').doc(uid).upda
 async function enablePushNotifications(){if(!('Notification' in window))return alert('Notifications not supported');let p=await Notification.requestPermission();if(p==='granted'){new Notification('BitNova','{body:"Notifications ON! Mining reminders will come."}');alert('Notifications ON!')}else alert('Please allow notifications in browser settings')}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('/sw.js').catch(()=>{})})}
 let ref=new URLSearchParams(location.search).get('ref');if(ref){let el=$('regRefCode');if(el)el.value=ref;let g=$('gRefCode');if(g)g.value=ref}
+  <script>
+// FIX: If Home is blank, show login / home again
+setTimeout(()=>{
+  try{
+    let authBox=document.getElementById('authBox');
+    let appBox=document.getElementById('appBox');
+    if(authBox && appBox && authBox.classList.contains('hidden') && appBox.classList.contains('hidden')){
+      console.log('FIX: Both hidden, showing auth');
+      authBox.classList.remove('hidden');
+      authBox.innerHTML='<h2 class="font-bold text-lg">Login / Create Account</h2><p class="small">Your session expired. Please login again.</p><input id="email2" type="email" placeholder="Email"><input id="password2" type="password" placeholder="Password"><button onclick="quickLogin()" class="btn orange">Login</button><p id="authMsg2" class="small"></p>';
+    }
+  }catch(e){console.log(e)}
+},2500);
+async function quickLogin(){
+  let em=document.getElementById('email2').value.trim();
+  let pw=document.getElementById('password2').value;
+  try{ await auth.signInWithEmailAndPassword(em,pw); location.reload(); }
+  catch(e){ document.getElementById('authMsg2').textContent=e.message; }
+}
+// FIX: Safe loadUser - never leave screen blank
+const _oldLoadUser = loadUser;
+loadUser = async function(uid){
+  try{ await _oldLoadUser(uid); }
+  catch(e){
+    console.log('loadUser error', e);
+    // Show app even if team/global fails
+    let authBox=document.getElementById('authBox');
+    let appBox=document.getElementById('appBox');
+    if(authBox) authBox.classList.add('hidden');
+    if(appBox) appBox.classList.remove('hidden');
+    let bal=document.getElementById('balance');
+    if(bal && curData) bal.textContent=(curData.balance||0).toFixed(6);
+  }
+};
+// FIX: Make sure Home is visible on load
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    let home=document.getElementById('homePage');
+    if(home) home.classList.remove('hidden');
+  },500);
+});
 </script>
 </body></html>
