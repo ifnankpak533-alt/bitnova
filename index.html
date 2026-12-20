@@ -66,8 +66,7 @@ onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=
 <script>
 setInterval(function(){
   // Only you can see Delete
-  var myEmail = (localStorage.getItem('userEmail') || '') + (localStorage.getItem('email') || '');
-  var isAdmin = myEmail.includes('bitnovaofficial533@gmail.com') || document.body.innerHTML.includes('bitnovaofficial533@gmail.com');
+  
   if(!isAdmin) return;
 var list = document.getElementById('announcementList') || document.getElementById('socialList') || document.getElementById('feedList') || document.getElementById('postsList');
   if(!list) return;
@@ -92,5 +91,24 @@ var list = document.getElementById('announcementList') || document.getElementByI
     card.appendChild(b);
   });
 }, 1000);
-
+<script>
+setInterval(function(){
+  var list = document.getElementById('announcementList');
+  if(!list) return;
+  var cards = list.querySelectorAll('div');
+  cards.forEach(function(card){
+    if(card.querySelector('.admin-del')) return;
+    if(card.textContent.length < 10) return;
+    if(card.parentElement !== list && card.parentElement.parentElement !== list) return;
+    var b = document.createElement('button');
+    b.className = 'admin-del';
+    b.textContent = '🗑️ Delete';
+    b.style.cssText = 'background:#ff4444;color:white;border:none;padding:4px 8px;border-radius:6px;float:right;cursor:pointer;';
+    b.onclick = function(){
+      if(!confirm('Delete this announcement?')) return;
+      card.remove();
+    };
+    card.appendChild(b);
+  });
+}, 1000);
 </script></body></html>
