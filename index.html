@@ -84,8 +84,6 @@ var list = document.getElementById('announcementList') || document.getElementByI
         ['announcements','bitnova_announcements','posts'].forEach(function(k){
           var arr = JSON.parse(localStorage.getItem(k) || '[]');
           if(arr.length){ arr.splice(idx,1); localStorage.setItem(k, JSON.stringify(arr)); }
-        });
-      }catch(e){}
-      alert('Deleted from screen');
+        
     
 </script></body></html>
