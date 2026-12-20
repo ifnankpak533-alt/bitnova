@@ -40,23 +40,44 @@ window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-
 async function startMining(){mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}mineBtn.onclick=()=>{if(loaded&&!mining)sponActive()?showSponsor(startMining):startMining()};
 onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=user.uid;isCoreTeam=user.email.toLowerCase()===CORE;let snap=await get(ref(db,"users/"+uid));if(!snap.exists()){pendingGoogle=user;googleModal.classList.add("show");return}myProfile=snap.val();country=myProfile.country||"";userCountryText.textContent=country;menuFounder.classList.toggle("hidden",!isCoreTeam);quickFounder.style.display=isCoreTeam?"block":"none";authBox.classList.add("hidden");appBox.classList.remove("hidden");userEmail.textContent=user.email;setKyc(myProfile.kycStatus);if(country)kycCountry.value=country;if(myProfile.fullName)kycName.value=myProfile.fullName;let code=myProfile.referralCode||await uniqueCode();myRefCode.textContent=code;refLink.textContent="https://bitnovatoken-ten.vercel.app/?ref="+code;await set(ref(db,"referralCodes/"+code),uid).catch(()=>{});balance=+myProfile.balance||0;loaded=true;try{let saved=JSON.parse(localStorage.getItem("bitnova_ai_chat")||"[]");if(saved.length&&!aiMsgs.length)aiMsgs=saved;}catch(e){}renderProfile();renderAssets();renderAi();updateTonStatus(tonUI.wallet);showWallet();refreshPrices();startLive();updRate();updateNotifyStatus();onValue(ref(db,"chats/"+uid+"/messages"),s=>{let h="";s.forEach(c=>h+=`<div class="${c.val().from==="user"?"me":"them"}">${esc(c.val().text)}</div>`);chatBox.innerHTML=h});if(myProfile.miningStart&&Date.now()-myProfile.miningStart<864e5){mining=true;start=myProfile.miningStart;miningBaseBalance=myProfile.miningBaseBalance!=null?+myProfile.miningBaseBalance:balance;if(!myProfile.miningBaseBalance&&myProfile.miningStart){let elapsed0=(Date.now()-start)/1000;miningBaseBalance=Math.max(0,balance-(elapsed0*rate()/3600))}let elapsed=(Date.now()-start)/1000;balance=miningBaseBalance+Math.min(elapsed,86400)*rate()/3600;mineBtn.textContent="⛏️ MINING ACTIVE";upd();runTimer()}});
 <script>
-// STEP 1 - CLEAN TOP BAR ONLY - Safe, does not delete anything
+<style>
+/* STEP 1 - CLEAN TOP ONLY */
+.top-clean-hide{display:none !important;}
+</style>
+<script>
+// STEP 1 FIXED - Hide extra top icons + orange bar
 window.addEventListener('load', ()=>{
   setTimeout(()=>{
-    // Find top bar - first header area
-    let tops = document.querySelectorAll('header, .topbar, .top-bar, nav');
-    // Set page title
-    document.title = 'BitNova Network';
-    // Hide any extra text in top area except BitNova, bell, menu
-    // We only hide extra buttons that say Download, Wallet, Social, etc in top bar
-    document.querySelectorAll('button, a').forEach(b=>{
-      let t = (b.textContent||'').trim().toLowerCase();
-      let inTop = b.getBoundingClientRect().top < 120;
-      if(inTop && (t.includes('download') || t.includes('install app') || t.includes('whitepaper') || t.includes('social media'))){
-        b.style.display='none';
+    // 1. Hide orange bar "Mining • AI • Games • Chat • Call"
+    document.querySelectorAll('div, p, button').forEach(el=>{
+      let t = (el.textContent||'');
+      if(t.includes('Mining') && t.includes('Games') && t.includes('Chat') && t.includes('Call') && el.getBoundingClientRect().top < 200){
+        el.style.display='none';
       }
     });
-    console.log('Step 1 Top Bar Clean Done');
-  }, 800);
+    // 2. Hide top icons: Games, AI, Megaphone, Chat, Profile - keep only Logo + BitNova + Menu
+    document.querySelectorAll('button, a').forEach(b=>{
+      let t = (b.textContent||'');
+      let top = b.getBoundingClientRect().top;
+      if(top < 120){
+        // If button has these emojis, hide it - keep ☰ menu only
+        if(t.includes('🎮') || t.includes('🤖') || t.includes('📣') || t.includes('💬') || t.includes('👤') || t.includes('📢')){
+          // Do NOT hide if it also has ☰
+          if(!t.includes('☰') && !t.includes('≡')){
+            b.style.display='none';
+          }
+        }
+      }
+    });
+    // 3. Add NETWORK under BitNova
+    document.querySelectorAll('p, div, span, b').forEach(el=>{
+      if(el.textContent.trim() === 'BitNova' && el.getBoundingClientRect().top < 120){
+        if(!el.innerHTML.includes('NETWORK')){
+          el.innerHTML = 'BitNova<br><span style="font-size:10px;letter-spacing:3px;color:#9ca3af">NETWORK</span>';
+        }
+      }
+    });
+  }, 1000);
 });
+</script>
 </script></body></html>
