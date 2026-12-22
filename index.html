@@ -118,5 +118,74 @@ window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-
 onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=user.uid;isCoreTeam=user.email.toLowerCase()===CORE;let snap=await get(ref(db,"users/"+uid));if(!snap.exists()){pendingGoogle=user;googleModal.classList.add("show");return}myProfile=snap.val();country=myProfile.country||"";userCountryText.textContent=country;menuFounder.classList.toggle("hidden",!isCoreTeam);quickFounder.style.display=isCoreTeam?"block":"none";authBox.classList.add("hidden");appBox.classList.remove("hidden");userEmail.textContent=user.email;setKyc(myProfile.kycStatus);if(country)kycCountry.value=country;if(myProfile.fullName)kycName.value=myProfile.fullName;let code=myProfile.referralCode||await uniqueCode();myRefCode.textContent=code;refLink.textContent="https://bitnovatoken-ten.vercel.app/?ref="+code;await set(ref(db,"referralCodes/"+code),uid).catch(()=>{});balance=+myProfile.balance||0;loaded=true;try{let saved=JSON.parse(localStorage.getItem("bitnova_ai_chat")||"[]");if(saved.length&&!aiMsgs.length)aiMsgs=saved;}catch(e){}renderProfile();renderAssets();renderAi();updateTonStatus(tonUI.wallet);showWallet();refreshPrices();startLive();updRate();updateNotifyStatus();onValue(ref(db,"chats/"+uid+"/messages"),s=>{let h="";s.forEach(c=>h+=`<div class="${c.val().from==="user"?"me":"them"}">${esc(c.val().text)}</div>`);chatBox.innerHTML=h});if(myProfile.miningStart&&Date.now()-myProfile.miningStart<864e5){mining=true;start=myProfile.miningStart;miningBaseBalance=myProfile.miningBaseBalance!=null?+myProfile.miningBaseBalance:balance;if(!myProfile.miningBaseBalance&&myProfile.miningStart){let elapsed0=(Date.now()-start)/1000;miningBaseBalance=Math.max(0,balance-(elapsed0*rate()/3600))}let elapsed=(Date.now()-start)/1000;balance=miningBaseBalance+Math.min(elapsed,86400)*rate()/3600;mineBtn.textContent="⛏️ MINING ACTIVE";upd();runTimer()}})
 async function startMining(){if(mining)return;mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}
 mineBtn.onclick=()=>{if(loaded&&!mining)startMining()};
+// === CHAT TAP FIX - OVERRIDE ===
+if(typeof chatIdFor==='undefined'){window.chatIdFor=(a,b)=>a<b?a+"_"+b:b+"_"+a;}
+window.openPrivateChat=async function(other){
+  if(!other||other===uid) return;
+  console.log("OPEN CHAT",other);
+  try{
+    // Show private page WITHOUT calling reset
+    ['home','wallet','kyc','team','whitepaper','founder','chat','social','private','profile','ai','games'].forEach(x=>{
+      let el=document.getElementById(x+'Page'); if(el) el.classList.add('hidden');
+    });
+    document.getElementById('privatePage').classList.remove('hidden');
+    document.getElementById('homePage').classList.add('hidden');
+    if(window.authBox) authBox.classList.add('hidden');
+    if(window.menu) menu.classList.add('hidden');
+    window.scrollTo(0,0);
+
+    currentChatUid=other;
+    currentChatId=chatIdFor(uid,other);
+    let listenId=currentChatId;
+    let u=(typeof allUsers!=='undefined'&&allUsers[other])||{};
+    convName.textContent=displayName(u);
+    convNick.textContent="@"+(u.nickname||"");
+    convAvatar.innerHTML=avatarHTML(u);
+    if(window.blockBtn) blockBtn.textContent=(typeof myBlocks!=='undefined'&&myBlocks[other])?"Unblock":"Block";
+
+    // Show conversation, hide list - AFTER showPage, not before
+    chatListBox.classList.add("hidden");
+    conversationBox.classList.remove("hidden");
+
+    await update(ref(db,"userChats/"+uid+"/"+other),{unread:0}).catch(()=>{});
+    if(typeof convRef!=='undefined'&&convRef) off(convRef);
+    convRef=ref(db,"privateChats/"+listenId+"/messages");
+
+    window.renderPrivateMsgs=msgs=>{
+      msgs.sort((a,b)=>a.createdAt-b.createdAt);
+      if(window.privateStatus) privateStatus.textContent="Loaded "+msgs.length;
+      let h=`<div class="wadate">Today</div>`;
+      for(let m of msgs){
+        let mine=m.from===uid;
+        let plain=m.encrypted?"🔒 Old encrypted message":(m.text||m.mediaUrl||m.url||"");
+        let time=new Date(m.createdAt||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+        let body;
+        if(m.type==="call") body=`<div><b>${m.callType==="video"?"🎥 Video":"📞 Voice"} call</b><p>${esc(m.callStatus||plain)}</p></div>`;
+        else if(m.type==="image"&&String(plain).startsWith("data:")) body=`<img src="${plain}">`;
+        else if(m.type==="video"&&String(plain).startsWith("data:")) body=`<video controls src="${plain}" style="max-width:230px;border-radius:10px"></video>`;
+        else if(m.type==="voice"&&String(plain).startsWith("data:")) body=`<audio controls src="${plain}"></audio>`;
+        else body=esc(String(plain));
+        h+=`<div class="${mine?"wame":"wathem"}">${body}<div class="watime">${time} ${mine?"✓✓":""}</div></div>`;
+      }
+      privateChatBox.innerHTML=h;
+      privateChatBox.scrollTop=privateChatBox.scrollHeight;
+    };
+    let snap=await get(convRef).catch(()=>null);
+    if(snap){let arr=[]; snap.forEach(c=>arr.push(c.val())); renderPrivateMsgs(arr);}
+    onValue(convRef,s=>{
+      if(listenId!==currentChatId) return;
+      let arr=[]; s.forEach(c=>arr.push(c.val())); renderPrivateMsgs(arr);
+    });
+  }catch(e){ alert("Chat open failed: "+e.message); console.log(e); }
+};
+// Make list rows tappable even if onclick string fails
+window.renderChatList=()=>{
+  let q=(chatSearch?.value||"").trim().toLowerCase().replace(/^@/,"");
+  let rows=Object.entries(allUsers||{}).filter(([id,u])=>!q||(u.nickname||"").toLowerCase().includes(q)).map(([id,u])=>({id,u,last:id===uid?"👤 You":(myChats[id]?.lastText||"💬 Tap to chat/call"),time:myChats[id]?.lastTime||0,unread:myChats[id]?.unread||0})).sort((a,b)=>b.time-a.time);
+  chatList.innerHTML=rows.map(r=>`<button class="warow chat-row" data-uid="${r.id}"><div class="avatar">${avatarHTML(r.u)}</div><div class="flex-1 min-w-0"><p class="waname">${esc(displayName(r.u))} <span class="small">@${esc(r.u.nickname||"")}</span></p><p class="wapreview">${esc(r.last)}</p></div><div class="text-right shrink-0">${r.unread?`<span class="waunread">${r.unread}</span>`:""}</div></button>`).join("");
+  document.querySelectorAll(".chat-row").forEach(btn=>{
+    btn.addEventListener("click",()=>{ let id=btn.getAttribute("data-uid"); if(id===uid) showPage('profile'); else openPrivateChat(id); });
+  });
+};
 </script>
 </body></html>   
