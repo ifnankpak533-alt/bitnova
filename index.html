@@ -104,6 +104,7 @@ onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=
 async function startMining(){if(mining)return;mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}
 mineBtn.onclick=()=>{if(loaded&&!mining)startMining()};
 <script>
+<script>
 // TEAM ACTIVE / INACTIVE + PING - BitNova
 window.teamFilter = 'all';
 window.filterTeam = function(f){
