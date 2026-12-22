@@ -244,5 +244,74 @@ window.startCall=async function(type){
 };
 // Make sure incoming call listener is running
 if(typeof listenIncomingCalls==='function'){ try{ listenIncomingCalls(); }catch(e){} }
+// === FIX 2 - CALL + SEND - USE REAL VARIABLE, NOT window ===
+window.startVoiceCall = async function(){
+  let other = (typeof currentChatUid !== 'undefined' ? currentChatUid : null) || window.currentChatUid || window.currentChat;
+  if(!other) return pickUserForCall('voice');
+  return startCall('voice');
+};
+window.startVideoCall = async function(){
+  let other = (typeof currentChatUid !== 'undefined' ? currentChatUid : null) || window.currentChatUid || window.currentChat;
+  if(!other) return pickUserForCall('video');
+  return startCall('video');
+};
+window.startCall = async function(type){
+  let other = (typeof currentChatUid !== 'undefined' ? currentChatUid : null) || window.currentChatUid || window.currentChat;
+  if(!other){ return pickUserForCall(type); }
+  let id = chatIdFor(uid, other) + "_" + Date.now();
+  currentCall = {id, other, type, caller:true};
+  if(window.callModal) callModal.classList.add("show");
+  if(window.callTitle) callTitle.textContent = (type==="video"?"🎥 ":"📞 ")+displayName(allUsers[other]||{nickname:"User"});
+  if(window.callStatus) callStatus.textContent = "Calling... Allow mic/camera";
+  if(window.incomingBtns) incomingBtns.className="hidden";
+  if(window.activeBtns) activeBtns.className="flex justify-center gap-4 mt-6";
+  try{
+    localStream = await navigator.mediaDevices.getUserMedia({audio:true, video: type==="video" ? {facingMode:"user"} : false});
+    if(window.localVideo){ localVideo.srcObject=localStream; localVideo.style.display = type==="video"?"block":"none"; }
+    if(window.remoteVideo) remoteVideo.style.display = type==="video"?"block":"none";
+    newPC(id,true);
+    localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+    let offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await set(ref(db,"calls/"+id),{caller:uid,callee:other,callerName:displayName(myProfile),callerNick:myProfile.nickname||"",type,status:"ringing",offer:{type:offer.type,sdp:offer.sdp},createdAt:Date.now()});
+    if(window.callStatus) callStatus.textContent="Ringing...";
+    if(currentCall) currentCall.timeout=setTimeout(async()=>{
+      if(currentCall && window.callSec===0){
+        await update(ref(db,"calls/"+id),{status:"ended"}).catch(()=>{});
+        try{ await sendPrivateMessage({type:"call",callType:type,callStatus:"No answer",text:"No answer"},"📞 No answer"); }catch(e){}
+        endCall(false);
+      }
+    },45000);
+    onValue(ref(db,"calls/"+id), async s=>{
+      let v=s.val(); if(!v||!currentCall) return;
+      if(v.answer && pc && !pc.currentRemoteDescription){ clearTimeout(currentCall.timeout); await pc.setRemoteDescription(v.answer); if(callStatus) callStatus.textContent="Connected"; startCallTimer(); }
+      if(v.status==="rejected"){ clearTimeout(currentCall.timeout); try{ await sendPrivateMessage({type:"call",callType:type,callStatus:"Declined",text:"Declined"},"📞 Declined"); }catch(e){} setTimeout(()=>endCall(false),800); }
+      if(v.status==="ended" && window.callSec>0) endCall(false);
+    });
+    onValue(ref(db,"calls/"+id+"/calleeCandidates"), s=>s.forEach(c=>pc?.addIceCandidate(c.val()).catch(()=>{})));
+  }catch(e){ alert("Call need Mic/Camera permission. Tap Allow.\n"+e.message); endCall(false); }
+};
+// === SEND FIX - NO MORE currentChat error ===
+async function sendPrivateMessage2(data, preview){
+  let other = (typeof currentChatUid !== 'undefined' ? currentChatUid : null) || window.currentChatUid;
+  let chatId = (typeof currentChatId !== 'undefined' ? currentChatId : null) || window.currentChatId;
+  if(!other || !chatId) throw Error("Open a chat first");
+  if(typeof myBlocks!=='undefined' && myBlocks[other]) throw Error("Blocked");
+  let now = Date.now();
+  if(window.privateStatus) privateStatus.textContent="Sending to Firebase...";
+  await push(ref(db,"privateChats/"+chatId+"/messages"),{from:uid,to:other,createdAt:now,...data,encrypted:false});
+  if(window.privateStatus) privateStatus.textContent="✅ Saved";
+  let them = allUsers[other]||{};
+  await update(ref(db,"userChats/"+uid+"/"+other),{lastText:preview,lastTime:now,unread:0,nickname:them.nickname||""}).catch(()=>{});
+  let s = await get(ref(db,"userChats/"+other+"/"+uid)).catch(()=>null);
+  await update(ref(db,"userChats/"+other+"/"+uid),{lastText:preview,lastTime:now,unread:(((s&&s.val())?.unread)||0)+1,nickname:myProfile.nickname||""}).catch(()=>{});
+}
+window.sendPrivateMessage = sendPrivateMessage2;
+window.sendPrivateText = async function(){
+  let t = privateInput.value.trim(); if(!t) return;
+  privateInput.value="";
+  try{ await sendPrivateMessage2({type:"text",text:t},"💬 "+t); }
+  catch(e){ if(window.privateStatus) privateStatus.textContent="❌ "+e.message; alert("Send failed: "+e.message); }
+};
 </script>
 </body></html>   
