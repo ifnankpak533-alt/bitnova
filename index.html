@@ -14,7 +14,6 @@
 <div class="card" style="text-align:center;padding:20px 16px">
 <p id="helloUser" class="text-sm font-bold text-green-400" style="text-align:left"></p>
 <div class="flex justify-between items-center mt-1"><span class="small">Node Status</span><span class="badge">● ACTIVE</span></div>
-
 <!-- BIG MINING CIRCLE -->
 <div class="zen-circle">
 <span style="font-size:34px">⚡</span>
@@ -22,18 +21,15 @@
 <h1 class="text-3xl font-bold"><span id="balance">0.000000</span> <span class="text-base text-orange-400">BNVA</span></h1>
 <p class="small">Mined <span id="minedBalance" class="text-green-400 font-bold">0.000000</span> • <span id="userCountryText"></span></p>
 </div>
-
 <p class="small" style="margin-top:6px">MINING • <span id="timer">24:00:00</span></p>
 <button id="mineBtn" class="btn orange">⚡ START MINING - 24H</button>
 <p class="small mt-2">KYC <span id="kycBadgeHome" class="badge">NOT SUBMITTED</span></p>
-
 <!-- 3 STATS IN ONE ROW - LIKE ZENORA -->
 <div class="grid grid-cols-3 gap-2 mt-3">
 <div class="zen-stat"><p class="small">Hash Rate</p><b><span id="rateText">0.18</span>/h</b><p class="small">+<span id="boostText">0%</span> (<span id="teamCountText">0</span> team)</p></div>
 <div class="zen-stat"><p class="small">Per Day</p><b><span id="dailyText">4.32</span></b><p class="small">BNVA / day</p></div>
 <div class="zen-stat"><p class="small">Rate</p><b><span id="rateText2">0.18</span>/h</b><p class="small">24H</p></div>
 </div>
-
 <div class="grid grid-cols-2 gap-2 mt-3"><button onclick="showPage('social')" class="btn" style="background:#ff2e7a">📱 SOCIAL</button><button onclick="showPage('private')" class="btn bg-green-600">💬 CHAT + CALL</button></div>
 <button onclick="showPage('ai')" class="btn bg-purple-600">🤖 NOVA AI - Ask Anything</button>
 <button onclick="showPage('games')" class="btn bg-green-600">🎮 NOVA GAMES - Snake • Block • Word</button>
@@ -41,7 +37,6 @@
 <button onclick="enablePushNotifications()" class="btn bg-green-600">🔔 Enable Notifications</button>
 <button onclick="installApp()" class="btn bg-green-600">📲 Download App / Install</button>
 </div>
-
 <div class="grid grid-cols-2 gap-3"><div class="card">👥 TEAM<p class="font-bold text-lg" id="teamCount">0</p></div><div class="card">BOOST<p class="font-bold text-green-400">+<span id="boost2">0</span>%</p></div></div>
 <div class="card"><b>🌍 Global Supply LIVE</b><div class="flex justify-between text-sm mt-2"><span class="text-green-400 font-bold">Mined <span id="globalMined">0</span></span><span class="text-orange-400 font-bold">Left <span id="globalRemaining">5,000,000,000</span></span></div><div class="progress mt-2"><div id="supplyBar" class="fill"></div></div><p class="small">Users <span id="globalUsers">0</span> • KYC Approved <span id="globalKycApproved">0</span> • Pending <span id="globalKycPending">0</span></p><button onclick="open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="btn bg-green-600">🔍 Verify 3B Pool</button></div>
 <div class="grid grid-cols-3 gap-3"><button onclick="showPage('profile')" class="card text-center">👤<p class="small">Profile</p></button><button onclick="showPage('wallet')" class="card text-center">👛<p class="small">Wallet</p></button><button onclick="showPage('social')" class="card text-center">📱<p class="small">Social</p></button><button onclick="showPage('private')" class="card text-center">💬<p class="small">Chat</p></button><button onclick="showPage('kyc')" class="card text-center">🪪<p class="small">KYC</p></button><button onclick="showPage('team')" class="card text-center">👥<p class="small">Team</p></button><button onclick="showPage('whitepaper')" class="card text-center">📄<p class="small">Paper</p></button><button onclick="showPage('chat')" class="card text-center">🛡️<p class="small">Core</p></button><button onclick="showPage('founder')" class="card text-center" id="quickFounder" style="display:none">👑<p class="small">Core</p></button></div></div></div>
@@ -60,16 +55,13 @@
 <button onclick="copyMyCode()" class="btn bg-yellow-500 text-black">Copy Code</button>
 <p id="refLink" class="small bg-black/40 p-3 rounded-xl break-all"></p>
 <button onclick="shareRef()" class="btn orange">Share Invite</button>
-
 <button onclick="pingInactiveMembers()" class="btn bg-yellow-400 text-black mt-4">🔔 Ping inactive members</button>
 <p class="small text-center">Reminds team members who aren't mining - once every 60 minutes</p>
-
 <div class="flex gap-2 mt-3">
 <button onclick="filterTeam('all')" id="teamFilterAll" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold">All</button>
 <button onclick="filterTeam('active')" id="teamFilterActive" class="px-4 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">🟢 Active</button>
 <button onclick="filterTeam('inactive')" id="teamFilterInactive" class="px-4 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">🔴 Inactive</button>
 </div>
-
 <p class="font-bold mt-4">Members</p>
 <div id="teamList"></div>
 </div></div>
@@ -145,7 +137,6 @@ window.renderTeamV2 = function(){
     if(window.teamFilter==='inactive') return !m.me && !window.isMiningNow(m.u);
     return true;
   });
-
   document.getElementById('teamList').innerHTML = list.length ? list.map(({id,u,me})=>{
     let mining = me || window.isMiningNow(u);
     let dot = mining ? '🟢' : '🔴';
@@ -161,7 +152,6 @@ window.renderTeamV2 = function(){
     </div>`;
   }).join('') : '<p class="small text-center py-4">No members in this filter</p>';
 };
-
 // Ping ONE inactive user - sends them a chat + a ping record
 window.pingOneUser = async function(otherId){
   try{
@@ -180,7 +170,6 @@ window.pingOneUser = async function(otherId){
     alert('✅ Ping sent to @'+(allUsers[otherId]?.nickname||'user'));
   }catch(e){ alert('❌ Ping failed: '+e.message); }
 };
-
 // Ping ALL inactive at once
 window.pingInactiveMembers = async function(){
   let lastAll = +localStorage.getItem('bitnova_ping_all') || 0;
@@ -192,7 +181,6 @@ window.pingInactiveMembers = async function(){
   for(let [id] of inactives){ await window.pingOneUser(id); }
   alert('✅ Pinged '+inactives.length+' inactive member(s)');
 };
-
 // Hook: re-render team list whenever users change + when Team page opens
 let _oldShowPage = window.showPage;
 window.showPage = function(p){
@@ -230,18 +218,15 @@ window.renderTeamV2 = function(){
   let activeList = members.filter(m=>window.isMiningNow(m.u));
   let active = activeList.length;
   let inactive = total - active;
-
   let el = document.getElementById('teamActiveCount'); if(el) el.textContent = active;
   el = document.getElementById('teamInactiveCount'); if(el) el.textContent = inactive;
   el = document.getElementById('teamMiningText'); if(el) el.textContent = active + '/' + total + ' mining';
   el = document.getElementById('refTotal'); if(el) el.textContent = total;
-
   let list = members.filter(m=>{
     if(window.teamFilter==='active') return window.isMiningNow(m.u);
     if(window.teamFilter==='inactive') return !window.isMiningNow(m.u);
     return true;
   });
-
   document.getElementById('teamList').innerHTML = list.length ? list.map(({id,u})=>{
     let mining = window.isMiningNow(u);
     let dot = mining ? '🟢' : '🔴';
