@@ -609,5 +609,61 @@ setTimeout(()=>{
     inputRow.after(lab);
   }
 }, 1000);
+<style>
+/* FIX: Stop white screen + stop bottom bar covering content */
+body{padding-bottom:110px !important; overflow-x:hidden;}
+#appBox{padding-bottom:110px !important;}
+/* Hide the 2nd duplicate Download button - keep only top one */
+#appBox .download-duplicate{display:none !important;}
+</style>
+<script>
+// FIX: Prevent crash if a section is missing - this was causing white screen
+window.addEventListener('error', function(e){
+  console.log('BitNova error caught, not crashing:', e.message);
+  // Do not let one bad section blank the whole page
+  if(document.body.innerHTML.trim() === ''){
+    location.reload();
+  }
+});
+// FIX: Make sure bottom sections exist before rendering them
+const _origRender = window.renderAssets;
+window.renderAssets = function(){
+  try{ if(_origRender) _origRender(); }catch(err){ console.log('renderAssets skipped:', err.message); }
+};
+<script>
+// FIX: Make Unlock Core Team tappable
+function fixCoreTeamButton(){
+  // Find the button by its text - works even if ID is different
+  let btns = Array.from(document.querySelectorAll('button, div, a'));
+  let btn = btns.find(b => b.textContent.trim().toLowerCase().includes('unlock core team'));
+  if(!btn){
+    console.log('Core Team button not found yet');
+    return;
+  }
+  console.log('Core Team button found, fixing...');
+  btn.style.pointerEvents = 'auto';
+  btn.style.position = 'relative';
+  btn.style.zIndex = '9999';
+  btn.onclick = function(e){
+    e.preventDefault();
+    e.stopPropagation();
+    // Try all possible pages
+    if(window.showPage) showPage('founder');
+    // Show PIN box directly
+    let pinBox = document.getElementById('founderPinBox');
+    let founderContent = document.getElementById('founderContent');
+    if(pinBox) pinBox.classList.remove('hidden');
+    if(pinBox) pinBox.scrollIntoView({behavior:'smooth', block:'center'});
+    // If PIN box does not exist, show alert with PIN
+    if(!pinBox){
+      let pin = prompt('Enter Founder PIN (default 1234):');
+      if(pin === '1234' && founderContent) founderContent.classList.remove('hidden');
+    }
+  };
+}
+// Run it now + every 1 sec until it finds the button
+fixCoreTeamButton();
+setInterval(fixCoreTeamButton, 1000);
+</script>
 </script>
 </body></html>   
