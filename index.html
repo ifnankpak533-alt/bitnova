@@ -14,6 +14,7 @@
 <div class="card" style="text-align:center;padding:20px 16px">
 <p id="helloUser" class="text-sm font-bold text-green-400" style="text-align:left"></p>
 <div class="flex justify-between items-center mt-1"><span class="small">Node Status</span><span class="badge">● ACTIVE</span></div>
+
 <!-- BIG MINING CIRCLE -->
 <div class="zen-circle">
 <span style="font-size:34px">⚡</span>
@@ -21,15 +22,18 @@
 <h1 class="text-3xl font-bold"><span id="balance">0.000000</span> <span class="text-base text-orange-400">BNVA</span></h1>
 <p class="small">Mined <span id="minedBalance" class="text-green-400 font-bold">0.000000</span> • <span id="userCountryText"></span></p>
 </div>
+
 <p class="small" style="margin-top:6px">MINING • <span id="timer">24:00:00</span></p>
 <button id="mineBtn" class="btn orange">⚡ START MINING - 24H</button>
 <p class="small mt-2">KYC <span id="kycBadgeHome" class="badge">NOT SUBMITTED</span></p>
+
 <!-- 3 STATS IN ONE ROW - LIKE ZENORA -->
 <div class="grid grid-cols-3 gap-2 mt-3">
 <div class="zen-stat"><p class="small">Hash Rate</p><b><span id="rateText">0.18</span>/h</b><p class="small">+<span id="boostText">0%</span> (<span id="teamCountText">0</span> team)</p></div>
 <div class="zen-stat"><p class="small">Per Day</p><b><span id="dailyText">4.32</span></b><p class="small">BNVA / day</p></div>
 <div class="zen-stat"><p class="small">Rate</p><b><span id="rateText2">0.18</span>/h</b><p class="small">24H</p></div>
 </div>
+
 <div class="grid grid-cols-2 gap-2 mt-3"><button onclick="showPage('social')" class="btn" style="background:#ff2e7a">📱 SOCIAL</button><button onclick="showPage('private')" class="btn bg-green-600">💬 CHAT + CALL</button></div>
 <button onclick="showPage('ai')" class="btn bg-purple-600">🤖 NOVA AI - Ask Anything</button>
 <button onclick="showPage('games')" class="btn bg-green-600">🎮 NOVA GAMES - Snake • Block • Word</button>
@@ -37,6 +41,7 @@
 <button onclick="enablePushNotifications()" class="btn bg-green-600">🔔 Enable Notifications</button>
 <button onclick="installApp()" class="btn bg-green-600">📲 Download App / Install</button>
 </div>
+
 <div class="grid grid-cols-2 gap-3"><div class="card">👥 TEAM<p class="font-bold text-lg" id="teamCount">0</p></div><div class="card">BOOST<p class="font-bold text-green-400">+<span id="boost2">0</span>%</p></div></div>
 <div class="card"><b>🌍 Global Supply LIVE</b><div class="flex justify-between text-sm mt-2"><span class="text-green-400 font-bold">Mined <span id="globalMined">0</span></span><span class="text-orange-400 font-bold">Left <span id="globalRemaining">5,000,000,000</span></span></div><div class="progress mt-2"><div id="supplyBar" class="fill"></div></div><p class="small">Users <span id="globalUsers">0</span> • KYC Approved <span id="globalKycApproved">0</span> • Pending <span id="globalKycPending">0</span></p><button onclick="open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="btn bg-green-600">🔍 Verify 3B Pool</button></div>
 <div class="grid grid-cols-3 gap-3"><button onclick="showPage('profile')" class="card text-center">👤<p class="small">Profile</p></button><button onclick="showPage('wallet')" class="card text-center">👛<p class="small">Wallet</p></button><button onclick="showPage('social')" class="card text-center">📱<p class="small">Social</p></button><button onclick="showPage('private')" class="card text-center">💬<p class="small">Chat</p></button><button onclick="showPage('kyc')" class="card text-center">🪪<p class="small">KYC</p></button><button onclick="showPage('team')" class="card text-center">👥<p class="small">Team</p></button><button onclick="showPage('whitepaper')" class="card text-center">📄<p class="small">Paper</p></button><button onclick="showPage('chat')" class="card text-center">🛡️<p class="small">Core</p></button><button onclick="showPage('founder')" class="card text-center" id="quickFounder" style="display:none">👑<p class="small">Core</p></button></div></div></div>
@@ -55,13 +60,16 @@
 <button onclick="copyMyCode()" class="btn bg-yellow-500 text-black">Copy Code</button>
 <p id="refLink" class="small bg-black/40 p-3 rounded-xl break-all"></p>
 <button onclick="shareRef()" class="btn orange">Share Invite</button>
+
 <button onclick="pingInactiveMembers()" class="btn bg-yellow-400 text-black mt-4">🔔 Ping inactive members</button>
 <p class="small text-center">Reminds team members who aren't mining - once every 60 minutes</p>
+
 <div class="flex gap-2 mt-3">
 <button onclick="filterTeam('all')" id="teamFilterAll" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold">All</button>
 <button onclick="filterTeam('active')" id="teamFilterActive" class="px-4 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">🟢 Active</button>
 <button onclick="filterTeam('inactive')" id="teamFilterInactive" class="px-4 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">🔴 Inactive</button>
 </div>
+
 <p class="font-bold mt-4">Members</p>
 <div id="teamList"></div>
 </div></div>
@@ -95,7 +103,7 @@ window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-
 onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=user.uid;isCoreTeam=user.email.toLowerCase()===CORE;let snap=await get(ref(db,"users/"+uid));if(!snap.exists()){pendingGoogle=user;googleModal.classList.add("show");return}myProfile=snap.val();country=myProfile.country||"";userCountryText.textContent=country;menuFounder.classList.toggle("hidden",!isCoreTeam);quickFounder.style.display=isCoreTeam?"block":"none";authBox.classList.add("hidden");appBox.classList.remove("hidden");userEmail.textContent=user.email;setKyc(myProfile.kycStatus);if(country)kycCountry.value=country;if(myProfile.fullName)kycName.value=myProfile.fullName;let code=myProfile.referralCode||await uniqueCode();myRefCode.textContent=code;refLink.textContent="https://bitnovatoken-ten.vercel.app/?ref="+code;await set(ref(db,"referralCodes/"+code),uid).catch(()=>{});balance=+myProfile.balance||0;loaded=true;try{let saved=JSON.parse(localStorage.getItem("bitnova_ai_chat")||"[]");if(saved.length&&!aiMsgs.length)aiMsgs=saved;}catch(e){}renderProfile();renderAssets();renderAi();updateTonStatus(tonUI.wallet);showWallet();refreshPrices();startLive();updRate();updateNotifyStatus();onValue(ref(db,"chats/"+uid+"/messages"),s=>{let h="";s.forEach(c=>h+=`<div class="${c.val().from==="user"?"me":"them"}">${esc(c.val().text)}</div>`);chatBox.innerHTML=h});if(myProfile.miningStart&&Date.now()-myProfile.miningStart<864e5){mining=true;start=myProfile.miningStart;miningBaseBalance=myProfile.miningBaseBalance!=null?+myProfile.miningBaseBalance:balance;if(!myProfile.miningBaseBalance&&myProfile.miningStart){let elapsed0=(Date.now()-start)/1000;miningBaseBalance=Math.max(0,balance-(elapsed0*rate()/3600))}let elapsed=(Date.now()-start)/1000;balance=miningBaseBalance+Math.min(elapsed,86400)*rate()/3600;mineBtn.textContent="⛏️ MINING ACTIVE";upd();runTimer()}})
 async function startMining(){if(mining)return;mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}
 mineBtn.onclick=()=>{if(loaded&&!mining)startMining()};
-<script>
+</script>
 <script>
 // TEAM ACTIVE / INACTIVE + PING - BitNova
 window.teamFilter = 'all';
@@ -137,6 +145,7 @@ window.renderTeamV2 = function(){
     if(window.teamFilter==='inactive') return !m.me && !window.isMiningNow(m.u);
     return true;
   });
+
   document.getElementById('teamList').innerHTML = list.length ? list.map(({id,u,me})=>{
     let mining = me || window.isMiningNow(u);
     let dot = mining ? '🟢' : '🔴';
@@ -152,6 +161,7 @@ window.renderTeamV2 = function(){
     </div>`;
   }).join('') : '<p class="small text-center py-4">No members in this filter</p>';
 };
+
 // Ping ONE inactive user - sends them a chat + a ping record
 window.pingOneUser = async function(otherId){
   try{
@@ -170,6 +180,7 @@ window.pingOneUser = async function(otherId){
     alert('✅ Ping sent to @'+(allUsers[otherId]?.nickname||'user'));
   }catch(e){ alert('❌ Ping failed: '+e.message); }
 };
+
 // Ping ALL inactive at once
 window.pingInactiveMembers = async function(){
   let lastAll = +localStorage.getItem('bitnova_ping_all') || 0;
@@ -181,6 +192,7 @@ window.pingInactiveMembers = async function(){
   for(let [id] of inactives){ await window.pingOneUser(id); }
   alert('✅ Pinged '+inactives.length+' inactive member(s)');
 };
+
 // Hook: re-render team list whenever users change + when Team page opens
 let _oldShowPage = window.showPage;
 window.showPage = function(p){
@@ -218,15 +230,18 @@ window.renderTeamV2 = function(){
   let activeList = members.filter(m=>window.isMiningNow(m.u));
   let active = activeList.length;
   let inactive = total - active;
+
   let el = document.getElementById('teamActiveCount'); if(el) el.textContent = active;
   el = document.getElementById('teamInactiveCount'); if(el) el.textContent = inactive;
   el = document.getElementById('teamMiningText'); if(el) el.textContent = active + '/' + total + ' mining';
   el = document.getElementById('refTotal'); if(el) el.textContent = total;
+
   let list = members.filter(m=>{
     if(window.teamFilter==='active') return window.isMiningNow(m.u);
     if(window.teamFilter==='inactive') return !window.isMiningNow(m.u);
     return true;
   });
+
   document.getElementById('teamList').innerHTML = list.length ? list.map(({id,u})=>{
     let mining = window.isMiningNow(u);
     let dot = mining ? '🟢' : '🔴';
@@ -272,63 +287,4 @@ setInterval(()=>{
   if(tp && !tp.classList.contains('hidden')) renderTeamV2();
 }, 2000);
 </script>
-<script>
-// POOL FIX V2 - never navigate away, never white screen
-window.closePoolModal = function(){ var m=document.getElementById('poolModal'); if(m) m.classList.remove('show'); };
-window.copyPoolAddr = function(){
-  var a = "UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_";
-  try{ navigator.clipboard.writeText(a); alert('✅ Pool address copied'); }catch(e){ alert(a); }
-};
-window.openPoolExternal = function(){
-  // Only when user CHOOSES to leave - open in NEW tab, never same tab
-  var url = "https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_";
-  window.open(url, '_blank', 'noopener,noreferrer');
-};
-window.openPool = async function(){
-  try{
-    var m=document.getElementById('poolModal'); if(m) m.classList.add('show');
-    var balEl=document.getElementById('poolBalanceText');
-    var stEl=document.getElementById('poolStatusText');
-    if(balEl) balEl.textContent='Loading...';
-    if(stEl) stEl.textContent='Checking TonAPI...';
-    try{
-      var r = await fetch("https://tonapi.io/v2/accounts/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_");
-      var j = await r.json();
-      var ton = ((+j.balance||0)/1e9).toFixed(2);
-      if(balEl) balEl.textContent = ton + ' TON';
-      if(stEl) stEl.textContent = '✅ Live from TonAPI • ' + new Date().toLocaleTimeString();
-    }catch(e){
-      if(balEl) balEl.textContent='3,000,000,000 BNVA';
-      if(stEl) stEl.textContent='⚠️ TonAPI blocked in this browser, but address is correct. Tap Copy or Open in Browser.';
-    }
-  }catch(e){ alert('Pool: UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_'); }
-};
-window.openContract = function(){
-  // Same fix for Contract - show popup, don't navigate
-  alert('Contract:\nEQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c\n\nCopy it and paste in Tonviewer, or tap OK to open in new tab.');
-  window.open("https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c", '_blank', 'noopener,noreferrer');
-};
-<div id="poolModal" class="modal"><div class="card w-full max-w-md">
-<div class="flex justify-between"><b>🔍 Verify 3B Pool</b><button onclick="closePoolModal()">✕</button></div>
-<p class="small mt-2">Community Pool - 60% for miners</p>
-<div class="bg-black/40 p-3 rounded-xl mt-3">
-<p class="small">Pool Address:</p>
-<p class="small break-all text-yellow-300" id="poolAddrText">UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_</p>
-</div>
-<div class="grid grid-cols-2 gap-2 mt-3 text-center">
-<div class="card"><p class="small">Balance</p><b id="poolBalanceText">Loading...</b></div>
-<div class="card"><p class="small">Status</p><b class="text-green-400">✅ Verified</b></div>
-</div>
-<p class="small mt-2" id="poolStatusText">Checking TonAPI...</p>
-<button onclick="copyPoolAddr()" class="btn bg-yellow-500 text-black">📋 Copy Pool Address</button>
-<button onclick="openPoolExternal()" class="btn bg-blue-600">🌐 Open in Browser (Tonviewer)</button>
-<button onclick="closePoolModal()" class="btn bg-[#1e2e28]">Close</button>
-</div></div>
-<script>
-... your last script ...
-<!-- PUT POOL MODAL + POOL SCRIPT HERE -->
-<div id="poolModal" class="modal"> ... </div>
-window.openPool = ... new EQD2uko... address ...
-</script>
-</body>
-</html>   
+</body></html>   
