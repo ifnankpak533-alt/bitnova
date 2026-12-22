@@ -353,4 +353,41 @@ setTimeout(function(){
   }catch(e){}
 }, 1000);
 </script>
+<script>
+// VIEW TOKEN ON TONVIEWER - BitNova
+window.viewTokenOnTonviewer = function(){
+  var token = "EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
+  // Ask first - so it never goes white screen by accident
+  if(confirm("🪙 View BNVA Token on Tonviewer?\n\n" + token + "\n\nTap OK to open in browser (BitNova stays open).")){
+    window.open("https://tonviewer.com/" + token, '_blank', 'noopener,noreferrer');
+  }
+};
+// Auto-add the button to Wallet + Home - you don't need to edit HTML
+setTimeout(function(){
+  try{
+    // 1. Add to Wallet page - inside BNVA Locked card
+    var walletCards = document.querySelectorAll('#walletPage .card');
+    walletCards.forEach(function(c){
+      if(c.textContent.includes('BNVA Locked') && !document.getElementById('viewTokenBtnWallet')){
+        var btn = document.createElement('button');
+        btn.id = 'viewTokenBtnWallet';
+        btn.className = 'btn bg-blue-600';
+        btn.textContent = '🔍 View Token on Tonviewer';
+        btn.onclick = window.viewTokenOnTonviewer;
+        c.appendChild(btn);
+      }
+    });
+    // 2. Add to Whitepaper page - after Token section
+    var paper = document.querySelector('#whitepaperPage .paper');
+    if(paper && !document.getElementById('viewTokenBtnPaper')){
+      var btn2 = document.createElement('button');
+      btn2.id = 'viewTokenBtnPaper';
+      btn2.className = 'btn bg-blue-600 text-white';
+      btn2.textContent = '🔍 View Token on Tonviewer';
+      btn2.onclick = window.viewTokenOnTonviewer;
+      paper.appendChild(btn2);
+    }
+  }catch(e){}
+}, 1500);
+</script>
 </body></html>   
