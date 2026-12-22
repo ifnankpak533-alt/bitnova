@@ -461,5 +461,61 @@ window.showPage = function(p){
 };
 // Also run on load
 setTimeout(fixNovaAttach,1000);
+// === FIX NOVA SEND PHOTO - FINAL ===
+(function(){
+  // 1. Delete duplicate bars, keep only 1
+  let bars = document.querySelectorAll("#novaAttachBar");
+  for(let i=1;i<bars.length;i++) bars[i].remove();
+  let oldBtns = document.querySelectorAll('#aiPage button[onclick*="novaFile"]');
+  // Keep only the first attach bar button, hide others that are inside chat
+  // (the bar inside aiChatBox is the bug - remove bars that are inside chatBox)
+  document.querySelectorAll("#aiChatBox #novaAttachBar").forEach(b=>b.remove());
+
+  // 2. Override sendAi to use WINDOW variables (where the button saves)
+  window.sendAi = async function(){
+    let t = (document.getElementById("aiInput")?.value||"").trim();
+    // Read from BOTH places - window (new button) OR local (old)
+    let imgData = window.novaFileData || (typeof novaFileData!=="undefined" ? novaFileData : null);
+    let imgType = window.novaFileType || (typeof novaFileType!=="undefined" ? novaFileType : null);
+    let imgPreview = window.novaFilePreview || (typeof novaFilePreview!=="undefined" ? novaFilePreview : null);
+    let isVid = window.novaIsVideo || false;
+
+    if(!t && !imgData){ alert("Type a message or pick a photo/video first"); return; }
+    if(window.aiBusy) return;
+    let inputEl=document.getElementById("aiInput"); if(inputEl) inputEl.value="";
+
+    // Clear for next time
+    window.novaFileData=null; window.novaFileType=null; window.novaFilePreview=null; window.novaIsVideo=false;
+    try{ novaFileData=null; novaFileType=null; novaFilePreview=null; }catch(e){}
+    let p1=document.getElementById("novaPreview"); if(p1) p1.style.display="none";
+    let p2=document.getElementById("novaVideoPreview"); if(p2){ p2.style.display="none"; p2.src=""; }
+    let lbl=document.getElementById("novaAttachLabel"); if(lbl) lbl.textContent="Tap 📎 to send photo or video to Nova AI";
+    let fInp=document.getElementById("novaFile"); if(fInp) fInp.value="";
+
+    // Show user message WITH photo in chat immediately
+    aiMsgs.push({role:"user", text: t || (isVid?"What is in this video?":"What is in this photo?"), image: isVid?null:imgPreview, video: isVid?imgPreview:null, createdAt:Date.now()});
+    window.aiBusy=true; if(window.aiStatus) aiStatus.textContent="Typing..."; renderAi();
+
+    try{
+      let r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        message: t || (isVid?"Describe this video in detail, what is happening?":"Describe this photo in detail"),
+        history: aiMsgs.slice(-10),
+        image: imgData, mimeType: imgType, isVideo: isVid,
+        user:{name:displayName(myProfile),nickname:myProfile.nickname||"",balance:balance.toFixed(7),kyc:kycStatus,team:refs,rate:rate().toFixed(3)}
+      })});
+      let j=await r.json().catch(()=>({}));
+      if(!r.ok) throw Error(j.error||"AI server error "+r.status);
+      aiMsgs.push({role:"ai", text: j.reply||"No reply", createdAt:Date.now()});
+      if(uid){
+        await push(ref(db,"aiChats/"+uid),{role:"user",text:t,createdAt:Date.now()}).catch(()=>{});
+        await push(ref(db,"aiChats/"+uid),{role:"ai",text:j.reply||"",createdAt:Date.now()}).catch(()=>{});
+      }
+    }catch(e){ aiMsgs.push({role:"ai", text:"❌ Nova AI error: "+e.message, createdAt:Date.now()}); }
+    window.aiBusy=false; if(window.aiStatus) aiStatus.textContent="Online • Real AI"; renderAi();
+  };
+
+  // 3. Stop duplicate bars - make fix run only once
+  window.fixNovaAttach = function(){ /* disabled - use single bar already created */ };
+})();
 </script>
 </body></html>   
