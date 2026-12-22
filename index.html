@@ -313,5 +313,70 @@ window.sendPrivateText = async function(){
   try{ await sendPrivateMessage2({type:"text",text:t},"💬 "+t); }
   catch(e){ if(window.privateStatus) privateStatus.textContent="❌ "+e.message; alert("Send failed: "+e.message); }
 };
+// === NOVA AI PHOTO + VIDEO - FULL ===
+let novaFileData=null, novaFileType=null, novaFilePreview=null, novaIsVideo=false;
+let novaEl=document.getElementById("novaFile");
+if(novaEl){
+  novaEl.onchange=e=>{
+    let f=e.target.files[0]; if(!f) return;
+    if(f.size > 8*1024*1024) { alert("Video/Photo too big. Max 8MB. Pick smaller one."); e.target.value=""; return; }
+    novaIsVideo=f.type.startsWith("video");
+    let r=new FileReader();
+    r.onload=()=>{
+      novaFileData=r.result.split(",")[1];
+      novaFileType=f.type;
+      novaFilePreview=r.result;
+      let imgP=document.getElementById("novaPreview");
+      let vidP=document.getElementById("novaVideoPreview");
+      if(novaIsVideo){ if(imgP) imgP.style.display="none"; if(vidP){ vidP.src=r.result; vidP.style.display="block"; } }
+      else { if(vidP) vidP.style.display="none"; if(imgP){ imgP.src=r.result; imgP.style.display="block"; } }
+    };
+    r.readAsDataURL(f);
+  };
+}
+window.sendAi=async()=>{
+  let t=aiInput.value.trim();
+  if(!t && !novaFileData) return;
+  if(aiBusy) return;
+  aiInput.value="";
+  let imgPreview=novaFilePreview, imgData=novaFileData, imgType=novaFileType, isVid=novaIsVideo;
+  novaFileData=null; novaFileType=null; novaFilePreview=null; novaIsVideo=false;
+  let p1=document.getElementById("novaPreview"); if(p1) p1.style.display="none";
+  let p2=document.getElementById("novaVideoPreview"); if(p2){ p2.style.display="none"; p2.src=""; }
+  if(document.getElementById("novaFile")) document.getElementById("novaFile").value="";
+
+  aiMsgs.push({role:"user", text: t || (isVid?"What is in this video?":"What is in this photo?"), image: isVid?null:imgPreview, video: isVid?imgPreview:null, createdAt:Date.now()});
+  aiBusy=true; if(window.aiStatus) aiStatus.textContent="Typing..."; renderAi();
+  try{
+    let r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      message: t || (isVid?"Describe this video in detail, what is happening?":"Describe this photo in detail"),
+      history: aiMsgs.slice(-10),
+      image: imgData, mimeType: imgType, isVideo: isVid,
+      user:{name:displayName(myProfile),nickname:myProfile.nickname||"",balance:balance.toFixed(7),kyc:kycStatus,team:refs,rate:rate().toFixed(3)}
+    })});
+    let j=await r.json().catch(()=>({}));
+    if(!r.ok) throw Error(j.error||"AI server error "+r.status);
+    aiMsgs.push({role:"ai", text: j.reply||"No reply", createdAt:Date.now()});
+    if(uid){
+      await push(ref(db,"aiChats/"+uid),{role:"user",text:t,createdAt:Date.now()}).catch(()=>{});
+      await push(ref(db,"aiChats/"+uid),{role:"ai",text:j.reply||"",createdAt:Date.now()}).catch(()=>{});
+    }
+  }catch(e){ aiMsgs.push({role:"ai", text:"❌ Nova AI error: "+e.message+"\nTry again, or pick smaller photo/video (max 8MB).", createdAt:Date.now()}); }
+  aiBusy=false; if(window.aiStatus) aiStatus.textContent="Online • Real AI"; renderAi();
+};
+// Show video in chat history too
+let oldRenderAi = window.renderAi;
+window.renderAi=()=>{
+  window.saveAiLocal();
+  let h=`<div class="wadate">Today</div><div class="wanotice">🤖 Nova AI can make mistakes. Never share seed phrase, PIN or password.</div>`;
+  if(!aiMsgs.length) h+=`<div class="wathem">👋 Hi ${esc(displayName(myProfile))}! I am <b>Nova AI</b>. Send me photo/video or ask anything.<div class="watime">Now</div></div>`;
+  for(let m of aiMsgs){
+    let time=new Date(m.createdAt||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+    let media = m.video ? `<video src="${m.video}" controls style="max-width:200px;border-radius:10px;display:block;margin-bottom:6px"></video>` : m.image ? `<img src="${m.image}" style="max-width:200px;border-radius:10px;display:block;margin-bottom:6px">` : "";
+    h+=`<div class="${m.role==="user"?"wame":"wathem"}" style="white-space:pre-wrap">${media}${esc(m.text)}<div class="watime">${time} ${m.role==="user"?"✓✓":""}</div></div>`;
+  }
+  if(aiBusy) h+=`<div class="wathem">🤖 Nova AI is typing...</div>`;
+  aiChatBox.innerHTML=h; aiChatBox.scrollTop=aiChatBox.scrollHeight;
+};
 </script>
 </body></html>   
