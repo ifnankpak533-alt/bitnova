@@ -287,4 +287,32 @@ setInterval(()=>{
   if(tp && !tp.classList.contains('hidden')) renderTeamV2();
 }, 2000);
 </script>
+<script>
+// GOOD MORNING / AFTERNOON / EVENING - BitNova Home Greeting
+window.updateGreeting = function(){
+  try{
+    var h = new Date().getHours();
+    var greet = "";
+    if(h >= 5 && h < 12) greet = "☀️ Good morning";
+    else if(h >= 12 && h < 17) greet = "🌤️ Good afternoon";
+    else if(h >= 17 && h < 21) greet = "🌆 Good evening";
+    else greet = "🌙 Good night";
+    var nick = "";
+    try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
+    var el = document.getElementById('helloUser');
+    if(el){
+      el.textContent = greet + (nick ? ", " + nick + " 👋" : " 👋") + " • Welcome back to BitNova";
+    }
+  }catch(e){}
+};
+window.updateGreeting();
+setInterval(window.updateGreeting, 60000);
+// Also update greeting when Home page opens
+var _oldShowPage2 = window.showPage;
+window.showPage = function(p){
+  var r = _oldShowPage2(p);
+  if(p === 'home') setTimeout(window.updateGreeting, 200);
+  return r;
+};
+</script>
 </body></html>   
