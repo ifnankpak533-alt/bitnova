@@ -315,4 +315,42 @@ window.showPage = function(p){
   return r;
 };
 </script>
+<script>
+// GREETING FIX V2 - overwrites renderProfile, runs every 2s
+window.getTimeGreeting = function(){
+  var h = new Date().getHours();
+  if(h >= 5 && h < 12) return "☀️ Good morning";
+  if(h >= 12 && h < 17) return "🌤️ Good afternoon";
+  if(h >= 17 && h < 21) return "🌆 Good evening";
+  return "🌙 Good night";
+};
+window.updateGreeting = function(){
+  try{
+    var el = document.getElementById('helloUser');
+    if(!el) return;
+    var nick = "";
+    try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
+    // Only update if we are logged in (appBox visible)
+    var box = document.getElementById('appBox');
+    if(box && box.classList.contains('hidden')) return;
+    el.textContent = window.getTimeGreeting() + (nick ? ", " + nick : "") + " 👋";
+  }catch(e){}
+};
+// Run every 2 seconds - beats renderProfile
+setInterval(window.updateGreeting, 2000);
+window.updateGreeting();
+// Also patch renderProfile so it calls greeting right after it runs
+setTimeout(function(){
+  try{
+    if(window.renderProfile){
+      var _oldRender = window.renderProfile;
+      window.renderProfile = function(){
+        var r = _oldRender();
+        setTimeout(window.updateGreeting, 100);
+        return r;
+      };
+    }
+  }catch(e){}
+}, 1000);
+</script>
 </body></html>   
