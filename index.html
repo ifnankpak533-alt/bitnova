@@ -517,5 +517,97 @@ setTimeout(fixNovaAttach,1000);
   // 3. Stop duplicate bars - make fix run only once
   window.fixNovaAttach = function(){ /* disabled - use single bar already created */ };
 })();
+// === CLEAN NOVA - DELETE DUPLICATES + STOP MESSAGE DISAPPEAR ===
+// 1. Delete ALL old attach bars every second - keep ZERO, we use ONE clean input row
+setInterval(()=>{
+  document.querySelectorAll("#novaAttachBar").forEach(b=>b.remove());
+  // Also delete any Photo/Video button that is inside the chat box (wrong place)
+  document.querySelectorAll("#aiChatBox button").forEach(btn=>{
+    if(btn.textContent.includes("Photo / Video")) btn.closest("div")?.remove();
+  });
+}, 800);
+
+// 2. Stop Firebase from overwriting your new message
+// We turn OFF the old aiChats listener by replacing it - local messages win
+window._oldRenderAi = window.renderAi;
+window.renderAi = function(){
+  // Save local first
+  try{ localStorage.setItem("bitnova_ai_chat", JSON.stringify(aiMsgs.slice(-50))); }catch(e){}
+  let h=`<div class="wadate">Today</div><div class="wanotice">🤖 Nova AI can make mistakes. Never share seed phrase, PIN or password.</div>`;
+  if(!aiMsgs.length) h+=`<div class="wathem">👋 Hi! I am <b>Nova AI</b>. Send photo/video or ask anything.<div class="watime">Now</div></div>`;
+  for(let m of aiMsgs){
+    let time=new Date(m.createdAt||Date.now()).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:false});
+    let media = m.video ? `<video src="${m.video}" controls style="max-width:200px;border-radius:10px;display:block;margin-bottom:6px"></video>` : m.image ? `<img src="${m.image}" style="max-width:200px;border-radius:10px;display:block;margin-bottom:6px">` : "";
+    h+=`<div class="${m.role==="user"?"wame":"wathem"}" style="white-space:pre-wrap">${media}${esc(m.text)}<div class="watime">${time} ${m.role==="user"?"✓✓":""}</div></div>`;
+  }
+  if(window.aiBusy) h+=`<div class="wathem">🤖 Nova AI is typing...</div>`;
+  let box=document.getElementById("aiChatBox");
+  if(box){ box.innerHTML=h; box.scrollTop=box.scrollHeight; }
+};
+
+// 3. Clean sendAi - save locally FIRST, so e never disappear
+window.sendAi = async function(){
+  let t=(document.getElementById("aiInput")?.value||"").trim();
+  let imgData = window.novaFileData || null;
+  let imgType = window.novaFileType || null;
+  let imgPreview = window.novaFilePreview || null;
+  let isVid = window.novaIsVideo || false;
+  if(!t && !imgData){ alert("Type message or pick photo/video"); return; }
+  if(window.aiBusy) return;
+  let inp=document.getElementById("aiInput"); if(inp) inp.value="";
+  // Clear file
+  window.novaFileData=null; window.novaFileType=null; window.novaFilePreview=null; window.novaIsVideo=false;
+  let p1=document.getElementById("novaPreview"); if(p1) p1.style.display="none";
+  let p2=document.getElementById("novaVideoPreview"); if(p2){ p2.style.display="none"; p2.src=""; }
+  let lbl=document.getElementById("novaAttachLabel"); if(lbl) lbl.textContent="Tap 📎 to send photo or video";
+  let fInp=document.getElementById("novaFile"); if(fInp) fInp.value="";
+
+  // SAVE LOCALLY IMMEDIATELY - this is why e no go disappear again
+  aiMsgs.push({role:"user", text: t || (isVid?"What is in this video?":"What is in this photo?"), image: isVid?null:imgPreview, video: isVid?imgPreview:null, createdAt:Date.now()});
+  try{ localStorage.setItem("bitnova_ai_chat", JSON.stringify(aiMsgs.slice(-50))); }catch(e){}
+  window.aiBusy=true; renderAi();
+
+  try{
+    let r=await fetch("/api/ai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+      message: t || (isVid?"Describe this video":"Describe this photo"),
+      history: aiMsgs.slice(-10), image: imgData, mimeType: imgType, isVideo: isVid,
+      user:{name:displayName(myProfile),nickname:myProfile.nickname||"",balance:(balance||0).toFixed(7),kyc:kycStatus,team:refs,rate:rate().toFixed(3)}
+    })});
+    let j=await r.json().catch(()=>({}));
+    if(!r.ok) throw Error(j.error||"AI error "+r.status);
+    aiMsgs.push({role:"ai", text: j.reply||"No reply", createdAt:Date.now()});
+  }catch(e){
+    aiMsgs.push({role:"ai", text:"❌ Nova AI error: "+e.message+" - Try again, pick smaller photo (max 8MB).", createdAt:Date.now()});
+  }
+  window.aiBusy=false;
+  try{ localStorage.setItem("bitnova_ai_chat", JSON.stringify(aiMsgs.slice(-50))); }catch(e){}
+  renderAi();
+  // Save to Firebase AFTER, in background - no overwrite
+  if(uid){
+    try{
+      await push(ref(db,"aiChats/"+uid),{role:"user",text:t,createdAt:Date.now()});
+      let lastAi = aiMsgs[aiMsgs.length-1];
+      if(lastAi && lastAi.role==="ai") await push(ref(db,"aiChats/"+uid),{role:"ai",text:lastAi.text,createdAt:Date.now()});
+    }catch(e){}
+  }
+};
+
+// 4. Make sure ONE attach button exists in the INPUT ROW (not in chat)
+setTimeout(()=>{
+  let inputRow = document.getElementById("aiInput")?.parentElement?.parentElement;
+  if(inputRow && !document.getElementById("novaAttachBtnSingle")){
+    let btn=document.createElement("button");
+    btn.id="novaAttachBtnSingle";
+    btn.textContent="📎";
+    btn.style.cssText="background:#7c3aed;color:#fff;padding:10px 12px;border-radius:20px;border:none;font-size:18px;flex-shrink:0";
+    btn.onclick=()=>document.getElementById("novaFile").click();
+    inputRow.prepend(btn);
+    // Label for user
+    let lab=document.createElement("div");
+    lab.style.cssText="font-size:11px;color:#9ca3af;text-align:center;padding:4px 0 0";
+    lab.textContent="Tap 📎 above to send photo / video to Nova AI";
+    inputRow.after(lab);
+  }
+}, 1000);
 </script>
 </body></html>   
