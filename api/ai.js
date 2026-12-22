@@ -1,4 +1,4 @@
-// api/ai.js - Nova AI - FREE - gemini-3.5-flash-lite - 500/day, no payment
+// api/ai.js - Nova AI with fallback models
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -6,69 +6,61 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
-  try {
-    const { message, history = [], user = {} } = req.body || {};
-    if (!message) return res.status(400).json({ error: "No message" });
+  const { message, history = [], image, mimeType, user } = req.body || {};
+  if (!message && !image) return res.status(400).json({ error: "No message" });
 
-    const today = new Date().toISOString().slice(0, 10);
+  const KEY = process.env.GEMINI_API_KEY;
+  if (!KEY) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel. Add it in Settings > Environment Variables, then Redeploy." });
 
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${process.env.GEMINI_API_KEY}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [{
-              text: `You are Nova AI, inside BitNova app. Today is ${today}.
+  // Try models in order - if one is overloaded, try next
+  const MODELS = [
+    "gemini-2.0-flash",
+    "gemini-1.5-flash",
+    "gemini-2.0-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-1.5-flash-8b"
+  ];
 
-CURRENT FACTS - USE THESE, DO NOT USE OLD MEMORY:
-Nigeria - Service Chiefs (appointed 24 Oct 2025 by President Tinubu, confirmed 29 Oct 2025):
-- Chief of Defence Staff (CDS): General Olufemi Oluyede
-- Chief of Army Staff (COAS): Lieutenant-General Waidi Shaibu
-- Chief of Naval Staff (CNS): Vice Admiral Idi Abbas
-- Chief of Air Staff (CAS): Air Marshal Sunday Kelvin Aneke
-- Chief of Defence Intelligence (CDI): Lieutenant-General Emmanuel Undiandeye
-- Minister of Defence: General Christopher Musa (rtd) - he was CDS before 24 Oct 2025, now he is Minister. NEVER say he is still CDS.
-- NSA: Nuhu Ribadu
-- IGP: Olatunji Disu
-- President: Bola Ahmed Tinubu
+  const system = `You are Nova AI, the official assistant for BitNova (BNVA token on TON). Be helpful, short, friendly. User: Name ${user?.name||""}, @${user?.nickname||""}, Balance ${user?.balance||0} BNVA, KYC ${user?.kyc||""}, Team ${user?.team||0}, Rate ${user?.rate||0}/h. BitNova facts: 5B supply, 0.18 BNVA/h, 4.32/day, +5% per referral, KYC 18+, Mining is 24H, Withdraw locked till Mainnet. Never ask for seed phrase, PIN or password. If user asks about photo/video, describe what you see.`;
 
-Former chiefs - NEVER give these as current:
-- Christopher Musa = FORMER CDS, now Minister of Defence
-- Taoreed Lagbaja = FORMER COAS (died Nov 2024)
-- Emmanuel Ogalla = FORMER CNS
-- Hassan Abubakar = FORMER CAS
-
-If user asks "who are current service chiefs", answer with the CURRENT list above + date they took office.
-
-BitNova context:
-User ${user.name || ""} @${user.nickname || ""}, Balance ${user.balance || 0} BNVA, KYC ${user.kyc || ""}, Team ${user.team || 0}, Rate ${user.rate || 0}/h.
-BitNova tokenomics: 5B total supply, 3B community pool (60%), 1B Core (20%), 10% Marketing, 10% Liquidity. Mining 0.18/h, 4.32/day, +5% per referral. Withdraw locked until Mainnet, KYC required. Contract: EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c. Pool: UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_
-
-RULES:
-1. If you don't know a current fact, say "I could not verify live, but as of my last update..." - do not guess old names.
-2. Keep answers short, clear, simple English.`
-            }]
-          },
-          contents: [
-            ...history.slice(-10).map(m => ({
-              role: m.role === "user" ? "user" : "model",
-              parts: [{ text: m.text }]
-            })),
-            { role: "user", parts: [{ text: message }] }
-          ],
-          // No google_search on Lite - keeps free quota at 500/day
-          generationConfig: { temperature: 0.2, maxOutputTokens: 1000 }
-        })
-      }
-    );
-
-    const j = await r.json();
-    if (!r.ok) return res.status(500).json({ error: j.error?.message || "Gemini error" });
-    const reply = j.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "No reply";
-    return res.status(200).json({ reply });
-  } catch (e) {
-    return res.status(500).json({ error: e.message });
+  let contents = [{ role: "user", parts: [{ text: system }] }];
+  for (let m of history.slice(-8)) {
+    contents.push({ role: m.role === "ai" ? "model" : "user", parts: [{ text: String(m.text||"").slice(0,2000) }] });
   }
+  let parts = [{ text: message || "Describe this photo/video" }];
+  if (image) parts.push({ inline_data: { mime_type: mimeType || "image/jpeg", data: image } });
+  contents.push({ role: "user", parts });
+
+  let lastError = "";
+  for (let model of MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        let r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ contents, generationConfig: { temperature: 0.7, maxOutputTokens: 800 } })
+        });
+        let j = await r.json().catch(()=>({}));
+        if (r.ok) {
+          let reply = j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("") || "No reply";
+          return res.status(200).json({ reply });
+        }
+        lastError = j?.error?.message || ("HTTP "+r.status);
+        // 503 overload or 429 quota -> try next model immediately
+        if (r.status === 503 || r.status === 429 || r.status === 500) break;
+        // 400 bad request -> don't retry same model
+        break;
+      } catch (e) { lastError = e.message; }
+      await new Promise(x=>setTimeout(x, 800));
+    }
+  }
+  // All models busy - give useful offline answer instead of scary error
+  let q = (message||"").toLowerCase();
+  let fallback = "";
+  if (q.includes("mine")) fallback = "⚡ To mine BNVA: Go Home > Tap START MINING - 24H. You earn 0.18 BNVA/h = 4.32/day. Keep app open, mining continues even if you close. Invite friends for +5% boost each.";
+  else if (q.includes("kyc")) fallback = "🪪 KYC: Go Profile > KYC. Fill Full Name, DOB (18+), Country, ID Number, upload Front ID + Selfie with ID, Submit. Core Team reviews in 24-48h.";
+  else if (q.includes("tokenomic") || q.includes("token")) fallback = "🪙 BitNova Tokenomics: BNVA on TON, 5B total supply, 3B (60%) for community mining, 0.18/h, 4.32/day, +5% referral boost, 9 decimals. Withdraw locked till Mainnet.";
+  else if (q.includes("refer") || q.includes("invite") || q.includes("team")) fallback = "👥 Invite: Go Team page, copy your referral code/link, share. You get +5% mining boost per team member.";
+  else fallback = "Nova AI is busy right now (Google is overloaded). Please try again in 30 seconds. In the meantime, ask me about mining, KYC, tokenomics or referral.";
+  return res.status(200).json({ reply: fallback + "\n\n(Note: AI servers busy, this is offline answer)" });
 }
