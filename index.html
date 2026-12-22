@@ -378,5 +378,88 @@ window.renderAi=()=>{
   if(aiBusy) h+=`<div class="wathem">🤖 Nova AI is typing...</div>`;
   aiChatBox.innerHTML=h; aiChatBox.scrollTop=aiChatBox.scrollHeight;
 };
+// === FORCE SHOW PHOTO/VIDEO BUTTON FOR NOVA AI ===
+function fixNovaAttach(){
+  let aiPage = document.getElementById("aiPage");
+  if(!aiPage) return;
+  // 1. Make AI page not hide behind bottom nav
+  aiPage.style.paddingBottom = "110px";
+  aiPage.style.height = "100dvh";
+
+  // 2. If 📎 button no dey, create am
+  let oldBtn = document.querySelector('#aiPage button[onclick*="novaFile"]');
+  let fileInput = document.getElementById("novaFile");
+  if(!oldBtn){
+    // Create a NEW big bar at bottom of AI page
+    let bar = document.createElement("div");
+    bar.id = "novaAttachBar";
+    bar.style.cssText = "display:flex;gap:8px;align-items:center;margin-top:10px;padding:10px;background:#0e1a17;border:1px solid #7c3aed;border-radius:16px;position:sticky;bottom:0;z-index:99";
+    bar.innerHTML = `
+      <button id="novaAttachBtn" style="background:#7c3aed;color:#fff;padding:12px 16px;border-radius:12px;border:none;font-weight:900;white-space:nowrap">📎 Photo / Video</button>
+      <input type="file" id="novaFile" accept="image/*,video/*" hidden>
+      <span id="novaAttachLabel" style="font-size:12px;color:#9ca3af">Tap 📎 to send photo or video to Nova AI</span>
+      <img id="novaPreview" style="max-width:60px;border-radius:10px;display:none">
+      <video id="novaVideoPreview" style="max-width:60px;border-radius:10px;display:none" controls></video>
+    `;
+    // Put bar AFTER aiChatBox, BEFORE the old input row
+    let chatBox = document.getElementById("aiChatBox");
+    if(chatBox) chatBox.after(bar);
+    else aiPage.appendChild(bar);
+    fileInput = document.getElementById("novaFile");
+  } else {
+    // Button dey but e small / hide - make am big and visible
+    oldBtn.style.cssText = "background:#7c3aed!important;color:#fff!important;padding:12px 16px!important;border-radius:12px!important;border:none!important;font-size:14px!important;font-weight:900!important;display:block!important;min-width:90px";
+    oldBtn.textContent = "📎 Photo / Video";
+    // Add label next to am if no label
+    if(!document.getElementById("novaAttachLabel")){
+      let lbl=document.createElement("span");
+      lbl.id="novaAttachLabel";
+      lbl.style.cssText="font-size:12px;color:#9ca3af;margin-left:6px";
+      lbl.textContent="Tap to send photo/video";
+      oldBtn.after(lbl);
+    }
+  }
+
+  // 3. Wire the file input (in case old wiring lost)
+  let inp = document.getElementById("novaFile");
+  if(inp && !inp.dataset.wired){
+    inp.dataset.wired="1";
+    inp.onchange=e=>{
+      let f=e.target.files[0]; if(!f) return;
+      if(f.size>8*1024*1024){ alert("Too big. Max 8MB"); e.target.value=""; return; }
+      let r=new FileReader();
+      r.onload=()=>{
+        window.novaFileData=r.result.split(",")[1];
+        window.novaFileType=f.type;
+        window.novaFilePreview=r.result;
+        window.novaIsVideo=f.type.startsWith("video");
+        let lbl=document.getElementById("novaAttachLabel");
+        if(lbl) lbl.textContent="✅ "+f.name+" ready - type message and Send";
+        let imgP=document.getElementById("novaPreview");
+        let vidP=document.getElementById("novaVideoPreview");
+        if(window.novaIsVideo){ if(imgP) imgP.style.display="none"; if(vidP){ vidP.src=r.result; vidP.style.display="block"; } }
+        else { if(vidP) vidP.style.display="none"; if(imgP){ imgP.src=r.result; imgP.style.display="block"; } }
+      };
+      r.readAsDataURL(f);
+    };
+  }
+  // Wire attach button
+  let btn=document.getElementById("novaAttachBtn") || document.querySelector('#aiPage button[onclick*="novaFile"]');
+  if(btn && !btn.dataset.wired){
+    btn.dataset.wired="1";
+    btn.onclick=()=>document.getElementById("novaFile").click();
+  }
+  // Make sure old input row is visible too
+  let inputRow = document.getElementById("aiInput")?.parentElement?.parentElement;
+  if(inputRow) inputRow.style.display="flex";
+}
+// Run fix every time you open AI page
+let oldShow2 = window.showPage;
+window.showPage = function(p){
+  oldShow2(p);
+  if(p==="ai"){ setTimeout(fixNovaAttach,100); setTimeout(fixNovaAttach,600); }
+};
+// Also run on load
+setTimeout(fixNovaAttach,1000);
 </script>
 </body></html>   
