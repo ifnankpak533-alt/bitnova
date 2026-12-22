@@ -202,4 +202,89 @@ window.showPage = function(p){
 };
 setInterval(()=>{ if(document.getElementById('teamPage') && !document.getElementById('teamPage').classList.contains('hidden')) renderTeamV2(); }, 5000);
 </script>
+<script>
+// TEAM V2 - fixes overwrite + active = mining OR seen recently
+window.teamFilter = 'all';
+window.filterTeam = function(f){
+  window.teamFilter = f;
+  renderTeamV2();
+};
+window.isMiningNow = function(u){
+  if(!u) return false;
+  let s = +u.miningStart || 0;
+  if(s && (Date.now() - s) < 86400000) return true;
+  // ALSO active if they opened app / mined in last 15 mins
+  let seen = +u.lastSeen || 0;
+  if(seen && (Date.now() - seen) < 15*60*1000) return true;
+  return false;
+};
+window.renderTeamV2 = function(){
+  if(typeof allUsers === 'undefined' || !window.uid) return;
+  if(!document.getElementById('teamList')) return;
+  // Only members YOU referred (not yourself)
+  let members = [];
+  Object.entries(allUsers).forEach(([id,u])=>{
+    if(u.referredBy===window.uid) members.push({id,u});
+  });
+  let total = members.length;
+  let activeList = members.filter(m=>window.isMiningNow(m.u));
+  let active = activeList.length;
+  let inactive = total - active;
+
+  let el = document.getElementById('teamActiveCount'); if(el) el.textContent = active;
+  el = document.getElementById('teamInactiveCount'); if(el) el.textContent = inactive;
+  el = document.getElementById('teamMiningText'); if(el) el.textContent = active + '/' + total + ' mining';
+  el = document.getElementById('refTotal'); if(el) el.textContent = total;
+
+  let list = members.filter(m=>{
+    if(window.teamFilter==='active') return window.isMiningNow(m.u);
+    if(window.teamFilter==='inactive') return !window.isMiningNow(m.u);
+    return true;
+  });
+
+  document.getElementById('teamList').innerHTML = list.length ? list.map(({id,u})=>{
+    let mining = window.isMiningNow(u);
+    let dot = mining ? '🟢' : '🔴';
+    let label = mining ? 'mining' : 'not mining';
+    let color = mining ? '#22c55e' : '#ef4444';
+    let first = (u.nickname||'U')[0].toUpperCase();
+    return `<div class="row" style="background:#0e1a17;border-radius:16px;margin-bottom:8px">
+      <div class="avatar" style="background:#1e2e28">${u.profilePhoto?`<img src="${u.profilePhoto}">`:first}</div>
+      <div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">@${(u.nickname||'user')}</p>
+      <p class="small" style="color:${color}">${dot} ${label}</p></div>
+      <button onclick="pingOneUser('${id}')" class="px-3 py-2 rounded-full bg-yellow-400 text-black text-xs font-bold">🔔 Ping</button>
+      <button onclick="openPrivateChat('${id}')" class="px-3 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">💬</button>
+    </div>`;
+  }).join('') : '<p class="small text-center py-4">No members in this filter</p>';
+};
+window.pingOneUser = async function(otherId){
+  try{
+    let now = Date.now();
+    let lastPing = +localStorage.getItem('bitnova_ping_'+otherId) || 0;
+    if(now - lastPing < 3600000) return alert('Already pinged. Wait 60 mins.');
+    localStorage.setItem('bitnova_ping_'+otherId, now);
+    let oldChat = window.currentChatUid, oldId = window.currentChatId;
+    window.currentChatUid = otherId;
+    window.currentChatId = [window.uid, otherId].sort().join('_');
+    await sendPrivateMessage({type:'text', text:'⚡ Hey @'+(myProfile.nickname||'')+' says: Activate mining! Your 24H session has ended. Tap ⚡ START MINING to earn again. 🔥'}, '⚡ Activate mining');
+    window.currentChatUid = oldChat; window.currentChatId = oldId;
+    alert('✅ Ping sent to @'+(allUsers[otherId]?.nickname||'user'));
+  }catch(e){ alert('❌ Ping failed: '+e.message); }
+};
+window.pingInactiveMembers = async function(){
+  let lastAll = +localStorage.getItem('bitnova_ping_all') || 0;
+  if(Date.now() - lastAll < 3600000) return alert('Already pinged all. Wait 60 mins.');
+  let inactives = Object.entries(allUsers).filter(([id,u])=>u.referredBy===window.uid && !window.isMiningNow(u));
+  if(!inactives.length) return alert('✅ All your team are mining!');
+  if(!confirm('Ping '+inactives.length+' inactive member(s)?')) return;
+  localStorage.setItem('bitnova_ping_all', Date.now());
+  for(let [id] of inactives){ await window.pingOneUser(id); }
+  alert('✅ Pinged '+inactives.length+' inactive');
+};
+// THIS IS THE FIX: re-render every 2s so old code cannot overwrite us
+setInterval(()=>{
+  let tp = document.getElementById('teamPage');
+  if(tp && !tp.classList.contains('hidden')) renderTeamV2();
+}, 2000);
+</script>
 </body></html>   
