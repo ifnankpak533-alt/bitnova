@@ -103,7 +103,6 @@ window.tonUI=new TON_CONNECT_UI.TonConnectUI({manifestUrl:'https://bitnovatoken-
 onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=user.uid;isCoreTeam=user.email.toLowerCase()===CORE;let snap=await get(ref(db,"users/"+uid));if(!snap.exists()){pendingGoogle=user;googleModal.classList.add("show");return}myProfile=snap.val();country=myProfile.country||"";userCountryText.textContent=country;menuFounder.classList.toggle("hidden",!isCoreTeam);quickFounder.style.display=isCoreTeam?"block":"none";authBox.classList.add("hidden");appBox.classList.remove("hidden");userEmail.textContent=user.email;setKyc(myProfile.kycStatus);if(country)kycCountry.value=country;if(myProfile.fullName)kycName.value=myProfile.fullName;let code=myProfile.referralCode||await uniqueCode();myRefCode.textContent=code;refLink.textContent="https://bitnovatoken-ten.vercel.app/?ref="+code;await set(ref(db,"referralCodes/"+code),uid).catch(()=>{});balance=+myProfile.balance||0;loaded=true;try{let saved=JSON.parse(localStorage.getItem("bitnova_ai_chat")||"[]");if(saved.length&&!aiMsgs.length)aiMsgs=saved;}catch(e){}renderProfile();renderAssets();renderAi();updateTonStatus(tonUI.wallet);showWallet();refreshPrices();startLive();updRate();updateNotifyStatus();onValue(ref(db,"chats/"+uid+"/messages"),s=>{let h="";s.forEach(c=>h+=`<div class="${c.val().from==="user"?"me":"them"}">${esc(c.val().text)}</div>`);chatBox.innerHTML=h});if(myProfile.miningStart&&Date.now()-myProfile.miningStart<864e5){mining=true;start=myProfile.miningStart;miningBaseBalance=myProfile.miningBaseBalance!=null?+myProfile.miningBaseBalance:balance;if(!myProfile.miningBaseBalance&&myProfile.miningStart){let elapsed0=(Date.now()-start)/1000;miningBaseBalance=Math.max(0,balance-(elapsed0*rate()/3600))}let elapsed=(Date.now()-start)/1000;balance=miningBaseBalance+Math.min(elapsed,86400)*rate()/3600;mineBtn.textContent="⛏️ MINING ACTIVE";upd();runTimer()}})
 async function startMining(){if(mining)return;mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}
 mineBtn.onclick=()=>{if(loaded&&!mining)startMining()};
-</script>
 <script>
 // TEAM ACTIVE / INACTIVE + PING - BitNova
 window.teamFilter = 'all';
@@ -340,14 +339,9 @@ window.openContract = function(){
 <button onclick="closePoolModal()" class="btn bg-[#1e2e28]">Close</button>
 </div></div>
 ... your last script ...
-
 <!-- PUT POOL MODAL + POOL SCRIPT HERE -->
-
 <div id="poolModal" class="modal"> ... </div>
-
-<script>
 window.openPool = ... new EQD2uko... address ...
 </script>
-
 </body>
 </html>   
