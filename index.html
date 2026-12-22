@@ -187,5 +187,62 @@ window.renderChatList=()=>{
     btn.addEventListener("click",()=>{ let id=btn.getAttribute("data-uid"); if(id===uid) showPage('profile'); else openPrivateChat(id); });
   });
 };
+// === CALLING FIX - OVERRIDE ===
+window.pickUserForCall=async function(type){
+  let nick=prompt("Who you wan call?\nType their @nickname - e.g. jesse1");
+  if(!nick) return;
+  nick=nick.replace(/^@/,"").toLowerCase().trim();
+  let found=null;
+  Object.entries(allUsers||{}).forEach(([id,u])=>{ if((u.nickname||"").toLowerCase()===nick) found=id; });
+  if(!found) return alert("User @"+nick+" not found. Check spelling.");
+  await openPrivateChat(found);
+  setTimeout(()=>startCall(type),600);
+};
+window.startVoiceCall=async function(){ if(!window.currentChatUid) return pickUserForCall('voice'); return startCall('voice'); };
+window.startVideoCall=async function(){ if(!window.currentChatUid) return pickUserForCall('video'); return startCall('video'); };
+
+window.startCall=async function(type){
+  if(!window.currentChatUid){ return pickUserForCall(type); }
+  let other=currentChatUid;
+  let id=chatIdFor(uid,other)+"_"+Date.now();
+  currentCall={id,other,type,caller:true};
+  // Show call modal immediately so tap feels alive
+  if(window.callModal) callModal.classList.add("show");
+  if(window.callTitle) callTitle.textContent=(type==="video"?"🎥 ":"📞 ")+displayName(allUsers[other]||{nickname:"User"});
+  if(window.callStatus) callStatus.textContent="Calling... Allow mic/camera";
+  if(window.incomingBtns) incomingBtns.className="hidden";
+  if(window.activeBtns) activeBtns.className="flex justify-center gap-4 mt-6";
+  try{
+    // Ask permission FIRST
+    localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:type==="video"?{facingMode:"user"}:false});
+    if(window.localVideo){ localVideo.srcObject=localStream; localVideo.style.display=type==="video"?"block":"none"; }
+    if(window.remoteVideo) remoteVideo.style.display=type==="video"?"block":"none";
+    newPC(id,true);
+    localStream.getTracks().forEach(t=>pc.addTrack(t,localStream));
+    let offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    await set(ref(db,"calls/"+id),{caller:uid,callee:other,callerName:displayName(myProfile),callerNick:myProfile.nickname||"",type,status:"ringing",offer:{type:offer.type,sdp:offer.sdp},createdAt:Date.now()});
+    if(window.callStatus) callStatus.textContent="Ringing...";
+    if(currentCall) currentCall.timeout=setTimeout(async()=>{
+      if(currentCall&&window.callSec===0){
+        await update(ref(db,"calls/"+id),{status:"ended"}).catch(()=>{});
+        try{ await sendPrivateMessage({type:"call",callType:type,callStatus:"No answer",text:"No answer"},"📞 No answer"); }catch(e){}
+        endCall(false);
+      }
+    },45000);
+    onValue(ref(db,"calls/"+id),async s=>{
+      let v=s.val(); if(!v||!currentCall) return;
+      if(v.answer&&pc&&!pc.currentRemoteDescription){ clearTimeout(currentCall.timeout); await pc.setRemoteDescription(v.answer); if(callStatus) callStatus.textContent="Connected"; startCallTimer(); }
+      if(v.status==="rejected"){ clearTimeout(currentCall.timeout); try{ await sendPrivateMessage({type:"call",callType:type,callStatus:"Declined",text:"Declined"},"📞 Declined"); }catch(e){} setTimeout(()=>endCall(false),800); }
+      if(v.status==="ended"&&window.callSec>0) endCall(false);
+    });
+    onValue(ref(db,"calls/"+id+"/calleeCandidates"),s=>s.forEach(c=>pc?.addIceCandidate(c.val()).catch(()=>{})));
+  }catch(e){
+    alert("Call need Mic/Camera permission.\nTap Allow, then try again.\nError: "+e.message);
+    endCall(false);
+  }
+};
+// Make sure incoming call listener is running
+if(typeof listenIncomingCalls==='function'){ try{ listenIncomingCalls(); }catch(e){} }
 </script>
 </body></html>   
