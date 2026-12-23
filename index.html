@@ -724,4 +724,55 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   }, 1000);
 })();
 </script>
+<!-- FIX CHAT DISPLAY ONLY -->
+<script>
+(function(){
+  function showChats(){
+    try{
+      if(!firebase || !firebase.database) return;
+      var db = firebase.database();
+      var box = document.querySelector('[id*="chat"]');
+      var msgs = document.querySelectorAll('div');
+      var chatBox = null;
+      for(var i=0;i<msgs.length;i++){
+        var t = (msgs[i].textContent||'').trim();
+        if(t === 'Chat Core Team' || t === 'Chat Core' || t === 'Core Team'){
+          chatBox = msgs[i].parentElement;
+          break;
+        }
+      }
+      if(!chatBox) return;
+      if(document.getElementById('bnChatFix')) return;
+      var list = document.createElement('div');
+      list.id = 'bnChatFix';
+      list.style.cssText = 'margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto';
+      chatBox.appendChild(list);
+      var me = '';
+      try{ var p = JSON.parse(localStorage.getItem('myProfile')||'{}'); me = p.nickname || p.username || ''; }catch(e){}
+      function render(all){
+        list.innerHTML = '';
+        var arr = [];
+        Object.keys(all||{}).forEach(function(k){
+          var v = all[k];
+          if(typeof v === 'object' && v.text) arr.push(v);
+          else if(typeof v === 'object') Object.keys(v).forEach(function(k2){ if(v[k2] && v[k2].text) arr.push(v[k2]); });
+        });
+        arr.sort(function(a,b){ return (a.time||a.createdAt||0)-(b.time||b.createdAt||0); });
+        arr.forEach(function(m){
+          var d = document.createElement('div');
+          var mine = (m.sender||m.nickname||m.from||'') === me;
+          d.style.cssText = mine ? 'background:#ff8c00;color:#fff;padding:10px 14px;border-radius:18px;margin-left:auto;max-width:85%;width:fit-content' : 'background:#1e2e28;color:#fff;padding:10px 14px;border-radius:18px;margin-right:auto;max-width:85%;width:fit-content';
+          d.textContent = (m.sender||m.nickname||'Core Team') + ': ' + (m.text||'');
+          list.appendChild(d);
+        });
+        list.scrollTop = list.scrollHeight;
+      }
+      db.ref('chats').on('value', function(s){ render(s.val()); });
+      db.ref('userChats').on('value', function(s){ render(s.val()); });
+    }catch(e){}
+  }
+  setInterval(showChats, 2000);
+  showChats();
+})();
+</script>
 </body></html>   
