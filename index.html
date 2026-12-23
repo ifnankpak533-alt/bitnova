@@ -508,4 +508,13 @@ setTimeout(function(){
   }catch(e){}
 }, 1500);
 </script>
+<script>
+setTimeout(function(){
+  var ids = [];
+  document.querySelectorAll('[id]').forEach(function(el){
+    if(el.id.toLowerCase().includes('page') || el.id.toLowerCase().includes('more') || el.id.toLowerCase().includes('setting')) ids.push(el.id);
+  });
+  alert("YOUR PAGES ARE:\n" + ids.join("\n") + "\n\nTake a screenshot of this and send me.");
+}, 1500);
+</script>
 </body></html>   
