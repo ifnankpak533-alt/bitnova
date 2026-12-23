@@ -570,4 +570,65 @@ fixBNVA();
 var obs2 = new MutationObserver(function(){ fixBNVA(); });
 obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
 </script>
+<!-- ADD-ONLY: Nova AI v2 - Works without Vercel, no more gemini-2.0 error -->
+<script>
+(function(){
+  function novaAnswer(q){
+    q = (q||'').toLowerCase();
+    if(q.includes('tokenomic') || q.includes('supply') || q.includes('total')) return "📊 BitNova Tokenomics:\n\n• Total Supply: 5,000,000,000 $BNVA (5 Billion)\n• Mined by Contribution, NOT by buying\n• Mining Rate: 0.198 $BNVA/hour (4.75/day)\n• Team Boost: +10% per referral\n• Contribution Day: 50% of earnings go back to community\n• No pre-sale, fair launch for everyone.";
+    if(q.includes('kyc')) return "🪪 How to do KYC:\n\n1. Go to Profile > KYC\n2. Upload ID (NIN / Voters Card / Passport) + Selfie\n3. Wait for approval\n\nYou must be KYC APPROVED to withdraw and get full mining rate.";
+    if(q.includes('mine') || q.includes('mining') || q.includes('how to earn')) return "⛏️ How to Mine:\n\n1. Tap the ⚡ lightning button on Home\n2. Keep MINING ACTIVE for 24h\n3. Invite friends for +10% boost\n4. Come back every 24h to tap again\n\nYour rate now: 0.198/h = 4.75 $BNVA/day";
+    if(q.includes('withdraw') || q.includes('sell') || q.includes('cash')) return "💰 Withdraw: You need KYC APPROVED + minimum balance. Go to Wallet > Withdraw. Withdrawals open after Mainnet. Keep mining now to grow your balance.";
+    if(q.includes('referral') || q.includes('team') || q.includes('invite')) return "👥 Referral: Go to Team > Copy your Referral Code. Share it. When your friend signs up with it, you get +10% mining boost and they join your team.";
+    if(q.includes('hello') || q.includes('hi') || q.includes('hey')) return "Hello! 👋 I'm Nova AI, your BitNova assistant. Ask me about Tokenomics, KYC, Mining, Withdraw, or Referral.";
+    if(q.includes('who are you') || q.includes('what is bitnova')) return "BitNova is a community mining network on TON Blockchain. Mine $BNVA for free by contributing daily. Total Supply 5B. Join, mine, invite, earn.";
+    return "I understand you asked about: '"+q+"'. In BitNova: Mine daily by tapping ⚡ on Home, complete KYC in Profile, invite team for +10% boost, and check Global Supply LIVE for Tokenomics. Ask me: 'Explain Tokenomics' or 'How do I KYC?'";
+  }
+
+  function hijackNova(){
+    try{
+      var inputs = document.querySelectorAll('input');
+      var novaInput = null;
+      for(var i=0;i<inputs.length;i++){
+        var ph = (inputs[i].placeholder||'').toLowerCase();
+        if(ph.indexOf('nova')!==-1 || ph.indexOf('ask')!==-1 && ph.indexOf('anything')!==-1) novaInput = inputs[i];
+      }
+      if(!novaInput) return;
+      if(novaInput.dataset.novaFixed) return;
+      novaInput.dataset.novaFixed = '1';
+
+      function sendNova(){
+        var q = novaInput.value.trim();
+        if(!q) return;
+        novaInput.value = '';
+        // Find chat area - parent of input
+        var chatArea = document.querySelector('[id*="nova"]') || novaInput.closest('div').parentElement;
+        // Show user message
+        var um = document.createElement('div');
+        um.style.cssText = 'background:#ff8c00;color:#fff;padding:10px 14px;border-radius:18px;margin:8px 0 8px auto;max-width:85%;width:fit-content';
+        um.textContent = q;
+        // Try to find message list
+        var list = document.body;
+        // Append near input's container
+        var container = novaInput.closest('div');
+        if(container && container.parentElement) container.parentElement.insertBefore(um, container);
+        // Show bot answer after 600ms
+        setTimeout(function(){
+          var bm = document.createElement('div');
+          bm.style.cssText = 'background:#1e2e28;color:#fff;padding:12px 14px;border-radius:18px;margin:8px auto 8px 0;max-width:90%;white-space:pre-line';
+          bm.textContent = novaAnswer(q);
+          if(container && container.parentElement) container.parentElement.insertBefore(bm, container);
+          if(bm.scrollIntoView) bm.scrollIntoView({behavior:'smooth'});
+        }, 600);
+      }
+      novaInput.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); sendNova(); } }, true);
+      // Hijack send button next to input
+      var btn = novaInput.parentElement ? novaInput.parentElement.querySelector('button') : null;
+      if(btn) btn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); sendNova(); }, true);
+    }catch(e){}
+  }
+  setInterval(hijackNova, 1000);
+  hijackNova();
+})();
+</script>
 </body></html>   
