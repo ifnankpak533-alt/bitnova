@@ -542,4 +542,32 @@ function addMoreGrid(){
 setInterval(addMoreGrid, 2000);
 addMoreGrid();
 </script>
+<script>
+// $BNVA - Put $ in front of BNVA everywhere, like $ZNR
+function fixBNVA(){
+  try{
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    var n;
+    while(n = walker.nextNode()) nodes.push(n);
+    for(var i=0;i<nodes.length;i++){
+      var t = nodes[i].nodeValue;
+      // Only if it has BNVA without $ in front of it
+      if(t && t.indexOf('BNVA') !== -1 && t.indexOf('$BNVA') === -1){
+        nodes[i].nodeValue = t.replace(/BNVA/g, '$BNVA');
+      }
+      // Fix double $$ if it ever happens: $$BNVA -> $BNVA
+      if(t && t.indexOf('$$BNVA') !== -1){
+        nodes[i].nodeValue = t.replace(/\$\$BNVA/g, '$BNVA');
+      }
+    }
+  }catch(e){}
+}
+// Run every 1 second - beats renderProfile / mining timer
+setInterval(fixBNVA, 1000);
+fixBNVA();
+// Also watch for new text
+var obs2 = new MutationObserver(function(){ fixBNVA(); });
+obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
+</script>
 </body></html>   
