@@ -649,4 +649,40 @@ function fixBNVA(){
 }
 setInterval(fixBNVA, 1000);
 </script>
+<!-- ADD-ONLY: Admin shows ALL cloud users -->
+<script>
+function bnShowAdminCloudUsers(){
+  try{
+    if(!firebase || !firebase.database) return;
+    firebase.database().ref('users').once('value', function(snap){
+      var all = snap.val() || {};
+      var keys = Object.keys(all);
+      // Find Admin Users list - look for element with "Users" title
+      var allDivs = document.querySelectorAll('div');
+      for(var i=0;i<allDivs.length;i++){
+        if(allDivs[i].textContent.trim() === 'Users' && allDivs[i].children.length < 3){
+          var list = allDivs[i].parentElement;
+          if(list && !document.getElementById('bnCloudUsersList')){
+            var box = document.createElement('div');
+            box.id = 'bnCloudUsersList';
+            box.style.marginTop = '10px';
+            var html = '<p style="font-size:13px;opacity:0.7">Total from Firebase: '+keys.length+' users</p>';
+            keys.forEach(function(k){
+              var u = all[k] || {};
+              var name = u.fullName || u.nickname || u.username || k;
+              var bal = u.balance || u.walletBal || 0;
+              html += '<div style="background:#1e2e28;border-radius:12px;padding:12px;margin-bottom:8px;display:flex;justify-content:space-between"><span>@'+name+'</span><span>'+bal+' $BNVA</span></div>';
+            });
+            box.innerHTML = html;
+            list.appendChild(box);
+          }
+          break;
+        }
+      }
+    });
+  }catch(e){}
+}
+setInterval(bnShowAdminCloudUsers, 5000);
+bnShowAdminCloudUsers();
+</script>
 </body></html>   
