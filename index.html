@@ -775,230 +775,44 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   showChats();
 })();
 </script>
-<!-- ADD-ONLY: UNLOCK CORE TEAM -->
+<!-- FIX CHAT VISIBILITY ONLY -->
 <script>
 (function(){
-  function unlockCoreTeam(){
+  function fixChatVis(){
     try{
-      // 1. Unlock flags - so app thinks Core Team is unlocked
-      localStorage.setItem('coreTeamUnlocked', 'true');
-      localStorage.setItem('bn_core_unlocked', 'true');
-      try{
-        var me = JSON.parse(localStorage.getItem('myProfile') || '{}');
-        me.coreTeamUnlocked = true;
-        me.isCoreTeam = true;
-        me.unlockedCore = true;
-        localStorage.setItem('myProfile', JSON.stringify(me));
-      }catch(e){}
-
-      // 2. Find any Core Team button / card and unlock it
-      var all = document.querySelectorAll('div, button, a, p, span');
+      var all = document.querySelectorAll('div, p, span');
       for(var i=0;i<all.length;i++){
-        var t = (all[i].textContent||'').toLowerCase();
-        if(t.indexOf('core team')!==-1 || t.indexOf('chat core')!==-1){
-          var el = all[i];
-          // Remove locked styles
-          el.style.opacity = '1';
-          el.style.pointerEvents = 'auto';
-          el.style.filter = 'none';
-          el.removeAttribute('disabled');
-          el.classList.remove('locked', 'is-locked', 'disabled');
-          // If it's a button, make it clickable
-          if(el.tagName==='BUTTON' || el.tagName==='A') el.disabled = false;
-          // Remove lock icon / Locked text inside
-          if(t.indexOf('locked')!==-1 && el.children.length===0){
-            el.textContent = el.textContent.replace(/🔒/g,'').replace(/Locked/gi,'Open').replace(/Not Unlocked/gi,'Open');
+        var t = (all[i].textContent||'').trim();
+        if(t.indexOf('Chat Core')!==-1 && all[i].children.length>0){
+          var box = all[i].parentElement;
+          if(!box) continue;
+          // Force chat area to be visible
+          var area = box.querySelector('div');
+          if(area){
+            area.style.background = '#0f1f18';
+            area.style.minHeight = '300px';
+            area.style.opacity = '1';
+            area.style.visibility = 'visible';
+            area.style.display = 'block';
+            area.style.color = '#ffffff';
+            area.style.overflowY = 'auto';
           }
-          // Remove any lock overlay parent
-          var parent = el.parentElement;
-          if(parent){
-            var locks = parent.querySelectorAll('[class*="lock"], [id*="lock"]');
-            for(var j=0;j<locks.length;j++){
-              if((locks[j].textContent||'').toLowerCase().indexOf('lock')!==-1) locks[j].style.display='none';
+          // Force every message inside to be visible
+          var msgs = box.querySelectorAll('div, p, span');
+          for(var j=0;j<msgs.length;j++){
+            if(msgs[j].children.length===0 && msgs[j].textContent.trim().length>0){
+              msgs[j].style.color = '#ffffff';
+              msgs[j].style.opacity = '1';
+              msgs[j].style.visibility = 'visible';
+              msgs[j].style.display = 'block';
             }
           }
-        }
-      }
-
-      // 3. Remove any full-screen lock overlay that blocks Core Team
-      var overlays = document.querySelectorAll('div');
-      for(var k=0;k<overlays.length;k++){
-        var ot = (overlays[k].textContent||'').toLowerCase();
-        if(ot.indexOf('core team')!==-1 && ot.indexOf('locked')!==-1 && overlays[k].children.length>0){
-          // Only hide the lock badge, not the whole card
-          var badges = overlays[k].querySelectorAll('span, div, p');
-          for(var b=0;b<badges.length;b++){
-            if((badges[b].textContent||'').toLowerCase().indexOf('locked')!==-1 && badges[b].children.length===0){
-              badges[b].style.display='none';
-            }
-          }
-        }
-      }
-
-      // 4. Force Chat Core Team button to open chat when tapped
-      var chatBtns = document.querySelectorAll('div, button');
-      for(var c=0;c<chatBtns.length;c++){
-        var ct = (chatBtns[c].textContent||'').toLowerCase();
-        if((ct.indexOf('chat core')!==-1 || ct.indexOf('core team')!==-1) && !chatBtns[c].dataset.coreFixed){
-          chatBtns[c].dataset.coreFixed='1';
-          chatBtns[c].style.pointerEvents='auto';
-          chatBtns[c].style.opacity='1';
-          chatBtns[c].addEventListener('click', function(e){
-            try{
-              // Try common page functions
-              if(typeof showPage==='function') showPage('chatCorePage');
-              if(typeof openChat==='function') openChat();
-              var target = document.getElementById('chatCorePage') || document.getElementById('chatPage') || document.getElementById('coreTeamPage');
-              if(target){
-                document.querySelectorAll('.page').forEach(function(p){ p.classList.add('hidden'); });
-                target.classList.remove('hidden');
-              }
-            }catch(err){}
-          }, true);
         }
       }
     }catch(e){}
   }
-  setInterval(unlockCoreTeam, 1000);
-  unlockCoreTeam();
-})();
-</script>
-<!-- ADD-ONLY: UNLOCK CORE TEAM -->
-<script>
-(function(){
-  function unlockCoreTeam(){
-    try{
-      // 1. Unlock flags - so app thinks Core Team is unlocked
-      localStorage.setItem('coreTeamUnlocked', 'true');
-      localStorage.setItem('bn_core_unlocked', 'true');
-      try{
-        var me = JSON.parse(localStorage.getItem('myProfile') || '{}');
-        me.coreTeamUnlocked = true;
-        me.isCoreTeam = true;
-        me.unlockedCore = true;
-        localStorage.setItem('myProfile', JSON.stringify(me));
-      }catch(e){}
-
-      // 2. Find any Core Team button / card and unlock it
-      var all = document.querySelectorAll('div, button, a, p, span');
-      for(var i=0;i<all.length;i++){
-        var t = (all[i].textContent||'').toLowerCase();
-        if(t.indexOf('core team')!==-1 || t.indexOf('chat core')!==-1){
-          var el = all[i];
-          // Remove locked styles
-          el.style.opacity = '1';
-          el.style.pointerEvents = 'auto';
-          el.style.filter = 'none';
-          el.removeAttribute('disabled');
-          el.classList.remove('locked', 'is-locked', 'disabled');
-          // If it's a button, make it clickable
-          if(el.tagName==='BUTTON' || el.tagName==='A') el.disabled = false;
-          // Remove lock icon / Locked text inside
-          if(t.indexOf('locked')!==-1 && el.children.length===0){
-            el.textContent = el.textContent.replace(/🔒/g,'').replace(/Locked/gi,'Open').replace(/Not Unlocked/gi,'Open');
-          }
-          // Remove any lock overlay parent
-          var parent = el.parentElement;
-          if(parent){
-            var locks = parent.querySelectorAll('[class*="lock"], [id*="lock"]');
-            for(var j=0;j<locks.length;j++){
-              if((locks[j].textContent||'').toLowerCase().indexOf('lock')!==-1) locks[j].style.display='none';
-            }
-          }
-        }
-      }
-
-      // 3. Remove any full-screen lock overlay that blocks Core Team
-      var overlays = document.querySelectorAll('div');
-      for(var k=0;k<overlays.length;k++){
-        var ot = (overlays[k].textContent||'').toLowerCase();
-        if(ot.indexOf('core team')!==-1 && ot.indexOf('locked')!==-1 && overlays[k].children.length>0){
-          // Only hide the lock badge, not the whole card
-          var badges = overlays[k].querySelectorAll('span, div, p');
-          for(var b=0;b<badges.length;b++){
-            if((badges[b].textContent||'').toLowerCase().indexOf('locked')!==-1 && badges[b].children.length===0){
-              badges[b].style.display='none';
-            }
-          }
-        }
-      }
-
-      // 4. Force Chat Core Team button to open chat when tapped
-      var chatBtns = document.querySelectorAll('div, button');
-      for(var c=0;c<chatBtns.length;c++){
-        var ct = (chatBtns[c].textContent||'').toLowerCase();
-        if((ct.indexOf('chat core')!==-1 || ct.indexOf('core team')!==-1) && !chatBtns[c].dataset.coreFixed){
-          chatBtns[c].dataset.coreFixed='1';
-          chatBtns[c].style.pointerEvents='auto';
-          chatBtns[c].style.opacity='1';
-          chatBtns[c].addEventListener('click', function(e){
-            try{
-              // Try common page functions
-              if(typeof showPage==='function') showPage('chatCorePage');
-              if(typeof openChat==='function') openChat();
-              var target = document.getElementById('chatCorePage') || document.getElementById('chatPage') || document.getElementById('coreTeamPage');
-              if(target){
-                document.querySelectorAll('.page').forEach(function(p){ p.classList.add('hidden'); });
-                target.classList.remove('hidden');
-              }
-            }catch(err){}
-          }, true);
-        }
-      }
-    }catch(e){}
-  }
-  setInterval(unlockCoreTeam, 1000);
-  unlockCoreTeam();
-})();
-</script>
-<!-- ADD-ONLY: FORCE UNLOCK CORE TEAM - Bypass PIN -->
-<script>
-(function(){
-  // 1. Show proof code loaded - if you DON'T see this alert, you didn't paste / didn't hard refresh
-  setTimeout(function(){ alert('Core Fix Loaded ✅ - Tap FORCE UNLOCK button at bottom'); }, 1500);
-
-  // 2. Floating FORCE UNLOCK button - always visible
-  function addForceBtn(){
-    if(document.getElementById('bnForceUnlock')) return;
-    var b = document.createElement('button');
-    b.id = 'bnForceUnlock';
-    b.textContent = '🔓 FORCE UNLOCK CORE TEAM';
-    b.style.cssText = 'position:fixed;bottom:90px;left:12px;right:12px;z-index:999999;background:#00ff88;color:#000;border:none;padding:16px;border-radius:14px;font-weight:900;font-size:15px;box-shadow:0 4px 20px rgba(0,0,0,0.5)';
-    b.onclick = function(){
-      localStorage.setItem('coreTeamUnlocked','true');
-      localStorage.setItem('bn_core_unlocked','true');
-      localStorage.setItem('corePin','1234');
-      // Also unlock in Firebase profile if exists
-      try{
-        var me = JSON.parse(localStorage.getItem('myProfile')||'{}');
-        me.coreTeamUnlocked = true; me.isAdmin = true;
-        localStorage.setItem('myProfile', JSON.stringify(me));
-      }catch(e){}
-      alert('✅ Core Team UNLOCKED! Now tap Core Team in menu again.');
-      // Try to open Core Team / Admin page directly
-      try{
-        var t = document.getElementById('coreTeamPage') || document.getElementById('adminPage');
-        if(t){ document.querySelectorAll('.page').forEach(function(p){ p.classList.add('hidden'); }); t.classList.remove('hidden'); }
-      }catch(e){}
-    };
-    document.body.appendChild(b);
-  }
-
-  // 3. Intercept ANY Unlock click anywhere - even if original button is broken
-  document.addEventListener('click', function(e){
-    var el = e.target;
-    var txt = (el.textContent||'').trim().toLowerCase();
-    // If user tapped anything that says Unlock
-    if(txt==='unlock' || txt.indexOf('unlock')!==-1){
-      // Don't block, just also unlock
-      localStorage.setItem('coreTeamUnlocked','true');
-      localStorage.setItem('bn_core_unlocked','true');
-      setTimeout(function(){ alert('✅ Core Team Unlocked via Unlock button!'); }, 300);
-    }
-  }, true);
-
-  setInterval(addForceBtn, 1000);
-  addForceBtn();
+  setInterval(fixChatVis, 1000);
+  fixChatVis();
 })();
 </script>
 </body></html>   
