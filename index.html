@@ -390,4 +390,43 @@ setTimeout(function(){
   }catch(e){}
 }, 1500);
 </script>
+<script>
+// GREETING ORDER: Good morning/afternoon/evening / Welcome back / Username
+window.getTimeGreeting = function(){
+  var h = new Date().getHours();
+  if(h >= 5 && h < 12) return "Good morning";
+  if(h >= 12 && h < 17) return "Good afternoon";
+  if(h >= 17 && h < 21) return "Good evening";
+  return "Good night";
+};
+window.updateGreetingOrder = function(){
+  try{
+    var el = document.getElementById('helloUser');
+    if(!el) return;
+    var box = document.getElementById('appBox');
+    if(box && box.classList.contains('hidden')) return;
+    var nick = "";
+    try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
+    if(!nick) return;
+    // Exact order you asked: Greeting / Welcome back / Username
+    // Use <br> so it shows on 3 lines like Zenora: "Welcome back, Nankpak Felix"
+    el.innerHTML = window.getTimeGreeting() + ",<br>Welcome back,<br><b>" + nick + "</b>";
+    el.style.lineHeight = "1.25";
+  }catch(e){}
+};
+setInterval(window.updateGreetingOrder, 2000);
+window.updateGreetingOrder();
+setTimeout(function(){
+  try{
+    if(window.renderProfile){
+      var _old = window.renderProfile;
+      window.renderProfile = function(){
+        var r = _old();
+        setTimeout(window.updateGreetingOrder, 100);
+        return r;
+      };
+    }
+  }catch(e){}
+}, 1000);
+</script>
 </body></html>   
