@@ -509,4 +509,37 @@ setTimeout(function(){
   }catch(e){ alert(e.message); }
 }, 1500);
 </script>
+<script>
+// MORE GRID - re-adds every time Profile opens (beats renderProfile)
+function addMoreGrid(){
+  try{
+    var more = document.getElementById('profilePage');
+    if(!more) return;
+    if(more.classList.contains('hidden')) return;
+    if(document.getElementById('zenoraMoreGrid')) return;
+    var grid = document.createElement('div');
+    grid.id = 'zenoraMoreGrid';
+    grid.style.paddingBottom = '90px';
+    grid.innerHTML = ''
+    + '<h2 style="font-size:18px;font-weight:900;margin:10px 0">MORE</h2>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">💎 BitNova Terminal <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Run your node in your browser</p></div><span>›</span></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">🎁 Contribution Day <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">50% of BitNova earnings go back to the community</p></div><span>›</span></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">💳 BitNova Cards <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Free virtual card - Founder #00001 - #05000</p></div><span>›</span></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">✨ Genesis Core NFT <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Mint, collect and trade Genesis Core NFTs</p></div><span>›</span></div>'
+    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">📦<p style="font-weight:700;margin-top:8px">Node</p><p>›</p></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🏆<p style="font-weight:700;margin-top:8px">Leaderboard</p><p>›</p></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🎓<p style="font-weight:700;margin-top:8px">Academy</p><p>›</p></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">📰<p style="font-weight:700;margin-top:8px">Blog</p><p>›</p></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🔥<p style="font-weight:700;margin-top:8px">Burn Explorer</p><p>›</p></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🔔<p style="font-weight:700;margin-top:8px">Notifications</p><p>›</p></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">👤<p style="font-weight:700;margin-top:8px">Profile</p><p>›</p></div>'
+    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">❓<p style="font-weight:700;margin-top:8px">Help & support</p><p>›</p></div>'
+    + '</div>';
+    more.appendChild(grid);
+  }catch(e){}
+}
+setInterval(addMoreGrid, 2000);
+addMoreGrid();
+</script>
 </body></html>   
