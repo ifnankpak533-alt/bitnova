@@ -878,5 +878,66 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   updatePricesOnScreen();
 })();
 </script>
-<script>alert('TEST - Code Is Running ✅');</script>
+<!-- ADD-ONLY: FIX $- PRICE - V2 STRONG -->
+<script>
+(function(){
+  var BNVA_PRICE = 1.00;
+  var prices = { 'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE, 'GRAM': 0.02, 'ETH': 3200, 'BNB': 900, 'SOL': 180, 'BTC': 95000, 'TON': 3.20, 'TRX': 0.27 };
+
+  function fmt(p){
+    if(p >= 1000) return '$' + p.toLocaleString('en-US',{maximumFractionDigits:2});
+    if(p >= 1) return '$' + p.toFixed(2);
+    if(p >= 0.01) return '$' + p.toFixed(4);
+    return '$' + p.toFixed(6);
+  }
+
+  function fixAll(){
+    // Walk every text node in the page
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(node){
+      var t = node.nodeValue || '';
+      if(t.indexOf('$-') === -1 && t.trim() !== '$-') return;
+      // Find the coin card - go up 5 parents
+      var parent = node.parentElement;
+      var card = parent;
+      for(var i=0;i<6 && card.parentElement;i++) card = card.parentElement;
+      var cardText = (card.textContent || '').toUpperCase();
+      // Check which coin is in this card
+      for(var sym in prices){
+        // Must be exact symbol, e.g. GRAM, ETH - not inside another word
+        if(cardText.indexOf(sym) !== -1){
+          // Don't overwrite if it's actually BNVA card but we are checking USDT etc - take first match that is near
+          // Prioritize: look at closest parent text first
+          var nearText = ((parent.parentElement ? parent.parentElement.textContent : '') + ' ' + (parent.textContent||'')).toUpperCase();
+          if(nearText.indexOf(sym) !== -1 || cardText.indexOf(sym) !== -1){
+            node.nodeValue = t.replace('$-', fmt(prices[sym])).replace('$ -', fmt(prices[sym]));
+            return;
+          }
+        }
+      }
+    });
+  }
+
+  async function fetchLive(){
+    try{
+      var res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana,bitcoin,the-open-network,tron,tether,usd-coin&vs_currencies=usd');
+      var d = await res.json();
+      if(d.ethereum) prices['ETH'] = d.ethereum.usd;
+      if(d.binancecoin) prices['BNB'] = d.binancecoin.usd;
+      if(d.solana) prices['SOL'] = d.solana.usd;
+      if(d.bitcoin) prices['BTC'] = d.bitcoin.usd;
+      if(d['the-open-network']) prices['TON'] = d['the-open-network'].usd;
+      if(d.tron) prices['TRX'] = d.tron.usd;
+      fixAll();
+    }catch(e){}
+  }
+
+  setInterval(fixAll, 800);
+  setInterval(fetchLive, 60000);
+  fetchLive();
+  fixAll();
+})();
+</script>
 </body></html>   
