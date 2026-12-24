@@ -775,4 +775,107 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   showChats();
 })();
 </script>
+<!-- ADD-ONLY: FIX $- PRICE DISPLAY -->
+<script>
+(function(){
+  // 👇 SET YOUR BNVA PRICE HERE - change if you want different
+  var BNVA_PRICE = 1.00;
+
+  // CoinGecko IDs
+  var PRICE_MAP = {
+    'GRAM': 'gram',
+    'TON': 'the-open-network',
+    'ETH': 'ethereum',
+    'BNB': 'binancecoin',
+    'SOL': 'solana',
+    'USDT': 'tether',
+    'USDC': 'usd-coin',
+    'BTC': 'bitcoin',
+    'TRX': 'tron'
+  };
+
+  var prices = {
+    'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE
+  };
+
+  function formatPrice(p){
+    if(p >= 1000) return '$' + p.toLocaleString('en-US', {maximumFractionDigits: 2});
+    if(p >= 1) return '$' + p.toFixed(2);
+    if(p >= 0.01) return '$' + p.toFixed(4);
+    return '$' + p.toFixed(6);
+  }
+
+  function updatePricesOnScreen(){
+    // Find all elements that show $-
+    var all = document.querySelectorAll('div, span, p');
+    for(var i=0;i<all.length;i++){
+      var el = all[i];
+      if(el.children.length > 0) continue; // only leaf text nodes
+      var txt = (el.textContent||'').trim();
+      // If this element is exactly $- or $ - , look at its parent card for symbol
+      if(txt === '$-' || txt === '$ -' || txt === '$'){
+        var card = el.parentElement;
+        var cardText = '';
+        // Go up 3 levels to find symbol
+        var node = el;
+        for(var u=0; u<4 && node; u++){ node = node.parentElement; if(node) cardText += ' ' + node.textContent; }
+        cardText = cardText.toUpperCase();
+        for(var sym in prices){
+          if(cardText.indexOf(sym) !== -1 || cardText.indexOf('$'+sym) !== -1){
+            el.textContent = formatPrice(prices[sym]);
+            el.style.color = '#fff';
+            break;
+          }
+        }
+      }
+      // Also fix BNVA line that shows no price at all
+      if(txt.indexOf('BNVA') !== -1){
+        // If next sibling is empty, fill it
+        var next = el.nextElementSibling;
+        if(next && (next.textContent.trim() === '' || next.textContent.trim() === '$-')){
+          next.textContent = formatPrice(BNVA_PRICE);
+        }
+      }
+    }
+    // Also update any element with data-symbol
+    var symEls = document.querySelectorAll('[data-symbol], [data-coin]');
+    symEls.forEach(function(se){
+      var s = (se.dataset.symbol || se.dataset.coin || '').toUpperCase();
+      if(prices[s]){
+        var priceEl = se.querySelector('[class*="price"]');
+        if(priceEl) priceEl.textContent = formatPrice(prices[s]);
+      }
+    });
+  }
+
+  async function fetchPrices(){
+    try{
+      var ids = Object.values(PRICE_MAP).join(',');
+      var res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + ids + '&vs_currencies=usd');
+      var data = await res.json();
+      for(var sym in PRICE_MAP){
+        var id = PRICE_MAP[sym];
+        if(data[id] && data[id].usd){
+          prices[sym] = data[id].usd;
+        }
+      }
+      // Fallback if CoinGecko fails for GRAM - GRAM often missing, use $0.02 fallback so it never shows $-
+      if(!prices['GRAM']) prices['GRAM'] = 0.02;
+      updatePricesOnScreen();
+    }catch(e){
+      // Offline fallback - so it NEVER shows $-
+      prices['ETH'] = prices['ETH'] || 3200;
+      prices['BNB'] = prices['BNB'] || 900;
+      prices['SOL'] = prices['SOL'] || 180;
+      prices['GRAM'] = prices['GRAM'] || 0.02;
+      updatePricesOnScreen();
+    }
+  }
+
+  setInterval(updatePricesOnScreen, 1000);
+  setInterval(fetchPrices, 60000);
+  fetchPrices();
+  updatePricesOnScreen();
+})();
+</script>
 </body></html>   
