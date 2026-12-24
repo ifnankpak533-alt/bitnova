@@ -1095,4 +1095,65 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
 </div>
 
 <div class="tk-nav"><div class="on">💼<br>Wallet</div><div>📈<br>Trade</div><div>🌐<br>Browser</div><div>☰</div></div>
+<!-- ADD-ONLY: REAL PRICE V4 - FINAL -->
+<script>
+(function(){
+  var BNVA_PRICE = 0.01; // Change this: price for 1 $BNVA. Your 24.476001 x 0.01 = $0.24
+  var prices = { 'GRAM': 0.74, 'ETH': 1580, 'BNB': 467, 'SOL': 61, 'BTC': 95000, 'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE };
+
+  function fmt(p){
+    if(p >= 1000) return '$' + p.toLocaleString('en-US',{maximumFractionDigits:2});
+    if(p >= 1) return '$' + p.toFixed(2);
+    if(p >= 0.1) return '$' + p.toFixed(2);
+    return '$' + p.toFixed(4);
+  }
+
+  function fix(){
+    // Find every element that has broken price: $1.00- OR $- OR $1-
+    var els = document.querySelectorAll('div, span, p');
+    els.forEach(function(el){
+      if(el.children.length > 0) return;
+      var t = (el.textContent||'').trim();
+      if(t.indexOf('$1.00-')===-1 && t.indexOf('$-')===-1 && t.indexOf('$1-')===-1) return;
+
+      // Find the row - go up until we find a coin name
+      var row = el;
+      for(var i=0;i<6 && row.parentElement;i++){
+        row = row.parentElement;
+        var rt = (row.textContent||'').toUpperCase();
+        if(rt.indexOf('GRAM')!==-1 || rt.indexOf('BNVA')!==-1 || rt.indexOf('ETH')!==-1 || rt.indexOf('BNB')!==-1 || rt.indexOf('SOL')!==-1 || rt.indexOf('USDT')!==-1 || rt.indexOf('USDC')!==-1){
+          // Make sure row is small - one coin row only, not whole page
+          if(rt.length < 200) break;
+        }
+      }
+      var rowText = (row.textContent||'').toUpperCase();
+      // Check BNVA first, then others
+      var order = ['BNVA','GRAM','USDT','USDC','ETH','BNB','SOL','BTC'];
+      for(var k=0;k<order.length;k++){
+        var sym = order[k];
+        if(rowText.indexOf(sym)!==-1){
+          el.textContent = fmt(prices[sym]);
+          return;
+        }
+      }
+    });
+  }
+
+  async function live(){
+    try{
+      var r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana,bitcoin&vs_currencies=usd');
+      var d = await r.json();
+      if(d.ethereum) prices['ETH'] = d.ethereum.usd;
+      if(d.binancecoin) prices['BNB'] = d.binancecoin.usd;
+      if(d.solana) prices['SOL'] = d.solana.usd;
+      if(d.bitcoin) prices['BTC'] = d.bitcoin.usd;
+      fix();
+    }catch(e){}
+  }
+
+  setInterval(fix, 700);
+  setInterval(live, 60000);
+  live(); fix();
+})();
+</script>
 </body></html>   
