@@ -968,4 +968,68 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   document.body.style.paddingTop='30px';
 })();
 </script>
+<!-- ADD-ONLY: FIX PRICE V3 - CORRECT PRICE PER ROW -->
+<script>
+(function(){
+  var BNVA_PRICE = 1.00;
+  var prices = { 'GRAM': 0.02, 'ETH': 3200, 'BNB': 900, 'SOL': 180, 'BTC': 95000, 'TON': 3.20, 'TRX': 0.27, 'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE };
+
+  function fmt(p){
+    if(p >= 1000) return '$' + p.toLocaleString('en-US',{maximumFractionDigits:2});
+    if(p >= 1) return '$' + p.toFixed(2);
+    if(p >= 0.01) return '$' + p.toFixed(4);
+    return '$' + p.toFixed(6);
+  }
+
+  function fixAll(){
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+    var nodes = [];
+    while(walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(function(node){
+      var t = node.nodeValue || '';
+      // This row has broken price: $- OR $1.00- OR $1-
+      if(t.indexOf('$-')===-1 && t.indexOf('$1.00-')===-1 && t.indexOf('$1-')===-1) return;
+
+      // Find THE ROW: go up until parent text is small (<150 chars) and contains a coin name
+      var row = node.parentElement;
+      for(var i=0;i<5 && row;i++){
+        var rt = (row.textContent||'');
+        if(rt.length < 150 && (rt.indexOf('$-')!==-1 || rt.indexOf('$1.00-')!==-1)) break;
+        row = row.parentElement;
+      }
+      if(!row) return;
+      var rowText = (row.textContent||'').toUpperCase();
+
+      // Find coin IN THIS ROW ONLY - check in order, longest first so BNVA beats BNB etc
+      var order = ['BNVA','GRAM','USDT','USDC','ETH','BNB','SOL','BTC','TON','TRX'];
+      for(var k=0;k<order.length;k++){
+        var sym = order[k];
+        if(rowText.indexOf(sym) !== -1){
+          node.nodeValue = fmt(prices[sym]);
+          return;
+        }
+      }
+    });
+  }
+
+  async function fetchLive(){
+    try{
+      var res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana,bitcoin,the-open-network,tron&vs_currencies=usd');
+      var d = await res.json();
+      if(d.ethereum) prices['ETH'] = d.ethereum.usd;
+      if(d.binancecoin) prices['BNB'] = d.binancecoin.usd;
+      if(d.solana) prices['SOL'] = d.solana.usd;
+      if(d.bitcoin) prices['BTC'] = d.bitcoin.usd;
+      if(d['the-open-network']) prices['TON'] = d['the-open-network'].usd;
+      if(d.tron) prices['TRX'] = d.tron.usd;
+      fixAll();
+    }catch(e){}
+  }
+
+  setInterval(fixAll, 800);
+  setInterval(fetchLive, 60000);
+  fetchLive();
+  fixAll();
+})();
+</script>
 </body></html>   
