@@ -1224,4 +1224,46 @@ setTimeout(async()=>{
   }catch(e){ alert('Error: '+e.message); }
 }, 5000);
 </script>
+<script>
+// FINAL FIX: Show messages that ARE in Firebase
+(function(){
+  window.renderPrivateMsgs = function(){
+    var box = document.getElementById('privateChatBox');
+    if(!box) return;
+    var arr = (window.currentPrivateMsgs || []).slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+    box.innerHTML = '';
+    if(arr.length === 0){
+      box.innerHTML = '<div style="text-align:center;color:#888;padding:20px">No messages yet</div>';
+      return;
+    }
+    arr.forEach(function(m){
+      var text = m.text || m.message || '';
+      var isMe = (m.from === window.uid);
+      var div = document.createElement('div');
+      div.style.cssText = 'margin:6px 0;display:flex;justify-content:'+(isMe?'flex-end':'flex-start');
+      if(m.type === 'call'){
+        div.innerHTML = '<div style="background:#fff;padding:8px 12px;border-radius:12px">📞 Call</div>';
+      } else {
+        div.innerHTML = '<div style="background:'+(isMe?'#dcf8c8':'#fff')+';padding:8px 12px;border-radius:12px;max-width:80%;word-break:break-word">'+text+'</div>';
+      }
+      box.appendChild(div);
+    });
+    box.scrollTop = box.scrollHeight;
+  };
+
+  // Force listener to fill currentPrivateMsgs
+  setInterval(function(){
+    if(window.currentChatId && window.db && !window._fixedListener){
+      window._fixedListener = true;
+      window.db.ref('privateChats/'+window.currentChatId+'/messages').on('value', function(snap){
+        var d = snap.val() || {};
+        window.currentPrivateMsgs = Object.values(d);
+        console.log('Loaded from Firebase:', window.currentPrivateMsgs);
+        window.renderPrivateMsgs();
+      });
+    }
+  }, 1000);
+  console.log('✅ Display fix installed');
+})();
+</script>
 </body></html>   
