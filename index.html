@@ -1275,5 +1275,35 @@ setInterval(function(){
     }, 2000);
   }
 }, 1000);
+<script>
+// BRUTE FORCE - does not use your old functions
+setInterval(async function(){
+  var box = document.getElementById('privateChatBox');
+  if(!box) return;
+  try{
+    var r = await fetch('https://bitnova-b7a29-default-rtdb.firebaseio.com/privateChats.json');
+    var all = await r.json() || {};
+    // Find the most recent chat with messages
+    var best = null;
+    Object.values(all).forEach(function(chat){
+      if(chat.messages){
+        var msgs = Object.values(chat.messages);
+        if(!best || msgs.length > best.length) best = msgs;
+      }
+    });
+    if(best && best.length > 0){
+      // Only rewrite if we found messages and box is empty or showing "No messages"
+      if(box.innerText.includes('No messages') || box.children.length === 0){
+        box.innerHTML = '';
+        best.slice(-20).forEach(function(m){
+          var d = document.createElement('div');
+          d.style.cssText = 'margin:6px 0;padding:8px 12px;background:#dcf8c8;border-radius:12px;max-width:80%';
+          d.textContent = m.text || '[no text]';
+          box.appendChild(d);
+        });
+      }
+    }
+  }catch(e){}
+}, 2000);
 </script>
 </body></html>   
