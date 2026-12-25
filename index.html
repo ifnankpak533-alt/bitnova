@@ -1265,10 +1265,15 @@ setTimeout(async()=>{
   }, 1000);
   console.log('✅ Display fix installed');
 })();
-</script>
 <script>
-setTimeout(function(){
-  alert('FIX CHECK: renderPrivateMsgs is ' + (typeof window.renderPrivateMsgs) + '\ncurrentChatId: ' + window.currentChatId + '\nMessages loaded: ' + (window.currentPrivateMsgs ? window.currentPrivateMsgs.length : '0'));
-}, 4000);
+// CORRECT CHECK - waits until you open a chat
+setInterval(function(){
+  if(window.currentChatId && !window._checked){
+    window._checked = true;
+    setTimeout(function(){
+      alert('NOW IN CHAT: ' + window.currentChatId + '\nMessages loaded: ' + (window.currentPrivateMsgs ? window.currentPrivateMsgs.length : 0) + '\nFirst message: ' + JSON.stringify((window.currentPrivateMsgs||[])[0] || {}));
+    }, 2000);
+  }
+}, 1000);
 </script>
 </body></html>   
