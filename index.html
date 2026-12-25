@@ -1232,4 +1232,24 @@ orAll('div, span, p');
   live(); fix();
 })();
 </script>
+<script>
+// EMERGENCY: Unblock login - remove overlays + re-bind login
+(function(){
+  // Remove anything covering the screen
+  var b = document.getElementById('xmas-banner'); if(b) b.remove();
+  document.querySelectorAll('.snowflake').forEach(function(s){ s.remove(); });
+  document.body.style.paddingTop = '0px';
+  // Remove Tonkeeper demo nav if it is covering login
+  document.querySelectorAll('.tk-nav').forEach(function(n){ n.style.display='none'; });
+  // Make sure login box is visible and clickable
+  var auth = document.getElementById('authBox');
+  if(auth){ auth.style.pointerEvents='auto'; auth.style.zIndex='9999'; auth.style.position='relative'; }
+  // Force all buttons to be clickable
+  document.querySelectorAll('button').forEach(function(btn){
+    btn.style.pointerEvents='auto';
+    btn.style.zIndex='9999';
+  });
+  console.log('EMERGENCY FIX APPLIED - try login now');
+})();
+</script>
 </body></html>    
