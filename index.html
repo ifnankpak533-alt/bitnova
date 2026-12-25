@@ -1249,4 +1249,33 @@ window.loadChatBackup = (chatId)=>{
 // Your existing sendPrivateMessage already saves to Firebase, this patch stops the wipe.
 console.log('BitNova FIX loaded: 1 Wallet + Live Prices + Active Users + Chat Persist');
 </script>
+<script>
+// FIX: Show exact remaining with decimals, not rounded 5B
+setInterval(()=>{
+  let minedEl = document.getElementById('globalMined');
+  let leftEl = document.getElementById('globalRemaining');
+  let bar = document.getElementById('supplyBar');
+  if(!minedEl || !leftEl) return;
+
+  // Read real total from your existing logic - sum is already in minedEl
+  // We re-calculate from text to show exact
+  let mined = parseFloat((minedEl.textContent||'0').replace(/,/g,'')) || 0;
+  let TOTAL = 5000000000;
+  let remaining = TOTAL - mined;
+
+  // Show with 6 decimals so 37 go show
+  minedEl.textContent = mined.toLocaleString('en-US',{minimumFractionDigits:6, maximumFractionDigits:6});
+  leftEl.textContent = remaining.toLocaleString('en-US',{minimumFractionDigits:6, maximumFractionDigits:6});
+
+  if(bar) bar.style.width = Math.max(0.1, (mined/TOTAL*100)) + '%';
+
+  // Add small % under it if you want
+  let pct = document.getElementById('supplyPct');
+  if(!pct && leftEl.parentElement){
+    leftEl.parentElement.insertAdjacentHTML('afterend','<p id="supplyPct" class="small text-center">Mined: '+(mined/TOTAL*100).toFixed(8)+'% of 5B • Remaining: '+(remaining/TOTAL*100).toFixed(6)+'%</p>');
+  } else if(pct){
+    pct.textContent = 'Mined: '+(mined/TOTAL*100).toFixed(8)+'% of 5B • Remaining: '+(remaining/TOTAL*100).toFixed(6)+'%';
+  }
+}, 1000);
+</script>
 </body></html>   
