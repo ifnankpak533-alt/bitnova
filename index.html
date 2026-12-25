@@ -1276,34 +1276,44 @@ setInterval(function(){
   }
 }, 1000);
 <script>
-// BRUTE FORCE - does not use your old functions
-setInterval(async function(){
-  var box = document.getElementById('privateChatBox');
-  if(!box) return;
-  try{
-    var r = await fetch('https://bitnova-b7a29-default-rtdb.firebaseio.com/privateChats.json');
-    var all = await r.json() || {};
-    // Find the most recent chat with messages
-    var best = null;
-    Object.values(all).forEach(function(chat){
-      if(chat.messages){
-        var msgs = Object.values(chat.messages);
-        if(!best || msgs.length > best.length) best = msgs;
+// FIX: Open the REAL chat that has the messages, not a new empty one
+(function(){
+  var oldOpen = window.openPrivateChat;
+  window.openPrivateChat = async function(otherUid, otherName){
+    var myUid = window.uid || localStorage.getItem('uid');
+    // 1. Find all private chats in Firebase
+    try{
+      var r = await fetch('https://bitnova-b7a29-default-rtdb.firebaseio.com/privateChats.json');
+      var all = await r.json() || {};
+      var bestId = null, bestCount = -1;
+      Object.keys(all).forEach(function(chatId){
+        var chat = all[chatId] || {};
+        var msgs = chat.messages ? Object.values(chat.messages) : [];
+        // Does this chat contain messages from me or the other person?
+        var hasUs = msgs.some(function(m){ return m.from === myUid || m.from === otherUid; });
+        if(hasUs && msgs.length > bestCount){
+          bestCount = msgs.length;
+          bestId = chatId;
+        }
+      });
+      if(bestId){
+        console.log('FOUND REAL CHAT:', bestId, 'with', bestCount, 'messages');
+        window.currentChatId = bestId;
+        window.currentChatUid = otherUid;
+        // Attach listener to the REAL chat
+        if(window.db){
+          window.db.ref('privateChats/'+bestId+'/messages').off();
+          window.db.ref('privateChats/'+bestId+'/messages').on('value', function(snap){
+            var d = snap.val() || {};
+            window.currentPrivateMsgs = Object.values(d);
+            if(window.renderPrivateMsgs) window.renderPrivateMsgs();
+          });
+        }
       }
-    });
-    if(best && best.length > 0){
-      // Only rewrite if we found messages and box is empty or showing "No messages"
-      if(box.innerText.includes('No messages') || box.children.length === 0){
-        box.innerHTML = '';
-        best.slice(-20).forEach(function(m){
-          var d = document.createElement('div');
-          d.style.cssText = 'margin:6px 0;padding:8px 12px;background:#dcf8c8;border-radius:12px;max-width:80%';
-          d.textContent = m.text || '[no text]';
-          box.appendChild(d);
-        });
-      }
-    }
-  }catch(e){}
-}, 2000);
+    }catch(e){ console.log('Find chat error', e); }
+    if(oldOpen) return oldOpen.apply(this, arguments);
+  };
+  console.log('✅ Find-real-chat fix installed');
+})();
 </script>
 </body></html>   
