@@ -1208,4 +1208,20 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   };
 })();
 </script>
+<script>
+// SHOW REAL MESSAGES FROM FIREBASE - bypass display bug
+setTimeout(async()=>{
+  if(!window.currentChatId) return alert('Open a chat first, then wait 5 sec');
+  try{
+    let r = await fetch('https://bitnova-b7a29-default-rtdb.firebaseio.com/privateChats/'+window.currentChatId+'/messages.json');
+    let d = await r.json();
+    let arr = d ? Object.values(d) : [];
+    let msg = 'Chat ID: '+window.currentChatId+'\nMessages in Firebase: '+arr.length+'\n\n';
+    arr.slice(-5).forEach(m=>{
+      msg += (m.from===window.uid?'ME':'THEM')+' | type='+(m.type||'?')+' | text='+(m.text||'[no text]')+'\n';
+    });
+    alert(msg);
+  }catch(e){ alert('Error: '+e.message); }
+}, 5000);
+</script>
 </body></html>   
