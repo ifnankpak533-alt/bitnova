@@ -391,7 +391,7 @@ setTimeout(function(){
 }, 1500);
 </script>
 <script>
-// GREETING ORDER: Good morning/afternoon/evening / Welcome back / Username
+// GREETING ORDER: Good morning/afternoon/evening
 window.getTimeGreeting = function(){
   var h = new Date().getHours();
   if(h >= 5 && h < 12) return "Good morning";
@@ -409,7 +409,7 @@ window.updateGreetingOrder = function(){
     try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
     if(!nick) return;
     // Exact order you asked: Greeting / Welcome back / Username
-    // Use <br> so it shows on 3 lines like Zenora: "Welcome back, Nankpak Felix"
+    // Use <br> so it shows on 3 lines like Zenora: "Welcome back,"
     el.innerHTML = window.getTimeGreeting() + ",<br>Welcome back,<br><b>" + nick + "</b>";
     el.style.lineHeight = "1.25";
   }catch(e){}
