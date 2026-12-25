@@ -408,9 +408,9 @@ window.updateGreetingOrder = function(){
     var nick = "";
     try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
     if(!nick) return;
-    // Exact order you asked: Greeting / Welcome back / Username
-    // Use <br> so it shows on 3 lines like Zenora: "Welcome back,"
-    el.innerHTML = window.getTimeGreeting() + ",<br>Welcome back,<br><b>" + nick + "</b>";
+    // Exact order you asked: Greeting
+    // Use <br> so it shows on 3 lines 
+    el.innerHTML = window.getTimeGreeting() + ",<br>
     el.style.lineHeight = "1.25";
   }catch(e){}
 };
@@ -430,7 +430,7 @@ setTimeout(function(){
 }, 1000);
 </script>
 <script>
-// GREETING FINAL - Good morning / afternoon / evening / Welcome back / Username
+// GREETING FINAL - Good morning / afternoon / evening
 function getGreet(){
   var h = new Date().getHours();
   if(h >= 5 && h < 12) return "Good morning";
@@ -452,13 +452,13 @@ function fixGreeting(){
     }
     if(!nick) return;
     if(nick.charAt(0) !== '@') nick = '@' + nick;
-    var want = getGreet() + ", Welcome back, " + nick;
-    // Find EVERY element that says Welcome back
+    var want = getGreet() + ", 
+    // Find EVERY element that says 
     var els = document.querySelectorAll('p, h1, h2, h3, span, div');
     for(var j=0;j<els.length;j++){
       var el = els[j];
       // Only leaf elements (no child elements) to avoid breaking layout
-      if(el.children.length === 0 && el.textContent.indexOf('Welcome back') !== -1){
+      if(el.children.length === 0 && el.textContent.indexOf(
         if(el.textContent !== want){
           el.textContent = want;
           el.style.lineHeight = "1.3";
@@ -473,7 +473,7 @@ function fixGreeting(){
 // Run every 1 second + watch for changes
 setInterval(fixGreeting, 1000);
 fixGreeting();
-// Watch the whole app for new "Welcome back" text
+// Watch the whole app for new "
 var obs = new MutationObserver(function(){ fixGreeting(); });
 obs.observe(document.body, {childList:true, subtree:true, characterData:true});
 </script>
