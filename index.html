@@ -495,4 +495,34 @@ fixBNVA();
   showChats();
 })();
 </script>
+<style>
+/* HIDE WALLET ONLY - nothing deleted */
+#walletPage{display:none!important}
+button[onclick*="wallet"]{display:none!important}
+button[onclick*="walletPage"]{display:none!important}
+#ton-connect{display:none!important}
+.tk{display:none!important}
+.tk-nav{display:none!important}
+</style>
+<script>
+// If anyone tries to open wallet, send them Home instead
+(function(){
+  var _oldShowPage = window.showPage;
+  if(_oldShowPage){
+    window.showPage = function(p){
+      if(p==='wallet' || p==='walletPage') p='home';
+      return _oldShowPage(p);
+    };
+  }
+  // Hide any wallet text buttons that don't have onclick
+  setTimeout(function(){
+    document.querySelectorAll('button').forEach(function(b){
+      var t=(b.textContent||'').trim().toLowerCase();
+      if(t==='👛 wallet' || t==='👛wallet' || t.indexOf('wallet')===0){
+        b.style.display='none';
+      }
+    });
+  }, 500);
+})();
+</script>
 </body></html>      
