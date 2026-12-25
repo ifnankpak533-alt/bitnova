@@ -1266,4 +1266,9 @@ setTimeout(async()=>{
   console.log('✅ Display fix installed');
 })();
 </script>
+<script>
+setTimeout(function(){
+  alert('FIX CHECK: renderPrivateMsgs is ' + (typeof window.renderPrivateMsgs) + '\ncurrentChatId: ' + window.currentChatId + '\nMessages loaded: ' + (window.currentPrivateMsgs ? window.currentPrivateMsgs.length : '0'));
+}, 4000);
+</script>
 </body></html>   
