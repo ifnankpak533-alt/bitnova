@@ -1279,15 +1279,18 @@ setInterval(()=>{
 }, 1000);
 </script>
 <script>
-// DEBUG - bypass app code, read Firebase direct
 setTimeout(async()=>{
   try{
     let r = await fetch('https://bitnova-b7a29-default-rtdb.firebaseio.com/users.json');
     let d = await r.json();
-    let users = d ? Object.values(d) : [];
-    let total = users.reduce((a,u)=>a+(+u.balance||0),0);
-    alert('DEBUG FROM FIREBASE:\nUsers in DB: '+users.length+'\nTotal Mined: '+total.toFixed(6)+'\n\nIf this shows real numbers, your Rules + DB are OK, na app code dey overwrite am to 0.\nIf this shows 0, your DB is empty.');
-  }catch(e){ alert('DEBUG ERROR: '+e.message); }
+    let msg = 'USERS DETAIL:\n\n';
+    Object.entries(d||{}).forEach(([id,u])=>{
+      msg += '@'+(u.nickname||'?')+'\n';
+      msg += 'keys: '+Object.keys(u).join(', ')+'\n';
+      msg += 'balance='+u.balance+' | mined='+u.mined+' | bnva='+u.bnva+' | miningStart='+u.miningStart+'\n\n';
+    });
+    alert(msg);
+  }catch(e){ alert('ERR '+e.message); }
 }, 5000);
 </script>
 </body></html>   
