@@ -301,7 +301,7 @@ window.updateGreeting = function(){
     try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
     var el = document.getElementById('helloUser');
     if(el){
-      el.textContent = greet + (nick ? ", " + nick + " 👋" : " 👋") + " • Welcome back to BitNova";
+      el.textContent = greet + (nick ? ", " + nick + " 👋" : " 👋") + " • to BitNova";
     }
   }catch(e){}
 };
