@@ -1156,4 +1156,56 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   live(); fix();
 })();
 </script>
+<script>
+// === CHAT PERSIST FIX - messages never disappear ===
+(function(){
+  // 1. Save every rendered chat to phone
+  var _oldRender = window.renderPrivateMsgs;
+  window.renderPrivateMsgs = function(msgs){
+    try{
+      if(window.currentChatId && msgs && msgs.length){
+        // Don't save big images/voice to localStorage (e go full) - save text only
+        var small = msgs.slice(-200).map(m=>({
+          from:m.from, to:m.to, createdAt:m.createdAt,
+          type:m.type, text:m.text||'',
+          callType:m.callType, callStatus:m.callStatus,
+          hasMedia: !!(m.mediaUrl)
+        }));
+        localStorage.setItem('bn_chat_'+window.currentChatId, JSON.stringify(small));
+      }
+    }catch(e){}
+    if(_oldRender) return _oldRender(msgs);
+  };
+
+  // 2. When you open a chat, show saved messages INSTANTLY, even if Firebase slow
+  var _oldOpen = window.openPrivateChat;
+  window.openPrivateChat = async function(other){
+    var r = await _oldOpen(other);
+    try{
+      var cached = JSON.parse(localStorage.getItem('bn_chat_'+window.currentChatId)||'[]');
+      if(cached.length && window.renderPrivateMsgs){
+        // Show cache first - Firebase onValue go update am after with full data
+        // Only if box still empty (to avoid double)
+        if(!privateChatBox.innerHTML.trim()){
+          window.renderPrivateMsgs(cached);
+          if(privateStatus) privateStatus.textContent = 'Loaded '+cached.length+' from phone • Syncing...';
+        }
+      }
+    }catch(e){}
+    return r;
+  };
+
+  // 3. Don't clear chat box when you go back - keep last chat for instant reload
+  var _oldReset = window.resetPrivateChat;
+  window.resetPrivateChat = function(){
+    // Save current box before hiding
+    try{
+      if(window.currentChatId && privateChatBox.innerHTML.trim()){
+        localStorage.setItem('bn_chat_html_'+window.currentChatId, privateChatBox.innerHTML);
+      }
+    }catch(e){}
+    return _oldReset();
+  };
+})();
+</script>
 </body></html>   
