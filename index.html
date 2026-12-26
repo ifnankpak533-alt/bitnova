@@ -104,840 +104,219 @@ onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=
 async function startMining(){if(mining)return;mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}
 mineBtn.onclick=()=>{if(loaded&&!mining)startMining()};
 </script>
-<script>
-// TEAM ACTIVE / INACTIVE + PING - BitNova
-window.teamFilter = 'all';
-window.filterTeam = function(f){
-  window.teamFilter = f;
-  ['All','Active','Inactive'].forEach(n=>{
-    let b=document.getElementById('teamFilter'+n); if(b) b.style.background = (f===n.toLowerCase()||(n==='All'&&f==='all')) ? '#fff' : '#1e2e28';
-    if(b) b.style.color = (f===n.toLowerCase()||(n==='All'&&f==='all')) ? '#000' : '#fff';
-  });
-  renderTeamV2();
-};
-window.isMiningNow = function(u){
-  if(!u) return false;
-  // Active = started mining in last 24h
-  let s = +u.miningStart || 0;
-  if(!s) return false;
-  return (Date.now() - s) < 86400000;
-};
-window.renderTeamV2 = function(){
-  // allUsers + uid are already in your main script
-  if(typeof allUsers === 'undefined' || !window.uid) return;
-  let me = allUsers[window.uid];
-  let members = [];
-  // Your team = people YOU referred + yourself at top
-  Object.entries(allUsers).forEach(([id,u])=>{
-    if(id===window.uid) members.unshift({id,u,me:true});
-    else if(u.referredBy===window.uid) members.push({id,u});
-  });
-  let active = members.filter(m=>m.me || window.isMiningNow(m.u)).length;
-  let total = members.length;
-  let inactive = total - active;
-  let el = document.getElementById('teamActiveCount'); if(el) el.textContent = active;
-  el = document.getElementById('teamInactiveCount'); if(el) el.textContent = inactive;
-  el = document.getElementById('teamMiningText'); if(el) el.textContent = active + '/' + total + ' mining';
-  el = document.getElementById('refTotal'); if(el) el.textContent = total-1; // without you
-
-  let list = members.filter(m=>{
-    if(window.teamFilter==='active') return m.me || window.isMiningNow(m.u);
-    if(window.teamFilter==='inactive') return !m.me && !window.isMiningNow(m.u);
-    return true;
-  });
-
-  document.getElementById('teamList').innerHTML = list.length ? list.map(({id,u,me})=>{
-    let mining = me || window.isMiningNow(u);
-    let dot = mining ? '🟢' : '🔴';
-    let label = mining ? 'mining' : 'not mining';
-    let color = mining ? '#22c55e' : '#ef4444';
-    let first = (u.nickname||'U')[0].toUpperCase();
-    return `<div class="row" style="background:#0e1a17;border-radius:16px;margin-bottom:8px">
-      <div class="avatar" style="background:#1e2e28">${u.profilePhoto?`<img src="${u.profilePhoto}">`:first}</div>
-      <div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">@${(u.nickname||'user')} ${me?'(you)':''}</p>
-      <p class="small" style="color:${color}">${dot} ${label}</p></div>
-      ${me ? '' : `<button onclick="pingOneUser('${id}')" class="px-3 py-2 rounded-full bg-yellow-400 text-black text-xs font-bold">🔔 Ping</button>
-      <button onclick="openPrivateChat('${id}')" class="px-3 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">💬</button>`}
-    </div>`;
-  }).join('') : '<p class="small text-center py-4">No members in this filter</p>';
-};
-
-// Ping ONE inactive user - sends them a chat + a ping record
-window.pingOneUser = async function(otherId){
-  try{
-    let now = Date.now();
-    let lastPing = +localStorage.getItem('bitnova_ping_'+otherId) || 0;
-    if(now - lastPing < 3600000) return alert('Already pinged this user. Wait 60 mins.');
-    localStorage.setItem('bitnova_ping_'+otherId, now);
-    // This uses your existing sendPrivateMessage system - it creates a chat they will see
-    let oldChat = window.currentChatUid, oldId = window.currentChatId;
-    window.currentChatUid = otherId;
-    window.currentChatId = [window.uid, otherId].sort().join('_');
-    await sendPrivateMessage({type:'text', text:'⚡ Hey @'+(myProfile.nickname||'')+' says: Activate mining! Your 24H session has ended. Tap ⚡ START MINING to earn again. 🔥'}, '⚡ Activate mining');
-    window.currentChatUid = oldChat; window.currentChatId = oldId;
-    // Also save a ping record for Core Team / history
-    await push(ref(db,'pings/'+otherId), {from:window.uid, fromNick:myProfile.nickname||'', createdAt:now, type:'activate_mining'}).catch(()=>{});
-    alert('✅ Ping sent to @'+(allUsers[otherId]?.nickname||'user'));
-  }catch(e){ alert('❌ Ping failed: '+e.message); }
-};
-
-// Ping ALL inactive at once
-window.pingInactiveMembers = async function(){
-  let lastAll = +localStorage.getItem('bitnova_ping_all') || 0;
-  if(Date.now() - lastAll < 3600000) return alert('You already pinged all inactive members. Wait 60 mins.');
-  let inactives = Object.entries(allUsers).filter(([id,u])=>u.referredBy===window.uid && !window.isMiningNow(u));
-  if(!inactives.length) return alert('✅ All your team are mining! No one to ping.');
-  if(!confirm('Ping '+inactives.length+' inactive member(s)? They will get "Activate mining" message.')) return;
-  localStorage.setItem('bitnova_ping_all', Date.now());
-  for(let [id] of inactives){ await window.pingOneUser(id); }
-  alert('✅ Pinged '+inactives.length+' inactive member(s)');
-};
-
-// Hook: re-render team list whenever users change + when Team page opens
-let _oldShowPage = window.showPage;
-window.showPage = function(p){
-  let r = _oldShowPage(p);
-  if(p==='team') setTimeout(renderTeamV2, 200);
-  return r;
-};
-setInterval(()=>{ if(document.getElementById('teamPage') && !document.getElementById('teamPage').classList.contains('hidden')) renderTeamV2(); }, 5000);
-</script>
-<script>
-// TEAM V2 - fixes overwrite + active = mining OR seen recently
-window.teamFilter = 'all';
-window.filterTeam = function(f){
-  window.teamFilter = f;
-  renderTeamV2();
-};
-window.isMiningNow = function(u){
-  if(!u) return false;
-  let s = +u.miningStart || 0;
-  if(s && (Date.now() - s) < 86400000) return true;
-  // ALSO active if they opened app / mined in last 15 mins
-  let seen = +u.lastSeen || 0;
-  if(seen && (Date.now() - seen) < 15*60*1000) return true;
-  return false;
-};
-window.renderTeamV2 = function(){
-  if(typeof allUsers === 'undefined' || !window.uid) return;
-  if(!document.getElementById('teamList')) return;
-  // Only members YOU referred (not yourself)
-  let members = [];
-  Object.entries(allUsers).forEach(([id,u])=>{
-    if(u.referredBy===window.uid) members.push({id,u});
-  });
-  let total = members.length;
-  let activeList = members.filter(m=>window.isMiningNow(m.u));
-  let active = activeList.length;
-  let inactive = total - active;
-
-  let el = document.getElementById('teamActiveCount'); if(el) el.textContent = active;
-  el = document.getElementById('teamInactiveCount'); if(el) el.textContent = inactive;
-  el = document.getElementById('teamMiningText'); if(el) el.textContent = active + '/' + total + ' mining';
-  el = document.getElementById('refTotal'); if(el) el.textContent = total;
-
-  let list = members.filter(m=>{
-    if(window.teamFilter==='active') return window.isMiningNow(m.u);
-    if(window.teamFilter==='inactive') return !window.isMiningNow(m.u);
-    return true;
-  });
-
-  document.getElementById('teamList').innerHTML = list.length ? list.map(({id,u})=>{
-    let mining = window.isMiningNow(u);
-    let dot = mining ? '🟢' : '🔴';
-    let label = mining ? 'mining' : 'not mining';
-    let color = mining ? '#22c55e' : '#ef4444';
-    let first = (u.nickname||'U')[0].toUpperCase();
-    return `<div class="row" style="background:#0e1a17;border-radius:16px;margin-bottom:8px">
-      <div class="avatar" style="background:#1e2e28">${u.profilePhoto?`<img src="${u.profilePhoto}">`:first}</div>
-      <div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">@${(u.nickname||'user')}</p>
-      <p class="small" style="color:${color}">${dot} ${label}</p></div>
-      <button onclick="pingOneUser('${id}')" class="px-3 py-2 rounded-full bg-yellow-400 text-black text-xs font-bold">🔔 Ping</button>
-      <button onclick="openPrivateChat('${id}')" class="px-3 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">💬</button>
-    </div>`;
-  }).join('') : '<p class="small text-center py-4">No members in this filter</p>';
-};
-window.pingOneUser = async function(otherId){
-  try{
-    let now = Date.now();
-    let lastPing = +localStorage.getItem('bitnova_ping_'+otherId) || 0;
-    if(now - lastPing < 3600000) return alert('Already pinged. Wait 60 mins.');
-    localStorage.setItem('bitnova_ping_'+otherId, now);
-    let oldChat = window.currentChatUid, oldId = window.currentChatId;
-    window.currentChatUid = otherId;
-    window.currentChatId = [window.uid, otherId].sort().join('_');
-    await sendPrivateMessage({type:'text', text:'⚡ Hey @'+(myProfile.nickname||'')+' says: Activate mining! Your 24H session has ended. Tap ⚡ START MINING to earn again. 🔥'}, '⚡ Activate mining');
-    window.currentChatUid = oldChat; window.currentChatId = oldId;
-    alert('✅ Ping sent to @'+(allUsers[otherId]?.nickname||'user'));
-  }catch(e){ alert('❌ Ping failed: '+e.message); }
-};
-window.pingInactiveMembers = async function(){
-  let lastAll = +localStorage.getItem('bitnova_ping_all') || 0;
-  if(Date.now() - lastAll < 3600000) return alert('Already pinged all. Wait 60 mins.');
-  let inactives = Object.entries(allUsers).filter(([id,u])=>u.referredBy===window.uid && !window.isMiningNow(u));
-  if(!inactives.length) return alert('✅ All your team are mining!');
-  if(!confirm('Ping '+inactives.length+' inactive member(s)?')) return;
-  localStorage.setItem('bitnova_ping_all', Date.now());
-  for(let [id] of inactives){ await window.pingOneUser(id); }
-  alert('✅ Pinged '+inactives.length+' inactive');
-};
-// THIS IS THE FIX: re-render every 2s so old code cannot overwrite us
-setInterval(()=>{
-  let tp = document.getElementById('teamPage');
-  if(tp && !tp.classList.contains('hidden')) renderTeamV2();
-}, 2000);
-</script>
-<script>
-// GOOD MORNING / AFTERNOON / EVENING - BitNova Home Greeting
-window.updateGreeting = function(){
-  try{
-    var h = new Date().getHours();
-    var greet = "";
-    if(h >= 5 && h < 12) greet = "☀️ Good morning";
-    else if(h >= 12 && h < 17) greet = "🌤️ Good afternoon";
-    else if(h >= 17 && h < 21) greet = "🌆 Good evening";
-    else greet = "🌙 Good night";
-    var nick = "";
-    try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
-    var el = document.getElementById('helloUser');
-    if(el){
-      el.textContent = greet + (nick ? ", " + nick + " 👋" : " 👋") + " • Welcome back to BitNova";
-    }
-  }catch(e){}
-};
-window.updateGreeting();
-setInterval(window.updateGreeting, 60000);
-// Also update greeting when Home page opens
-var _oldShowPage2 = window.showPage;
-window.showPage = function(p){
-  var r = _oldShowPage2(p);
-  if(p === 'home') setTimeout(window.updateGreeting, 200);
-  return r;
-};
-</script>
-<script>
-// GREETING FIX V2 - overwrites renderProfile, runs every 2s
-window.getTimeGreeting = function(){
-  var h = new Date().getHours();
-  if(h >= 5 && h < 12) return "☀️ Good morning";
-  if(h >= 12 && h < 17) return "🌤️ Good afternoon";
-  if(h >= 17 && h < 21) return "🌆 Good evening";
-  return "🌙 Good night";
-};
-window.updateGreeting = function(){
-  try{
-    var el = document.getElementById('helloUser');
-    if(!el) return;
-    var nick = "";
-    try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
-    // Only update if we are logged in (appBox visible)
-    var box = document.getElementById('appBox');
-    if(box && box.classList.contains('hidden')) return;
-    el.textContent = window.getTimeGreeting() + (nick ? ", " + nick : "") + " 👋";
-  }catch(e){}
-};
-// Run every 2 seconds - beats renderProfile
-setInterval(window.updateGreeting, 2000);
-window.updateGreeting();
-// Also patch renderProfile so it calls greeting right after it runs
-setTimeout(function(){
-  try{
-    if(window.renderProfile){
-      var _oldRender = window.renderProfile;
-      window.renderProfile = function(){
-        var r = _oldRender();
-        setTimeout(window.updateGreeting, 100);
-        return r;
-      };
-    }
-  }catch(e){}
-}, 1000);
-</script>
-<script>
-// VIEW TOKEN ON TONVIEWER - BitNova
-window.viewTokenOnTonviewer = function(){
-  var token = "EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
-  // Ask first - so it never goes white screen by accident
-  if(confirm("🪙 View BNVA Token on Tonviewer?\n\n" + token + "\n\nTap OK to open in browser (BitNova stays open).")){
-    window.open("https://tonviewer.com/" + token, '_blank', 'noopener,noreferrer');
-  }
-};
-// Auto-add the button to Wallet + Home - you don't need to edit HTML
-setTimeout(function(){
-  try{
-    // 1. Add to Wallet page - inside BNVA Locked card
-    var walletCards = document.querySelectorAll('#walletPage .card');
-    walletCards.forEach(function(c){
-      if(c.textContent.includes('BNVA Locked') && !document.getElementById('viewTokenBtnWallet')){
-        var btn = document.createElement('button');
-        btn.id = 'viewTokenBtnWallet';
-        btn.className = 'btn bg-blue-600';
-        btn.textContent = '🔍 View Token on Tonviewer';
-        btn.onclick = window.viewTokenOnTonviewer;
-        c.appendChild(btn);
-      }
-    });
-    // 2. Add to Whitepaper page - after Token section
-    var paper = document.querySelector('#whitepaperPage .paper');
-    if(paper && !document.getElementById('viewTokenBtnPaper')){
-      var btn2 = document.createElement('button');
-      btn2.id = 'viewTokenBtnPaper';
-      btn2.className = 'btn bg-blue-600 text-white';
-      btn2.textContent = '🔍 View Token on Tonviewer';
-      btn2.onclick = window.viewTokenOnTonviewer;
-      paper.appendChild(btn2);
-    }
-  }catch(e){}
-}, 1500);
-</script>
-<script>
-// GREETING ORDER: Good morning/afternoon/evening / Welcome back
-window.getTimeGreeting = function(){
-  var h = new Date().getHours();
-  if(h >= 5 && h < 12) return "Good morning";
-  if(h >= 12 && h < 17) return "Good afternoon";
-  if(h >= 17 && h < 21) return "Good evening";
-  return "Good night";
-};
-window.updateGreetingOrder = function(){
-  try{
-    var el = document.getElementById('helloUser');
-    if(!el) return;
-    var box = document.getElementById('appBox');
-    if(box && box.classList.contains('hidden')) return;
-    var nick = "";
-    try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
-    if(!nick) return;
-    // Exact order you asked: Greeting / Welcome back
-    // Use <br> so it shows on 3 lines like Zenora: "Welcome back
-    el.innerHTML = window.getTimeGreeting() + ",<br>Welcome back,<br><b>" + + "</b>";
-    el.style.lineHeight = "1.25";
-  }catch(e){}
-};
-setInterval(window.updateGreetingOrder, 2000);
-window.updateGreetingOrder();
-setTimeout(function(){
-  try{
-    if(window.renderProfile){
-      var _old = window.renderProfile;
-      window.renderProfile = function(){
-        var r = _old();
-        setTimeout(window.updateGreetingOrder, 100);
-        return r;
-      };
-    }
-  }catch(e){}
-}, 1000);
-</script>
-<script>
-// GREETING FINAL - Good morning / afternoon / evening / Welcome back
-function getGreet(){
-  var h = new Date().getHours();
-  if(h >= 5 && h < 12) return "Good morning";
-  if(h >= 12 && h < 17) return "Good afternoon";
-  if(h >= 17 && h < 21) return "Good evening";
-  return "Good night";
+BITNOVA CLEAN PATCH - replaces ALL patch scripts after the main </script>
+HOW TO USE:
+1. In index.html, find where the MAIN script ends:  mineBtn.onclick=... </script>
+2. DELETE everything after that up to </body>  (Team V1/V2, 4x Greeting,
+   Tonviewer, 2x MORE grid, $BNVA, 2x Nova AI, Chat fix, 2x Price fix)
+3. Paste this whole block there, before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
 }
-function fixGreeting(){
-  try{
-    var nick = "";
-    try{ if(window.myProfile && myProfile.nickname) nick = myProfile.nickname; }catch(e){}
-    // Try to get nickname from any element that shows @name if myProfile empty
-    if(!nick){
-      var all = document.querySelectorAll('p, h1, h2, h3, span, div');
-      for(var i=0;i<all.length;i++){
-        var t = all[i].textContent || "";
-        if(t.indexOf('@')===0 && t.length<30 && t.indexOf(' ') === -1){ nick = t; break; }
-      }
-    }
-    if(!nick) return;
-    if(nick.charAt(0) !== '@') nick = '@' + nick;
-    var want = getGreet() + ", Welcome back
-    // Find EVERY element that says Welcome back
-    var els = document.querySelectorAll('p, h1, h2, h3, span, div');
-    for(var j=0;j<els.length;j++){
-      var el = els[j];
-      // Only leaf elements (no child elements) to avoid breaking layout
-      if(el.children.length === 0 && el.textContent.indexOf('Welcome back')
-        if(el.textContent !== want){
-          el.textContent = want;
-          el.style.lineHeight = "1.3";
-        }
-      }
-    }
-    // Also direct helloUser
-    var hu = document.getElementById('helloUser');
-    if(hu && hu.textContent !== want) hu.textContent = want;
-  }catch(e){}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
 }
-// Run every 1 second + watch for changes
-setInterval(fixGreeting, 1000);
-fixGreeting();
-// Watch the whole app for new "Welcome back" text
-var obs = new MutationObserver(function(){ fixGreeting(); });
-obs.observe(document.body, {childList:true, subtree:true, characterData:true});
-</script>
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style></body></html>
+============================================================ -->
 <script>
-// BITNOVA MORE = profilePage - Zenora MORE arrangement - REAL ID
-setTimeout(function(){
+(function(){
+"use strict";
+var BNVA_TOKEN="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
+
+/* ---------- 1. GREETING (one correct version) ---------- */
+function greetWord(){var h=new Date().getHours();
+  if(h>=5&&h<12)return "Good morning";
+  if(h>=12&&h<17)return "Good afternoon";
+  if(h>=17&&h<21)return "Good evening";
+  return "Good night";}
+window.updateGreeting=function(){
+  var el=document.getElementById('helloUser'); if(!el)return;
+  var box=document.getElementById('appBox');
+  if(box&&box.classList.contains('hidden'))return;
+  var nick=(window.myProfile&&myProfile.nickname)?"@"+myProfile.nickname:"";
+  if(!nick)return;
+  el.innerHTML=greetWord()+",<br>Welcome back,<br><b>"+nick+" 👋</b>";
+  el.style.lineHeight="1.25";
+};
+setInterval(window.updateGreeting,30000);
+
+/* ---------- 2. TEAM active/inactive + ping (one version) ---------- */
+window.teamFilter='all';
+window.filterTeam=function(f){window.teamFilter=f;renderTeamV2();};
+window.isMiningNow=function(u){if(!u)return false;
+  var s=+u.miningStart||0, seen=+u.lastSeen||0, now=Date.now();
+  return (s&&now-s<86400000)||(seen&&now-seen<15*60*1000);};
+function escHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+window.renderTeamV2=function(){
+  if(typeof allUsers==='undefined'||!window.uid)return;
+  var listEl=document.getElementById('teamList'); if(!listEl)return;
+  var members=Object.entries(allUsers)
+    .filter(function(e){return e[1]&&e[1].referredBy===window.uid;})
+    .map(function(e){return {id:e[0],u:e[1]};});
+  var active=members.filter(function(m){return isMiningNow(m.u);}).length;
+  var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
+  set('teamActiveCount',active);
+  set('teamInactiveCount',members.length-active);
+  set('teamMiningText',active+'/'+members.length+' mining');
+  set('refTotal',members.length);
+  ['All','Active','Inactive'].forEach(function(n){
+    var b=document.getElementById('teamFilter'+n); if(!b)return;
+    var on=window.teamFilter===n.toLowerCase();
+    b.style.background=on?'#fff':'#1e2e28'; b.style.color=on?'#000':'#fff';});
+  var list=members.filter(function(m){
+    if(window.teamFilter==='active')return isMiningNow(m.u);
+    if(window.teamFilter==='inactive')return !isMiningNow(m.u);
+    return true;});
+  listEl.innerHTML=list.length?list.map(function(m){
+    var mining=isMiningNow(m.u), u=m.u;
+    var first=escHtml((u.nickname||'U')[0].toUpperCase());
+    var photo=u.profilePhoto&&String(u.profilePhoto).indexOf('data:image')===0
+      ? '<img src="'+u.profilePhoto+'">' : first;
+    return '<div class="row" style="background:#0e1a17;border-radius:16px;margin-bottom:8px">'
+      +'<div class="avatar" style="background:#1e2e28">'+photo+'</div>'
+      +'<div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">@'+escHtml(u.nickname||'user')+'</p>'
+      +'<p class="small" style="color:'+(mining?'#22c55e':'#ef4444')+'">'
+      +(mining?'🟢 mining':'🔴 not mining')+'</p></div>'
+      +'<button onclick="pingOneUser(\''+m.id+'\')" class="px-3 py-2 rounded-full bg-yellow-400 text-black text-xs font-bold">🔔 Ping</button>'
+      +'<button onclick="openPrivateChat(\''+m.id+'\')" class="px-3 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">💬</button></div>';
+  }).join(''):'<p class="small text-center py-4">No members in this filter</p>';
+};
+window.pingOneUser=async function(otherId,silent){
+  var now=Date.now(), last=+localStorage.getItem('bitnova_ping_'+otherId)||0;
+  if(now-last<3600000){if(!silent)alert('Already pinged. Wait 60 mins.');return false;}
+  localStorage.setItem('bitnova_ping_'+otherId,now);
+  var oldChat=window.currentChatUid, oldId=window.currentChatId;
   try{
-    var more = document.getElementById('profilePage');
-    if(!more) return alert('profilePage not found');
-    if(document.getElementById('zenoraMoreGrid')) return;
-    var grid = document.createElement('div');
-    grid.id = 'zenoraMoreGrid';
-    grid.style.paddingBottom = '90px';
-    grid.innerHTML = ''
-    + '<h2 style="font-size:18px;font-weight:900;margin:10px 0">MORE</h2>'
-    + '<div onclick="showPage(\'home\')" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">💎 BitNova Terminal <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Run your node in your browser</p></div><span>›</span></div>'
-    + '<div onclick="showPage(\'gamesPage\')" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">🎁 Contribution Day <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Every month 50% of BitNova earnings go back to the community</p></div><span>›</span></div>'
-    + '<div onclick="showPage(\'walletPage\')" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">💳 BitNova Cards <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Free virtual card - Founder #00001 - #05000</p></div><span>›</span></div>'
-    + '<div onclick="showPage(\'walletPage\')" style="background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:18px;padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">✨ Genesis Core NFT <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Mint, collect and trade Genesis Core NFTs</p></div><span>›</span></div>'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
-    + '<div onclick="showPage(\'home\')" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">📦<p style="font-weight:700;margin-top:8px">Node</p><p>›</p></div>'
-    + '<div onclick="showPage(\'teamPage\')" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">🏆<p style="font-weight:700;margin-top:8px">Leaderboard</p><p>›</p></div>'
-    + '<div onclick="showPage(\'whitepaperPage\')" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">🎓<p style="font-weight:700;margin-top:8px">Academy</p><p>›</p></div>'
-    + '<div onclick="showPage(\'whitepaperPage\')" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">📰<p style="font-weight:700;margin-top:8px">Blog</p><p>›</p></div>'
-    + '<div onclick="openPool()" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">🔥<p style="font-weight:700;margin-top:8px">Burn Explorer</p><p>›</p></div>'
-    + '<div onclick="showPage(\'chatPage\')" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">🔔<p style="font-weight:700;margin-top:8px">Notifications</p><p>›</p></div>'
-    + '<div onclick="showPage(\'profilePage\')" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">👤<p style="font-weight:700;margin-top:8px">Profile</p><p>›</p></div>'
-    + '<div onclick="showPage(\'chatPage\')" style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px">❓<p style="font-weight:700;margin-top:8px">Help & support</p><p>›</p></div>'
-    + '</div>'
-    + '<div style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px;margin-top:14px;display:flex;justify-content:space-between"><span>🌐 LANGUAGE</span><span>🇺🇸 ENGLISH ›</span></div>'
-    + '<div style="background:rgba(255,255,255,.06);border-radius:18px;padding:16px;margin-top:10px;display:flex;justify-content:space-between"><span>🌙 THEME</span><span>DARK</span></div>';
-    more.insertBefore(grid, more.firstChild);
-  }catch(e){ alert(e.message); }
-}, 1500);
-</script>
-<script>
-// MORE GRID - re-adds every time Profile opens (beats renderProfile)
+    window.currentChatUid=otherId;
+    window.currentChatId=[window.uid,otherId].sort().join('_');
+    await sendPrivateMessage({type:'text',
+      text:'⚡ Hey @'+((window.myProfile&&myProfile.nickname)||'')+' says: Activate mining! Your 24H session has ended. Tap ⚡ START MINING to earn again. 🔥'},
+      '⚡ Activate mining');
+    if(typeof db!=='undefined'&&typeof ref!=='undefined'&&typeof push!=='undefined')
+      await push(ref(db,'pings/'+otherId),
+        {from:window.uid,fromNick:(window.myProfile&&myProfile.nickname)||'',createdAt:now,type:'activate_mining'}).catch(function(){});
+    if(!silent)alert('✅ Ping sent to @'+((allUsers[otherId]||{}).nickname||'user'));
+    return true;
+  }catch(e){ if(!silent)alert('❌ Ping failed: '+e.message); return false; }
+  finally{ window.currentChatUid=oldChat; window.currentChatId=oldId; }
+};
+window.pingInactiveMembers=async function(){
+  var last=+localStorage.getItem('bitnova_ping_all')||0;
+  if(Date.now()-last<3600000)return alert('Already pinged all. Wait 60 mins.');
+  var inactives=Object.entries(allUsers).filter(function(e){
+    return e[1]&&e[1].referredBy===window.uid&&!isMiningNow(e[1]);});
+  if(!inactives.length)return alert('✅ All your team are mining!');
+  if(!confirm('Ping '+inactives.length+' inactive member(s)?'))return;
+  localStorage.setItem('bitnova_ping_all',Date.now());
+  var sent=0;
+  for(var i=0;i<inactives.length;i++)
+    if(await pingOneUser(inactives[i][0],true))sent++;
+  alert('✅ Pinged '+sent+' inactive member(s)');
+};
+
+/* ---------- 3. TONVIEWER button (once, no polling) ---------- */
+window.viewTokenOnTonviewer=function(){
+  if(confirm("🪙 View $BNVA Token on Tonviewer?\n\n"+BNVA_TOKEN+"\n\nTap OK to open in browser (BitNova stays open)."))
+    window.open("https://tonviewer.com/"+BNVA_TOKEN,'_blank','noopener,noreferrer');
+};
+function addTonviewerBtn(){
+  document.querySelectorAll('#walletPage .card').forEach(function(c){
+    if(c.textContent.indexOf('BNVA Locked')!==-1&&!document.getElementById('viewTokenBtnWallet')){
+      var b=document.createElement('button');
+      b.id='viewTokenBtnWallet'; b.className='btn bg-blue-600';
+      b.textContent='🔍 View Token on Tonviewer'; b.onclick=window.viewTokenOnTonviewer;
+      c.appendChild(b);}});
+  var paper=document.querySelector('#whitepaperPage .paper');
+  if(paper&&!document.getElementById('viewTokenBtnPaper')){
+    var b2=document.createElement('button');
+    b2.id='viewTokenBtnPaper'; b2.className='btn bg-blue-600 text-white';
+    b2.textContent='🔍 View Token on Tonviewer'; b2.onclick=window.viewTokenOnTonviewer;
+    paper.appendChild(b2);}
+}
+
+/* ---------- 4. MORE grid (once, correct page names) ---------- */
+function moreCard(page,icon,title,sub){
+  return '<div onclick="showPage(\''+page+'\')" style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">'
+    +'<div><p style="font-weight:800">'+icon+' '+title
+    +' <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p>'
+    +'<p class="small">'+sub+'</p></div><span>›</span></div>';}
+function moreTile(page,icon,label){
+  return '<div onclick="showPage(\''+page+'\')" style="background:#1e2e28;border-radius:18px;padding:16px;cursor:pointer">'
+    +icon+'<p style="font-weight:700;margin-top:8px">'+label+'</p><p>›</p></div>';}
 function addMoreGrid(){
-  try{
-    var more = document.getElementById('profilePage');
-    if(!more) return;
-    if(more.classList.contains('hidden')) return;
-    if(document.getElementById('zenoraMoreGrid')) return;
-    var grid = document.createElement('div');
-    grid.id = 'zenoraMoreGrid';
-    grid.style.paddingBottom = '90px';
-    grid.innerHTML = ''
-    + '<h2 style="font-size:18px;font-weight:900;margin:10px 0">MORE</h2>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">💎 BitNova Terminal <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Run your node in your browser</p></div><span>›</span></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">🎁 Contribution Day <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">50% of BitNova earnings go back to the community</p></div><span>›</span></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">💳 BitNova Cards <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Free virtual card - Founder #00001 - #05000</p></div><span>›</span></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center"><div><p style="font-weight:800">✨ Genesis Core NFT <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p><p class="small">Mint, collect and trade Genesis Core NFTs</p></div><span>›</span></div>'
-    + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">📦<p style="font-weight:700;margin-top:8px">Node</p><p>›</p></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🏆<p style="font-weight:700;margin-top:8px">Leaderboard</p><p>›</p></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🎓<p style="font-weight:700;margin-top:8px">Academy</p><p>›</p></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">📰<p style="font-weight:700;margin-top:8px">Blog</p><p>›</p></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🔥<p style="font-weight:700;margin-top:8px">Burn Explorer</p><p>›</p></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">🔔<p style="font-weight:700;margin-top:8px">Notifications</p><p>›</p></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">👤<p style="font-weight:700;margin-top:8px">Profile</p><p>›</p></div>'
-    + '<div style="background:#1e2e28;border-radius:18px;padding:16px">❓<p style="font-weight:700;margin-top:8px">Help & support</p><p>›</p></div>'
-    + '</div>';
-    more.appendChild(grid);
-  }catch(e){}
+  var more=document.getElementById('profilePage');
+  if(!more||document.getElementById('zenoraMoreGrid'))return;
+  var grid=document.createElement('div');
+  grid.id='zenoraMoreGrid'; grid.style.paddingBottom='90px';
+  grid.innerHTML='<h2 style="font-size:18px;font-weight:900;margin:10px 0">MORE</h2>'
+    +moreCard('home','💎','BitNova Terminal','Run your node in your browser')
+    +moreCard('games','🎁','Contribution Day','Every month 50% of BitNova earnings go back to the community')
+    +moreCard('wallet','💳','BitNova Cards','Free virtual card - Founder #00001 - #05000')
+    +moreCard('wallet','✨','Genesis Core NFT','Mint, collect and trade Genesis Core NFTs')
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+    +moreTile('home','📦','Node')+moreTile('team','🏆','Leaderboard')
+    +moreTile('whitepaper','🎓','Academy')+moreTile('whitepaper','📰','Blog')
+    +'<div onclick="viewTokenOnTonviewer()" style="background:#1e2e28;border-radius:18px;padding:16px;cursor:pointer">🔥<p style="font-weight:700;margin-top:8px">Burn Explorer</p><p>›</p></div>'
+    +moreTile('chat','🔔','Notifications')+moreTile('profile','👤','Profile')
+    +moreTile('chat','❓','Help &amp; support')
+    +'</div>'
+    +'<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-top:14px;display:flex;justify-content:space-between"><span>🌐 LANGUAGE</span><span>🇺🇸 ENGLISH ›</span></div>'
+    +'<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-top:10px;display:flex;justify-content:space-between"><span>🌙 THEME</span><span>DARK</span></div>';
+  more.appendChild(grid);
 }
-setInterval(addMoreGrid, 2000);
-addMoreGrid();
-</script>
-<script>
-// $BNVA - Put $ in front of BNVA everywhere, like $ZNR
-function fixBNVA(){
-  try{
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var nodes = [];
-    var n;
-    while(n = walker.nextNode()) nodes.push(n);
-    for(var i=0;i<nodes.length;i++){
-      var t = nodes[i].nodeValue;
-      // Only if it has BNVA without $ in front of it
-      if(t && t.indexOf('BNVA') !== -1 && t.indexOf('$BNVA') === -1){
-        nodes[i].nodeValue = t.replace(/BNVA/g, '$BNVA');
-      }
-      // Fix double $$ if it ever happens: $$BNVA -> $BNVA
-      if(t && t.indexOf('$$BNVA') !== -1){
-        nodes[i].nodeValue = t.replace(/\$\$BNVA/g, '$BNVA');
-      }
-    }
-  }catch(e){}
+
+/* ---------- 5. NOVA AI offline fallback (CORRECT numbers) ----------
+   Real /api/ai is tried first by the main code. This only answers
+   when the server is not connected. Rate 0.18/h, 4.32/day, +5%. */
+window.novaOfflineAnswer=function(q){
+  q=String(q||'').toLowerCase();
+  if(/tokenomic|supply|total/.test(q))return "📊 BitNova Tokenomics:\n\n• Total Supply: 5,000,000,000 $BNVA (5 Billion)\n• Mined by contribution, NOT by buying\n• Mining Rate: 0.18 $BNVA/hour (4.32/day)\n• Team Boost: +5% per referral\n• No pre-sale, fair launch for everyone.";
+  if(q.indexOf('kyc')!==-1)return "🪪 How to do KYC:\n\n1. Go to Profile > KYC\n2. Upload ID (NIN / Voters Card / Passport) + Selfie\n3. Wait for approval\n\nYou must be KYC APPROVED to withdraw.";
+  if(/mine|mining|earn/.test(q))return "⛏️ How to Mine:\n\n1. Tap ⚡ START MINING on Home\n2. Mining runs for 24h\n3. Invite friends for +5% boost each\n4. Come back every 24h to tap again\n\nBase rate: 0.18/h = 4.32 $BNVA/day";
+  if(/withdraw|sell|cash/.test(q))return "💰 Withdraw: You need KYC APPROVED. Go to Wallet to see withdrawal status. Keep mining now to grow your balance.";
+  if(/referral|team|invite/.test(q))return "👥 Referral: Go to Team > Copy your Referral Code and share it. Each friend who joins gives you +5% mining boost.";
+  if(/^(hi|hello|hey)\b/.test(q))return "Hello! 👋 I'm Nova AI, your BitNova assistant. Ask me about Tokenomics, KYC, Mining, Withdraw, or Referral.";
+  if(q.indexOf('bitnova')!==-1)return "BitNova is a community mining network on TON Blockchain. Mine $BNVA free by contributing daily. Total Supply 5B, rate 0.18/h.";
+  return "In BitNova: mine daily with ⚡ on Home (0.18/h = 4.32/day), complete KYC in Profile, invite your team for +5% boost each. Ask me: 'Explain Tokenomics' or 'How do I KYC?'";
+};
+
+/* ---------- 6. Hook page changes ONCE ---------- */
+function hookShowPage(){
+  if(typeof window.showPage!=='function'||window.showPage._bnHooked)return;
+  var old=window.showPage;
+  window.showPage=function(p){
+    var r=old(p);
+    if(p==='team')setTimeout(renderTeamV2,200);
+    if(p==='home')setTimeout(updateGreeting,200);
+    if(p==='profile')setTimeout(addMoreGrid,200);
+    return r;
+  };
+  window.showPage._bnHooked=true;
 }
-// Run every 1 second - beats renderProfile / mining timer
-setInterval(fixBNVA, 1000);
-fixBNVA();
-// Also watch for new text
-var obs2 = new MutationObserver(function(){ fixBNVA(); });
-obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
-</script>
-<!-- ADD-ONLY: Nova AI v2 - Works without Vercel, no more gemini-2.0 error -->
-<script>
-(function(){
-  function novaAnswer(q){
-    q = (q||'').toLowerCase();
-    if(q.includes('tokenomic') || q.includes('supply') || q.includes('total')) return "📊 BitNova Tokenomics:\n\n• Total Supply: 5,000,000,000 $BNVA (5 Billion)\n• Mined by Contribution, NOT by buying\n• Mining Rate: 0.198 $BNVA/hour (4.75/day)\n• Team Boost: +10% per referral\n• Contribution Day: 50% of earnings go back to community\n• No pre-sale, fair launch for everyone.";
-    if(q.includes('kyc')) return "🪪 How to do KYC:\n\n1. Go to Profile > KYC\n2. Upload ID (NIN / Voters Card / Passport) + Selfie\n3. Wait for approval\n\nYou must be KYC APPROVED to withdraw and get full mining rate.";
-    if(q.includes('mine') || q.includes('mining') || q.includes('how to earn')) return "⛏️ How to Mine:\n\n1. Tap the ⚡ lightning button on Home\n2. Keep MINING ACTIVE for 24h\n3. Invite friends for +10% boost\n4. Come back every 24h to tap again\n\nYour rate now: 0.198/h = 4.75 $BNVA/day";
-    if(q.includes('withdraw') || q.includes('sell') || q.includes('cash')) return "💰 Withdraw: You need KYC APPROVED + minimum balance. Go to Wallet > Withdraw. Withdrawals open after Mainnet. Keep mining now to grow your balance.";
-    if(q.includes('referral') || q.includes('team') || q.includes('invite')) return "👥 Referral: Go to Team > Copy your Referral Code. Share it. When your friend signs up with it, you get +10% mining boost and they join your team.";
-    if(q.includes('hello') || q.includes('hi') || q.includes('hey')) return "Hello! 👋 I'm Nova AI, your BitNova assistant. Ask me about Tokenomics, KYC, Mining, Withdraw, or Referral.";
-    if(q.includes('who are you') || q.includes('what is bitnova')) return "BitNova is a community mining network on TON Blockchain. Mine $BNVA for free by contributing daily. Total Supply 5B. Join, mine, invite, earn.";
-    return "I understand you asked about: '"+q+"'. In BitNova: Mine daily by tapping ⚡ on Home, complete KYC in Profile, invite team for +10% boost, and check Global Supply LIVE for Tokenomics. Ask me: 'Explain Tokenomics' or 'How do I KYC?'";
-  }
-
-  function hijackNova(){
-    try{
-      var inputs = document.querySelectorAll('input');
-      var novaInput = null;
-      for(var i=0;i<inputs.length;i++){
-        var ph = (inputs[i].placeholder||'').toLowerCase();
-        if(ph.indexOf('nova')!==-1 || ph.indexOf('ask')!==-1 && ph.indexOf('anything')!==-1) novaInput = inputs[i];
-      }
-      if(!novaInput) return;
-      if(novaInput.dataset.novaFixed) return;
-      novaInput.dataset.novaFixed = '1';
-
-      function sendNova(){
-        var q = novaInput.value.trim();
-        if(!q) return;
-        novaInput.value = '';
-        // Find chat area - parent of input
-        var chatArea = document.querySelector('[id*="nova"]') || novaInput.closest('div').parentElement;
-        // Show user message
-        var um = document.createElement('div');
-        um.style.cssText = 'background:#ff8c00;color:#fff;padding:10px 14px;border-radius:18px;margin:8px 0 8px auto;max-width:85%;width:fit-content';
-        um.textContent = q;
-        // Try to find message list
-        var list = document.body;
-        // Append near input's container
-        var container = novaInput.closest('div');
-        if(container && container.parentElement) container.parentElement.insertBefore(um, container);
-        // Show bot answer after 600ms
-        setTimeout(function(){
-          var bm = document.createElement('div');
-          bm.style.cssText = 'background:#1e2e28;color:#fff;padding:12px 14px;border-radius:18px;margin:8px auto 8px 0;max-width:90%;white-space:pre-line';
-          bm.textContent = novaAnswer(q);
-          if(container && container.parentElement) container.parentElement.insertBefore(bm, container);
-          if(bm.scrollIntoView) bm.scrollIntoView({behavior:'smooth'});
-        }, 600);
-      }
-      novaInput.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); e.stopPropagation(); sendNova(); } }, true);
-      // Hijack send button next to input
-      var btn = novaInput.parentElement ? novaInput.parentElement.querySelector('button') : null;
-      if(btn) btn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); sendNova(); }, true);
-    }catch(e){}
-  }
-  setInterval(hijackNova, 1000);
-  hijackNova();
-})();
-</script>
-<!-- ADD-ONLY: Block old Nova error, force good answer -->
-<script>
-(function(){
-  function novaAnswer(q){
-    q = (q||'').toLowerCase();
-    if(q.indexOf('tokenomic')!==-1 || q.indexOf('supply')!==-1) return "BitNova Tokenomics: Total Supply 5 Billion $BNVA. Mined by contribution, not buying. Rate 0.198/hour = 4.75/day. Team boost +10% per referral. Contribution Day: 50% goes back to community. No pre-sale.";
-    if(q.indexOf('kyc')!==-1) return "How to KYC: Go to Profile > KYC. Upload ID (NIN / Voter Card / Passport) + Selfie. Wait for approval. You need KYC APPROVED to withdraw and get full mining rate.";
-    if(q.indexOf('mine')!==-1 || q.indexOf('mining')!==-1 || q.indexOf('earn')!==-1) return "How to Mine: Tap the lightning button on Home to start. Keep it ACTIVE 24h. Invite friends for +10% boost. Tap again every 24h. Your rate: 0.198/h.";
-    if(q.indexOf('withdraw')!==-1 || q.indexOf('sell')!==-1 || q.indexOf('cash')!==-1) return "Withdraw: You need KYC APPROVED + minimum balance. Go to Wallet > Withdraw. Withdrawals open after Mainnet. Keep mining now.";
-    if(q.indexOf('referral')!==-1 || q.indexOf('team')!==-1 || q.indexOf('invite')!==-1) return "Referral: Go to Team > Copy Referral Code. Share it. When friend signs up with it, you get +10% mining boost.";
-    if(q.indexOf('hello')!==-1 || q.indexOf('hi ')!==-1 || q==='hi') return "Hello! I am Nova AI. Ask me about Tokenomics, KYC, Mining, Withdraw, or Referral.";
-    if(q.indexOf('bitnova')!==-1) return "BitNova is a community mining network on TON Blockchain. Mine $BNVA free by contributing daily. Total Supply 5B.";
-    return "In BitNova: Mine daily by tapping lightning on Home, complete KYC in Profile, invite team for +10% boost. Ask me: Explain Tokenomics or How do I KYC?";
-  }
-
-  function getQFromBody(body){
-    try{
-      var s = typeof body === 'string' ? body : JSON.stringify(body||'');
-      var j = JSON.parse(s);
-      // Try all possible shapes: {message}, {prompt}, {contents:[{parts:[{text}]}]}
-      if(j.message) return j.message;
-      if(j.prompt) return j.prompt;
-      if(j.question) return j.question;
-      if(j.contents && j.contents[0] && j.contents[0].parts && j.contents[0].parts[0]) return j.contents[0].parts[0].text;
-      if(j.messages && j.messages[j.messages.length-1]) return j.messages[j.messages.length-1].content || j.messages[j.messages.length-1].text || '';
-      return s;
-    }catch(e){ return String(body||''); }
-  }
-
-  function makeFakeResponse(q){
-    var ans = novaAnswer(q);
-    var payload = {
-      reply: ans,
-      text: ans,
-      answer: ans,
-      message: ans,
-      candidates: [{ content: { parts: [{ text: ans }] } }]
-    };
-    return new Response(JSON.stringify(payload), {status: 200, headers: {'Content-Type':'application/json'}});
-  }
-
-  // 1. Block ALL old Nova / Gemini / Vercel API calls
-  var _fetch = window.fetch;
-  window.fetch = function(url, opts){
-    try{
-      var u = String(url||'');
-      if(u.indexOf('/api/')!==-1 || u.indexOf('nova')!==-1 || u.indexOf('gemini')!==-1 || u.indexOf('generativelanguage')!==-1){
-        var q = '';
-        if(opts && opts.body) q = getQFromBody(opts.body);
-        // If URL has ?q= or ?message=
-        if(!q && u.indexOf('?')!==-1) q = decodeURIComponent(u.split('?')[1]||'');
-        return Promise.resolve(makeFakeResponse(q));
-      }
-    }catch(e){}
-    return _fetch.apply(this, arguments);
-  };
-
-  // 2. Block old XMLHttpRequest too
-  var _open = XMLHttpRequest.prototype.open;
-  var _send = XMLHttpRequest.prototype.send;
-  XMLHttpRequest.prototype.open = function(m, url){
-    this._bnUrl = String(url||'');
-    return _open.apply(this, arguments);
-  };
-  XMLHttpRequest.prototype.send = function(body){
-    try{
-      if(this._bnUrl && (this._bnUrl.indexOf('/api/')!==-1 || this._bnUrl.indexOf('nova')!==-1 || this._bnUrl.indexOf('gemini')!==-1)){
-        var self = this;
-        var q = getQFromBody(body);
-        setTimeout(function(){
-          Object.defineProperty(self, 'responseText', {value: JSON.stringify({reply: novaAnswer(q), text: novaAnswer(q)})});
-          Object.defineProperty(self, 'status', {value: 200});
-          if(self.onload) self.onload();
-          if(self.onreadystatechange) self.onreadystatechange();
-        }, 500);
-        return;
-      }
-    }catch(e){}
-    return _send.apply(this, arguments);
-  };
-
-  // 3. Auto-remove "busy" / "model not available" messages if old code still shows them
-  setInterval(function(){
-    var all = document.querySelectorAll('div, p, span');
-    for(var i=0;i<all.length;i++){
-      var t = all[i].textContent||'';
-      if(t.indexOf('Nova AI is busy')!==-1 || t.indexOf('model not available')!==-1 || t.indexOf('gemini-2.0')!==-1){
-        if(all[i].children.length===0) all[i].textContent = novaAnswer('tokenomics');
-      }
-    }
-  }, 1000);
-})();
-</script>
-<!-- FIX CHAT DISPLAY ONLY -->
-<script>
-(function(){
-  function showChats(){
-    try{
-      if(!firebase || !firebase.database) return;
-      var db = firebase.database();
-      var box = document.querySelector('[id*="chat"]');
-      var msgs = document.querySelectorAll('div');
-      var chatBox = null;
-      for(var i=0;i<msgs.length;i++){
-        var t = (msgs[i].textContent||'').trim();
-        if(t === 'Chat Core Team' || t === 'Chat Core' || t === 'Core Team'){
-          chatBox = msgs[i].parentElement;
-          break;
-        }
-      }
-      if(!chatBox) return;
-      if(document.getElementById('bnChatFix')) return;
-      var list = document.createElement('div');
-      list.id = 'bnChatFix';
-      list.style.cssText = 'margin-top:10px;display:flex;flex-direction:column;gap:8px;max-height:400px;overflow-y:auto';
-      chatBox.appendChild(list);
-      var me = '';
-      try{ var p = JSON.parse(localStorage.getItem('myProfile')||'{}'); me = p.nickname || p.username || ''; }catch(e){}
-      function render(all){
-        list.innerHTML = '';
-        var arr = [];
-        Object.keys(all||{}).forEach(function(k){
-          var v = all[k];
-          if(typeof v === 'object' && v.text) arr.push(v);
-          else if(typeof v === 'object') Object.keys(v).forEach(function(k2){ if(v[k2] && v[k2].text) arr.push(v[k2]); });
-        });
-        arr.sort(function(a,b){ return (a.time||a.createdAt||0)-(b.time||b.createdAt||0); });
-        arr.forEach(function(m){
-          var d = document.createElement('div');
-          var mine = (m.sender||m.nickname||m.from||'') === me;
-          d.style.cssText = mine ? 'background:#ff8c00;color:#fff;padding:10px 14px;border-radius:18px;margin-left:auto;max-width:85%;width:fit-content' : 'background:#1e2e28;color:#fff;padding:10px 14px;border-radius:18px;margin-right:auto;max-width:85%;width:fit-content';
-          d.textContent = (m.sender||m.nickname||'Core Team') + ': ' + (m.text||'');
-          list.appendChild(d);
-        });
-        list.scrollTop = list.scrollHeight;
-      }
-      db.ref('chats').on('value', function(s){ render(s.val()); });
-      db.ref('userChats').on('value', function(s){ render(s.val()); });
-    }catch(e){}
-  }
-  setInterval(showChats, 2000);
-  showChats();
-})();
-</script>
-<!-- ADD-ONLY: FIX $- PRICE DISPLAY -->
-<script>
-(function(){
-  // 👇 SET YOUR BNVA PRICE HERE - change if you want different
-  var BNVA_PRICE = 1.00;
-
-  // CoinGecko IDs
-  var PRICE_MAP = {
-    'GRAM': 'gram',
-    'TON': 'the-open-network',
-    'ETH': 'ethereum',
-    'BNB': 'binancecoin',
-    'SOL': 'solana',
-    'USDT': 'tether',
-    'USDC': 'usd-coin',
-    'BTC': 'bitcoin',
-    'TRX': 'tron'
-  };
-
-  var prices = {
-    'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE
-  };
-
-  function formatPrice(p){
-    if(p >= 1000) return '$' + p.toLocaleString('en-US', {maximumFractionDigits: 2});
-    if(p >= 1) return '$' + p.toFixed(2);
-    if(p >= 0.01) return '$' + p.toFixed(4);
-    return '$' + p.toFixed(6);
-  }
-
-  function updatePricesOnScreen(){
-    // Find all elements that show $-
-    var all = document.querySelectorAll('div, span, p');
-    for(var i=0;i<all.length;i++){
-      var el = all[i];
-      if(el.children.length > 0) continue; // only leaf text nodes
-      var txt = (el.textContent||'').trim();
-      // If this element is exactly $- or $ - , look at its parent card for symbol
-      if(txt === '$-' || txt === '$ -' || txt === '$'){
-        var card = el.parentElement;
-        var cardText = '';
-        // Go up 3 levels to find symbol
-        var node = el;
-        for(var u=0; u<4 && node; u++){ node = node.parentElement; if(node) cardText += ' ' + node.textContent; }
-        cardText = cardText.toUpperCase();
-        for(var sym in prices){
-          if(cardText.indexOf(sym) !== -1 || cardText.indexOf('$'+sym) !== -1){
-            el.textContent = formatPrice(prices[sym]);
-            el.style.color = '#fff';
-            break;
-          }
-        }
-      }
-      // Also fix BNVA line that shows no price at all
-      if(txt.indexOf('BNVA') !== -1){
-        // If next sibling is empty, fill it
-        var next = el.nextElementSibling;
-        if(next && (next.textContent.trim() === '' || next.textContent.trim() === '$-')){
-          next.textContent = formatPrice(BNVA_PRICE);
-        }
-      }
-    }
-    // Also update any element with data-symbol
-    var symEls = document.querySelectorAll('[data-symbol], [data-coin]');
-    symEls.forEach(function(se){
-      var s = (se.dataset.symbol || se.dataset.coin || '').toUpperCase();
-      if(prices[s]){
-        var priceEl = se.querySelector('[class*="price"]');
-        if(priceEl) priceEl.textContent = formatPrice(prices[s]);
-      }
-    });
-  }
-
-  async function fetchPrices(){
-    try{
-      var ids = Object.values(PRICE_MAP).join(',');
-      var res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=' + ids + '&vs_currencies=usd');
-      var data = await res.json();
-      for(var sym in PRICE_MAP){
-        var id = PRICE_MAP[sym];
-        if(data[id] && data[id].usd){
-          prices[sym] = data[id].usd;
-        }
-      }
-      // Fallback if CoinGecko fails for GRAM - GRAM often missing, use $0.02 fallback so it never shows $-
-      if(!prices['GRAM']) prices['GRAM'] = 0.02;
-      updatePricesOnScreen();
-    }catch(e){
-      // Offline fallback - so it NEVER shows $-
-      prices['ETH'] = prices['ETH'] || 3200;
-      prices['BNB'] = prices['BNB'] || 900;
-      prices['SOL'] = prices['SOL'] || 180;
-      prices['GRAM'] = prices['GRAM'] || 0.02;
-      updatePricesOnScreen();
-    }
-  }
-
-  setInterval(updatePricesOnScreen, 1000);
-  setInterval(fetchPrices, 60000);
-  fetchPrices();
-  updatePricesOnScreen();
-})();
-</script>
-<!-- ADD-ONLY: FIX $- PRICE - V2 STRONG -->
-<script>
-(function(){
-  var BNVA_PRICE = 1.00;
-  var prices = { 'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE, 'GRAM': 0.02, 'ETH': 3200, 'BNB': 900, 'SOL': 180, 'BTC': 95000, 'TON': 3.20, 'TRX': 0.27 };
-
-  function fmt(p){
-    if(p >= 1000) return '$' + p.toLocaleString('en-US',{maximumFractionDigits:2});
-    if(p >= 1) return '$' + p.toFixed(2);
-    if(p >= 0.01) return '$' + p.toFixed(4);
-    return '$' + p.toFixed(6);
-  }
-
-  function fixAll(){
-    // Walk every text node in the page
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var nodes = [];
-    while(walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(function(node){
-      var t = node.nodeValue || '';
-      if(t.indexOf('$-') === -1 && t.trim() !== '$-') return;
-      // Find the coin card - go up 5 parents
-      var parent = node.parentElement;
-      var card = parent;
-      for(var i=0;i<6 && card.parentElement;i++) card = card.parentElement;
-      var cardText = (card.textContent || '').toUpperCase();
-      // Check which coin is in this card
-      for(var sym in prices){
-        // Must be exact symbol, e.g. GRAM, ETH - not inside another word
-        if(cardText.indexOf(sym) !== -1){
-          // Don't overwrite if it's actually BNVA card but we are checking USDT etc - take first match that is near
-          // Prioritize: look at closest parent text first
-          var nearText = ((parent.parentElement ? parent.parentElement.textContent : '') + ' ' + (parent.textContent||'')).toUpperCase();
-          if(nearText.indexOf(sym) !== -1 || cardText.indexOf(sym) !== -1){
-            node.nodeValue = t.replace('$-', fmt(prices[sym])).replace('$ -', fmt(prices[sym]));
-            return;
-          }
-        }
-      }
-    });
-  }
-
-  async function fetchLive(){
-    try{
-      var res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana,bitcoin,the-open-network,tron,tether,usd-coin&vs_currencies=usd');
-      var d = await res.json();
-      if(d.ethereum) prices['ETH'] = d.ethereum.usd;
-      if(d.binancecoin) prices['BNB'] = d.binancecoin.usd;
-      if(d.solana) prices['SOL'] = d.solana.usd;
-      if(d.bitcoin) prices['BTC'] = d.bitcoin.usd;
-      if(d['the-open-network']) prices['TON'] = d['the-open-network'].usd;
-      if(d.tron) prices['TRX'] = d.tron.usd;
-      fixAll();
-    }catch(e){}
-  }
-
-  setInterval(fixAll, 800);
-  setInterval(fetchLive, 60000);
-  fetchLive();
-  fixAll();
+document.addEventListener('DOMContentLoaded',function(){
+  hookShowPage(); addTonviewerBtn(); addMoreGrid(); updateGreeting();
+});
+setTimeout(function(){hookShowPage();addTonviewerBtn();addMoreGrid();updateGreeting();},1500);
+/* Team page refresh only while it is open */
+setInterval(function(){
+  var tp=document.getElementById('teamPage');
+  if(tp&&!tp.classList.contains('hidden'))renderTeamV2();
+},5000);
 })();
 </script>
 </body></html>   
