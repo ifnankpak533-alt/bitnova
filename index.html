@@ -279,7 +279,7 @@ function render(){
   let mine=m.from===uid;
   let txt=m.type==='call'?'📹 '+(m.text||'Call'):esc(m.text||'');
   if(m.mediaUrl&&String(m.mediaUrl).indexOf('data:image')===0)txt='<img src="'+m.mediaUrl+'" style="max-width:220px;border-radius:10px"><br>'+txt;
-  let tick=mine?(m._pending?' 🕐':(m.readAt?' <span style="color:#53bdeb">✓✓</span>':' ✓✓')):'';
+  let tick=mine?(m._pending?' 🕐':(m.readAt?' <span style="color:#53bdeb">✓✓</span>':' ✓')):'';
   h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:78%;padding:8px 10px;border-radius:10px;color:#e9edef;background:'+(mine?'#005c4b':'#1f2c34')+';font-size:15px;word-break:break-word">'+txt+'<span style="float:right;font-size:11px;color:#8696a0;margin:8px 0 0 10px">'+time(m.createdAt)+tick+'</span></div></div>';
  });
  box.innerHTML=h||'<p style="color:#8696a0;text-align:center">No messages yet. Say hello 👋</p>';
@@ -355,12 +355,7 @@ let iv=setInterval(()=>{
 :where(code, pre, kbd, samp) {
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
-</style></body>. Do NOT paste twice.
-Needs main app globals: uid, currentChatUid, sendPrivateMessage,
-db, ref, set, update, onValue, remove (Firebase modular, exposed
-on window like db/ref/push already are).
-Calls use calls/{chatId} which your rules already allow.
-============================================================ -->
+</style>
 <script>
 (function(){
 "use strict";
