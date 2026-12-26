@@ -104,219 +104,164 @@ onAuthStateChanged(auth,async user=>{if(!user)return;window.isLoggedIn=true;uid=
 async function startMining(){if(mining)return;mining=true;start=Date.now();miningBaseBalance=balance;miningBaseTime=start;mineBtn.textContent="⛏️ MINING ACTIVE";await save();runTimer()}
 mineBtn.onclick=()=>{if(loaded&&!mining)startMining()};
 </script>
-BITNOVA CLEAN PATCH - replaces ALL patch scripts after the main </script>
-HOW TO USE:
-1. In index.html, find where the MAIN script ends:  mineBtn.onclick=... </script>
-2. DELETE everything after that up to </body>  (Team V1/V2, 4x Greeting,
-   Tonviewer, 2x MORE grid, $BNVA, 2x Nova AI, Chat fix, 2x Price fix)
-3. Paste this whole block there, before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style></body></html>
-============================================================ -->
 <script>
 (function(){
 "use strict";
 var BNVA_TOKEN="EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c";
-
-/* ---------- 1. GREETING (one correct version) ---------- */
 function greetWord(){var h=new Date().getHours();
-  if(h>=5&&h<12)return "Good morning";
-  if(h>=12&&h<17)return "Good afternoon";
-  if(h>=17&&h<21)return "Good evening";
-  return "Good night";}
+ if(h>=5&&h<12)return "Good morning";
+ if(h>=12&&h<17)return "Good afternoon";
+ if(h>=17&&h<21)return "Good evening";
+ return "Good night";}
 window.updateGreeting=function(){
-  var el=document.getElementById('helloUser'); if(!el)return;
-  var box=document.getElementById('appBox');
-  if(box&&box.classList.contains('hidden'))return;
-  var nick=(window.myProfile&&myProfile.nickname)?"@"+myProfile.nickname:"";
-  if(!nick)return;
-  el.innerHTML=greetWord()+",<br>Welcome back,<br><b>"+nick+" 👋</b>";
-  el.style.lineHeight="1.25";
-};
+ var el=document.getElementById('helloUser');if(!el)return;
+ var box=document.getElementById('appBox');
+ if(box&&box.classList.contains('hidden'))return;
+ var nick=(window.myProfile&&myProfile.nickname)?"@"+myProfile.nickname:"";
+ if(!nick)return;
+ el.innerHTML=greetWord()+",<br>Welcome back,<br><b>"+nick+" 👋</b>";
+ el.style.lineHeight="1.25";};
 setInterval(window.updateGreeting,30000);
-
-/* ---------- 2. TEAM active/inactive + ping (one version) ---------- */
 window.teamFilter='all';
 window.filterTeam=function(f){window.teamFilter=f;renderTeamV2();};
 window.isMiningNow=function(u){if(!u)return false;
-  var s=+u.miningStart||0, seen=+u.lastSeen||0, now=Date.now();
-  return (s&&now-s<86400000)||(seen&&now-seen<15*60*1000);};
+ var s=+u.miningStart||0,seen=+u.lastSeen||0,now=Date.now();
+ return (s&&now-s<86400000)||(seen&&now-seen<15*60*1000);};
 function escHtml(s){return String(s||'').replace(/[&<>"']/g,function(c){
-  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 window.renderTeamV2=function(){
-  if(typeof allUsers==='undefined'||!window.uid)return;
-  var listEl=document.getElementById('teamList'); if(!listEl)return;
-  var members=Object.entries(allUsers)
-    .filter(function(e){return e[1]&&e[1].referredBy===window.uid;})
-    .map(function(e){return {id:e[0],u:e[1]};});
-  var active=members.filter(function(m){return isMiningNow(m.u);}).length;
-  var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
-  set('teamActiveCount',active);
-  set('teamInactiveCount',members.length-active);
-  set('teamMiningText',active+'/'+members.length+' mining');
-  set('refTotal',members.length);
-  ['All','Active','Inactive'].forEach(function(n){
-    var b=document.getElementById('teamFilter'+n); if(!b)return;
-    var on=window.teamFilter===n.toLowerCase();
-    b.style.background=on?'#fff':'#1e2e28'; b.style.color=on?'#000':'#fff';});
-  var list=members.filter(function(m){
-    if(window.teamFilter==='active')return isMiningNow(m.u);
-    if(window.teamFilter==='inactive')return !isMiningNow(m.u);
-    return true;});
-  listEl.innerHTML=list.length?list.map(function(m){
-    var mining=isMiningNow(m.u), u=m.u;
-    var first=escHtml((u.nickname||'U')[0].toUpperCase());
-    var photo=u.profilePhoto&&String(u.profilePhoto).indexOf('data:image')===0
-      ? '<img src="'+u.profilePhoto+'">' : first;
-    return '<div class="row" style="background:#0e1a17;border-radius:16px;margin-bottom:8px">'
-      +'<div class="avatar" style="background:#1e2e28">'+photo+'</div>'
-      +'<div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">@'+escHtml(u.nickname||'user')+'</p>'
-      +'<p class="small" style="color:'+(mining?'#22c55e':'#ef4444')+'">'
-      +(mining?'🟢 mining':'🔴 not mining')+'</p></div>'
-      +'<button onclick="pingOneUser(\''+m.id+'\')" class="px-3 py-2 rounded-full bg-yellow-400 text-black text-xs font-bold">🔔 Ping</button>'
-      +'<button onclick="openPrivateChat(\''+m.id+'\')" class="px-3 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">💬</button></div>';
-  }).join(''):'<p class="small text-center py-4">No members in this filter</p>';
-};
+ if(typeof allUsers==='undefined'||!window.uid)return;
+ var listEl=document.getElementById('teamList');if(!listEl)return;
+ var members=Object.entries(allUsers)
+  .filter(function(e){return e[1]&&e[1].referredBy===window.uid;})
+  .map(function(e){return{id:e[0],u:e[1]};});
+ var active=members.filter(function(m){return isMiningNow(m.u);}).length;
+ var set=function(id,v){var e=document.getElementById(id);if(e)e.textContent=v;};
+ set('teamActiveCount',active);
+ set('teamInactiveCount',members.length-active);
+ set('teamMiningText',active+'/'+members.length+' mining');
+ set('refTotal',members.length);
+ ['All','Active','Inactive'].forEach(function(n){
+  var b=document.getElementById('teamFilter'+n);if(!b)return;
+  var on=window.teamFilter===n.toLowerCase();
+  b.style.background=on?'#fff':'#1e2e28';b.style.color=on?'#000':'#fff';});
+ var list=members.filter(function(m){
+  if(window.teamFilter==='active')return isMiningNow(m.u);
+  if(window.teamFilter==='inactive')return !isMiningNow(m.u);
+  return true;});
+ listEl.innerHTML=list.length?list.map(function(m){
+  var mining=isMiningNow(m.u),u=m.u;
+  var first=escHtml((u.nickname||'U')[0].toUpperCase());
+  var photo=u.profilePhoto&&String(u.profilePhoto).indexOf('data:image')===0
+   ?'<img src="'+u.profilePhoto+'">':first;
+  return '<div class="row" style="background:#0e1a17;border-radius:16px;margin-bottom:8px">'
+   +'<div class="avatar" style="background:#1e2e28">'+photo+'</div>'
+   +'<div class="flex-1 min-w-0"><p class="font-bold text-sm truncate">@'+escHtml(u.nickname||'user')+'</p>'
+   +'<p class="small" style="color:'+(mining?'#22c55e':'#ef4444')+'">'
+   +(mining?'🟢 mining':'🔴 not mining')+'</p></div>'
+   +'<button onclick="pingOneUser(\''+m.id+'\')" class="px-3 py-2 rounded-full bg-yellow-400 text-black text-xs font-bold">🔔 Ping</button>'
+   +'<button onclick="openPrivateChat(\''+m.id+'\')" class="px-3 py-2 rounded-full bg-[#1e2e28] text-xs font-bold">💬</button></div>';
+ }).join(''):'<p class="small text-center py-4">No members in this filter</p>';};
 window.pingOneUser=async function(otherId,silent){
-  var now=Date.now(), last=+localStorage.getItem('bitnova_ping_'+otherId)||0;
-  if(now-last<3600000){if(!silent)alert('Already pinged. Wait 60 mins.');return false;}
-  localStorage.setItem('bitnova_ping_'+otherId,now);
-  var oldChat=window.currentChatUid, oldId=window.currentChatId;
-  try{
-    window.currentChatUid=otherId;
-    window.currentChatId=[window.uid,otherId].sort().join('_');
-    await sendPrivateMessage({type:'text',
-      text:'⚡ Hey @'+((window.myProfile&&myProfile.nickname)||'')+' says: Activate mining! Your 24H session has ended. Tap ⚡ START MINING to earn again. 🔥'},
-      '⚡ Activate mining');
-    if(typeof db!=='undefined'&&typeof ref!=='undefined'&&typeof push!=='undefined')
-      await push(ref(db,'pings/'+otherId),
-        {from:window.uid,fromNick:(window.myProfile&&myProfile.nickname)||'',createdAt:now,type:'activate_mining'}).catch(function(){});
-    if(!silent)alert('✅ Ping sent to @'+((allUsers[otherId]||{}).nickname||'user'));
-    return true;
-  }catch(e){ if(!silent)alert('❌ Ping failed: '+e.message); return false; }
-  finally{ window.currentChatUid=oldChat; window.currentChatId=oldId; }
-};
+ var now=Date.now(),last=+localStorage.getItem('bitnova_ping_'+otherId)||0;
+ if(now-last<3600000){if(!silent)alert('Already pinged. Wait 60 mins.');return false;}
+ localStorage.setItem('bitnova_ping_'+otherId,now);
+ var oldChat=window.currentChatUid,oldId=window.currentChatId;
+ try{
+  window.currentChatUid=otherId;
+  window.currentChatId=[window.uid,otherId].sort().join('_');
+  await sendPrivateMessage({type:'text',
+   text:'⚡ Hey @'+((window.myProfile&&myProfile.nickname)||'')+' says: Activate mining! Your 24H session has ended. Tap ⚡ START MINING to earn again. 🔥'},
+   '⚡ Activate mining');
+  if(typeof db!=='undefined'&&typeof ref!=='undefined'&&typeof push!=='undefined')
+   await push(ref(db,'pings/'+otherId),
+    {from:window.uid,fromNick:(window.myProfile&&myProfile.nickname)||'',createdAt:now,type:'activate_mining'}).catch(function(){});
+  if(!silent)alert('✅ Ping sent to @'+((allUsers[otherId]||{}).nickname||'user'));
+  return true;
+ }catch(e){if(!silent)alert('❌ Ping failed: '+e.message);return false;}
+ finally{window.currentChatUid=oldChat;window.currentChatId=oldId;}};
 window.pingInactiveMembers=async function(){
-  var last=+localStorage.getItem('bitnova_ping_all')||0;
-  if(Date.now()-last<3600000)return alert('Already pinged all. Wait 60 mins.');
-  var inactives=Object.entries(allUsers).filter(function(e){
-    return e[1]&&e[1].referredBy===window.uid&&!isMiningNow(e[1]);});
-  if(!inactives.length)return alert('✅ All your team are mining!');
-  if(!confirm('Ping '+inactives.length+' inactive member(s)?'))return;
-  localStorage.setItem('bitnova_ping_all',Date.now());
-  var sent=0;
-  for(var i=0;i<inactives.length;i++)
-    if(await pingOneUser(inactives[i][0],true))sent++;
-  alert('✅ Pinged '+sent+' inactive member(s)');
-};
-
-/* ---------- 3. TONVIEWER button (once, no polling) ---------- */
+ var last=+localStorage.getItem('bitnova_ping_all')||0;
+ if(Date.now()-last<3600000)return alert('Already pinged all. Wait 60 mins.');
+ var inactives=Object.entries(allUsers).filter(function(e){
+  return e[1]&&e[1].referredBy===window.uid&&!isMiningNow(e[1]);});
+ if(!inactives.length)return alert('✅ All your team are mining!');
+ if(!confirm('Ping '+inactives.length+' inactive member(s)?'))return;
+ localStorage.setItem('bitnova_ping_all',Date.now());
+ var sent=0;
+ for(var i=0;i<inactives.length;i++)
+  if(await pingOneUser(inactives[i][0],true))sent++;
+ alert('✅ Pinged '+sent+' inactive member(s)');};
 window.viewTokenOnTonviewer=function(){
-  if(confirm("🪙 View $BNVA Token on Tonviewer?\n\n"+BNVA_TOKEN+"\n\nTap OK to open in browser (BitNova stays open)."))
-    window.open("https://tonviewer.com/"+BNVA_TOKEN,'_blank','noopener,noreferrer');
-};
+ if(confirm("🪙 View $BNVA Token on Tonviewer?\n\n"+BNVA_TOKEN+"\n\nTap OK to open in browser (BitNova stays open)."))
+  window.open("https://tonviewer.com/"+BNVA_TOKEN,'_blank','noopener,noreferrer');};
 function addTonviewerBtn(){
-  document.querySelectorAll('#walletPage .card').forEach(function(c){
-    if(c.textContent.indexOf('BNVA Locked')!==-1&&!document.getElementById('viewTokenBtnWallet')){
-      var b=document.createElement('button');
-      b.id='viewTokenBtnWallet'; b.className='btn bg-blue-600';
-      b.textContent='🔍 View Token on Tonviewer'; b.onclick=window.viewTokenOnTonviewer;
-      c.appendChild(b);}});
-  var paper=document.querySelector('#whitepaperPage .paper');
-  if(paper&&!document.getElementById('viewTokenBtnPaper')){
-    var b2=document.createElement('button');
-    b2.id='viewTokenBtnPaper'; b2.className='btn bg-blue-600 text-white';
-    b2.textContent='🔍 View Token on Tonviewer'; b2.onclick=window.viewTokenOnTonviewer;
-    paper.appendChild(b2);}
-}
-
-/* ---------- 4. MORE grid (once, correct page names) ---------- */
+ document.querySelectorAll('#walletPage .card').forEach(function(c){
+  if(c.textContent.indexOf('BNVA Locked')!==-1&&!document.getElementById('viewTokenBtnWallet')){
+   var b=document.createElement('button');
+   b.id='viewTokenBtnWallet';b.className='btn bg-blue-600';
+   b.textContent='🔍 View Token on Tonviewer';b.onclick=window.viewTokenOnTonviewer;
+   c.appendChild(b);}});
+ var paper=document.querySelector('#whitepaperPage .paper');
+ if(paper&&!document.getElementById('viewTokenBtnPaper')){
+  var b2=document.createElement('button');
+  b2.id='viewTokenBtnPaper';b2.className='btn bg-blue-600 text-white';
+  b2.textContent='🔍 View Token on Tonviewer';b2.onclick=window.viewTokenOnTonviewer;
+  paper.appendChild(b2);}}
 function moreCard(page,icon,title,sub){
-  return '<div onclick="showPage(\''+page+'\')" style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">'
-    +'<div><p style="font-weight:800">'+icon+' '+title
-    +' <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p>'
-    +'<p class="small">'+sub+'</p></div><span>›</span></div>';}
+ return '<div onclick="showPage(\''+page+'\')" style="background:#1e2e28;border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer">'
+  +'<div><p style="font-weight:800">'+icon+' '+title
+  +' <span style="background:#ec4899;padding:2px 8px;border-radius:999px;font-size:10px;color:#fff">NEW</span></p>'
+  +'<p class="small">'+sub+'</p></div><span>›</span></div>';}
 function moreTile(page,icon,label){
-  return '<div onclick="showPage(\''+page+'\')" style="background:#1e2e28;border-radius:18px;padding:16px;cursor:pointer">'
-    +icon+'<p style="font-weight:700;margin-top:8px">'+label+'</p><p>›</p></div>';}
+ return '<div onclick="showPage(\''+page+'\')" style="background:#1e2e28;border-radius:18px;padding:16px;cursor:pointer">'
+  +icon+'<p style="font-weight:700;margin-top:8px">'+label+'</p><p>›</p></div>';}
 function addMoreGrid(){
-  var more=document.getElementById('profilePage');
-  if(!more||document.getElementById('zenoraMoreGrid'))return;
-  var grid=document.createElement('div');
-  grid.id='zenoraMoreGrid'; grid.style.paddingBottom='90px';
-  grid.innerHTML='<h2 style="font-size:18px;font-weight:900;margin:10px 0">MORE</h2>'
-    +moreCard('home','💎','BitNova Terminal','Run your node in your browser')
-    +moreCard('games','🎁','Contribution Day','Every month 50% of BitNova earnings go back to the community')
-    +moreCard('wallet','💳','BitNova Cards','Free virtual card - Founder #00001 - #05000')
-    +moreCard('wallet','✨','Genesis Core NFT','Mint, collect and trade Genesis Core NFTs')
-    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
-    +moreTile('home','📦','Node')+moreTile('team','🏆','Leaderboard')
-    +moreTile('whitepaper','🎓','Academy')+moreTile('whitepaper','📰','Blog')
-    +'<div onclick="viewTokenOnTonviewer()" style="background:#1e2e28;border-radius:18px;padding:16px;cursor:pointer">🔥<p style="font-weight:700;margin-top:8px">Burn Explorer</p><p>›</p></div>'
-    +moreTile('chat','🔔','Notifications')+moreTile('profile','👤','Profile')
-    +moreTile('chat','❓','Help &amp; support')
-    +'</div>'
-    +'<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-top:14px;display:flex;justify-content:space-between"><span>🌐 LANGUAGE</span><span>🇺🇸 ENGLISH ›</span></div>'
-    +'<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-top:10px;display:flex;justify-content:space-between"><span>🌙 THEME</span><span>DARK</span></div>';
-  more.appendChild(grid);
-}
-
-/* ---------- 5. NOVA AI offline fallback (CORRECT numbers) ----------
-   Real /api/ai is tried first by the main code. This only answers
-   when the server is not connected. Rate 0.18/h, 4.32/day, +5%. */
+ var more=document.getElementById('profilePage');
+ if(!more||document.getElementById('zenoraMoreGrid'))return;
+ var grid=document.createElement('div');
+ grid.id='zenoraMoreGrid';grid.style.paddingBottom='90px';
+ grid.innerHTML='<h2 style="font-size:18px;font-weight:900;margin:10px 0">MORE</h2>'
+  +moreCard('home','💎','BitNova Terminal','Run your node in your browser')
+  +moreCard('games','🎁','Contribution Day','Every month 50% of BitNova earnings go back to the community')
+  +moreCard('wallet','💳','BitNova Cards','Free virtual card - Founder #00001 - #05000')
+  +moreCard('wallet','✨','Genesis Core NFT','Mint, collect and trade Genesis Core NFTs')
+  +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+  +moreTile('home','📦','Node')+moreTile('team','🏆','Leaderboard')
+  +moreTile('whitepaper','🎓','Academy')+moreTile('whitepaper','📰','Blog')
+  +'<div onclick="viewTokenOnTonviewer()" style="background:#1e2e28;border-radius:18px;padding:16px;cursor:pointer">🔥<p style="font-weight:700;margin-top:8px">Burn Explorer</p><p>›</p></div>'
+  +moreTile('chat','🔔','Notifications')+moreTile('profile','👤','Profile')
+  +moreTile('chat','❓','Help &amp; support')
+  +'</div>'
+  +'<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-top:14px;display:flex;justify-content:space-between"><span>🌐 LANGUAGE</span><span>🇺🇸 ENGLISH ›</span></div>'
+  +'<div style="background:#1e2e28;border-radius:18px;padding:16px;margin-top:10px;display:flex;justify-content:space-between"><span>🌙 THEME</span><span>DARK</span></div>';
+ more.appendChild(grid);}
 window.novaOfflineAnswer=function(q){
-  q=String(q||'').toLowerCase();
-  if(/tokenomic|supply|total/.test(q))return "📊 BitNova Tokenomics:\n\n• Total Supply: 5,000,000,000 $BNVA (5 Billion)\n• Mined by contribution, NOT by buying\n• Mining Rate: 0.18 $BNVA/hour (4.32/day)\n• Team Boost: +5% per referral\n• No pre-sale, fair launch for everyone.";
-  if(q.indexOf('kyc')!==-1)return "🪪 How to do KYC:\n\n1. Go to Profile > KYC\n2. Upload ID (NIN / Voters Card / Passport) + Selfie\n3. Wait for approval\n\nYou must be KYC APPROVED to withdraw.";
-  if(/mine|mining|earn/.test(q))return "⛏️ How to Mine:\n\n1. Tap ⚡ START MINING on Home\n2. Mining runs for 24h\n3. Invite friends for +5% boost each\n4. Come back every 24h to tap again\n\nBase rate: 0.18/h = 4.32 $BNVA/day";
-  if(/withdraw|sell|cash/.test(q))return "💰 Withdraw: You need KYC APPROVED. Go to Wallet to see withdrawal status. Keep mining now to grow your balance.";
-  if(/referral|team|invite/.test(q))return "👥 Referral: Go to Team > Copy your Referral Code and share it. Each friend who joins gives you +5% mining boost.";
-  if(/^(hi|hello|hey)\b/.test(q))return "Hello! 👋 I'm Nova AI, your BitNova assistant. Ask me about Tokenomics, KYC, Mining, Withdraw, or Referral.";
-  if(q.indexOf('bitnova')!==-1)return "BitNova is a community mining network on TON Blockchain. Mine $BNVA free by contributing daily. Total Supply 5B, rate 0.18/h.";
-  return "In BitNova: mine daily with ⚡ on Home (0.18/h = 4.32/day), complete KYC in Profile, invite your team for +5% boost each. Ask me: 'Explain Tokenomics' or 'How do I KYC?'";
-};
-
-/* ---------- 6. Hook page changes ONCE ---------- */
+ q=String(q||'').toLowerCase();
+ if(/tokenomic|supply|total/.test(q))return "📊 BitNova Tokenomics:\n\n• Total Supply: 5,000,000,000 $BNVA\n• Mining Rate: 0.18 $BNVA/hour (4.32/day)\n• Team Boost: +5% per referral\n• No pre-sale, fair launch.";
+ if(q.indexOf('kyc')!==-1)return "🪪 KYC: Profile > KYC, upload ID (【entity-NIN¦canonical_name=NIN】/Voters Card/Passport) + Selfie, wait for approval.";
+ if(/mine|mining|earn/.test(q))return "⛏️ Tap ⚡ START MINING on Home, runs 24h, invite friends for +5% each. Base 0.18/h = 4.32/day.";
+ if(/withdraw|sell|cash/.test(q))return "💰 Withdraw needs KYC APPROVED. Check Wallet for status. Keep mining.";
+ if(/referral|team|invite/.test(q))return "👥 Team > copy Referral Code, share it. Each friend = +5% boost.";
+ if(/^(hi|hello|hey)\b/.test(q))return "Hello! 👋 I'm Nova AI. Ask me anything.";
+ if(q.indexOf('bitnova')!==-1)return "BitNova is a community mining network on TON. Mine $BNVA free daily. Supply 5B, rate 0.18/h.";
+ return "Nova AI is offline right now. Check connection and try again.";};
 function hookShowPage(){
-  if(typeof window.showPage!=='function'||window.showPage._bnHooked)return;
-  var old=window.showPage;
-  window.showPage=function(p){
-    var r=old(p);
-    if(p==='team')setTimeout(renderTeamV2,200);
-    if(p==='home')setTimeout(updateGreeting,200);
-    if(p==='profile')setTimeout(addMoreGrid,200);
-    return r;
-  };
-  window.showPage._bnHooked=true;
-}
+ if(typeof window.showPage!=='function'||window.showPage._bnHooked)return;
+ var old=window.showPage;
+ window.showPage=function(p){
+  var r=old(p);
+  if(p==='team')setTimeout(renderTeamV2,200);
+  if(p==='home')setTimeout(updateGreeting,200);
+  if(p==='profile')setTimeout(addMoreGrid,200);
+  return r;};
+ window.showPage._bnHooked=true;}
 document.addEventListener('DOMContentLoaded',function(){
-  hookShowPage(); addTonviewerBtn(); addMoreGrid(); updateGreeting();
-});
+ hookShowPage();addTonviewerBtn();addMoreGrid();updateGreeting();});
 setTimeout(function(){hookShowPage();addTonviewerBtn();addMoreGrid();updateGreeting();},1500);
-/* Team page refresh only while it is open */
 setInterval(function(){
-  var tp=document.getElementById('teamPage');
-  if(tp&&!tp.classList.contains('hidden'))renderTeamV2();
-},5000);
+ var tp=document.getElementById('teamPage');
+ if(tp&&!tp.classList.contains('hidden'))renderTeamV2();},5000);
 })();
 </script>
 </body></html>   
