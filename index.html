@@ -330,4 +330,237 @@ let iv=setInterval(()=>{
 })();
 /* ===== END BN WHATSAPP CHAT ===== */
 </script>
+BITNOVA CHAT FEATURES: Voice Note + Share Files + Voice/Video Call
+HOW TO USE: Paste this whole block in index.html AFTER the clean
+patch script, before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style></body>. Do NOT paste twice.
+Needs main app globals: uid, currentChatUid, sendPrivateMessage,
+db, ref, set, update, onValue, remove (Firebase modular, exposed
+on window like db/ref/push already are).
+Calls use calls/{chatId} which your rules already allow.
+============================================================ -->
+<script>
+(function(){
+"use strict";
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function chatId(){return window.currentChatId||[window.uid,window.currentChatUid].sort().join('_');}
+function ready(){return window.uid&&window.currentChatUid&&typeof sendPrivateMessage==='function';}
+function micError(e){alert('🎤 Microphone blocked.\n\nOpen BitNova in Chrome (not the installed app), allow microphone/camera, then try again.\n\n'+(e&&e.message||e));}
+function getMedia(c){return Promise.race([navigator.mediaDevices.getUserMedia(c),
+  new Promise(function(_,rej){setTimeout(function(){rej(new Error('No response from microphone/camera'));},7000);})]);}
+
+/* ---------- Toolbar: 🎤 📎 📞 📹 (shows inside a private chat) ---------- */
+var bar=document.createElement('div');
+bar.id='bnChatBar';
+bar.style.cssText='position:fixed;right:12px;bottom:150px;z-index:9998;display:none;flex-direction:column;gap:8px';
+bar.innerHTML=['🎤|bnVoiceNote()','📎|bnShareFile()','📞|bnStartCall(false)','📹|bnStartCall(true)']
+ .map(function(x){var p=x.split('|');
+  return '<button onclick="'+p[1]+'" style="width:46px;height:46px;border-radius:50%;border:0;background:#1e2e28;color:#fff;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.5)">'+p[0]+'</button>';}).join('');
+document.body.appendChild(bar);
+setInterval(function(){bar.style.display=ready()?'flex':'none';},800);
+
+/* ---------- 1. VOICE NOTE: tap 🎤 start, tap again send ---------- */
+var rec=null,chunks=[],recStream=null,recStart=0;
+window.bnVoiceNote=async function(){
+  if(!ready())return alert('Open a private chat first');
+  if(rec&&rec.state==='recording'){rec.stop();return;}
+  try{
+    recStream=await getMedia({audio:true});
+    chunks=[];recStart=Date.now();
+    rec=new MediaRecorder(recStream);
+    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data);};
+    rec.onstop=function(){
+      recStream.getTracks().forEach(function(t){t.stop();});
+      var secs=Math.max(1,Math.round((Date.now()-recStart)/1000));
+      var blob=new Blob(chunks,{type:rec.mimeType||'audio/webm'});
+      if(blob.size>1500000)return alert('Voice note too long. Keep under ~2 minutes.');
+      var r=new FileReader();
+      r.onload=async function(){
+        try{await sendPrivateMessage({type:'audio',audio:r.result,duration:secs,
+          text:'🎤 Voice note ('+secs+'s)'},'🎤 Voice note');}
+        catch(e){alert('Send failed: '+e.message);}
+      };
+      r.readAsDataURL(blob);
+    };
+    rec.start();
+    alert('🔴 Recording... tap 🎤 again to send');
+  }catch(e){micError(e);}
+};
+
+/* ---------- 2. SHARE FILES: photo / video / document ---------- */
+var fileInput=document.createElement('input');
+fileInput.type='file';fileInput.style.display='none';
+fileInput.accept='image/,video/,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';
+document.body.appendChild(fileInput);
+window.bnShareFile=function(){if(!ready())return alert('Open a private chat first');fileInput.click();};
+fileInput.onchange=function(){
+  var f=fileInput.files[0];fileInput.value='';if(!f)return;
+  if(f.size>1500000)return alert('File too big ('+(f.size/1048576).toFixed(1)+'MB). Max 1.5MB until Firebase Storage is added.');
+  var kind=f.type.indexOf('image/')===0?'image':f.type.indexOf('video/')===0?'video':f.type.indexOf('audio/')===0?'audio':'file';
+  var send=function(dataUrl){
+    sendPrivateMessage({type:kind,file:dataUrl,image:kind==='image'?dataUrl:null,
+      fileName:f.name,fileSize:f.size,mimeType:f.type,
+      text:(kind==='image'?'📷 Photo':kind==='video'?'🎬 '+f.name:kind==='audio'?'🎵 '+f.name:'📄 '+f.name)},
+      '📎 '+f.name).catch(function(e){alert('Send failed: '+e.message);});
+  };
+  if(kind==='image'){ /* compress photo so chat stays fast */
+    var img=new Image(),url=URL.createObjectURL(f);
+    img.onload=function(){
+      var s=Math.min(1,900/Math.max(img.width,img.height));
+      var c=document.createElement('canvas');c.width=img.width*s;c.height=img.height*s;
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);send(c.toDataURL('image/jpeg',0.75));
+    };
+    img.onerror=function(){alert('Could not read that photo');};
+    img.src=url;
+  }else{
+    var r=new FileReader();r.onload=function(){send(r.result);};r.readAsDataURL(f);
+  }
+};
+
+/* ---------- Render audio/video/file bubbles if main renderer shows text only ----------
+   Your renderer already handles type image/audio. If a bubble only shows
+   "🎬 name" / "📄 name" text, this turns it into a player / download link. */
+window.bnFileBubble=function(m){
+  if(!m||!m.file)return '';
+  if(m.type==='video')return '<video controls playsinline style="max-width:240px;border-radius:12px" src="'+m.file+'"></video>';
+  if(m.type==='audio')return '<audio controls style="max-width:230px" src="'+(m.audio||m.file)+'"></audio>';
+  if(m.type==='file')return '<a href="'+m.file+'" download="'+esc(m.fileName||'file')+'" style="color:#4ade80;font-weight:700">📄 '+esc(m.fileName||'Download file')+'</a>';
+  return '';
+};
+
+/* ---------- 3+4. VOICE CALL + VIDEO CALL (WebRTC, Firebase signaling) ---------- */
+var pc=null,localStream=null,callUnsub=null,pendingIce=[];
+var overlay=document.createElement('div');
+overlay.style.cssText='position:fixed;inset:0;background:#07120e;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff';
+overlay.innerHTML='<p id="bnCallTitle" style="font-weight:800;font-size:18px">Call</p>'
+ +'<video id="bnRemoteVideo" autoplay playsinline style="width:92%;max-height:55vh;background:#000;border-radius:16px"></video>'
+ +'<video id="bnLocalVideo" autoplay playsinline muted style="width:110px;border-radius:12px;position:absolute;right:16px;top:60px;background:#000"></video>'
+ +'<audio id="bnRemoteAudio" autoplay></audio>'
+ +'<div style="display:flex;gap:14px">'
+ +'<button id="bnAccept" style="display:none;padding:14px 22px;border:0;border-radius:999px;background:#22c55e;color:#fff;font-weight:800">✅ Accept</button>'
+ +'<button onclick="bnEndCall()" style="padding:14px 22px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:800">📴 End</button>'
+ +'<button onclick="bnToggleMute()" style="padding:14px 18px;border:0;border-radius:999px;background:#1e2e28;color:#fff">🔇</button>'
+ +'</div>';
+document.body.appendChild(overlay);
+function showCall(t,accept){overlay.style.display='flex';
+  document.getElementById('bnCallTitle').textContent=t;
+  document.getElementById('bnAccept').style.display=accept?'block':'none';}
+function hideCall(){overlay.style.display='none';}
+window.bnToggleMute=function(){if(localStream)localStream.getAudioTracks().forEach(function(t){t.enabled=!t.enabled;});};
+
+function newPC(isCaller){
+  pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'}]});
+  pendingIce=[];
+  pc.ontrack=function(e){
+    document.getElementById('bnRemoteVideo').srcObject=e.streams[0];
+    document.getElementById('bnRemoteAudio').srcObject=e.streams[0];
+  };
+  pc.onicecandidate=function(e){
+    if(e.candidate&&typeof push==='function')
+      push(ref(db,(isCaller?'calls/':'calls/')+chatId()+(isCaller?'/callerIce':'/calleeIce')),e.candidate.toJSON()).catch(function(){});
+  };
+  pc.onconnectionstatechange=function(){
+    if(pc&&['disconnected','failed','closed'].indexOf(pc.connectionState)>-1)bnEndCall(true);
+  };
+  return pc;
+}
+async function addIce(list){
+  if(!list||!pc)return;
+  for(var k in list){try{await pc.addIceCandidate(list[k]);}catch(e){}}
+}
+window.bnStartCall=async function(video){
+  if(!ready())return alert('Open a private chat first');
+  if(typeof set!=='function'||typeof onValue!=='function')
+    return alert('Expose set/onValue/update/remove on window in main script first (same place db/ref/push are exposed).');
+  try{
+    localStream=await getMedia({audio:true,video:video?{facingMode:'user'}:false});
+  }catch(e){return micError(e);}
+  document.getElementById('bnLocalVideo').srcObject=localStream;
+  document.getElementById('bnLocalVideo').style.display=video?'block':'none';
+  document.getElementById('bnRemoteVideo').style.display=video?'block':'none';
+  showCall((video?'📹 Video':'📞 Voice')+' calling...',false);
+  newPC(true);
+  localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
+  var offer=await pc.createOffer();await pc.setLocalDescription(offer);
+  var id=chatId();
+  await set(ref(db,'calls/'+id),{caller:window.uid,callee:window.currentChatUid,
+    video:!!video,status:'ringing',offer:{type:offer.type,sdp:offer.sdp},createdAt:Date.now()});
+  sendPrivateMessage({type:'text',text:(video?'📹 Video':'📞 Voice')+' call started'},'📞 Call').catch(function(){});
+  callUnsub=onValue(ref(db,'calls/'+id),async function(snap){
+    var c=snap.val();if(!c)return bnEndCall(true);
+    if(c.status==='ended'||c.status==='declined'){alert('Call '+c.status);return bnEndCall(true);}
+    if(c.answer&&pc&&!pc.currentRemoteDescription){
+      await pc.setRemoteDescription(c.answer);await addIce(c.calleeIce);
+      showCall((video?'📹 Video':'📞 Voice')+' call connected',false);
+    }else if(c.calleeIce&&pc&&pc.currentRemoteDescription)addIce(c.calleeIce);
+  });
+};
+
+/* Incoming call listener (starts once uid exists) */
+var listening=false;
+setInterval(function(){
+  if(listening||!window.uid||typeof onValue!=='function')return;
+  listening=true;
+  onValue(ref(db,'calls'),function(snap){
+    var all=snap.val()||{};
+    Object.keys(all).forEach(function(id){
+      var c=all[id];
+      if(c&&c.callee===window.uid&&c.status==='ringing'&&Date.now()-c.createdAt<60000&&!pc){
+        window.currentChatUid=c.caller;window.currentChatId=id;
+        showCall((c.video?'📹 Incoming video':'📞 Incoming voice')+' call',true);
+        document.getElementById('bnAccept').onclick=function(){acceptCall(c,id);};
+      }
+    });
+  });
+},1500);
+
+async function acceptCall(c,id){
+  try{localStream=await getMedia({audio:true,video:c.video?{facingMode:'user'}:false});}
+  catch(e){micError(e);return bnEndCall();}
+  document.getElementById('bnLocalVideo').srcObject=localStream;
+  document.getElementById('bnLocalVideo').style.display=c.video?'block':'none';
+  document.getElementById('bnRemoteVideo').style.display=c.video?'block':'none';
+  showCall('Connecting...',false);
+  newPC(false);
+  localStream.getTracks().forEach(function(t){pc.addTrack(t,localStream);});
+  await pc.setRemoteDescription(c.offer);
+  var ans=await pc.createAnswer();await pc.setLocalDescription(ans);
+  await update(ref(db,'calls/'+id),{status:'connected',answer:{type:ans.type,sdp:ans.sdp}});
+  await addIce(c.callerIce);
+  callUnsub=onValue(ref(db,'calls/'+id),function(snap){
+    var v=snap.val();if(!v||v.status==='ended')return bnEndCall(true);
+    if(v.callerIce)addIce(v.callerIce);
+  });
+}
+window.bnEndCall=function(silent){
+  if(!silent&&typeof update==='function'&&window.currentChatUid)
+    update(ref(db,'calls/'+chatId()),{status:'ended'}).catch(function(){});
+  if(callUnsub){try{callUnsub();}catch(e){}callUnsub=null;}
+  if(pc){try{pc.close();}catch(e){}pc=null;}
+  if(localStream){localStream.getTracks().forEach(function(t){t.stop();});localStream=null;}
+  hideCall();
+};
+})();
+</script>
 </body></html>   
