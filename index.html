@@ -391,7 +391,7 @@ setTimeout(function(){
 }, 1500);
 </script>
 <script>
-// GREETING ORDER: Good morning/afternoon/evening
+// GREETING ORDER: Good morning/afternoon/evening / Welcome back / Username
 window.getTimeGreeting = function(){
   var h = new Date().getHours();
   if(h >= 5 && h < 12) return "Good morning";
@@ -408,9 +408,9 @@ window.updateGreetingOrder = function(){
     var nick = "";
     try{ if(window.myProfile && myProfile.nickname) nick = "@" + myProfile.nickname; }catch(e){}
     if(!nick) return;
-    // Exact order you asked: Greeting
-    // Use <br> so it shows on 3 lines 
-    el.innerHTML = window.getTimeGreeting() + ",<br>
+    // Exact order you asked: Greeting / Welcome back / Username
+    // Use <br> so it shows on 3 lines like Zenora: "Welcome back, Nankpak Felix"
+    el.innerHTML = window.getTimeGreeting() + ",<br>Welcome back,<br><b>" + nick + "</b>";
     el.style.lineHeight = "1.25";
   }catch(e){}
 };
@@ -430,7 +430,7 @@ setTimeout(function(){
 }, 1000);
 </script>
 <script>
-// GREETING FINAL - Good morning / afternoon / evening
+// GREETING FINAL - Good morning / afternoon / evening / Welcome back / Username
 function getGreet(){
   var h = new Date().getHours();
   if(h >= 5 && h < 12) return "Good morning";
@@ -452,13 +452,13 @@ function fixGreeting(){
     }
     if(!nick) return;
     if(nick.charAt(0) !== '@') nick = '@' + nick;
-    var want = getGreet() + ", 
-    // Find EVERY element that says 
+    var want = getGreet() + ", Welcome back, " + nick;
+    // Find EVERY element that says Welcome back
     var els = document.querySelectorAll('p, h1, h2, h3, span, div');
     for(var j=0;j<els.length;j++){
       var el = els[j];
       // Only leaf elements (no child elements) to avoid breaking layout
-      if(el.children.length === 0 && el.textContent.indexOf(
+      if(el.children.length === 0 && el.textContent.indexOf('Welcome back') !== -1){
         if(el.textContent !== want){
           el.textContent = want;
           el.style.lineHeight = "1.3";
@@ -473,7 +473,7 @@ function fixGreeting(){
 // Run every 1 second + watch for changes
 setInterval(fixGreeting, 1000);
 fixGreeting();
-// Watch the whole app for new "
+// Watch the whole app for new "Welcome back" text
 var obs = new MutationObserver(function(){ fixGreeting(); });
 obs.observe(document.body, {childList:true, subtree:true, characterData:true});
 </script>
@@ -938,397 +938,6 @@ obs2.observe(document.body, {childList:true, subtree:true, characterData:true});
   setInterval(fetchLive, 60000);
   fetchLive();
   fixAll();
-})();
-</script>
-<!-- ADD-ONLY: CHRISTMAS LOGO + SNOW/image -->
-<style>
-#xmas-banner{position:fixed;top:0;left:0;right:0;z-index:9999;background:linear-gradient(90deg,#c00,#e00,#c00);color:#fff;text-align:center;padding:6px;font-size:14px;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.4)}
-#xmas-banner span{font-size:16px}
-.snowflake{position:fixed;top:-20px;z-index:9998;pointer-events:none;animation:fall linear infinite}
-@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
-</style>
-<div id="xmas-banner">🎄 <span>MERRY CHRISTMAS</span> 🎅 BitNova Wishes You Happy Holidays! 🎁</div>
-<script>
-(function(){
-  // Add Santa hat 🎅 to every BitNova logo / header text
-  var hats = document.querySelectorAll('header, h1');
-  // Add snow
-  var emojis = ['❄️','🎄','🎅','⛄','✨'];
-  for(var i=0;i<20;i++){
-    var s=document.createElement('div');
-    s.className='snowflake';
-    s.textContent=emojis[i%emojis.length];
-    s.style.left=Math.random()*100+'vw';
-    s.style.fontSize=(12+Math.random()*16)+'px';
-    s.style.animationDuration=(4+Math.random()*6)+'s';
-    s.style.animationDelay=(Math.random()*5)+'s';
-    document.body.appendChild(s);
-  }
-  // Push content down so banner doesn't cover header
-  document.body.style.paddingTop='30px';
-})();
-</script>
-<!-- ADD-ONLY: FIX PRICE V3 - CORRECT PRICE PER ROW -->
-<script>
-(function(){
-  var BNVA_PRICE = 1.00;
-  var prices = { 'GRAM': 0.02, 'ETH': 3200, 'BNB': 900, 'SOL': 180, 'BTC': 95000, 'TON': 3.20, 'TRX': 0.27, 'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE };
-
-  function fmt(p){
-    if(p >= 1000) return '$' + p.toLocaleString('en-US',{maximumFractionDigits:2});
-    if(p >= 1) return '$' + p.toFixed(2);
-    if(p >= 0.01) return '$' + p.toFixed(4);
-    return '$' + p.toFixed(6);
-  }
-
-  function fixAll(){
-    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
-    var nodes = [];
-    while(walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(function(node){
-      var t = node.nodeValue || '';
-      // This row has broken price: $- OR $1.00- OR $1-
-      if(t.indexOf('$-')===-1 && t.indexOf('$1.00-')===-1 && t.indexOf('$1-')===-1) return;
-
-      // Find THE ROW: go up until parent text is small (<150 chars) and contains a coin name
-      var row = node.parentElement;
-      for(var i=0;i<5 && row;i++){
-        var rt = (row.textContent||'');
-        if(rt.length < 150 && (rt.indexOf('$-')!==-1 || rt.indexOf('$1.00-')!==-1)) break;
-        row = row.parentElement;
-      }
-      if(!row) return;
-      var rowText = (row.textContent||'').toUpperCase();
-
-      // Find coin IN THIS ROW ONLY - check in order, longest first so BNVA beats BNB etc
-      var order = ['BNVA','GRAM','USDT','USDC','ETH','BNB','SOL','BTC','TON','TRX'];
-      for(var k=0;k<order.length;k++){
-        var sym = order[k];
-        if(rowText.indexOf(sym) !== -1){
-          node.nodeValue = fmt(prices[sym]);
-          return;
-        }
-      }
-    });
-  }
-
-  async function fetchLive(){
-    try{
-      var res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana,bitcoin,the-open-network,tron&vs_currencies=usd');
-      var d = await res.json();
-      if(d.ethereum) prices['ETH'] = d.ethereum.usd;
-      if(d.binancecoin) prices['BNB'] = d.binancecoin.usd;
-      if(d.solana) prices['SOL'] = d.solana.usd;
-      if(d.bitcoin) prices['BTC'] = d.bitcoin.usd;
-      if(d['the-open-network']) prices['TON'] = d['the-open-network'].usd;
-      if(d.tron) prices['TRX'] = d.tron.usd;
-      fixAll();
-    }catch(e){}
-  }
-
-  setInterval(fixAll, 800);
-  setInterval(fetchLive, 60000);
-  fetchLive();
-  fixAll();
-})();
-</script>
-<!-- ADD-ONLY: WALLET LIKE VIDEO - TONKEEPER STYLE -->
-<style>
-.tk{font-family:system-ui;background:#0a0f1e;color:#fff;min-height:100vh;padding:14px 14px 90px}
-.tk-top{display:flex;justify-content:space-between;align-items:center}
-.tk-pill{background:#1a2233;padding:7px 12px;border-radius:20px;font-weight:700}
-.tk-bal{text-align:center;margin:18px 0 4px}
-.tk-bal h1{font-size:42px;margin:0}
-.tk-addr{text-align:center;color:#8a93a6;font-size:13px}
-.tk-actions{display:flex;justify-content:space-between;margin:18px 0}
-.tk-act{text-align:center;flex:1}
-.tk-circle{width:52px;height:52px;background:#1e2a44;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;margin:0 auto 6px}
-.tk-card{background:#141c2e;border-radius:16px;padding:14px;margin:12px 0;display:flex;justify-content:space-between;align-items:center}
-.tk-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #1a2233}
-.tk-coin{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800}
-.tk-green{color:#2ecc71}.tk-red{color:#ff5c5c}
-.tk-badge{background:#1e3a2a;color:#2ecc71;font-size:10px;padding:3px 6px;border-radius:6px}
-.tk-scroll{display:flex;gap:10px;overflow-x:auto}
-.tk-box{min-width:110px;background:#141c2e;border-radius:14px;padding:12px;text-align:center}
-.tk-nav{position:fixed;bottom:10px;left:12px;right:12px;background:#141c2e;border-radius:24px;display:flex;justify-content:space-around;padding:10px 0}
-.tk-nav div{text-align:center;font-size:12px;color:#8a93a6}
-.tk-nav .on{color:#4a8cff}
-</style>
-
-<div class="tk">
-  <div class="tk-top"><span>⚙️</span><span class="tk-pill">▽ Wallet ⌄</span><span>🕒 ⚙️</span></div>
-
-  <div class="tk-bal"><h1>$1.09</h1></div>
-  <div class="tk-addr">UQAO...frDZ ◇</div>
-
-  <div class="tk-actions">
-    <div class="tk-act"><div class="tk-circle">↑</div>Send</div>
-    <div class="tk-act"><div class="tk-circle">↓</div>Buy</div>
-    <div class="tk-act"><div class="tk-circle">⇄</div>Swap</div>
-    <div class="tk-act"><div class="tk-circle">↗</div>Stake</div>
-  </div>
-
-  <div class="tk-card"><div><b>The Resistance is live —</b><br><small>trade, earn Ohms, resist</small><br><small>Join Now ›</small></div><div style="font-size:40px">🥷</div></div>
-  <div class="tk-card"><div>🟡 <b>Join the Resistance</b> <span style="background:#4a8cff;color:#fff;font-size:10px;padding:2px 6px;border-radius:6px">NEW</span></div><span>›</span></div>
-
-  <div style="display:flex;justify-content:space-between"><b>Crypto ›</b><span>Manage ⚙️</span></div>
-
-  <div class="tk-row"><div style="display:flex;gap:10px"><div class="tk-coin" style="background:#4a8cff">💎</div><div><b>GRAM</b> <span class="tk-badge">12.68% APY</span><br><small>$0.74 <span class="tk-green">+2.66%</span></small></div></div><div style="text-align:right">1.47<br><b>$1.09</b></div></div>
-
-  <div class="tk-row"><div style="display:flex;gap:10px"><div class="tk-coin" style="background:#333">🅱️</div><div><b>BNVA</b> <small style="background:#222;padding:2px 6px;border-radius:6px">TON</small><br><small style="color:#ff9f43">Unverified Token</small></div></div><div style="text-align:right">1.98B<br><b>$0</b></div></div>
-
-  <div class="tk-row"><div style="display:flex;gap:10px"><div class="tk-coin" style="background:#627eea">Ξ</div><div><b>ETH</b> <span class="tk-badge">3.39% APY</span><br><small>$1,580.56 <span class="tk-green">+0.01%</span></small></div></div><div style="text-align:right">0<br><b>$0</b></div></div>
-
-  <div style="margin:16px 0 8px"><b>Perpetuals ›</b></div>
-  <div class="tk-scroll">
-    <div class="tk-box">₿<br><b>BTC 50x</b><br><span class="tk-green">+5.73%</span></div>
-    <div class="tk-box">Ξ<br><b>ETH 50x</b><br><span class="tk-green">+5.42%</span></div>
-    <div class="tk-box">AI<br><b>ANT 10x</b><br><span class="tk-green">+5.93%</span></div>
-  </div>
-
-  <div style="margin:16px 0 8px"><b>Earn ›</b></div>
-  <div class="tk-scroll">
-    <div class="tk-box">💎<br><b>GRAM</b><br><small>12.68% APY</small><br><small>Tonstakers</small></div>
-    <div class="tk-box">💲<br><b>USDE</b><br><small>5.1% APY</small><br><small>Ethena</small></div>
-    <div class="tk-box">💲<br><b>USDC</b><br><small>4.86% APY</small><br><small>Syrup</small></div>
-  </div>
-</div>
-
-<div class="tk-nav"><div class="on">💼<br>Wallet</div><div>📈<br>Trade</div><div>🌐<br>Browser</div><div>☰</div></div>
-<!-- ADD-ONLY: REAL PRICE V4 - FINAL -->
-<script>
-(function(){
-  var BNVA_PRICE = 0.01; // Change this: price for 1 $BNVA. Your 24.476001 x 0.01 = $0.24
-  var prices = { 'GRAM': 0.74, 'ETH': 1580, 'BNB': 467, 'SOL': 61, 'BTC': 95000, 'USDT': 1, 'USDC': 1, 'BNVA': BNVA_PRICE };
-
-  function fmt(p){
-    if(p >= 1000) return '$' + p.toLocaleString('en-US',{maximumFractionDigits:2});
-    if(p >= 1) return '$' + p.toFixed(2);
-    if(p >= 0.1) return '$' + p.toFixed(2);
-    return '$' + p.toFixed(4);
-  }
-
-  function fix(){
-    // Find every element that has broken price: $1.00- OR $- OR $1-
-    var els = document.querySelectorAll('div, span, p');
-    els.forEach(function(el){
-      if(el.children.length > 0) return;
-      var t = (el.textContent||'').trim();
-      if(t.indexOf('$1.00-')===-1 && t.indexOf('$-')===-1 && t.indexOf('$1-')===-1) return;
-
-      // Find the row - go up until we find a coin name
-      var row = el;
-      for(var i=0;i<6 && row.parentElement;i++){
-        row = row.parentElement;
-        var rt = (row.textContent||'').toUpperCase();
-        if(rt.indexOf('GRAM')!==-1 || rt.indexOf('BNVA')!==-1 || rt.indexOf('ETH')!==-1 || rt.indexOf('BNB')!==-1 || rt.indexOf('SOL')!==-1 || rt.indexOf('USDT')!==-1 || rt.indexOf('USDC')!==-1){
-          // Make sure row is small - one coin row only, not whole page
-          if(rt.length < 200) break;
-        }
-      }
-      var rowText = (row.textContent||'').toUpperCase();
-      // Check BNVA first, then others
-      var order = ['BNVA','GRAM','USDT','USDC','ETH','BNB','SOL','BTC'];
-      for(var k=0;k<order.length;k++){
-        var sym = order[k];
-        if(rowText.indexOf(sym)!==-1){
-          el.textContent = fmt(prices[sym]);
-          return;
-        }
-      }
-    });
-  }
-
-  async function live(){
-    try{
-      var r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=ethereum,binancecoin,solana,bitcoin&vs_currencies=usd');
-      var d = await r.json();
-      if(d.ethereum) prices['ETH'] = d.ethereum.usd;
-      if(d.binancecoin) prices['BNB'] = d.binancecoin.usd;
-      if(d.solana) prices['SOL'] = d.solana.usd;
-      if(d.bitcoin) prices['BTC'] = d.bitcoin.usd;
-      fix();
-    }catch(e){}
-  }
-
-  setInterval(fix, 700);
-  setInterval(live, 60000);
-  live(); fix();
-})();
-</script>
-<script>
-// === CHAT PERSIST FIX - messages never disappear ===
-(function(){
-  // 1. Save every rendered chat to phone
-  var _oldRender = window.renderPrivateMsgs;
-  window.renderPrivateMsgs = function(msgs){
-    try{
-      if(window.currentChatId && msgs && msgs.length){
-        // Don't save big images/voice to localStorage (e go full) - save text only
-        var small = msgs.slice(-200).map(m=>({
-          from:m.from, to:m.to, createdAt:m.createdAt,
-          type:m.type, text:m.text||'',
-          callType:m.callType, callStatus:m.callStatus,
-          hasMedia: !!(m.mediaUrl)
-        }));
-        localStorage.setItem('bn_chat_'+window.currentChatId, JSON.stringify(small));
-      }
-    }catch(e){}
-    if(_oldRender) return _oldRender(msgs);
-  };
-
-  // 2. When you open a chat, show saved messages INSTANTLY, even if Firebase slow
-  var _oldOpen = window.openPrivateChat;
-  window.openPrivateChat = async function(other){
-    var r = await _oldOpen(other);
-    try{
-      var cached = JSON.parse(localStorage.getItem('bn_chat_'+window.currentChatId)||'[]');
-      if(cached.length && window.renderPrivateMsgs){
-        // Show cache first - Firebase onValue go update am after with full data
-        // Only if box still empty (to avoid double)
-        if(!privateChatBox.innerHTML.trim()){
-          window.renderPrivateMsgs(cached);
-          if(privateStatus) privateStatus.textContent = 'Loaded '+cached.length+' from phone • Syncing...';
-        }
-      }
-    }catch(e){}
-    return r;
-  };
-
-  // 3. Don't clear chat box when you go back - keep last chat for instant reload
-  var _oldReset = window.resetPrivateChat;
-  window.resetPrivateChat = function(){
-    // Save current box before hiding
-    try{
-      if(window.currentChatId && privateChatBox.innerHTML.trim()){
-        localStorage.setItem('bn_chat_html_'+window.currentChatId, privateChatBox.innerHTML);
-      }
-    }catch(e){}
-    return _oldReset();
-  };
-})();
-</script>
-<script>
-// SHOW REAL MESSAGES FROM FIREBASE - bypass display bug
-setTimeout(async()=>{
-  if(!window.currentChatId) return alert('Open a chat first, then wait 5 sec');
-  try{
-    let r = await fetch('https://bitnova-b7a29-default-rtdb.firebaseio.com/privateChats/'+window.currentChatId+'/messages.json');
-    let d = await r.json();
-    let arr = d ? Object.values(d) : [];
-    let msg = 'Chat ID: '+window.currentChatId+'\nMessages in Firebase: '+arr.length+'\n\n';
-    arr.slice(-5).forEach(m=>{
-      msg += (m.from===window.uid?'ME':'THEM')+' | type='+(m.type||'?')+' | text='+(m.text||'[no text]')+'\n';
-    });
-    alert(msg);
-  }catch(e){ alert('Error: '+e.message); }
-}, 5000);
-</script>
-<script>
-// FINAL FIX: Show messages that ARE in Firebase
-(function(){
-  window.renderPrivateMsgs = function(){
-    var box = document.getElementById('privateChatBox');
-    if(!box) return;
-    var arr = (window.currentPrivateMsgs || []).slice().sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-    box.innerHTML = '';
-    if(arr.length === 0){
-      box.innerHTML = '<div style="text-align:center;color:#888;padding:20px">No messages yet</div>';
-      return;
-    }
-    arr.forEach(function(m){
-      var text = m.text || m.message || '';
-      var isMe = (m.from === window.uid);
-      var div = document.createElement('div');
-      div.style.cssText = 'margin:6px 0;display:flex;justify-content:'+(isMe?'flex-end':'flex-start');
-      if(m.type === 'call'){
-        div.innerHTML = '<div style="background:#fff;padding:8px 12px;border-radius:12px">📞 Call</div>';
-      } else {
-        div.innerHTML = '<div style="background:'+(isMe?'#dcf8c8':'#fff')+';padding:8px 12px;border-radius:12px;max-width:80%;word-break:break-word">'+text+'</div>';
-      }
-      box.appendChild(div);
-    });
-    box.scrollTop = box.scrollHeight;
-  };
-
-  // Force listener to fill currentPrivateMsgs
-  setInterval(function(){
-    if(window.currentChatId && window.db && !window._fixedListener){
-      window._fixedListener = true;
-      window.db.ref('privateChats/'+window.currentChatId+'/messages').on('value', function(snap){
-        var d = snap.val() || {};
-        window.currentPrivateMsgs = Object.values(d);
-        console.log('Loaded from Firebase:', window.currentPrivateMsgs);
-        window.renderPrivateMsgs();
-      });
-    }
-  }, 1000);
-  console.log('✅ Display fix installed');
-})();
-<script>
-// CORRECT CHECK - waits until you open a chat
-setInterval(function(){
-  if(window.currentChatId && !window._checked){
-    window._checked = true;
-    setTimeout(function(){
-      alert('NOW IN CHAT: ' + window.currentChatId + '\nMessages loaded: ' + (window.currentPrivateMsgs ? window.currentPrivateMsgs.length : 0) + '\nFirst message: ' + JSON.stringify((window.currentPrivateMsgs||[])[0] || {}));
-    }, 2000);
-  }
-}, 1000);
-<script>
-// FINAL FIX - runs AFTER your old open function, so it cannot be overwritten
-(function(){
-  var oldOpen = window.openPrivateChat;
-
-  window.openPrivateChat = function(otherUid, otherName){
-    // 1. Let your old function run first
-    var result = oldOpen ? oldOpen.apply(this, arguments) : null;
-
-    // 2. 800ms later, fix it
-    setTimeout(async function(){
-      var myUid = window.uid || localStorage.getItem('uid');
-      try{
-        var r = await fetch('https://bitnova-b7a29-default-rtdb.firebaseio.com/privateChats.json');
-        var all = await r.json() || {};
-        var bestId = null, bestCount = -1;
-        Object.keys(all).forEach(function(chatId){
-          var chat = all[chatId] || {};
-          var msgs = chat.messages ? Object.values(chat.messages) : [];
-          var hasUs = msgs.some(function(m){ return m.from === myUid || m.from === otherUid; });
-          if(hasUs && msgs.length > bestCount){ bestCount = msgs.length; bestId = chatId; }
-        });
-        if(bestId){
-          console.log('FIXING TO REAL CHAT:', bestId, bestCount);
-          window.currentChatId = bestId;
-          window.currentChatUid = otherUid;
-          // Re-attach to real chat
-          if(window.db){
-            window.db.ref('privateChats/'+bestId+'/messages').off();
-            window.db.ref('privateChats/'+bestId+'/messages').on('value', function(snap){
-              var d = snap.val() || {};
-              window.currentPrivateMsgs = Object.values(d);
-              // Force show ALL messages, including text
-              var box = document.getElementById('privateChatBox');
-              if(box){
-                box.innerHTML = '';
-                window.currentPrivateMsgs.sort((a,b)=>(a.createdAt||0)-(b.createdAt||0)).forEach(function(m){
-                  var div = document.createElement('div');
-                  div.style.cssText = 'margin:6px 0;padding:8px 12px;background:#fff;border-radius:12px;max-width:80%';
-                  if(m.type === 'call') div.textContent = '📞 Video call ' + (m.duration||'');
-                  else div.textContent = m.text || m.message || '[empty]';
-                  box.appendChild(div);
-                });
-                box.scrollTop = box.scrollHeight;
-              }
-            });
-          }
-        }
-      }catch(e){ console.log(e); }
-    }, 800);
-
-    return result;
-  };
-  console.log('✅ Final fix installed');
 })();
 </script>
 </body></html>   
