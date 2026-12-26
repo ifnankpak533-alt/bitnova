@@ -32,7 +32,7 @@ module.exports = async function handler(req, res) {
              parts: [{ text: String(m.text || "").slice(0, 2000) }] };
   }).concat([{ role: "user", parts: parts }]);
 
-  const models = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+  const models = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-flash-latest"];
   let lastErr = "";
   for (let i = 0; i < models.length; i++) {
     try {
