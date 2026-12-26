@@ -279,6 +279,7 @@ function render(){
   let mine=m.from===uid;
   let txt=m.type==='call'?'📹 '+(m.text||'Call'):esc(m.text||'');
   if(m.mediaUrl&&String(m.mediaUrl).indexOf('data:image')===0)txt='<img src="'+m.mediaUrl+'" style="max-width:220px;border-radius:10px"><br>'+txt;
+  var src=m.mediaUrl||m.image||m.file||m.audio||'';if(src&&String(src).indexOf('data:image')===0)txt='<img src="'+src+'" style="max-width:240px;border-radius:12px;display:block">';else if(src&&String(src).indexOf('data:video')===0)txt='<video controls src="'+src+'" style="max-width:240px;border-radius:12px;display:block"></video>';else if(src&&String(src).indexOf('data:audio')===0)txt='<audio controls src="'+src+'" style="max-width:240px"></audio>';else if(src)txt='<a href="'+src+'" download="'+esc(m.fileName||m.name||'file')+'" style="color:#53bdeb">📎 '+esc(m.fileName||m.name||m.text||'Download file')+'</a>';  
   let tick=mine?(m._pending?' 🕐':(m.readAt?' <span style="color:#53bdeb">✓✓</span>':' ✓')):'';
   h+='<div style="display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:78%;padding:8px 10px;border-radius:10px;color:#e9edef;background:'+(mine?'#005c4b':'#1f2c34')+';font-size:15px;word-break:break-word">'+txt+'<span style="float:right;font-size:11px;color:#8696a0;margin:8px 0 0 10px">'+time(m.createdAt)+tick+'</span></div></div>';
  });
