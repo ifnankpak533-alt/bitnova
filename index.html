@@ -412,7 +412,7 @@ fileInput.accept='image/,video/,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';
 document.body.appendChild(fileInput);
 window.bnShareFile=function(cam){fileInput.accept=cam?'image/,video/':'image/,video/,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';cam?fileInput.setAttribute('capture','environment'):fileInput.removeAttribute('capture');if(!ready())return alert('Open a private chat first');fileInput.click();};
 fileInput.onchange=function(){
-  var f=fileInput.files[0];fileInput.value='';if(!f)return;
+  var f=fileInput.files[0];fileInput.value='';if(!f)return;alert(f.name+' | '+f.type+' | '+f.size);
   if(f.size>1500000&&f.type.indexOf('image/')!==0)return alert('File too big ('+(f.size/1048576).toFixed(1)+'MB). Max 1.5MB until Firebase Storage is added.');
   var kind=f.type.indexOf('image/')===0||fileInput.hasAttribute('capture')?'image':f.type.indexOf('video/')===0?'video':f.type.indexOf('audio/')===0?'audio':'file';
   var send=function(dataUrl){
