@@ -410,7 +410,7 @@ var fileInput=document.createElement('input');
 fileInput.type='file';fileInput.style.display='none';
 fileInput.accept='image/,video/,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';
 document.body.appendChild(fileInput);
-window.bnShareFile=function(cam){cam?fileInput.setAttribute('capture','environment'):fileInput.removeAttribute('capture');if(!ready())return alert('Open a private chat first');fileInput.click();};
+window.bnShareFile=function(cam){fileInput.accept=cam?'image/,video/':'image/,video/,audio/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip';cam?fileInput.setAttribute('capture','environment'):fileInput.removeAttribute('capture');if(!ready())return alert('Open a private chat first');fileInput.click();};
 fileInput.onchange=function(){
   var f=fileInput.files[0];fileInput.value='';if(!f)return;
   if(f.size>1500000)return alert('File too big ('+(f.size/1048576).toFixed(1)+'MB). Max 1.5MB until Firebase Storage is added.');
