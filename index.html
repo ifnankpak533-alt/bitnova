@@ -451,7 +451,7 @@ window.bnFileBubble=function(m){
 var pc=null,localStream=null,callUnsub=null,pendingIce=[];
 var overlay=document.createElement('div');
 overlay.style.cssText='position:fixed;inset:0;background:#07120e;z-index:9999;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff';
-overlay.innerHTML='<p id="bnCallTitle" style="font-weight:800;font-size:18px">Call</p>'
+overlay.innerHTML='<p id="bnCallTitle" style="position:absolute;top:18px;left:16px;right:160px;z-index:5;font-weight:800;font-size:18px;text-align:left;text-shadow:0 1px 4px #000">Call</p>'
  +'<video id="bnRemoteVideo" autoplay playsinline style="position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover;background:#000;border-radius:16px"></video>'
  +'<video id="bnLocalVideo" autoplay playsinline muted style="width:110px;border-radius:12px;position:absolute;right:16px;top:60px;background:#000"></video>'
  +'<audio id="bnRemoteAudio" autoplay></audio>'
