@@ -272,7 +272,7 @@ function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function time(t){let d=new Date(t);return d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
 function day(t){let d=new Date(t),n=new Date();if(d.toDateString()===n.toDateString())return'Today';return d.toLocaleDateString([],{day:'numeric',month:'long',year:'numeric'});}
 function render(){
- let all=msgs.concat(pending).sort((a,b)=>a.createdAt-b.createdAt),h='',lastDay='';
+ window.bnDelMsg=function(rm,k,mine){if(!mine||!k)return;if(confirm('Delete this message?'))set(ref(db,'privateChats/'+rm+'/messages/'+k),null).catch(e=>alert(e.message));};let all=msgs.concat(pending).sort((a,b)=>a.createdAt-b.createdAt),h='',lastDay='';
  all.forEach(m=>{
   let dd=day(m.createdAt);
   if(dd!==lastDay){h+='<div style="text-align:center;margin:12px"><span style="background:#1f2c34;color:#8696a0;padding:5px 12px;border-radius:8px;font-size:12px">'+dd+'</span></div>';lastDay=dd;}
