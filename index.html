@@ -371,7 +371,7 @@ function getMedia(c){return Promise.race([navigator.mediaDevices.getUserMedia(c)
 var bar=document.createElement('div');
 bar.id='bnChatBar';
 bar.style.cssText='display:none;position:fixed;right:12px;top:64px;flex-direction:row;z-index:999899;display:none;flex-direction:column;gap:8px';
-bar.innerHTML=['🎤|bnVoiceNote()','📎|bnShareFile()','📞|bnStartCall(false)','📹|bnStartCall(true)']
+bar.innerHTML=['🎤|bnVoiceNote()','📎|bnShareFile()','📞|bnStartCall(false)','📹|window.bnShareFile=function(cam){fileInput.accept=cam?'image/,video/':'image/,video/,audio/*,.pdf,.doc,.docx,.txt,.zip';cam?fileInput.setAttribute('capture','environment'):fileInput.removeAttribute('capture');if(!ready())
  .map(function(x){var p=x.split('|');
   return '<button onclick="'+p[1]+'" style="width:46px;height:46px;border-radius:50%;border:0;background:#1e2e28;color:#fff;font-size:20px;box-shadow:0 2px 10px rgba(0,0,0,.5)">'+p[0]+'</button>';}).join('');
 document.body.appendChild(bar);
