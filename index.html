@@ -414,7 +414,7 @@ window.bnShareFile=function(cam){fileInput.accept=cam?'image/,video/':'image/,vi
 fileInput.onchange=function(){
   var f=fileInput.files[0];fileInput.value='';if(!f)return;
   if(f.size>1500000&&f.type.indexOf('image/')!==0)return alert('File too big ('+(f.size/1048576).toFixed(1)+'MB). Max 1.5MB until Firebase Storage is added.');
-  var kind=f.type.indexOf('image/')===0?'image':f.type.indexOf('video/')===0?'video':f.type.indexOf('audio/')===0?'audio':'file';
+  var kind=f.type.indexOf('image/')===0||fileInput.hasAttribute('capture')?'image':f.type.indexOf('video/')===0?'video':f.type.indexOf('audio/')===0?'audio':'file';
   var send=function(dataUrl){
     sendPrivateMessage({type:kind,file:dataUrl,image:kind==='image'?dataUrl:null,
       fileName:f.name,fileSize:f.size,mimeType:f.type,
