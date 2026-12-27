@@ -561,18 +561,4 @@ window.bnEndCall=function(silent){
 };
 })();
 </script>
-<script>
-setInterval(function(){
-var p=document.getElementById('privatePage');
-var bar=document.getElementById('bnChatTabs');
-if(!p||p.classList.contains('hidden')){if(bar)bar.style.display='none';return}
-if(!bar){
-bar=document.createElement('div');bar.id='bnChatTabs';
-bar.style.cssText='position:fixed;left:0;right:0;bottom:0;background:#fff;color:#111;display:flex;justify-content:space-around;padding:10px 0 14px;border-top:1px solid #ddd;z-index:999;font-size:12px;text-align:center';
-bar.innerHTML='<div onclick="showPage(\'private\')" style="color:#25d366;font-weight:800">💬<br>Chats</div><div onclick="showPage(\'social\')">⭕<br>Updates</div><div onclick="showPage(\'team\')">👥<br>Communities</div><div onclick="showPage(\'private\')">📞<br>Calls</div>';
-document.body.appendChild(bar);
-}
-bar.style.display='flex';
-},500);
-</script>
  </body></html>   
