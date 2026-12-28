@@ -850,4 +850,89 @@ function fix(){
 setInterval(fix,500);fix();
 })();
 </script>
+<!-- BITNOVA WALLET V2 - paste before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style></body> -->
+<script>
+(function(){
+if(window._bnWallet)return;window._bnWallet=1;
+var BNVA='EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w';
+var addr=localStorage.getItem('bnWalletAddr')||((window.myProfile||{}).walletAddress||(window.myProfile||{}).tonWallet||'');
+var tonBal=0,bnvaBal=0,tonPrice=0;
+var p=document.createElement('div');
+p.style.cssText='position:fixed;inset:0;z-index:99997;background:#06130d;color:#fff;display:none;overflow:auto;font-family:system-ui;padding:18px 16px 110px';
+p.innerHTML=
+'<div style="display:flex;justify-content:space-between;align-items:center"><button id="bwBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:20px">←</button><button style="background:#123524;color:#fff;border:0;border-radius:999px;padding:12px 22px;font-weight:800">👛 Wallet ⌄</button><button id="bwHist" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px">◷</button></div>'
++'<div style="text-align:center;margin:34px 0 8px"><div id="bwUsd" style="font-size:54px;font-weight:900">$0.00</div><div id="bwAddr" style="opacity:.65;margin-top:6px">No wallet connected</div></div>'
++'<div style="display:flex;justify-content:space-around;text-align:center;margin:28px 0">'
++['↑|Send|bwSend','↓|Buy|bwBuy','⇅|Swap|bwSwap','↗️|Stake|bwStake'].map(function(x){var a=x.split('|');return '<div><button id="'+a[2]+'" style="width:62px;height:62px;border-radius:50%;border:0;background:#123524;color:#ffb020;font-size:26px">'+a[0]+'</button><div style="margin-top:7px;opacity:.8">'+a[1]+'</div></div>'}).join('')
++'</div>'
++'<div style="background:linear-gradient(90deg,#0d3b24,#7a3b00);border:1px solid #1f7a4d;border-radius:22px;padding:20px;margin:14px 0"><b style="font-size:19px">⚡ BitNova is live</b><div style="opacity:.8;margin-top:5px">Mine, trade and earn $BNVA</div></div>'
++'<div id="bwConnectBox" style="background:#0c2418;border-radius:22px;padding:18px;margin:14px 0"><b>Connect your TON wallet</b><p style="opacity:.75">Paste your wallet address. Never paste seed phrase.</p><input id="bwIn" placeholder="UQ... or EQ..." style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:1px solid #1f7a4d;background:#06130d;color:#fff"><button id="bwConnect" style="width:100%;margin-top:12px;padding:15px;border:0;border-radius:999px;background:linear-gradient(90deg,#ff8a00,#ffb020);font-weight:900;font-size:16px">Connect Wallet</button></div>'
++'<h3>Crypto <span style="float:right;opacity:.6;font-size:14px">Manage ⚙️</span></h3>'
++'<div style="background:#0c2418;border-radius:24px;padding:6px 16px">'
++'<div style="display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid #ffffff18"><div style="width:50px;height:50px;border-radius:50%;background:#0098ea;display:grid;place-items:center;font-size:24px">💎</div><div style="flex:1"><b>TON</b> <span style="background:#14532d;color:#4ade80;border-radius:8px;padding:2px 7px;font-size:12px">12.55% APY</span><div id="bwTonPrice" style="opacity:.65">$0.00</div></div><div style="text-align:right"><b id="bwTon">0</b><div id="bwTonUsd" style="opacity:.65">$0.00</div></div></div>'
++'<div style="display:flex;align-items:center;gap:14px;padding:17px 0"><div style="width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#ff8a00,#16a34a);display:grid;place-items:center;font-size:24px">⚡</div><div style="flex:1"><b>BNVA</b> <span style="background:#26332c;border-radius:7px;padding:2px 7px;font-size:12px">TON</span><div style="color:#ffb020">BitNova Token</div></div><div style="text-align:right"><b id="bwBnva">0</b><div style="opacity:.65">BNVA</div></div></div></div>'
++'<button id="bwReceive" style="width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:#16a34a;color:#fff;font-weight:900;font-size:16px">↓ Receive</button>'
++'<div id="bwSheet" style="display:none;background:#0c2418;border-radius:24px;padding:20px;margin-top:16px"></div>'
++'<div style="position:fixed;left:18px;right:18px;bottom:18px;background:#0c2418ee;border-radius:999px;display:flex;justify-content:space-around;padding:13px"><b style="color:#ffb020">👛<br>Wallet</b><span id="bwTrade" style="text-align:center">📈<br>Trade</span><span id="bwBrowser" style="text-align:center">◎<br>Browser</span></div>';
+document.body.appendChild(p);
+function $(id){return document.getElementById(id)}
+function fmt(n){return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n.toLocaleString(undefined,{maximumFractionDigits:4})}
+function sheet(html){$('bwSheet').style.display='block';$('bwSheet').innerHTML=html;$('bwSheet').scrollIntoView({behavior:'smooth'})}
+async function load(){
+ if(!addr)return;
+ $('bwAddr').textContent=addr.slice(0,4)+'...'+addr.slice(-4)+' ⧉';
+ $('bwConnectBox').style.display='none';
+ try{
+  var r=await fetch('https://tonapi.io/v2/accounts/'+encodeURIComponent(addr));var j=await r.json();
+  tonBal=(j.balance||0)/1e9;
+  var r2=await fetch('https://tonapi.io/v2/rates?tokens=ton&currencies=usd');var j2=await r2.json();
+  tonPrice=(((j2.rates||{}).TON||{}).prices||{}).USD||0;
+  var r3=await fetch('https://tonapi.io/v2/accounts/'+encodeURIComponent(addr)+'/jettons');var j3=await r3.json();
+  var item=(j3.balances||[]).filter(function(x){return x.jetton&&x.jetton.address&&x.jetton.symbol=='BNVA'})[0];
+  bnvaBal=item?Number(item.balance)/Math.pow(10,item.jetton.decimals||9):0;
+ }catch(e){}
+ $('bwTon').textContent=fmt(tonBal);$('bwBnva').textContent=fmt(bnvaBal);
+ $('bwTonPrice').textContent='$'+tonPrice.toFixed(2);
+ $('bwTonUsd').textContent='$'+(tonBal*tonPrice).toFixed(2);
+ $('bwUsd').textContent='$'+(tonBal*tonPrice).toFixed(2);
+}
+function open(){p.style.display='block';load()}
+$('bwBack').onclick=function(){p.style.display='none'};
+$('bwAddr').onclick=function(){if(addr){navigator.clipboard&&navigator.clipboard.writeText(addr);alert('Address copied')}};
+$('bwConnect').onclick=function(){var v=$('bwIn').value.trim();if(v.length<40)return alert('Paste full TON address');addr=v;localStorage.setItem('bnWalletAddr',addr);load()};
+$('bwReceive').onclick=function(){if(!addr)return alert('Connect wallet first');sheet('<h3>Receive</h3><div style="text-align:center"><img src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data='+encodeURIComponent(addr)+'" style="background:#fff;padding:10px;border-radius:18px"></div><p style="word-break:break-all">'+addr+'</p><button onclick="navigator.clipboard.writeText(\''+addr+'\');alert(\'Copied\')" style="width:100%;padding:14px;border:0;border-radius:999px;background:#ff8a00;font-weight:900">Copy Address</button>')};
+$('bwSend').onclick=function(){sheet('<h3>Send TON</h3><input id="bwTo" placeholder="Receiver address" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0;margin-bottom:10px"><input id="bwAmt" type="number" placeholder="Amount TON" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0"><button id="bwDoSend" style="width:100%;margin-top:12px;padding:15px;border:0;border-radius:999px;background:#ff8a00;font-weight:900">Continue in Wallet App</button>');$('bwDoSend').onclick=function(){var to=$('bwTo').value.trim(),a=parseFloat($('bwAmt').value);if(!to||!a)return alert('Enter address and amount');location.href='ton://transfer/'+to+'?amount='+Math.round(a*1e9)}};
+$('bwBuy').onclick=function(){window.open('https://ton.org/buy-toncoin','_blank')};
+$('bwSwap').onclick=$('bwTrade').onclick=function(){window.open('https://app.ston.fi/swap?ft=TON&tt='+BNVA,'_blank')};
+$('bwStake').onclick=function(){window.open('https://app.tonstakers.com/','_blank')};
+$('bwHist').onclick=$('bwBrowser').onclick=function(){if(addr)window.open('https://tonviewer.com/'+addr,'_blank');else alert('Connect wallet first')};
+document.addEventListener('click',function(e){
+ var t=e.target.closest('button,a,div,span');if(!t)return;
+ var txt=(t.textContent||'').trim();
+ if(txt=='👛 Wallet'||txt=='Wallet'&&t.getBoundingClientRect().top>innerHeight-120){e.preventDefault();e.stopPropagation();open()}
+},true);
+window.openBitNovaWallet=open;
+})();
+</script>
 </body></html>   
