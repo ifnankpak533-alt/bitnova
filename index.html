@@ -1338,7 +1338,7 @@ window.openCoreKyc=function(){load();render()};
 </style></body> after core kyc -->
 <script>
 setInterval(function(){
- var b=document.getElementById('ckOpen');if(!b||b.dataset.moved)return;
+ return;
  var header=b.parentElement;
  if(header&&header.parentElement){header.parentElement.insertBefore(b,header.nextSibling);b.dataset.moved=1}
 },500);
@@ -1367,7 +1367,7 @@ setInterval(function(){
 </style></body> after layout fix -->
 <script>
 setInterval(function(){
- var all=document.querySelectorAll('#ckOpen');
+ return;
  all.forEach(function(b,i){if(i>0)b.remove()});
  var b=all[0];if(!b)return;
  var header=b.parentElement;
