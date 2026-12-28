@@ -645,7 +645,7 @@ try{if(window.db&&window.uid&&window.ref&&window.push)window.push(window.ref(win
 save('user','📎 '+f.name+'\n'+q);
 var rd=new FileReader();rd.onload=async function(){try{var body={message:q};
 if(f.type.indexOf('text')==0||/\.(txt|md|csv|json)$/i.test(f.name))body.message=q+'\n\nFILE '+f.name+':\n'+String(rd.result).slice(0,12000);
-else{body.image=String(rd.result).split(',')[1];body.mimeType=f.type||'application/octet-stream';body.isVideo=f.type.indexOf('video')==0}
+else{body.image=String(rd.result);body.mimeType=f.type||'application/octet-stream';body.isVideo=f.type.indexOf('video')==0}
 var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var j=await r.json();wait.textContent=j.reply||j.error||'No reply'}catch(e){wait.textContent='File error, try smaller file'}
 save('ai',wait.textContent);box.scrollTop=box.scrollHeight};
 if(f.type.indexOf('text')==0||/\.(txt|md|csv|json)$/i.test(f.name))rd.readAsText(f);else rd.readAsDataURL(f);
