@@ -416,7 +416,7 @@ fileInput.onchange=function(){
   if(f.size>1500000&&f.type.indexOf('image/')!==0)return alert('File too big ('+(f.size/1048576).toFixed(1)+'MB). Max 1.5MB until Firebase Storage is added.');
   var kind=f.type.indexOf('image/')===0||fileInput.hasAttribute('capture')?'image':f.type.indexOf('video/')===0?'video':f.type.indexOf('audio/')===0?'audio':'file';
   var send=function(dataUrl){
-    sendPrivateMessage({type:kind,file:dataUrl,image:kind==='image'?dataUrl:null,
+    sendPrivateMessage({type:kind,mediaUrl:dataUrl,file:dataUrl,image:kind==='image'?dataUrl:null,
       fileName:f.name,fileSize:f.size,mimeType:f.type,
       text:(kind==='image'?'📷 Photo':kind==='video'?'🎬 '+f.name:kind==='audio'?'🎵 '+f.name:'📄 '+f.name)},
       '📎 '+f.name).catch(function(e){alert('Send failed: '+e.message);});
