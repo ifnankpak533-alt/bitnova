@@ -603,11 +603,7 @@ async function send(){var i=document.getElementById('nvIn'),t=i.value.trim();if(
 var wait={role:'ai',text:'Thinking…',time:Date.now()};msgs.push(wait);render();
 try{var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:t,history:msgs.slice(0,-2).slice(-12),user:{name:(window.myProfile||{}).name||'',nickname:(window.myProfile||{}).nickname||''}})});var j=await r.json();wait.text=j.reply||j.error||'No reply'}catch(e){wait.text='Network error, try again'}
 saveLocal();saveCloud(wait);render()}
-document.getElementById('nvSend').onclick=send;document.getElementById('nvFile').onclick=function(){document.getElementById('nvPick').click()};document.getElementById('nvPick').onchange=function(){var f=this.files[0];if(!f)return;var q=document.getElementById('nvIn').value.trim()||'Describe / explain this file in detail';var um={role:'user',text:'📎 '+f.name+'
-'+q,time:Date.now()};msgs.push(um);saveLocal();saveCloud(um);render();var wait={role:'ai',text:'Reading file…',time:Date.now()};msgs.push(wait);render();var rd=new FileReader();rd.onload=async function(){try{var body={message:q,history:msgs.slice(0,-2).slice(-12)};if(f.type.indexOf('text')==0||/\.txt$|\.md$|\.csv$|\.json$/i.test(f.name)){body.message=q+'
-
-FILE '+f.name+':
-'+String(rd.result).slice(0,12000)}else{body.image=String(rd.result).split(',')[1];body.mimeType=f.type||'application/octet-stream';body.isVideo=f.type.indexOf('video')==0}var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var j=await r.json();wait.text=j.reply||j.error||'No reply'}catch(e){wait.text='File error, try smaller file'}saveLocal();saveCloud(wait);render()};if(f.type.indexOf('text')==0||/\.txt$|\.md$|\.csv$|\.json$/i.test(f.name))rd.readAsText(f);else rd.readAsDataURL(f);this.value='';document.getElementById('nvIn').value=''};
+document.getElementById('nvSend').onclick=send;
 document.getElementById('nvIn').addEventListener('keydown',function(e){if(e.key=='Enter')send()});
 })();
 </script>
