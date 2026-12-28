@@ -1432,57 +1432,7 @@ setInterval(function(){
 },400);
 })();
 </script>
-<!-- BITNOVA VIGNETTE AD 12591343 - paste before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
-@font-face {
-  font-family: "Optimistic";
-  font-style: normal;
-  font-weight: 400 600;
-  font-display: swap;
-  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
-}
-@font-face {
-  font-family: "Optimistic Mono";
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
-}
-:where(html) {
-  font-family: "Optimistic", system-ui, sans-serif;
-}
-:where(code, pre, kbd, samp) {
-  font-family: "Optimistic Mono", ui-monospace, monospace;
-}
-</style></body>, AFTER all other scripts -->
-<!-- IMPORTANT: first DELETE any old script containing 12464616 or 12464460 -->
-<script>
-(function(){
-if(window._bnVignette)return;window._bnVignette=1;
-var last=0,bypass=false;
-function loadAd(){
- var s=document.createElement('script');
- s.dataset.zone='12591343';
- s.src='https://n6wxm.com/vignette.min.js';
- (document.documentElement||document.body).appendChild(s);
-}
-function isTarget(el){
- var t=(el.innerText||el.textContent||'').trim().toLowerCase();
- return /^(start mining|mine|claim|continue|continue game|watch ad.*continue|revive)/.test(t)||t.includes('start mining');
-}
-document.addEventListener('click',function(e){
- if(bypass)return;
- var el=e.target.closest('button,a,[onclick]');
- if(!el||!isTarget(el))return;
- var now=Date.now();
- if(now-last<60000)return; // max 1 ad per minute, avoid spam/ban
- last=now;
- e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
- loadAd();
- setTimeout(function(){bypass=true;el.click();bypass=false;},3500);
-},true);
-})();
-</script>
-<!-- BITNOVA GAME AD V2 - Vignette 12591343 - paste before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
+<!-- BITNOVA AD V3 - replaces game V2 AND mining vignette - paste before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
 @font-face {
   font-family: "Optimistic";
   font-style: normal;
@@ -1504,63 +1454,144 @@ document.addEventListener('click',function(e){
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style></body> -->
-<!-- DELETE old _bnGameAd script first -->
+<script>(function(s){s.dataset.zone='12591343',s.src='https://n6wxm.com/vignette.min.js'})([document.documentElement,document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <script>
 (function(){
-if(window._bnGameAd2)return;window._bnGameAd2=1;
-var shownFor='',overlay=null;
-function loadAd(){
- var s=document.createElement('script');
- s.dataset.zone='12591343';
- s.src='https://n6wxm.com/vignette.min.js';
- (document.documentElement||document.body).appendChild(s);
+if(window._bnGameAd3)return;window._bnGameAd3=1;
+var overlay=null,lastKey='';
+var GAMES=['Snake','Flappy Nova','Car Racing','Space Shooter'];
+function currentGame(){
+ var t=document.body.innerText||'';
+ for(var i=0;i<GAMES.length;i++)if(t.indexOf(GAMES[i])>-1&&/game over/i.test(t))return GAMES[i];
+ return '';
 }
-function findGameOver(){
- var els=document.querySelectorAll('div,section,h1,h2,h3,p');
+function clickText(txt,exact){
+ var els=document.querySelectorAll('button,a,div');
+ var best=null;
  for(var i=0;i<els.length;i++){
-  var e=els[i],t=(e.innerText||'').trim();
-  if(e.offsetParent!==null&&/game over|you crashed|you died/i.test(t)&&t.length<300)return e;
+  var t=(els[i].innerText||'').trim();
+  if(els[i].offsetParent===null)continue;
+  if(exact?t===txt:t.indexOf(txt)>-1){if(!best||t.length<(best.innerText||'').length)best=els[i];}
  }
- return null;
+ if(best){best.click();return true;}return false;
 }
-function closeOverlay(){if(overlay){overlay.remove();overlay=null;}}
-function resume(go){
- closeOverlay();
- if(go)go.style.display='none';
- var btns=document.querySelectorAll('button');
- for(var i=0;i<btns.length;i++){
-  var t=(btns[i].innerText||'').trim().toLowerCase();
-  if(/^(resume|continue)$/.test(t)){btns[i].click();return;}
- }
- document.dispatchEvent(new KeyboardEvent('keydown',{key:' ',code:'Space',bubbles:true}));
- var c=document.querySelector('canvas');if(c)c.click();
+function reopen(name){
+ if(overlay){overlay.remove();overlay=null;}
+ clickText('← Games',false)||clickText('Games',true);
+ setTimeout(function(){if(name)clickText(name,false);},600);
 }
-function show(go){
- var key=(go.innerText||'')+Date.now();
- if(overlay)return;shownFor=key;
+function show(name){
+ if(overlay)return;
  overlay=document.createElement('div');
  overlay.style.cssText='position:fixed;inset:0;z-index:99997;background:rgba(5,8,20,.92);display:flex;align-items:center;justify-content:center;padding:20px';
  overlay.innerHTML='<div style="background:#151b33;color:#fff;border-radius:20px;padding:24px;max-width:340px;width:100%;text-align:center"><h2>Game Over</h2><p>Watch ad to continue, or restart and lose progress.</p><button id="bnContinue" style="width:100%;padding:14px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:800;margin:8px 0">▶️ Watch Ad & Continue</button><button id="bnRestart" style="width:100%;padding:14px;border:0;border-radius:12px;background:#2a3357;color:#fff;font-weight:700">Restart</button></div>';
  document.body.appendChild(overlay);
  overlay.querySelector('#bnContinue').onclick=function(){
-  this.textContent='Loading ad...';this.disabled=true;loadAd();
-  setTimeout(function(){resume(go);},4000);
+  var btn=this,n=10;btn.disabled=true;
+  btn.textContent='Ad loading... '+n+'s';
+  var iv=setInterval(function(){
+   n--;
+   if(n>0){btn.textContent='Please wait... '+n+'s';}
+   else{clearInterval(iv);btn.textContent='Continuing...';reopen(name);}
+  },1000);
  };
- overlay.querySelector('#bnRestart').onclick=function(){
-  closeOverlay();
-  var btns=document.querySelectorAll('button');
-  for(var i=0;i<btns.length;i++){
-   var t=(btns[i].innerText||'').trim().toLowerCase();
-   if(/play again|restart|try again/.test(t)){btns[i].click();return;}
-  }
-  location.reload();
- };
+ overlay.querySelector('#bnRestart').onclick=function(){reopen(name);};
 }
 setInterval(function(){
- var go=findGameOver();
- if(go&&!overlay)show(go);
- if(!go)shownFor='';
+ var name=currentGame();
+ var key=name+(document.body.innerText.match(/Game over[^\n]*/i)||[''])[0];
+ if(name&&key!==lastKey){lastKey=key;show(name);}
+ if(!name)lastKey='';
 },800);
+})();
+</script>
+<!-- BITNOVA CORE ANNOUNCEMENTS - paste before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style></body> -->
+<!-- ALSO add to Step A line: window.onValue=onValue;window.set=set;window.remove=remove; -->
+<script>
+(function(){
+if(window._bnAnnounce)return;window._bnAnnounce=1;
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function coreBox(){
+ var els=document.querySelectorAll('h1,h2,h3,div,p');
+ for(var i=0;i<els.length;i++){
+  var t=(els[i].innerText||'').trim();
+  if(els[i].offsetParent!==null&&/^👑?\s*Core Team/i.test(t)&&t.length<80){
+   var p=els[i];
+   for(var j=0;j<6&&p.parentElement;j++){p=p.parentElement;if(p.id||p.className.indexOf('page')>-1)break;}
+   return p;
+  }
+ }
+ return null;
+}
+function addComposer(){
+ if(document.getElementById('bnAnnounceBox'))return;
+ var box=coreBox();if(!box)return;
+ var d=document.createElement('div');
+ d.id='bnAnnounceBox';
+ d.style.cssText='background:#151b33;color:#fff;border-radius:18px;padding:16px;margin:14px 0';
+ d.innerHTML='<h3 style="margin:0 0 10px">📢 Push Announcement</h3>'
+ +'<input id="bnAnnTitle" placeholder="Title e.g. Important Update" style="width:100%;padding:12px;border-radius:10px;border:0;margin-bottom:8px;box-sizing:border-box">'
+ +'<textarea id="bnAnnText" placeholder="Write announcement for all users..." rows="4" style="width:100%;padding:12px;border-radius:10px;border:0;box-sizing:border-box"></textarea>'
+ +'<button id="bnAnnSend" style="width:100%;padding:14px;border:0;border-radius:12px;background:#f59e0b;color:#000;font-weight:900;margin-top:10px">📢 Push to All Users</button>'
+ +'<div id="bnAnnList" style="margin-top:12px"></div>';
+ box.appendChild(d);
+ d.querySelector('#bnAnnSend').onclick=async function(){
+  var title=document.getElementById('bnAnnTitle').value.trim();
+  var text=document.getElementById('bnAnnText').value.trim();
+  if(!title||!text)return alert('Write title and announcement');
+  if(!window.db||!window.ref||!window.push)return alert('Firebase not exposed. Add Step A line first.');
+  this.disabled=true;this.textContent='Pushing...';
+  try{
+   await push(ref(db,'announcements'),{title:title,text:text,createdAt:Date.now(),from:window.uid||''});
+   document.getElementById('bnAnnTitle').value='';document.getElementById('bnAnnText').value='';
+   alert('✅ Announcement pushed to all users');
+  }catch(e){alert('❌ Failed: '+e.message);}
+  this.disabled=false;this.textContent='📢 Push to All Users';
+ };
+}
+function showPopup(id,a){
+ if(localStorage.getItem('bn_ann_seen')===id)return;
+ localStorage.setItem('bn_ann_seen',id);
+ var d=document.createElement('div');
+ d.style.cssText='position:fixed;inset:0;z-index:99996;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:20px';
+ d.innerHTML='<div style="background:#151b33;color:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%"><p style="color:#f59e0b;font-weight:900;margin:0">📢 BITNOVA ANNOUNCEMENT</p><h2>'+esc(a.title)+'</h2><p style="white-space:pre-wrap;line-height:1.5">'+esc(a.text)+'</p><button style="width:100%;padding:14px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:900">Got it</button></div>';
+ d.querySelector('button').onclick=function(){d.remove();};
+ document.body.appendChild(d);
+}
+function listen(){
+ if(!window.db||!window.ref||!window.onValue)return;
+ if(window._bnAnnListening)return;window._bnAnnListening=1;
+ onValue(ref(db,'announcements'),function(snap){
+  var v=snap.val()||{},items=Object.entries(v).sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0);});
+  if(items.length&&window.uid)showPopup(items[0][0],items[0][1]);
+  var list=document.getElementById('bnAnnList');
+  if(list)list.innerHTML=items.slice(0,5).map(function(e){
+   return '<div style="background:#0b1020;border-radius:12px;padding:10px;margin-bottom:8px"><b>'+esc(e[1].title)+'</b><p style="margin:4px 0">'+esc(e[1].text)+'</p><small>'+new Date(e[1].createdAt||0).toLocaleString()+'</small></div>';
+  }).join('');
+ });
+}
+setInterval(function(){addComposer();listen();},1500);
 })();
 </script>
 </body></html>   
