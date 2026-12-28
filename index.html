@@ -378,7 +378,7 @@ document.body.appendChild(bar);
 setInterval(function(){bar.style.display=ready()&&[...document.querySelectorAll('[placeholder="Message"]')].some(e=>e.getClientRects().length)?'flex':'none';},800);
 
 /* ---------- 1. VOICE NOTE: tap 🎤 start, tap again send ---------- */
-var rec=null,chunks=[],recStream=null,recStart=0;
+window.bnEmoji=function(){var p=document.getElementById('bnEmojiPanel');if(p){p.style.display=p.style.display=='none'?'grid':'none';return;}p=document.createElement('div');p.id='bnEmojiPanel';p.style.cssText='position:fixed;left:8px;right:8px;bottom:76px;z-index:999900;background:#1e2e28;border-radius:16px;padding:10px;display:grid;grid-template-columns:repeat(8,1fr);gap:4px';['😀','😂','😍','😎','😭','😡','👍','👎','❤️','🔥','🎉','🙏','👏','💯','😴','🤔','😅','🥰','😘','🤣','😊','🙌','💪','👀'].forEach(function(e){var b=document.createElement('button');b.textContent=e;b.style.cssText='font-size:24px;background:none;border:0;padding:6px';b.onclick=function(){var i=[...document.querySelectorAll('[placeholder="Message"]')].find(function(x){return x.getClientRects().length;});if(i){i.value+=e;i.focus();i.dispatchEvent(new Event('input',{bubbles:true}));}};p.appendChild(b);});document.body.appendChild(p);}; var rec=null,chunks=[],recStream=null,recStart=0;
 window.bnVoiceNote=async function(){
   if(!ready())return alert('Open a private chat first');
   if(rec&&rec.state==='recording'){rec.stop();return;}
