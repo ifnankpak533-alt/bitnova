@@ -1258,7 +1258,7 @@ function fields(a){
   var v=e[1];
   if(typeof v=='string'&&(v.indexOf('data:image')==0||/^https?:.*\.(jpg|jpeg|png|webp)/i.test(v)))
    return '<div style="margin:10px 0"><div style="opacity:.7">'+esc(e[0])+'</div><img src="'+esc(v)+'" style="width:100%;border-radius:16px"></div>';
-  if(typeof v=='object')return '';
+  if(typeof v=='object')return fields(v);
   return '<div style="display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #ffffff14"><span style="opacity:.65">'+esc(e[0])+'</span><b style="text-align:right;word-break:break-all">'+esc(v)+'</b></div>';
  }).join('');
 }
@@ -1374,5 +1374,62 @@ setInterval(function(){
  if(header&&header.querySelector('h2')&&header.parentElement)
   header.parentElement.insertBefore(b,header.nextSibling);
 },200);
+</script>
+<!-- BITNOVA CORE LOCK - paste before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style></body> -->
+<script>
+(function(){
+if(window._bnCoreLock)return;window._bnCoreLock=1;
+var lock=document.createElement('div');
+lock.style.cssText='position:fixed;inset:0;z-index:999999;background:#06130d;color:#fff;display:none;place-items:center;font-family:system-ui;padding:24px;text-align:center';
+document.body.appendChild(lock);
+function hash(s){var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return ''+h}
+function unlocked(){return Date.now()-(+sessionStorage.getItem('bnCoreUnlock')||0)<5*60*1000}
+function show(){
+ var has=!!localStorage.getItem('bnCorePin');
+ lock.innerHTML='<div style="width:100%;max-width:340px"><div style="font-size:64px">🔐</div><h2>Core Team Lock</h2><p style="opacity:.75">'+(has?'Enter your 4-digit PIN':'Create your 4-digit PIN')+'</p><input id="bnPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="width:100%;box-sizing:border-box;padding:18px;border-radius:18px;border:1px solid #1f7a4d;background:#0c2418;color:#fff;font-size:28px;text-align:center;letter-spacing:12px"><button id="bnPinBtn" style="width:100%;margin-top:14px;padding:17px;border:0;border-radius:18px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:17px">'+(has?'Unlock':'Set PIN')+'</button>'+(has?'<button id="bnPinReset" style="margin-top:16px;background:none;border:0;color:#ffb020">Forgot PIN? Reset with account email</button>':'')+'</div>';
+ lock.style.display='grid';
+ var inp=document.getElementById('bnPin');setTimeout(function(){inp.focus()},100);
+ document.getElementById('bnPinBtn').onclick=function(){
+  var v=inp.value.trim();
+  if(!/^\d{4}$/.test(v))return alert('Enter 4 digits');
+  if(!has){localStorage.setItem('bnCorePin',hash(v));sessionStorage.setItem('bnCoreUnlock',Date.now());lock.style.display='none';alert('✅ PIN set. Remember it.')}
+  else if(hash(v)==localStorage.getItem('bnCorePin')){sessionStorage.setItem('bnCoreUnlock',Date.now());lock.style.display='none'}
+  else{inp.value='';alert('❌ Wrong PIN')}
+ };
+ var r=document.getElementById('bnPinReset');
+ if(r)r.onclick=function(){
+  var email=prompt('Enter your Core Team account email');
+  if(email&&window.myProfile&&email.toLowerCase()==(window.myProfile.email||'').toLowerCase()){
+   localStorage.removeItem('bnCorePin');show();alert('Create new PIN');
+  }else alert('❌ Email does not match');
+ };
+}
+setInterval(function(){
+ var core=[].slice.call(document.querySelectorAll('h2')).some(function(e){return /Core Team|KYC Applications/.test(e.textContent)&&e.offsetParent!==null});
+ if(core&&!unlocked()&&lock.style.display!='grid')show();
+ if(!core&&lock.style.display=='grid')lock.style.display='none';
+},400);
+})();
 </script>
 </body></html>   
