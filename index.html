@@ -1265,7 +1265,7 @@ function fields(a){
 function render(){
  var ids={};
  Object.keys(apps).forEach(function(id){ids[id]=apps[id]});
- Object.entries(window.allUsers||{}).forEach(function(e){if(e[1].kycStatus&&!ids[e[0]])ids[e[0]]={}});
+ Object.entries(window.allUsers||{}).forEach(function(e){if(['PENDING','APPROVED','REJECTED'].indexOf(String(e[1].kycStatus||'').toUpperCase())>=0&&!ids[e[0]])ids[e[0]]={}});
  var list=Object.entries(ids).filter(function(e){return filter=='all'||status(e[0],e[1]).toLowerCase()==filter});
  var count=function(s){return Object.entries(ids).filter(function(e){return status(e[0],e[1])==s}).length};
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="ckBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">🪪 KYC Applications</h2><div style="opacity:.7">Core Team approval</div></div></div>'
