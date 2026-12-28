@@ -1222,4 +1222,96 @@ setInterval(enforce,1000);
 window.openCoreUsers=render;
 })();
 </script>
+<!-- BITNOVA CORE KYC - paste before <script>(function(){var loc=location.href.replace(/#.$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:|-)?id|source(?:|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style></body>, after core team users -->
+<script>
+(function(){
+if(window._bnCoreKyc)return;window._bnCoreKyc=1;
+var apps={},filter='pending';
+var p=document.createElement('div');
+p.style.cssText='position:fixed;inset:0;z-index:99999;background:#06130d;color:#fff;display:none;overflow:auto;font-family:system-ui;padding:18px 16px 50px';
+document.body.appendChild(p);
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function status(id,a){return String((a&&a.status)||((window.allUsers||{})[id]||{}).kycStatus||'PENDING').toUpperCase()}
+function fields(a){
+ return Object.entries(a||{}).filter(function(e){return e[0]!='status'}).map(function(e){
+  var v=e[1];
+  if(typeof v=='string'&&(v.indexOf('data:image')==0||/^https?:.*\.(jpg|jpeg|png|webp)/i.test(v)))
+   return '<div style="margin:10px 0"><div style="opacity:.7">'+esc(e[0])+'</div><img src="'+esc(v)+'" style="width:100%;border-radius:16px"></div>';
+  if(typeof v=='object')return '';
+  return '<div style="display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid #ffffff14"><span style="opacity:.65">'+esc(e[0])+'</span><b style="text-align:right;word-break:break-all">'+esc(v)+'</b></div>';
+ }).join('');
+}
+function render(){
+ var ids={};
+ Object.keys(apps).forEach(function(id){ids[id]=apps[id]});
+ Object.entries(window.allUsers||{}).forEach(function(e){if(e[1].kycStatus&&!ids[e[0]])ids[e[0]]={}});
+ var list=Object.entries(ids).filter(function(e){return filter=='all'||status(e[0],e[1]).toLowerCase()==filter});
+ var count=function(s){return Object.entries(ids).filter(function(e){return status(e[0],e[1])==s}).length};
+ p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="ckBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">🪪 KYC Applications</h2><div style="opacity:.7">Core Team approval</div></div></div>'
+ +'<div style="display:flex;gap:8px;margin:18px 0;overflow:auto">'+[['pending','Pending '+count('PENDING')],['approved','Approved '+count('APPROVED')],['rejected','Rejected '+count('REJECTED')],['all','All']].map(function(x){return '<button data-f="'+x[0]+'" style="padding:11px 16px;border:0;border-radius:999px;font-weight:900;background:'+(filter==x[0]?'#ff8a00':'#123524')+';color:#fff">'+x[1]+'</button>'}).join('')+'</div>'
+ +(list.length?list.map(function(e){
+   var id=e[0],a=e[1],u=(window.allUsers||{})[id]||{},s=status(id,a);
+   var col=s=='APPROVED'?'#22c55e':s=='REJECTED'?'#ef4444':'#ffb020';
+   return '<div style="background:#0c2418;border-radius:22px;padding:18px;margin:14px 0">'
+   +'<div style="display:flex;justify-content:space-between"><div><b style="font-size:18px">@'+esc(u.nickname||a.nickname||'user')+'</b><div style="opacity:.75">'+esc(u.name||u.fullName||a.fullName||a.name||'')+'</div><div style="opacity:.6;font-size:13px">'+esc(u.email||a.email||'')+'</div></div><b style="color:'+col+'">'+s+'</b></div>'
+   +fields(a)
+   +'<div style="display:flex;gap:10px;margin-top:16px"><button data-act="APPROVED" data-id="'+id+'" style="flex:1;padding:15px;border:0;border-radius:15px;background:#16a34a;color:#fff;font-weight:900">✅ Approve</button><button data-act="REJECTED" data-id="'+id+'" style="flex:1;padding:15px;border:0;border-radius:15px;background:#dc2626;color:#fff;font-weight:900">❌ Reject</button></div></div>';
+  }).join(''):'<p style="text-align:center;opacity:.7;margin-top:40px">No '+filter+' applications</p>');
+ p.style.display='block';
+ document.getElementById('ckBack').onclick=function(){p.style.display='none'};
+ p.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){filter=b.dataset.f;render()}});
+ p.querySelectorAll('[data-act]').forEach(function(b){b.onclick=async function(){
+  var id=b.dataset.id,act=b.dataset.act,u=(window.allUsers||{})[id]||{};
+  if(!confirm(act+' KYC for @'+(u.nickname||'user')+'?'))return;
+  try{
+   await window.update(window.ref(window.db,'kyc/'+id),{status:act,reviewedAt:Date.now(),reviewedBy:window.uid});
+   await window.update(window.ref(window.db,'users/'+id),{kycStatus:act});
+   if(apps[id])apps[id].status=act;
+   if(window.allUsers&&window.allUsers[id])window.allUsers[id].kycStatus=act;
+   alert('✅ KYC '+act);render();
+  }catch(e){alert('❌ '+e.message)}
+ }});
+}
+function load(){
+ if(window.db&&window.ref&&window.onValue){
+  window.onValue(window.ref(window.db,'kyc'),function(s){apps=s.val()||{};if(p.style.display=='block')render()},function(e){console.log(e)});
+ }
+}
+load();
+function inject(){
+ var heads=[].slice.call(document.querySelectorAll('h2')).filter(function(e){return /Core Team/.test(e.textContent)&&e.offsetParent!==null});
+ heads.forEach(function(h){
+  var box=h.parentElement.parentElement;
+  if(box.querySelector('#ckOpen'))return;
+  var b=document.createElement('button');b.id='ckOpen';b.textContent='🪪 KYC Applications';
+  b.style.cssText='width:100%;margin:16px 0 4px;padding:16px;border:0;border-radius:18px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:16px';
+  b.onclick=function(){load();render()};
+  box.insertBefore(b,box.children[1]||null);
+ });
+}
+setInterval(inject,700);
+window.openCoreKyc=function(){load();render()};
+})();
+</script>
 </body></html>   
