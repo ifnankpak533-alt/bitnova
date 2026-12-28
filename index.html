@@ -1302,7 +1302,7 @@ load();
 function inject(){
  var heads=[].slice.call(document.querySelectorAll('h2')).filter(function(e){return /Core Team/.test(e.textContent)&&e.offsetParent!==null});
  heads.forEach(function(h){
-  var box=h.parentElement.parentElement;
+  var box=h.parentElement.parentElement.parentElement;
   if(box.querySelector('#ckOpen'))return;
   var b=document.createElement('button');b.id='ckOpen';b.textContent='🪪 KYC Applications';
   b.style.cssText='width:100%;margin:16px 0 4px;padding:16px;border:0;border-radius:18px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:16px';
