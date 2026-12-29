@@ -10,13 +10,43 @@
 
 <script>
 (function(){
+if(window._bnLeader)return;window._bnLeader=1;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+setInterval(function(){
+ var home=document.getElementById('homePage');
+ if(!home||home.classList.contains('hidden'))return;
+ if(document.getElementById('bnLeader'))return;
+ var d=document.createElement('div');d.id='bnLeader';d.className='card';
+ d.style.cssText='border:1px solid #f59e0b;margin:14px 0';
+ d.innerHTML='<b>🏆 Top Miners</b><div id="bnLeaderList" style="margin-top:10px">Loading...</div>';
+ home.appendChild(d);
+ if(window.db&&window.onValue){
+  window.onValue(window.ref(window.db,'users'),function(s){
+   var v=s.val()||{};
+   var items=Object.entries(v).sort(function(a,b){return (+(b[1].balance||0))-(+(a[1].balance||0));}).slice(0,10);
+   var list=document.getElementById('bnLeaderList');if(!list)return;
+   var medals=['🥇','🥈','🥉'];
+   list.innerHTML=items.map(function(e,i){
+    var u=e[1]||{},name=u.nickname?'@'+u.nickname:(u.fullName||u.name||'User');
+    var me=window.uid&&e[0]==window.uid;
+    return '<div style="display:flex;justify-content:space-between;padding:10px;border-radius:12px;margin-bottom:6px;background:'+(me?'#14532d':'#0b1020')+';color:#fff"><span>'+(medals[i]||(i+1)+'.')+' <b>'+esc(name)+'</b>'+(me?' (You)':'')+'</span><b style="color:#f59e0b">'+(+(u.balance||0)).toFixed(4)+' BNVA</b></div>';
+   }).join('');
+  });
+ }
+},800);
+})();
+</script>
+
+
+<script>
+(function(){
 if(window._bnUsersPanel)return;window._bnUsersPanel=1;
 window._bnUsers={};
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 function nameOf(uid){var u=window._bnUsers[uid]||{};return u.nickname?'@'+u.nickname:(u.fullName||u.name||u.email||uid.slice(0,8));}
 setInterval(function(){
  if(window.db&&window.onValue&&!window._bnUsersListening){
-  window._bnUsersListening=1;
+  window._bnUsersListening=1;setInterval(render,5000);
   window.onValue(window.ref(window.db,'users'),function(s){window._bnUsers=s.val()||{};render();});
  }
  // fix inbox names
@@ -35,7 +65,15 @@ setInterval(function(){
  d.querySelectorAll('button[data-f]').forEach(function(b){b.onclick=function(){window._bnUserFilter=b.dataset.f;render();};});
  render();
 },700);
-function isActive(u){return u&&(u.mining||(u.lastSeen&&Date.now()-u.lastSeen<15*60*1000));}
+function isActive(u){return u&&u.lastSeen&&(Date.now()-u.lastSeen<2*60*1000);}
+function liveBal(u){
+ var bal=+(u.balance||0);
+ if(u.miningStart){
+  var el=Math.min((Date.now()-u.miningStart)/1000,86400);
+  if(el>0){var calc=(+(u.miningBaseBalance||0))+el*0.18/3600;if(calc>bal)bal=calc;}
+ }
+ return bal;
+}
 function render(){
  var list=document.getElementById('bnUsersList');if(!list)return;
  var f=window._bnUserFilter||'all';
@@ -49,8 +87,8 @@ function render(){
  list.innerHTML=items.length?items.map(function(e){
   var u=e[1]||{},act=isActive(u);
   return '<div style="background:#0b1020;border-radius:12px;padding:12px;margin-bottom:8px;color:#fff"><b>'+esc(nameOf(e[0]))+'</b> '
-  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br><b style="color:#f59e0b">⛏️ '+(+(u.balance||0)).toFixed(6)+' BNVA</b>'+(u.miningStart?'<br><small>Mining since '+new Date(u.miningStart).toLocaleString()+'</small>':'')+'<br>'
-  +'<button data-ban="'+e[0]+'" data-v="'+(u.banned?'0':'1')+'" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:'+(u.banned?'#00a884':'#ef4444')+';color:#fff;font-weight:900">'+(u.banned?'Unban':'Ban')+'</button></div>';
+  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br><b style="color:#f59e0b">⛏️ '+liveBal(u).toFixed(6)+' BNVA</b>'+(u.miningStart?'<br><small>Mining since '+new Date(u.miningStart).toLocaleString()+'</small>':'')+'<br>'
+  +'<button data-ban="'+e[0]+'" data-v="1" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900;opacity:'+(u.banned?0.4:1)+'">Ban</button> <button data-ban="'+e[0]+'" data-v="0" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#00a884;color:#fff;font-weight:900;opacity:'+(u.banned?1:0.4)+'">Unban</button></div>';
  }).join(''):'<p class="small">No users here</p>';
  list.querySelectorAll('button[data-ban]').forEach(function(b){
   b.onclick=async function(){
@@ -1944,3 +1982,5 @@ setInterval(function(){
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
 <!-- BITNOVA v39 USERS + INBOX NAMES -->
 <!-- BITNOVA v40 USER BALANCE -->
+<!-- BITNOVA v41 LIVE BALANCE ACTIVE UNBAN -->
+<!-- BITNOVA v42 LEADERBOARD -->
