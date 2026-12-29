@@ -1508,6 +1508,9 @@ async function setUser(id,data){
 }
 function render(){
  if(!isCore()){alert('Core Team only');return}
+ var _sig=filter+'|'+query+'|'+Object.entries(window.allUsers||{}).map(function(e){var u=e[1]||{};return e[0]+status(u)+(u.kycStatus||'')+(u.nickname||'')}).join(',');
+ if(p.style.display=='block'&&window._bnCoreSig==_sig)return;
+ window._bnCoreSig=_sig;
  var users=Object.entries(window.allUsers||{});
  var counts={all:users.length,active:0,inactive:0,banned:0,suspended:0};
  users.forEach(function(e){var s=status(e[1]).toLowerCase();if(counts[s]!=null)counts[s]++});
@@ -1540,7 +1543,7 @@ function render(){
    :act=='unban'?{banned:false,accountStatus:'ACTIVE',bannedAt:null}
    :act=='suspend'?{suspended:true,accountStatus:'SUSPENDED',suspendedAt:Date.now()}
    :{suspended:false,accountStatus:'ACTIVE',suspendedAt:null};
-  try{await setUser(id,data);alert('✅ Done');render()}catch(e){alert('❌ '+e.message)}
+  try{await setUser(id,data);alert('✅ Done');window._bnCoreSig='';render()}catch(e){alert('❌ '+e.message)}
  }});
 }
 document.addEventListener('click',function(e){
@@ -2131,3 +2134,4 @@ var t=bal.toFixed(6);if(sp.textContent!==t)sp.textContent=t;});},1000);})();
 <!-- BITNOVA v51 NO JUMP CHAT DISPLAY -->
 <!-- BITNOVA v52 LIVE BAL NO JUMP -->
 <!-- BITNOVA v53 TOP MINERS USERNAME ONLY -->
+<!-- BITNOVA v54 CORE NO RERENDER JUMP -->
