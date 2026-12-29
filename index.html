@@ -2160,6 +2160,89 @@ if(window.db&&window.uid&&window.update)window.update(window.ref(window.db,'user
 if(window.myProfile&&window.myProfile.theme&&!localStorage.getItem('bnUserTheme')){localStorage.setItem('bnUserTheme',window.myProfile.theme);apply(window.myProfile.theme);}
 },1000);})();
 </script>
+
+<script>
+(function(){
+if(window._bnMarket)return;window._bnMarket=1;
+var FEE=5,imgData='';
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+var page=document.createElement('div');page.id='bnMarketPage';
+page.style.cssText='position:fixed;inset:0;z-index:99990;background:#06130d;color:#fff;display:none;overflow:auto;font-family:system-ui;padding:16px 16px 60px';
+page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id="bmBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:20px">←</button><div><h2 style="margin:0">🛒 Marketplace</h2><small style="opacity:.75">Buy and sell with $BNVA ONLY · No cash, no TON · Core fee '+FEE+'%</small></div></div>'
++'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:16px 0"><b>➕ Sell Item</b>'
++'<input id="bmTitle" placeholder="Item name" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:10px">'
++'<input id="bmPrice" type="number" placeholder="Price in $BNVA only e.g. 10 $BNVA" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
++'<textarea id="bmDesc" placeholder="Description, condition, location" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px;min-height:70px"></textarea>'
++'<input id="bmImg" type="file" accept="image/*" style="margin-top:10px;color:#fff"><img id="bmPrev" style="width:100%;border-radius:12px;margin-top:8px;display:none">'
++'<button id="bmList" style="width:100%;padding:15px;border:0;border-radius:14px;background:#ff8a00;color:#000;font-weight:900;margin-top:12px">List Item for Sale</button></div>'
++'<input id="bmSearch" placeholder="Search items..." style="width:100%;box-sizing:border-box;padding:14px;border-radius:999px;border:1px solid #1f7a4d;background:#0c2418;color:#fff">'
++'<div id="bmItems" style="margin-top:14px">Loading...</div>';
+document.body.appendChild(page);
+document.getElementById('bmBack').onclick=function(){page.style.display='none';};
+document.getElementById('bmImg').onchange=function(){var f=this.files[0];if(!f)return;var im=new Image();im.onload=function(){var c=document.createElement('canvas'),sc=Math.min(1,800/im.width);c.width=im.width*sc;c.height=im.height*sc;c.getContext('2d').drawImage(im,0,0,c.width,c.height);imgData=c.toDataURL('image/jpeg',0.72);var p=document.getElementById('bmPrev');p.src=imgData;p.style.display='block';};im.src=URL.createObjectURL(f);};
+document.getElementById('bmList').onclick=async function(){
+ var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
+ if(!t||!pr||pr<=0)return alert('Enter item name and price');
+ var m=window.myProfile||{};
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'available',createdAt:Date.now()});
+ alert('✅ Item listed');document.getElementById('bmTitle').value='';document.getElementById('bmPrice').value='';document.getElementById('bmDesc').value='';imgData='';document.getElementById('bmPrev').style.display='none';
+ }catch(e){alert('Failed: '+e.message);}
+};
+var items={};
+function render(){
+ var q=(document.getElementById('bmSearch').value||'').toLowerCase();
+ var list=Object.entries(items).filter(function(e){return e[1].status=='available'&&(e[1].title+' '+e[1].desc).toLowerCase().indexOf(q)>=0;})
+ .sort(function(a,b){return b[1].createdAt-a[1].createdAt;});
+ document.getElementById('bmItems').innerHTML=list.length?list.map(function(e){
+  var it=e[1],mine=it.sellerUid==window.uid;
+  return '<div style="background:#0c2418;border-radius:18px;padding:14px;margin-bottom:12px">'
+  +(it.image?'<img src="'+it.image+'" style="width:100%;border-radius:14px;margin-bottom:10px">':'')
+  +'<b style="font-size:18px">'+esc(it.title)+'</b><div style="color:#ff8a00;font-weight:900;font-size:20px;margin:6px 0">'+it.price+' $BNVA</div>'
+  +'<p style="opacity:.85;margin:4px 0">'+esc(it.desc)+'</p><small style="opacity:.7">Seller '+esc(it.sellerName)+'</small><br>'
+  +(mine?'<button data-del="'+e[0]+'" style="margin-top:10px;padding:12px 18px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900">Delete Listing</button>'
+        :'<button data-buy="'+e[0]+'" style="margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:900">Buy Now</button>')
+  +'</div>';}).join(''):'<p style="text-align:center;opacity:.75">No items yet. List first item.</p>';
+ page.querySelectorAll('[data-del]').forEach(function(b){b.onclick=async function(){if(confirm('Delete listing?'))await window.remove(window.ref(window.db,'marketplace/'+b.dataset.del));};});
+ page.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){buy(b.dataset.buy);};});
+}
+document.getElementById('bmSearch').oninput=render;
+async function buy(id){
+ var it=items[id];if(!it)return;
+ var fee=+(it.price*FEE/100).toFixed(6),sellerGets=+(it.price-fee).toFixed(6);
+ if(!confirm('Buy '+it.title+' for '+it.price+' $BNVA?\nSeller gets '+sellerGets+' $BNVA\nCore Team fee '+FEE+'% = '+fee+' $BNVA'))return;
+ try{
+  var meSnap=await window.get(window.ref(window.db,'users/'+window.uid));
+  var me=meSnap.val()||{};if((+me.balance||0)<it.price)return alert('Insufficient $BNVA balance');
+  var sellerSnap=await window.get(window.ref(window.db,'users/'+it.sellerUid));
+  var seller=sellerSnap.val()||{};
+  var coreUid=null;Object.entries(window.allUsers||{}).forEach(function(e){if((e[1].email||'').toLowerCase()=='ifnankpak533@gmail.com')coreUid=e[0];});
+  await window.update(window.ref(window.db,'users/'+window.uid),{balance:+(me.balance-it.price).toFixed(6)});
+  await window.update(window.ref(window.db,'users/'+it.sellerUid),{balance:+((+seller.balance||0)+sellerGets).toFixed(6)});
+  if(coreUid&&coreUid!=window.uid&&coreUid!=it.sellerUid){
+   var coreSnap=await window.get(window.ref(window.db,'users/'+coreUid));var core=coreSnap.val()||{};
+   await window.update(window.ref(window.db,'users/'+coreUid),{balance:+((+core.balance||0)+fee).toFixed(6)});
+  }
+  await window.update(window.ref(window.db,'marketplace/'+id),{status:'sold',buyerUid:window.uid,soldAt:Date.now(),coreFee:fee,sellerGets:sellerGets});
+  await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:it.price,coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,createdAt:Date.now()});
+  alert('✅ Bought successfully. Contact seller '+it.sellerName+' in chat for delivery.');
+ }catch(e){alert('Buy failed: '+e.message);}
+}
+var listened=false;
+setInterval(function(){
+ if(window.db&&window.onValue&&!listened){listened=true;
+  window.onValue(window.ref(window.db,'marketplace'),function(snap){items=snap.val()||{};render();});}
+ var home=document.getElementById('homePage');
+ if(home&&!home.classList.contains('hidden')&&!document.getElementById('bmOpen')){
+  var btn=document.createElement('button');btn.id='bmOpen';
+  btn.style.cssText='width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:17px;margin:12px 0';
+  btn.textContent='🛒 Marketplace - Buy & Sell with $BNVA';
+  btn.onclick=function(){page.style.display='block';render();};
+  home.insertBefore(btn,home.firstChild);
+ }
+},1000);
+window.openMarketplace=function(){page.style.display='block';render();};
+})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2179,3 +2262,6 @@ if(window.myProfile&&window.myProfile.theme&&!localStorage.getItem('bnUserTheme'
 <!-- BITNOVA v55 ACCURATE ACTIVE HEARTBEAT -->
 <!-- BITNOVA v56 THEMES NO JUMP -->
 <!-- BITNOVA v57 USER THEME CHOICE -->
+<!-- BITNOVA v58 MARKETPLACE -->
+<!-- BITNOVA v59 MARKETPLACE BNVA ONLY -->
+<!-- BITNOVA v60 $BNVA MARKETPLACE -->
