@@ -1516,7 +1516,7 @@ function render(){
   if(filter!='all'&&s!=filter)return false;
   return (u.nickname+' '+u.name+' '+u.email).toLowerCase().indexOf(query)>=0;
  });
- var _st=p.scrollTop;
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="cuBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">👑 Core Team</h2><div style="opacity:.7">'+users.length+' total users</div></div></div>'
  +'<input id="cuSearch" placeholder="Search name, nickname, email" value="'+esc(query)+'" style="width:100%;box-sizing:border-box;margin:18px 0 12px;padding:15px;border-radius:16px;border:1px solid #1f7a4d;background:#0c2418;color:#fff">'
  +'<div style="display:flex;gap:8px;overflow:auto;padding-bottom:8px">'+['all','active','inactive','banned','suspended'].map(function(f){return '<button data-f="'+f+'" style="padding:10px 15px;border:0;border-radius:999px;font-weight:800;background:'+(filter==f?'#ff8a00':'#123524')+';color:#fff">'+f.toUpperCase()+' '+counts[f]+'</button>'}).join('')+'</div>'
@@ -1525,10 +1525,10 @@ function render(){
    var col=s=='ACTIVE'?'#22c55e':s=='BANNED'?'#ef4444':s=='SUSPENDED'?'#ffb020':'#94a3b8';
    return '<div style="background:#0c2418;border-radius:20px;padding:16px;margin:12px 0">'
    +'<div style="display:flex;justify-content:space-between;gap:10px"><div><b>@'+esc(u.nickname||'user')+'</b><div style="opacity:.75">'+esc(u.name||'')+'</div><div style="opacity:.6;font-size:13px">'+esc(u.email||'')+'</div></div><b style="color:'+col+'">● '+s+'</b></div>'
-   +'<div style="opacity:.7;margin:10px 0">Balance: '+liveBal2(u)+' BNVA · KYC: '+esc(u.kycStatus||'NONE')+'</div>'
+   +'<div style="opacity:.7;margin:10px 0">Balance: <span data-livebal="'+id+'">'+liveBal2(u)+'</span> BNVA · KYC: '+esc(u.kycStatus||'NONE')+'</div>'
    +(id==window.uid?'<div style="color:#ffb020">Your account</div>':'<div style="display:flex;gap:10px"><button data-act="'+(u.banned?'unban':'ban')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.banned?'#16a34a':'#dc2626')+';color:#fff;font-weight:900">'+(u.banned?'Unban':'Ban')+'</button><button data-act="'+(u.suspended?'unsuspend':'suspend')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.suspended?'#16a34a':'#d97706')+';color:#fff;font-weight:900">'+(u.suspended?'Unsuspend':'Suspend')+'</button></div><div style="display:flex;gap:10px;margin-top:8px"><button data-act="unban" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:900;opacity:'+(u.banned?1:0.45)+'">Unban</button><button data-act="unsuspend" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:900;opacity:'+(u.suspended?1:0.45)+'">Unsuspend</button></div>')
    +'</div>'}).join(''):'<p style="text-align:center;opacity:.7">No users here</p>')+'</div>';
- p.style.display='block';p.scrollTop=_st;
+ _keep.forEach(function(el){p.appendChild(el)});p.style.display='block';p.scrollTop=_st;
  document.getElementById('cuBack').onclick=function(){p.style.display='none'};
  var si=document.getElementById('cuSearch');
  si.oninput=function(){query=si.value.toLowerCase();var pos=si.selectionStart;render();var n=document.getElementById('cuSearch');n.focus();n.setSelectionRange(pos,pos)};
@@ -1606,7 +1606,7 @@ function render(){
  Object.entries(window.allUsers||{}).forEach(function(e){if(['PENDING','APPROVED','REJECTED'].indexOf(String(e[1].kycStatus||'').toUpperCase())>=0&&!ids[e[0]])ids[e[0]]={}});
  var list=Object.entries(ids).filter(function(e){return filter=='all'||status(e[0],e[1]).toLowerCase()==filter});
  var count=function(s){return Object.entries(ids).filter(function(e){return status(e[0],e[1])==s}).length};
- var _st=p.scrollTop;
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="ckBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">🪪 KYC Applications</h2><div style="opacity:.7">Core Team approval</div></div></div>'
  +'<div style="display:flex;gap:8px;margin:18px 0;overflow:auto">'+[['pending','Pending '+count('PENDING')],['approved','Approved '+count('APPROVED')],['rejected','Rejected '+count('REJECTED')],['all','All']].map(function(x){return '<button data-f="'+x[0]+'" style="padding:11px 16px;border:0;border-radius:999px;font-weight:900;background:'+(filter==x[0]?'#ff8a00':'#123524')+';color:#fff">'+x[1]+'</button>'}).join('')+'</div>'
  +(list.length?list.map(function(e){
@@ -2106,6 +2106,16 @@ if(box){box.innerHTML+='<div class="them">'+esc(reply)+'</div>';lastHash=box.inn
 }catch(e){alert('Send failed: '+e.message);}};
 })();
 </script>
+
+<script>
+(function(){if(window._bnV52)return;window._bnV52=1;
+setInterval(function(){document.querySelectorAll('[data-livebal]').forEach(function(sp){
+var u=(window.allUsers||{})[sp.dataset.livebal];if(!u)return;
+var bal=+(u.balance||0);if(u.miningStart){var el=(Date.now()-u.miningStart)/1000;
+if(el>0&&el<86400){var rate=+(u.miningRate||u.rate||0.18);if(rate>1)rate=0.18;
+var c=(+(u.miningBaseBalance||0))+el*rate/3600;if(c>bal)bal=c;}}
+var t=bal.toFixed(6);if(sp.textContent!==t)sp.textContent=t;});},1000);})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2119,3 +2129,4 @@ if(box){box.innerHTML+='<div class="them">'+esc(reply)+'</div>';lastHash=box.inn
 <!-- BITNOVA v49 NEW CHAT CORE -->
 <!-- BITNOVA v50 SUSPEND + ACCURATE BOT -->
 <!-- BITNOVA v51 NO JUMP CHAT DISPLAY -->
+<!-- BITNOVA v52 LIVE BAL NO JUMP -->
