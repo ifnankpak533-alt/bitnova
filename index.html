@@ -46,7 +46,7 @@ function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 function nameOf(uid){var u=window._bnUsers[uid]||{};return u.nickname?'@'+u.nickname:(u.fullName||u.name||u.email||uid.slice(0,8));}
 setInterval(function(){
  if(window.db&&window.onValue&&!window._bnUsersListening){
-  window._bnUsersListening=1;setInterval(render,5000);
+  window._bnUsersListening=1;
   window.onValue(window.ref(window.db,'users'),function(s){window._bnUsers=s.val()||{};render();});
  }
  // fix inbox names
@@ -1519,7 +1519,7 @@ function render(){
   if(filter!='all'&&s!=filter)return false;
   return (u.nickname+' '+u.name+' '+u.email).toLowerCase().indexOf(query)>=0;
  });
- var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="cuBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">👑 Core Team</h2><div style="opacity:.7">'+users.length+' total users</div></div></div>'
  +'<input id="cuSearch" placeholder="Search name, nickname, email" value="'+esc(query)+'" style="width:100%;box-sizing:border-box;margin:18px 0 12px;padding:15px;border-radius:16px;border:1px solid #1f7a4d;background:#0c2418;color:#fff">'
  +'<div style="display:flex;gap:8px;overflow:auto;padding-bottom:8px">'+['all','active','inactive','banned','suspended'].map(function(f){return '<button data-f="'+f+'" style="padding:10px 15px;border:0;border-radius:999px;font-weight:800;background:'+(filter==f?'#ff8a00':'#123524')+';color:#fff">'+f.toUpperCase()+' '+counts[f]+'</button>'}).join('')+'</div>'
@@ -1609,7 +1609,7 @@ function render(){
  Object.entries(window.allUsers||{}).forEach(function(e){if(['PENDING','APPROVED','REJECTED'].indexOf(String(e[1].kycStatus||'').toUpperCase())>=0&&!ids[e[0]])ids[e[0]]={}});
  var list=Object.entries(ids).filter(function(e){return filter=='all'||status(e[0],e[1]).toLowerCase()==filter});
  var count=function(s){return Object.entries(ids).filter(function(e){return status(e[0],e[1])==s}).length};
- var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="ckBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">🪪 KYC Applications</h2><div style="opacity:.7">Core Team approval</div></div></div>'
  +'<div style="display:flex;gap:8px;margin:18px 0;overflow:auto">'+[['pending','Pending '+count('PENDING')],['approved','Approved '+count('APPROVED')],['rejected','Rejected '+count('REJECTED')],['all','All']].map(function(x){return '<button data-f="'+x[0]+'" style="padding:11px 16px;border:0;border-radius:999px;font-weight:900;background:'+(filter==x[0]?'#ff8a00':'#123524')+';color:#fff">'+x[1]+'</button>'}).join('')+'</div>'
  +(list.length?list.map(function(e){
@@ -1992,6 +1992,8 @@ setInterval(function(){
  var list=document.getElementById('bnAnnList');
  if(list&&window._bnAnnItems){
   var items=Object.entries(window._bnAnnItems).sort(function(a,b){return (b[1].createdAt||b[1].timestamp||0)-(a[1].createdAt||a[1].timestamp||0);});
+  var _ah=items.slice(0,10).map(function(e){return e[0]+(e[1].createdAt||'')+(e[1].title||'')}).join('|');
+  if(window._bnAnnHash==_ah)return;window._bnAnnHash=_ah;
   list.innerHTML=items.slice(0,10).map(function(e){
    return '<div style="background:#0b1020;border-radius:12px;padding:10px;margin-bottom:8px"><b>'+esc(e[1].title)+'</b><p style="margin:4px 0">'+esc(e[1].text||e[1].message||e[1].body||'')+'</p><br><button onclick="bnEditAnn(\''+e[0]+'\')" style="padding:8px 14px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:800">✏️ Edit</button> <button onclick="bnDeleteAnn(\''+e[0]+'\')" style="padding:8px 14px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:800">🗑️ Delete</button></div>';
   }).join('');
@@ -2037,7 +2039,7 @@ setInterval(function(){
 </script>
 
 <script>
-(function(){if(window._bnV47)return;window._bnV47=1;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
+(function(){if(window._bnV47)return;window._bnV47=1;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox','bnThemeBox'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
 </script>
 
 <script>
@@ -2126,6 +2128,38 @@ function beat(){if(document.hidden)return;if(!window.db||!window.uid||!window.up
 window.update(window.ref(window.db,'users/'+window.uid),{lastSeen:Date.now()}).catch(function(){});}
 setInterval(beat,20000);setTimeout(beat,3000);document.addEventListener('visibilitychange',beat);})();
 </script>
+
+<script>
+(function(){if(window._bnTheme)return;window._bnTheme=1;
+var THEMES={green:'linear-gradient(180deg,#06130d,#0c2418)',black:'linear-gradient(180deg,#000,#111)',blue:'linear-gradient(180deg,#020617,#0c2a4d)',purple:'linear-gradient(180deg,#160a2e,#3b1470)',orange:'linear-gradient(180deg,#2a1200,#5c2a00)',pink:'linear-gradient(180deg,#2e0a1e,#5c1440)'};
+function apply(name){var bg=THEMES[name]||THEMES.green;var st=document.getElementById('bnThemeStyle');
+if(!st){st=document.createElement('style');st.id='bnThemeStyle';document.head.appendChild(st);}
+st.textContent='body{background:'+bg+'!important;background-attachment:fixed!important}';document.body.style.background=bg;}
+apply(localStorage.getItem('bnUserTheme')||localStorage.getItem('bnTheme')||'green');
+var listened=false;
+setInterval(function(){
+if(window.db&&window.onValue&&!listened){listened=true;
+window.onValue(window.ref(window.db,'settings/theme'),function(snap){var v=snap.val();var name=(v&&v.name)||v;if(name){localStorage.setItem('bnTheme',name);if(!localStorage.getItem('bnUserTheme'))apply(name);}});}
+var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;
+if(document.getElementById('bnThemeBox'))return;
+var d=document.createElement('div');d.id='bnThemeBox';
+d.style.cssText='background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:14px 0';
+d.innerHTML='<b>🎨 App Theme</b><p style="opacity:.75">Change whole app background for all users</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+Object.keys(THEMES).map(function(n){return '<button data-theme="'+n+'" style="padding:12px 16px;border:0;border-radius:999px;background:'+THEMES[n]+';color:#fff;font-weight:900;border:1px solid #fff3">'+n.toUpperCase()+'</button>';}).join('')+'</div>';
+panel.appendChild(d);
+d.querySelectorAll('[data-theme]').forEach(function(b){b.onclick=function(){var n=b.dataset.theme;apply(n);localStorage.setItem('bnTheme',n);
+if(window.db&&window.set)window.set(window.ref(window.db,'settings/theme'),{name:n,updatedAt:Date.now()}).then(function(){alert('Theme changed to '+n);}).catch(function(e){alert(e.message)});};});
+var pp=document.getElementById('profilePage');
+if(pp&&!document.getElementById('bnUserThemeBox')){
+var pd=document.createElement('div');pd.id='bnUserThemeBox';pd.className='card';
+pd.style.cssText='border:1px solid #1f7a4d;margin:14px 0';
+pd.innerHTML='<b>My Theme</b><p style="opacity:.75">Choose your own app background</p><div style="display:flex;gap:8px;flex-wrap:wrap">'+Object.keys(THEMES).map(function(n){return '<button data-utheme="'+n+'" style="padding:12px 16px;border-radius:999px;background:'+THEMES[n]+';color:#fff;font-weight:900;border:1px solid #fff3">'+n.toUpperCase()+'</button>';}).join('')+'</div>';
+pp.appendChild(pd);
+pd.querySelectorAll('[data-utheme]').forEach(function(b){b.onclick=function(){var n=b.dataset.utheme;apply(n);localStorage.setItem('bnUserTheme',n);
+if(window.db&&window.uid&&window.update)window.update(window.ref(window.db,'users/'+window.uid),{theme:n}).catch(function(){});alert('Your theme: '+n);};});
+}
+if(window.myProfile&&window.myProfile.theme&&!localStorage.getItem('bnUserTheme')){localStorage.setItem('bnUserTheme',window.myProfile.theme);apply(window.myProfile.theme);}
+},1000);})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2143,3 +2177,5 @@ setInterval(beat,20000);setTimeout(beat,3000);document.addEventListener('visibil
 <!-- BITNOVA v53 TOP MINERS USERNAME ONLY -->
 <!-- BITNOVA v54 CORE NO RERENDER JUMP -->
 <!-- BITNOVA v55 ACCURATE ACTIVE HEARTBEAT -->
+<!-- BITNOVA v56 THEMES NO JUMP -->
+<!-- BITNOVA v57 USER THEME CHOICE -->
