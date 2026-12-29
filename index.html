@@ -9,6 +9,19 @@
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 
 <script>
+setInterval(function(){
+ var bar=document.getElementById('bnWaPin');
+ if(bar){bar.style.paddingRight='84px';bar.style.whiteSpace='nowrap';bar.style.overflow='hidden';bar.style.textOverflow='ellipsis';}
+ var x=document.getElementById('bnWaPinX');
+ if(x){x.style.position='absolute';x.style.right='72px';x.style.top='6px';x.style.fontSize='18px';x.style.zIndex='999999';}
+ if(bar)bar.style.position='relative';
+ var r=document.getElementById('bnWaReply');
+ if(r)r.style.paddingRight='84px';
+},500);
+</script>
+
+
+<script>
 (function(){
 if(window._bnCoreRebuild)return;window._bnCoreRebuild=1;
 var uidSeen=null;
