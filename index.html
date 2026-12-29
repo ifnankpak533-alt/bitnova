@@ -8,6 +8,57 @@
 <div class="flex justify-between items-center" style="gap:6px;flex-wrap:nowrap"><div class="flex items-center gap-1" style="flex-shrink:0"><img src="/icon-192.png" style="width:34px;height:34px;border-radius:10px"><p class="font-bold leading-none" style="font-size:16px">BitNova <span style="font-size:10px;font-weight:normal">NETWORK</span></p></div><div class="flex" style="gap:5px;flex-shrink:0"><button onclick="toggleMenu()" style="width:34px;height:34px;border-radius:10px;background:#0e1a17;font-size:16px">☰</button></div></div>
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 
+<style>#bnWa{z-index:999999!important}</style>
+<script>
+(function(){
+if(window._bnCleanBar)return;window._bnCleanBar=1;
+if(!window.query)window.query=function(r){return r;};
+var bar=document.createElement('div');bar.id='bnCleanBar';
+bar.style.cssText='display:none;position:fixed;left:0;right:0;bottom:0;z-index:1000000;background:#ece5dd;padding:8px;gap:6px;align-items:center;box-sizing:border-box';
+bar.innerHTML='<div style="flex:1;display:flex;align-items:center;background:#fff;border-radius:999px;padding:2px 6px;min-width:0">'
++'<button id="cbEmoji" style="background:none;border:0;font-size:22px;padding:6px">😀</button>'
++'<input id="cbIn" placeholder="Message" style="flex:1;border:0;outline:0;background:#fff;color:#111;font-size:16px;padding:11px 4px;min-width:0">'
++'<button id="cbFile" style="background:none;border:0;font-size:20px;padding:6px">📎</button>'
++'<button id="cbCam" style="background:none;border:0;font-size:20px;padding:6px">📷</button>'
++'<button id="cbGif" style="background:none;border:1.5px solid #54656f;border-radius:6px;font-size:11px;font-weight:900;padding:2px 4px;color:#54656f">GIF</button></div>'
++'<button id="cbMic" style="width:48px;height:48px;border-radius:50%;background:#00a884;color:#fff;border:0;font-size:20px;flex-shrink:0">🎤</button>'
++'<button id="cbSend" style="display:none;width:48px;height:48px;border-radius:50%;background:#00a884;color:#fff;border:0;font-size:20px;flex-shrink:0">➤</button>';
+document.body.appendChild(bar);
+var cbIn=bar.querySelector('#cbIn');
+cbIn.oninput=function(){
+ var has=cbIn.value.trim().length>0;
+ bar.querySelector('#cbMic').style.display=has?'none':'block';
+ bar.querySelector('#cbSend').style.display=has?'block':'none';
+ var old=document.getElementById('bnWaIn');if(old)old.value=cbIn.value;
+};
+bar.querySelector('#cbSend').onclick=function(){
+ var old=document.getElementById('bnWaIn'),send=document.getElementById('bnWaSend');
+ if(old)old.value=cbIn.value;
+ if(send)send.click();
+ cbIn.value='';cbIn.oninput();
+};
+bar.querySelector('#cbEmoji').onclick=function(){window.bnEmoji&&bnEmoji();};
+bar.querySelector('#cbFile').onclick=function(){window.bnShareFile&&bnShareFile();};
+bar.querySelector('#cbCam').onclick=function(){window.bnShareFile&&bnShareFile(true);};
+bar.querySelector('#cbGif').onclick=function(){window.bnGif&&bnGif();};
+bar.querySelector('#cbMic').onclick=function(){window.bnVoiceNote&&bnVoiceNote();};
+// emoji inserts into clean input
+var oldEmoji=window.bnEmoji;
+setInterval(function(){
+ var wa=document.getElementById('bnWa');
+ var open=wa&&wa.style.display!='none'&&wa.style.display!='';
+ bar.style.display=open?'flex':'none';
+ if(open){
+  var inp=document.getElementById('bnWaIn');
+  if(inp){var row=inp.parentNode.parentNode;if(row)row.style.display='none';}
+  var p=document.getElementById('bnEmoji2');
+  if(p){p.style.bottom='64px';p.style.zIndex='1000001';}
+ }
+},400);
+})();
+</script>
+
+
 <style>
 #bnWa{top:0!important;left:0!important;right:0!important;bottom:0!important;height:auto!important}
 #bnWaBox{padding-bottom:90px!important}
