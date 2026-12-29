@@ -65,7 +65,7 @@ setInterval(function(){
  d.querySelectorAll('button[data-f]').forEach(function(b){b.onclick=function(){window._bnUserFilter=b.dataset.f;render();};});
  render();
 },700);
-function isActive(u){return u&&u.lastSeen&&(Date.now()-u.lastSeen<2*60*1000);}
+function isActive(u){return u&&u.lastSeen&&(Date.now()-u.lastSeen<3*60*1000);}
 function liveBal(u){
  var bal=+(u.balance||0);
  if(u.miningStart){
@@ -1498,7 +1498,7 @@ p.style.cssText='position:fixed;inset:0;z-index:99998;background:#06130d;color:#
 document.body.appendChild(p);
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function isCore(){var m=window.myProfile||{};return CORE.indexOf((m.email||'').toLowerCase())>=0||m.isCoreTeam||m.role=='core'||m.role=='admin'}
-function active(u){var n=Date.now();return u.lastSeen&&n-u.lastSeen<120000}
+function active(u){var n=Date.now();return u.lastSeen&&n-u.lastSeen<180000}
 function liveBal2(u){var bal=+(u.balance||0);if(u.miningStart){var el=(Date.now()-u.miningStart)/1000;if(el>0&&el<86400){var c=(+(u.miningBaseBalance||0))+el*0.18/3600;if(c>bal)bal=c;}}return bal.toFixed(6)}
 function status(u){return u.banned?'BANNED':u.suspended?'SUSPENDED':active(u)?'ACTIVE':'INACTIVE'}
 async function setUser(id,data){
@@ -2119,6 +2119,13 @@ if(el>0&&el<86400){var rate=+(u.miningRate||u.rate||0.18);if(rate>1)rate=0.18;
 var c=(+(u.miningBaseBalance||0))+el*rate/3600;if(c>bal)bal=c;}}
 var t=bal.toFixed(6);if(sp.textContent!==t)sp.textContent=t;});},1000);})();
 </script>
+
+<script>
+(function(){if(window._bnHeartbeat)return;window._bnHeartbeat=1;
+function beat(){if(document.hidden)return;if(!window.db||!window.uid||!window.update)return;
+window.update(window.ref(window.db,'users/'+window.uid),{lastSeen:Date.now()}).catch(function(){});}
+setInterval(beat,20000);setTimeout(beat,3000);document.addEventListener('visibilitychange',beat);})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2135,3 +2142,4 @@ var t=bal.toFixed(6);if(sp.textContent!==t)sp.textContent=t;});},1000);})();
 <!-- BITNOVA v52 LIVE BAL NO JUMP -->
 <!-- BITNOVA v53 TOP MINERS USERNAME ONLY -->
 <!-- BITNOVA v54 CORE NO RERENDER JUMP -->
+<!-- BITNOVA v55 ACCURATE ACTIVE HEARTBEAT -->
