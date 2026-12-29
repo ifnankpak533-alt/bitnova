@@ -109,7 +109,7 @@ setInterval(function(){
  var wa=document.getElementById('bnWa');if(!wa||wa.style.display=='none')return;
  var inp=document.getElementById('bnWaIn');if(!inp)return;
  var row=inp.parentNode.parentNode;
- if(row&&row.style.display!='flex')row.style.display='flex';
+ 
 },500);
 })();
 </script>
@@ -823,7 +823,7 @@ function render(){
   let tick=mine?(m._pending?' 🕐':(m.readAt?' <span style="color:#53bdeb">✓✓</span>':' ✓')):'';
   h+='<div onclick="bnDelMsg(\''+(m._room||room)+'\',\''+(m._key||'')+'\','+(mine?1:0)+')" style="-webkit-user-select:none;user-select:none;display:flex;justify-content:'+(mine?'flex-end':'flex-start')+';margin:4px 0"><div style="max-width:78%;padding:8px 10px;border-radius:10px;color:#e9edef;background:'+(mine?'#d9fdd3':'#ffffff')+';font-size:15px;word-break:break-word">'+txt+'<span style="float:right;font-size:11px;color:#8696a0;margin:8px 0 0 10px">'+time(m.createdAt)+tick+'</span></div></div>';
  });
- box.innerHTML=h||'<p style="color:#8696a0;text-align:center">No messages yet. Say hello 👋</p>';
+ if(box._h!==h){box._h=h;box.innerHTML=h||'<p style="color:#8696a0;text-align:center">No messages yet. Say hello 👋</p>';}
  if(box.scrollHeight-box.scrollTop-box.clientHeight<400)box.scrollTop=box.scrollHeight;
  try{localStorage.setItem('bn_chat_'+room,JSON.stringify(msgs.slice(-50)));}catch(e){}
 }
@@ -2197,4 +2197,5 @@ setInterval(function(){
 },1500);
 })();
 </script>
-</body></html>   
+</body></html>
+<!-- BITNOVA v31 SHAKING FIX 2201 -->
