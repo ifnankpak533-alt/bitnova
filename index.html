@@ -10,6 +10,235 @@
 
 <script>
 (function(){
+if(window._bnLeader)return;window._bnLeader=1;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+setInterval(function(){
+ var home=document.getElementById('homePage');
+ if(!home||home.classList.contains('hidden'))return;
+ if(document.getElementById('bnLeader'))return;
+ var d=document.createElement('div');d.id='bnLeader';d.className='card';
+ d.style.cssText='border:1px solid #f59e0b;margin:14px 0';
+ d.innerHTML='<b>🏆 Top Miners</b><div id="bnLeaderList" style="margin-top:10px">Loading...</div>';
+ home.appendChild(d);
+ if(window.db&&window.onValue){
+  window.onValue(window.ref(window.db,'users'),function(s){
+   var v=s.val()||{};
+   var items=Object.entries(v).sort(function(a,b){return (+(b[1].balance||0))-(+(a[1].balance||0));}).slice(0,10);
+   var list=document.getElementById('bnLeaderList');if(!list)return;
+   var medals=['🥇','🥈','🥉'];
+   list.innerHTML=items.map(function(e,i){
+    var u=e[1]||{},name=u.nickname?'@'+u.nickname:(u.fullName||u.name||'User');
+    var me=window.uid&&e[0]==window.uid;
+    return '<div style="display:flex;justify-content:space-between;padding:10px;border-radius:12px;margin-bottom:6px;background:'+(me?'#14532d':'#0b1020')+';color:#fff"><span>'+(medals[i]||(i+1)+'.')+' <b>'+esc(name)+'</b>'+(me?' (You)':'')+'</span><b style="color:#f59e0b">'+(+(u.balance||0)).toFixed(4)+' BNVA</b></div>';
+   }).join('');
+  });
+ }
+},800);
+})();
+</script>
+
+
+<script>
+(function(){
+if(window._bnUsersPanel)return;window._bnUsersPanel=1;
+window._bnUsers={};
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function nameOf(uid){var u=window._bnUsers[uid]||{};return u.nickname?'@'+u.nickname:(u.fullName||u.name||u.email||uid.slice(0,8));}
+setInterval(function(){
+ if(window.db&&window.onValue&&!window._bnUsersListening){
+  window._bnUsersListening=1;setInterval(render,5000);
+  window.onValue(window.ref(window.db,'users'),function(s){window._bnUsers=s.val()||{};render();});
+ }
+ // fix inbox names
+ document.querySelectorAll('#bnCoreList button[data-uid]').forEach(function(b){
+  var n=nameOf(b.dataset.uid),el=b.querySelector('b');
+  if(el&&el.textContent!=n)el.textContent=n;
+ });
+ var fc=document.getElementById('founderContent');
+ if(!fc||document.getElementById('bnUsersBox'))return;
+ var d=document.createElement('div');d.id='bnUsersBox';d.className='card';
+ d.style.cssText='border:1px solid #f59e0b;margin-top:12px';
+ d.innerHTML='<b>👥 Users</b><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">'
+ +['all','active','inactive','banned'].map(function(f){return '<button data-f="'+f+'" style="padding:8px 14px;border:0;border-radius:999px;background:#2a3357;color:#fff;font-weight:800">'+f+'</button>';}).join('')
+ +'</div><div id="bnUsersList">Loading...</div>';
+ fc.insertBefore(d,fc.firstChild);
+ d.querySelectorAll('button[data-f]').forEach(function(b){b.onclick=function(){window._bnUserFilter=b.dataset.f;render();};});
+ render();
+},700);
+function isActive(u){return u&&u.lastSeen&&(Date.now()-u.lastSeen<2*60*1000);}
+function liveBal(u){
+ var bal=+(u.balance||0);
+ if(u.miningStart){
+  var el=(Date.now()-u.miningStart)/1000;
+  if(el>0&&el<86400){var calc=(+(u.miningBaseBalance||0))+el*0.18/3600;if(calc>bal)bal=calc;}
+ }
+ return bal;
+}
+function render(){
+ var list=document.getElementById('bnUsersList');if(!list)return;
+ var f=window._bnUserFilter||'all';
+ var items=Object.entries(window._bnUsers).filter(function(e){
+  var u=e[1]||{};
+  if(f=='active')return isActive(u)&&!u.banned;
+  if(f=='inactive')return !isActive(u)&&!u.banned;
+  if(f=='banned')return !!u.banned;
+  return true;
+ });
+ list.innerHTML=items.length?items.map(function(e){
+  var u=e[1]||{},act=isActive(u);
+  return '<div style="background:#0b1020;border-radius:12px;padding:12px;margin-bottom:8px;color:#fff"><b>'+esc(nameOf(e[0]))+'</b> '
+  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br><b style="color:#f59e0b">⛏️ '+liveBal(u).toFixed(6)+' BNVA</b>'+(u.miningStart?'<br><small>Mining since '+new Date(u.miningStart).toLocaleString()+'</small>':'')+'<br>'
+  +'<button data-ban="'+e[0]+'" data-v="1" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900;opacity:'+(u.banned?0.4:1)+'">Ban</button> <button data-ban="'+e[0]+'" data-v="0" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#00a884;color:#fff;font-weight:900;opacity:'+(u.banned?1:0.4)+'">Unban</button></div>';
+ }).join(''):'<p class="small">No users here</p>';
+ list.querySelectorAll('button[data-ban]').forEach(function(b){
+  b.onclick=async function(){
+   try{await window.update(window.ref(window.db,'users/'+b.dataset.ban),{banned:b.dataset.v=='1'});}
+   catch(e){alert('Failed: '+e.message);}
+  };
+ });
+}
+})();
+</script>
+
+
+<style>
+#bnChatBar{display:none!important}
+#bnWa{background:#ece5dd!important;height:100dvh!important}
+#bnWaBox{background:#ece5dd!important;min-height:0!important}
+#cbIn{background:#fff!important;color:#111!important}
+</style>
+<script>
+(function(){
+if(window._bnWaNew)return;window._bnWaNew=1;
+window.bnEmoji=function(){
+ var wa=document.getElementById('bnWa');if(!wa)return;
+ var p=document.getElementById('bnEmoji2');
+ if(p){p.style.display=p.style.display=='none'?'grid':'none';return;}
+ p=document.createElement('div');p.id='bnEmoji2';
+ p.style.cssText='display:grid;grid-template-columns:repeat(8,1fr);grid-auto-rows:44px;align-content:start;background:#fff;padding:10px;height:260px;overflow-y:auto;flex-shrink:0;box-sizing:border-box;position:fixed;left:0;right:0;bottom:72px;z-index:1000000';
+ '😀😃😄😁😆😅😂🤣😊😇🙂🙃😉😍🥰😘😋😛😜🤪😎🤩🥳😏😒😞😔😟😕🙁😣😖😫😩🥺😢😭😤😠😡🤬🤯😳🥵🥶😱😨😰🤗🤔🤭🤫😐😬🙄😲🥱😴🤤🥴🤢🤮🤧😷🤒🤑🤠😈💩👻💀👽🤖👋✋👌✌️🤞🤟🤘👈👉👆👇👍👎👏🙌🙏💪👀❤️🧡💛💚💙💜🖤🤍💔💕🔥⭐✨💯'.match(/\p{Extended_Pictographic}(?:️|‍\p{Extended_Pictographic})*/gu).forEach(function(e){
+  var b=document.createElement('button');b.textContent=e;b.style.cssText='font-size:24px;background:none;border:0;padding:6px';
+  b.onclick=function(){var i=document.getElementById('cbIn');if(i){i.value+=e;i.dispatchEvent(new Event('input'));}};
+  p.appendChild(b);
+ });
+ document.body.appendChild(p);
+};
+function btn(t,fn){var b=document.createElement('button');b.textContent=t;b.style.cssText='background:none;border:0;font-size:21px;padding:6px 4px;color:#54656f;flex-shrink:0';b.onclick=function(e){e.preventDefault();fn();};return b;}
+setInterval(function(){
+ var bar=document.getElementById('bnChatBar');if(bar)bar.remove();
+ var wa=document.getElementById('bnWa');if(!wa||wa.style.display=='none')return;
+ var head=wa.children[0];
+ if(head&&!head._l){head._l=1;head.style.background='#fff';head.style.color='#111';}
+ var name=document.getElementById('bnWaName');if(name)name.style.color='#111';
+ var box=document.getElementById('bnWaBox');
+ if(box)box.querySelectorAll(':scope > div[onclick]').forEach(function(r){
+  var bub=r.children[0];if(!bub)return;var mine=r.style.justifyContent=='flex-end';
+  bub.style.background=mine?'#d9fdd3':'#ffffff';bub.style.color='#111';
+ });
+ var inp=document.getElementById('bnWaIn');if(!inp)return;
+ var row=inp.parentNode;if(row)row.style.display='none';
+ if(document.getElementById('cbBar'))return;
+ var cb=document.createElement('div');cb.id='cbBar';
+ cb.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:1000001;display:flex;gap:6px;padding:8px;background:#ece5dd;align-items:center';
+ var pill=document.createElement('div');
+ pill.style.cssText='flex:1;display:flex;align-items:center;background:#fff;border-radius:999px;padding:2px 8px;box-shadow:0 1px 2px #0002;min-width:0';
+ var ci=document.createElement('input');ci.id='cbIn';ci.placeholder='Message';
+ ci.style.cssText='flex:1;border:none;outline:none;padding:11px 6px;background:#fff;color:#111;font-size:16px;min-width:0';
+ pill.appendChild(btn('😀',function(){bnEmoji()}));
+ pill.appendChild(ci);
+ pill.appendChild(btn('📎',function(){window.bnShareFile&&bnShareFile()}));
+ pill.appendChild(btn('📷',function(){window.bnShareFile&&bnShareFile(true)}));
+ var gif=btn('GIF',function(){window.bnGif&&bnGif()});gif.style.fontSize='12px';gif.style.fontWeight='900';gif.style.border='1.5px solid #54656f';gif.style.borderRadius='6px';gif.style.padding='2px 4px';
+ pill.appendChild(gif);
+ cb.appendChild(pill);
+ var mic=btn('🎤',function(){window.bnVoiceNote&&bnVoiceNote()});
+ mic.style.cssText='width:48px;height:48px;border-radius:50%;background:#00a884;color:#fff;font-size:20px;border:0;flex-shrink:0';
+ var send=btn('➤',function(){
+  var t=ci.value.trim();if(!t)return;ci.value='';mic.textContent='🎤';
+  var old=document.getElementById('bnWaIn');old.value=t;
+  var sb=document.getElementById('bnWaSend');if(sb)sb.click();
+ });
+ send.style.cssText=mic.style.cssText;send.style.display='none';
+ cb.appendChild(mic);cb.appendChild(send);
+ ci.addEventListener('input',function(){
+  var has=ci.value.trim().length>0;
+  mic.style.display=has?'none':'block';send.style.display=has?'block':'none';
+ });
+ document.body.appendChild(cb);
+ if(head&&!document.getElementById('bnWaCalls')){
+  var calls=document.createElement('div');calls.id='bnWaCalls';calls.style.cssText='display:flex;gap:4px;margin-left:auto';
+  calls.appendChild(btn('📹',function(){window.bnStartCall&&bnStartCall(true)}));
+  calls.appendChild(btn('📞',function(){window.bnStartCall&&bnStartCall(false)}));
+  head.appendChild(calls);
+ }
+},600);
+setInterval(function(){
+ var wa=document.getElementById('bnWa');
+ var cb=document.getElementById('cbBar');
+ if(cb)cb.style.display=(wa&&wa.style.display!='none')?'flex':'none';
+ var p=document.getElementById('bnEmoji2');
+ if(p&&(!wa||wa.style.display=='none'))p.style.display='none';
+},400);
+})();
+</script>
+<script>
+(function(){
+if(window._bnCoreInbox)return;window._bnCoreInbox=1;
+var current=null;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+setInterval(function(){
+ var fc=document.getElementById('founderContent');
+ if(!fc||document.getElementById('bnCoreInbox'))return;
+ var d=document.createElement('div');d.id='bnCoreInbox';d.className='card';
+ d.style.cssText='border:1px solid #00a884;margin-top:12px';
+ d.innerHTML='<b>💬 User Messages to Core Team</b><div id="bnCoreList" style="margin-top:10px">Loading...</div>'
+ +'<div id="bnCoreThread" style="display:none;margin-top:12px"><b id="bnCoreWho"></b>'
+ +'<div id="bnCoreMsgs" style="max-height:320px;overflow-y:auto;background:#0b1020;border-radius:12px;padding:10px;margin:8px 0"></div>'
+ +'<div style="display:flex;gap:8px"><input id="bnCoreReply" placeholder="Reply as Core Team..." style="flex:1"><button id="bnCoreReplyBtn" style="background:#00a884;color:#fff;border:0;border-radius:12px;padding:0 18px;font-weight:900">Send</button></div></div>';
+ fc.appendChild(d);
+ d.querySelector('#bnCoreReplyBtn').onclick=async function(){
+  var inp=document.getElementById('bnCoreReply'),t=inp.value.trim();
+  if(!t||!current)return;inp.value='';
+  try{
+   await window.push(window.ref(window.db,'chats/'+current+'/messages'),{from:'core',text:t,createdAt:Date.now()});
+   await window.update(window.ref(window.db,'chats/'+current),{lastText:t,updatedAt:Date.now()});
+  }catch(e){alert('Reply failed: '+e.message);}
+ };
+ if(window.db&&window.onValue){
+  window.onValue(window.ref(window.db,'chats'),function(snap){
+   var v=snap.val()||{},list=document.getElementById('bnCoreList');if(!list)return;
+   var items=Object.entries(v).filter(function(e){return e[1]&&(e[1].messages||e[1].lastText);})
+    .sort(function(a,b){return (b[1].updatedAt||0)-(a[1].updatedAt||0);});
+   if(!items.length){list.innerHTML='<p class="small">No user message yet</p>';return;}
+   list.innerHTML=items.map(function(e){
+    var u=(window.allUsers||{})[e[0]]||{};
+    var name=u.nickname?'@'+u.nickname:(u.fullName||u.name||e[0].slice(0,8));
+    return '<button data-uid="'+e[0]+'" style="width:100%;text-align:left;background:#0b1020;color:#fff;border:0;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(name)+'</b><br><small>'+esc(e[1].lastText||'')+'</small></button>';
+   }).join('');
+   list.querySelectorAll('button').forEach(function(b){b.onclick=function(){openThread(b.dataset.uid,b.textContent);};});
+  });
+ }
+ function openThread(uid,label){
+  current=uid;
+  document.getElementById('bnCoreThread').style.display='block';
+  document.getElementById('bnCoreWho').textContent=label;
+  window.onValue(window.ref(window.db,'chats/'+uid+'/messages'),function(snap){
+   var msgs=[];snap.forEach(function(c){msgs.push(c.val()||{});});
+   var box=document.getElementById('bnCoreMsgs');
+   box.innerHTML=msgs.map(function(m){
+    var me=m.from=='core';
+    return '<div style="display:flex;justify-content:'+(me?'flex-end':'flex-start')+';margin:6px 0"><div style="max-width:82%;padding:9px 12px;border-radius:14px;background:'+(me?'#00a884':'#1f2c34')+';color:#fff">'+esc(m.text)+'</div></div>';
+   }).join('')||'<p class="small">No messages</p>';
+   box.scrollTop=box.scrollHeight;
+  });
+ }
+},700);
+})();
+</script>
+
+
+<script>
+(function(){
 if(window._bnNeat2)return;window._bnNeat2=1;
 function drag(el,key){
  if(!el||el._bnDrag)return;el._bnDrag=1;el.style.touchAction='none';
@@ -157,7 +386,7 @@ setInterval(function(){
 <div id="teamList"></div>
 </div></div>
 <div id="whitepaperPage" class="hidden"><div class="paper"><h1 class="text-2xl font-bold text-center">📄 BitNova Whitepaper</h1><p class="text-center small">Version 2.6.0 • Complete</p><p class="text-center font-bold">Mine. Socialize. Chat. Call. Play. Own.</p><h2>1. Abstract</h2><p>BNVA mining/social ecosystem on TON with KYC, NovaSocial, Nova AI, Nova Games, private chat, calls, emoji, announcements, notifications, wallet.</p><h2>2. Token</h2><p>BNVA, TON, 5B supply, 9 decimals, 0.18/h, 4.32/day, +5% referral, locked Mainnet. Contract: var $BNVA_TOKEN=</p><button onclick="window.open('https://tonviewer.com/EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w','_blank')" class="btn bg-black text-white">View Contract</button><h2>3. Pool</h2><p>Community 60% 3B. Pool: UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_</p><button onclick="window.open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="btn bg-green-600 text-white">Verify 3B Pool</button><h2>4. Features</h2><p>Mining, Referral, KYC 18+, NovaSocial, Private Chat/Emoji, Nova AI, Nova Games, Call, Announcements, Wallet, Sponsor, Mainnet Lock.</p><div class="grid grid-cols-2 gap-2 mt-5"><button onclick="showPage('profile')" class="btn bg-purple-600 text-white">👤 Profile</button><button onclick="showPage('private')" class="btn bg-green-600 text-white">💬 Chat</button><button onclick="showPage('wallet')" class="btn bg-blue-600 text-white">👛 Wallet</button><button onclick="showPage('social')" class="btn text-white" style="background:#ff2e7a">📱 Social</button></div><button onclick="showPage('home')" class="btn bg-black text-white"><div style="text-align:left;margin-top:16px"><b>5. BNVA Utility</b><br>BNVA is fuel of BitNova: Mining Reward 0.18/h, Payments, Staking, Games, AI, Fees, Governance, Sponsor.<br><br><b>6. Tokenomics</b><br>Total 5B, 9 decimals, TON. Community 60% - 3B for miners.<br><br><b>7. How Mining Works - Accurate Mining</b><br>Mining is based on server time, not phone time. Start time saved in Firebase. Even if you close app, change code, or update, earned BNVA is calculated from start time to now. You never lose time on update.<br><br><b>8. Roadmap</b><br>Phase 1: Mining, Wallet, KYC, Social. Phase 2: AI, Games, Calls. Phase 3: Staking, Mainnet Trading, Listing.<br><br><b>9. Security</b><br>KYC 18+ only. Never share seed / password. BNVA is utility, not profit guarantee.</div>Back Home</button><div style="height:60px"></div></div></div>
-<div id="founderPage" class="hidden"><div class="card"><b class="text-yellow-400">👑 Core Team</b><button onclick="enablePushNotifications()" class="btn bg-green-600">🔔 Enable Core Notifications</button><p class="notifyStatusText small text-center text-yellow-300">Notification status: checking...</p><button onclick="testCoreNotification()" class="btn bg-blue-600">🧪 Test Core Notification</button><div id="founderPinBox"><input id="founderPinInput" type="password" placeholder="PIN"><button onclick="checkFounderPin()" class="btn orange">Unlock</button></div><div id="founderContent" class="hidden"><div class="grid grid-cols-2 gap-3"><div class="card">USERS<b class="block" id="fTotalUsers">0</b></div><div class="card">MINED<b class="block" id="fTotalMined">0</b></div><div class="card">KYC OK<b class="block" id="fKycApproved">0</b></div><div class="card">PENDING<b class="block" id="fKycPending">0</b></div></div><div class="card" style="border:1px solid #facc15"><b>📣 Push Announcement To All Users</b><p class="small">All users see banner + notification</p><input id="announceTitleInput" placeholder="Announcement title"><textarea id="announceBodyInput" placeholder="Write announcement..." rows="4"></textarea><button onclick="publishAnnouncement()" class="btn bg-yellow-400 text-black">📣 PUBLISH TO ALL USERS</button><button onclick="stopAnnouncement()" class="btn bg-red-600">Hide Banner</button><p id="announceMsg" class="small text-center"></p></div><div class="card"><b>📣 Sponsor</b><p class="small"><span id="sponsorStatusText"></span> Views <span id="sponsorViewsText">0</span></p><input id="sponsorTitleInput" placeholder="Title"><select id="sponsorTypeInput"><option value="video">Video</option><option value="image">Image</option></select><input id="sponsorMediaInput" placeholder="https media"><input id="sponsorLinkInput" placeholder="https link"><div class="grid grid-cols-2 gap-2"><input id="sponsorDurationInput" type="number" value="15"><input id="sponsorDaysInput" type="number" value="7"></div><button onclick="saveSponsorAd()" class="btn bg-yellow-500 text-black">ACTIVATE</button><button onclick="stopSponsorAd()" class="btn bg-red-600">STOP</button></div><div class="card"><b>🚨 Reports</b><div id="reportList"></div></div><div class="card"><b>Users</b><div id="founderUserList"></div></div><div class="card"><b>Core Chats</b><div id="coreChatList"></div><div id="coreChatReplyBox" class="hidden"><div id="coreChatBox" class="chatbox" style="height:220px"></div><div class="flex gap-2"><input id="coreChatInput"><button onclick="sendCoreChat()" class="bg-green-600 px-4 rounded-xl font-bold">Send</button></div></div></div><p class="font-bold mt-4">KYC Review</p><div id="founderKycList"></div></div></div></div>
+<div id="founderPage" class="hidden"><div class="card"><h2 style="margin:0;color:#facc15">👑 Core Team</h2><div id="founderPinBox"><input id="founderPinInput" type="password" placeholder="PIN"><button onclick="checkFounderPin()" class="btn orange">Unlock</button></div><div id="founderContent" class="hidden"></div></div></div>
 <div style="height:130px"></div><div class="bottom"><button onclick="showPage('home')" class="nav">🏠<br>Home</button><button onclick="showPage('wallet')" class="nav">👛<br>Wallet</button><div class="mine" onclick="document.getElementById('mineBtn')?.click()">⚡</div><button onclick="showPage('social')" class="nav">📱<br>Social</button><button onclick="showPage('profile')" class="nav">👤<br>Profile</button></div>
 <!-- MISSING IDS FIX - hidden, keeps JS from crashing -->
 <div style="display:none"><div id="announcementBanner"><span id="announcementBannerText"></span><span id="announceBadge"></span></div><span id="chatBadge"></span></div>
@@ -1637,7 +1866,7 @@ function kycBtn(){
  return best;
 }
 function addComposer(){
- var oldBox=document.getElementById('bnAnnounceBox');if(oldBox&&oldBox.offsetParent!==null)return;if(oldBox)oldBox.remove();
+ var oldBox=document.getElementById('bnAnnounceBox');var fc0=document.getElementById('founderContent');if(oldBox&&fc0&&oldBox.parentNode!==fc0){fc0.appendChild(oldBox);return;}if(oldBox&&oldBox.offsetParent!==null)return;if(oldBox)oldBox.remove();
  var btn=kycBtn();if(!btn)return;
  var d=document.createElement('div');
  d.id='bnAnnounceBox';
@@ -1648,7 +1877,7 @@ function addComposer(){
  +'<input type="file" id="bnAnnImg" accept="image/*" style="width:100%;margin-top:8px;color:#fff"><img id="bnAnnPreview" style="width:100%;border-radius:12px;margin-top:8px;display:none">'
  +'<button id="bnAnnSend" style="width:100%;padding:14px;border:0;border-radius:12px;background:#f59e0b;color:#000;font-weight:900;margin-top:10px">📢 Push to All Users</button>'
  +'<div id="bnAnnList" style="margin-top:12px"></div>';
- btn.parentNode.insertBefore(d,btn.nextSibling);
+ var fc=document.getElementById('founderContent');if(fc)fc.appendChild(d);else btn.parentNode.insertBefore(d,btn.nextSibling);
  window._bnAnnImage='';
  d.querySelector('#bnAnnImg').onchange=function(){
   var f=this.files[0];if(!f)return;
@@ -1751,126 +1980,34 @@ setInterval(function(){
 
 <script>
 (function(){
-if(window._bnV45)return;window._bnV45=1;
-window._bnUsers={};var filter='all',botUid=null,chatUid=null,inboxStarted=false;
-function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
-function nameOf(id){var u=window._bnUsers[id]||{};return u.nickname?'@'+u.nickname:(u.fullName||u.name||u.email||id.slice(0,8));}
-function liveBal(u){
- var bal=+(u.balance||0);
- if(u.miningStart){
-  var el=(Date.now()-u.miningStart)/1000;
-  if(el>0&&el<86400){var calc=(+(u.miningBaseBalance||0))+el*0.18/3600;if(calc>bal)bal=calc;}
- }
- return bal;
-}
-function isActive(u){return u&&u.lastSeen&&(Date.now()-u.lastSeen<2*60*1000);}
-function renderUsers(){
- var list=document.getElementById('bnUsersList');if(!list)return;
- var items=Object.entries(window._bnUsers).filter(function(e){var u=e[1]||{};
-  if(filter=='active')return isActive(u)&&!u.banned;
-  if(filter=='inactive')return !isActive(u)&&!u.banned;
-  if(filter=='banned')return !!u.banned;return true;});
- list.innerHTML=items.length?items.map(function(e){var u=e[1]||{},act=isActive(u);
-  return '<div style="background:#0b1020;border-radius:12px;padding:12px;margin-bottom:8px;color:#fff"><b>'+esc(nameOf(e[0]))+'</b> <small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br><b style="color:#f59e0b">⛏️ '+liveBal(u).toFixed(6)+' BNVA</b>'+(u.miningStart?'<br><small>Mining since '+new Date(u.miningStart).toLocaleString()+'</small>':'')+'<br>'
-  +'<button data-ban="'+e[0]+'" data-v="1" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900;opacity:'+(u.banned?0.4:1)+'">Ban</button> '
-  +'<button data-ban="'+e[0]+'" data-v="0" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#00a884;color:#fff;font-weight:900;opacity:'+(u.banned?1:0.4)+'">Unban</button></div>';
- }).join(''):'<p>No users here</p>';
- list.querySelectorAll('button[data-ban]').forEach(function(b){b.onclick=function(){
-  window.update(window.ref(window.db,'users/'+b.dataset.ban),{banned:b.dataset.v=='1'}).catch(function(e){alert(e.message);});};});
-}
+if(window._bnCoreBot)return;window._bnCoreBot=1;
+var seenUid=null;
+function esc2(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 setInterval(function(){
- if(!window.db||!window.onValue)return;
- if(!window._bnUsersListening){window._bnUsersListening=1;
-  window.onValue(window.ref(window.db,'users'),function(s){window._bnUsers=s.val()||{};renderUsers();renderLeader();});}
- var fc=document.getElementById('founderContent');
- if(fc){
-  var ann=document.getElementById('bnAnnounceBox');
-  if(ann&&ann.parentNode!==fc)fc.appendChild(ann);
-  if(!document.getElementById('bnUsersBox')){
-   var d=document.createElement('div');d.id='bnUsersBox';d.className='card';
-   d.style.cssText='border:1px solid #f59e0b;margin-top:12px';
-   d.innerHTML='<b>👥 Users</b><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">'
-   +['all','active','inactive','banned'].map(function(f){return '<button data-f="'+f+'" style="padding:8px 14px;border:0;border-radius:999px;background:#2a3357;color:#fff;font-weight:800">'+f+'</button>';}).join('')
-   +'</div><div id="bnUsersList">Loading...</div>';
-   fc.insertBefore(d,fc.firstChild);
-   d.querySelectorAll('button[data-f]').forEach(function(b){b.onclick=function(){filter=b.dataset.f;renderUsers();};});
-   renderUsers();
-  }
-  if(!document.getElementById('bnCoreInbox')){
-   var c=document.createElement('div');c.id='bnCoreInbox';c.className='card';
-   c.style.cssText='border:1px solid #00a884;margin-top:12px';
-   c.innerHTML='<b>💬 User Messages to Core Team</b><div id="bnCoreList" style="margin-top:10px"></div><div id="bnCoreBox" style="margin-top:10px"></div><div style="display:flex;gap:6px;margin-top:8px"><input id="bnCoreInput" placeholder="Reply as Core Team..." style="flex:1;padding:12px;border-radius:999px;border:0"><button id="bnCoreSend" style="padding:12px 18px;border:0;border-radius:999px;background:#00a884;color:#fff;font-weight:900">Send</button></div>';
-   fc.appendChild(c);
-   document.getElementById('bnCoreSend').onclick=function(){
-    var inp=document.getElementById('bnCoreInput'),t=inp.value.trim();
-    if(!t||!window._bnCoreOpen)return;inp.value='';
-    window.push(window.ref(window.db,'chats/'+window._bnCoreOpen+'/messages'),{from:'core',text:t,createdAt:Date.now()});
-   };
-  }
-  if(!inboxStarted){inboxStarted=true;
-   window.onValue(window.ref(window.db,'chats'),function(s){
-    var v=s.val()||{},list=document.getElementById('bnCoreList');if(!list)return;
-    list.innerHTML=Object.keys(v).map(function(id){
-     return '<button data-uid="'+id+'" style="display:block;width:100%;text-align:left;background:#0b1020;color:#fff;border:0;border-radius:12px;padding:12px;margin-bottom:6px"><b>'+esc(nameOf(id))+'</b><br><small>'+esc((v[id]||{}).lastText||'')+'</small></button>';
-    }).join('');
-    list.querySelectorAll('button[data-uid]').forEach(function(b){b.onclick=function(){openCore(b.dataset.uid);};});
-   });
-  }
- }
- // Chat Core display + bot, inside core chat
- if(window.uid&&chatUid!==window.uid){
-  chatUid=window.uid;botUid=window.uid;
-  window.onValue(window.ref(window.db,'chats/'+chatUid+'/messages'),async function(snap){
-   var msgs=[];snap.forEach(function(ch){var m=ch.val()||{};m._key=ch.key;msgs.push(m);});
-   var box=document.getElementById('chatBox');
-   if(box){box.innerHTML=msgs.map(function(m){
-     return '<div class="'+(m.from=='user'?'me':'them')+'" style="margin:6px 0;padding:10px 14px;border-radius:16px;max-width:85%;'+(m.from=='user'?'margin-left:auto;background:#00a884;color:#fff':'background:#1f2c34;color:#fff')+'">'+esc(m.text)+'</div>';
-    }).join('');box.scrollTop=box.scrollHeight;}
-   if(!msgs.length)return;
-   var last=msgs[msgs.length-1];
-   if(last.from!='user')return;
-   if(msgs.some(function(m){return m.from=='core'&&m.autoFor==last._key;}))return;
-   if(localStorage.getItem('bnBot_'+last._key))return;
-   localStorage.setItem('bnBot_'+last._key,'1');
-   var reply='👋 Thank you for contacting BitNova Core Team. We will reply soon.';
-   try{
-    var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},
-     body:JSON.stringify({message:'You are BitNova Core Team support. Answer this user question short and helpful: '+last.text,
-      history:msgs.slice(-10).map(function(m){return{role:m.from=='user'?'user':'ai',text:m.text};})})});
-    var j=await r.json();if(j.reply)reply=j.reply;
-   }catch(e){}
-   window.push(window.ref(window.db,'chats/'+botUid+'/messages'),{from:'core',autoFor:last._key,createdAt:Date.now(),text:reply}).catch(function(){});
-  });
- }
-},800);
-setInterval(renderUsers,5000);
-function openCore(id){
- window._bnCoreOpen=id;
- window.onValue(window.ref(window.db,'chats/'+id+'/messages'),function(s){
-  var box=document.getElementById('bnCoreBox');if(!box)return;var h='';
-  s.forEach(function(ch){var m=ch.val()||{};
-   h+='<div style="margin:6px 0;padding:10px 14px;border-radius:16px;max-width:85%;'+(m.from=='core'?'margin-left:auto;background:#00a884;color:#fff':'background:#1f2c34;color:#fff')+'">'+esc(m.text)+'</div>';});
-  box.innerHTML=h;
+ if(!window.db||!window.onValue||!window.uid||seenUid==window.uid)return;
+ seenUid=window.uid;
+ window.onValue(window.ref(window.db,'chats/'+seenUid+'/messages'),async function(snap){
+  var msgs=[];snap.forEach(function(c){var m=c.val()||{};m._key=c.key;msgs.push(m);});
+  var box=document.getElementById('chatBox');
+  if(box){box.innerHTML=msgs.map(function(m){return '<div class="'+(m.from=='user'?'me':'them')+'">'+esc2(m.text)+'</div>';}).join('');box.scrollTop=box.scrollHeight;}
+  if(!msgs.length)return;
+  var last=msgs[msgs.length-1];
+  if(last.from!='user')return;
+  if(msgs.some(function(m){return m.from=='core'&&m.autoFor==last._key;}))return;
+  if(localStorage.getItem('bnBot_'+last._key))return;
+  localStorage.setItem('bnBot_'+last._key,'1');
+  var reply='Thank you for contacting BitNova Core Team. We will reply soon.';
+  try{var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:'You are BitNova Core Team support. Answer short and helpful: '+last.text,history:msgs.slice(-10).map(function(m){return{role:m.from=='user'?'user':'ai',text:m.text};})})});var j=await r.json();if(j.reply)reply=j.reply;}catch(e){}
+  window.push(window.ref(window.db,'chats/'+seenUid+'/messages'),{from:'core',autoFor:last._key,createdAt:Date.now(),text:reply}).catch(function(){});
  });
-}
-function renderLeader(){
- var home=document.getElementById('homePage');
- if(!home)return;
- if(!document.getElementById('bnLeader')){
-  var d=document.createElement('div');d.id='bnLeader';d.className='card';
-  d.style.cssText='border:1px solid #f59e0b;margin:14px 0';
-  d.innerHTML='<b>🏆 Top Miners</b><div id="bnLeaderList" style="margin-top:10px"></div>';
-  home.appendChild(d);
- }
- var list=document.getElementById('bnLeaderList');if(!list)return;
- var items=Object.entries(window._bnUsers).sort(function(a,b){return liveBal(b[1]||{})-liveBal(a[1]||{});}).slice(0,10);
- var medals=['🥇','🥈','🥉'];
- list.innerHTML=items.map(function(e,i){var me=window.uid&&e[0]==window.uid;
-  return '<div style="display:flex;justify-content:space-between;padding:10px;border-radius:12px;margin-bottom:6px;background:'+(me?'#14532d':'#0b1020')+';color:#fff"><span>'+(medals[i]||(i+1)+'.')+' <b>'+esc(nameOf(e[0]))+'</b>'+(me?' (You)':'')+'</span><b style="color:#f59e0b">'+liveBal(e[1]||{}).toFixed(4)+' BNVA</b></div>';
- }).join('');
-}
+},800);
 })();
 </script>
-
 </body></html>
-<!-- BITNOVA v45 WHOLE CODE BOT INSIDE -->
+<!-- BITNOVA v37 WA CHAT + CORE INBOX -->
+<!-- BITNOVA v38 OLD CORE DELETED FINAL -->
+<!-- BITNOVA v39 USERS + INBOX NAMES -->
+<!-- BITNOVA v40 USER BALANCE -->
+<!-- BITNOVA v41 LIVE BALANCE ACTIVE UNBAN -->
+<!-- BITNOVA v42 LEADERBOARD -->
+<!-- BITNOVA v46 FROM v42 CORRECT -->
