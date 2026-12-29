@@ -7,6 +7,36 @@
 <div id="createPostModal" class="modal"><div class="card w-full max-w-md"><div class="flex justify-between"><b>➕ Create Post</b><button onclick="closeCreatePost()">✕</button></div><textarea id="postText" placeholder="What is happening? #bitnova" rows="4"></textarea><label class="btn bg-[#1e2e28] text-center block">📸 Add Photo<input type="file" id="postPhotoFile" accept="image/*" class="hidden"></label><p id="postPhotoStatus" class="small">No photo</p><img id="postPhotoPreview" class="w-full rounded-xl hidden"><input id="postVideoUrl" placeholder="OR https video.mp4"><button onclick="publishPost()" class="btn" style="background:#ff2e7a">🚀 POST</button></div></div>
 <div class="flex justify-between items-center" style="gap:6px;flex-wrap:nowrap"><div class="flex items-center gap-1" style="flex-shrink:0"><img src="/icon-192.png" style="width:34px;height:34px;border-radius:10px"><p class="font-bold leading-none" style="font-size:16px">BitNova <span style="font-size:10px;font-weight:normal">NETWORK</span></p></div><div class="flex" style="gap:5px;flex-shrink:0"><button onclick="toggleMenu()" style="width:34px;height:34px;border-radius:10px;background:#0e1a17;font-size:16px">☰</button></div></div>
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
+
+<script>
+(function(){
+if(window._bnMineAd)return;window._bnMineAd=1;
+var allow=false;
+document.addEventListener('click',function(e){
+ var b=e.target.closest&&e.target.closest('#mineBtn');
+ if(!b)return;
+ if(allow){allow=false;return;}
+ if(/MINING ACTIVE/i.test(b.textContent))return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ // trigger Monetag vignette
+ var sc=document.createElement('script');
+ sc.dataset.zone='12591343';sc.src='https://n6wxm.com/vignette.min.js?'+Date.now();
+ document.body.appendChild(sc);
+ var ov=document.createElement('div');
+ ov.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(5,8,20,.94);display:flex;align-items:center;justify-content:center;padding:20px';
+ ov.innerHTML='<div style="background:#151b33;color:#fff;border-radius:20px;padding:24px;max-width:340px;width:100%;text-align:center"><h2>⛏️ Start Mining</h2><p>Watch ad to start mining session.</p><button id="bnMineAdBtn" disabled style="width:100%;padding:14px;border:0;border-radius:12px;background:#f59e0b;color:#000;font-weight:900">Ad loading... 10s</button></div>';
+ document.body.appendChild(ov);
+ var btn=ov.querySelector('#bnMineAdBtn'),n=10;
+ var iv=setInterval(function(){
+  n--;
+  if(n>0)btn.textContent='Please wait... '+n+'s';
+  else{clearInterval(iv);btn.disabled=false;btn.textContent='▶️ Start Mining Now';}
+ },1000);
+ btn.onclick=function(){ov.remove();allow=true;b.click();};
+},true);
+})();
+</script>
+
 <style>#cbIn{background:#fff!important;color:#111!important}#bnWaBox{scroll-behavior:auto!important}</style>
 
 <style>#bnWa{z-index:999999!important}</style>
@@ -2199,3 +2229,4 @@ setInterval(function(){
 </script>
 </body></html>
 <!-- BITNOVA v31 SHAKING FIX 2201 -->
+<!-- BITNOVA v32 MINING AD -->
