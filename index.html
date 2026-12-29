@@ -49,7 +49,7 @@ function render(){
  list.innerHTML=items.length?items.map(function(e){
   var u=e[1]||{},act=isActive(u);
   return '<div style="background:#0b1020;border-radius:12px;padding:12px;margin-bottom:8px;color:#fff"><b>'+esc(nameOf(e[0]))+'</b> '
-  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br>'
+  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br><b style="color:#f59e0b">⛏️ '+(+(u.balance||0)).toFixed(6)+' BNVA</b>'+(u.miningStart?'<br><small>Mining since '+new Date(u.miningStart).toLocaleString()+'</small>':'')+'<br>'
   +'<button data-ban="'+e[0]+'" data-v="'+(u.banned?'0':'1')+'" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:'+(u.banned?'#00a884':'#ef4444')+';color:#fff;font-weight:900">'+(u.banned?'Unban':'Ban')+'</button></div>';
  }).join(''):'<p class="small">No users here</p>';
  list.querySelectorAll('button[data-ban]').forEach(function(b){
@@ -1943,3 +1943,4 @@ setInterval(function(){
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
 <!-- BITNOVA v39 USERS + INBOX NAMES -->
+<!-- BITNOVA v40 USER BALANCE -->
