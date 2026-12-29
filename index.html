@@ -8,6 +8,61 @@
 <div class="flex justify-between items-center" style="gap:6px;flex-wrap:nowrap"><div class="flex items-center gap-1" style="flex-shrink:0"><img src="/icon-192.png" style="width:34px;height:34px;border-radius:10px"><p class="font-bold leading-none" style="font-size:16px">BitNova <span style="font-size:10px;font-weight:normal">NETWORK</span></p></div><div class="flex" style="gap:5px;flex-shrink:0"><button onclick="toggleMenu()" style="width:34px;height:34px;border-radius:10px;background:#0e1a17;font-size:16px">☰</button></div></div>
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 
+<script>
+(function(){
+if(window._bnUsersPanel)return;window._bnUsersPanel=1;
+window._bnUsers={};
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function nameOf(uid){var u=window._bnUsers[uid]||{};return u.nickname?'@'+u.nickname:(u.fullName||u.name||u.email||uid.slice(0,8));}
+setInterval(function(){
+ if(window.db&&window.onValue&&!window._bnUsersListening){
+  window._bnUsersListening=1;
+  window.onValue(window.ref(window.db,'users'),function(s){window._bnUsers=s.val()||{};render();});
+ }
+ // fix inbox names
+ document.querySelectorAll('#bnCoreList button[data-uid]').forEach(function(b){
+  var n=nameOf(b.dataset.uid),el=b.querySelector('b');
+  if(el&&el.textContent!=n)el.textContent=n;
+ });
+ var fc=document.getElementById('founderContent');
+ if(!fc||document.getElementById('bnUsersBox'))return;
+ var d=document.createElement('div');d.id='bnUsersBox';d.className='card';
+ d.style.cssText='border:1px solid #f59e0b;margin-top:12px';
+ d.innerHTML='<b>👥 Users</b><div style="display:flex;gap:6px;margin:10px 0;flex-wrap:wrap">'
+ +['all','active','inactive','banned'].map(function(f){return '<button data-f="'+f+'" style="padding:8px 14px;border:0;border-radius:999px;background:#2a3357;color:#fff;font-weight:800">'+f+'</button>';}).join('')
+ +'</div><div id="bnUsersList">Loading...</div>';
+ fc.insertBefore(d,fc.firstChild);
+ d.querySelectorAll('button[data-f]').forEach(function(b){b.onclick=function(){window._bnUserFilter=b.dataset.f;render();};});
+ render();
+},700);
+function isActive(u){return u&&(u.mining||(u.lastSeen&&Date.now()-u.lastSeen<15*60*1000));}
+function render(){
+ var list=document.getElementById('bnUsersList');if(!list)return;
+ var f=window._bnUserFilter||'all';
+ var items=Object.entries(window._bnUsers).filter(function(e){
+  var u=e[1]||{};
+  if(f=='active')return isActive(u)&&!u.banned;
+  if(f=='inactive')return !isActive(u)&&!u.banned;
+  if(f=='banned')return !!u.banned;
+  return true;
+ });
+ list.innerHTML=items.length?items.map(function(e){
+  var u=e[1]||{},act=isActive(u);
+  return '<div style="background:#0b1020;border-radius:12px;padding:12px;margin-bottom:8px;color:#fff"><b>'+esc(nameOf(e[0]))+'</b> '
+  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br>'
+  +'<button data-ban="'+e[0]+'" data-v="'+(u.banned?'0':'1')+'" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:'+(u.banned?'#00a884':'#ef4444')+';color:#fff;font-weight:900">'+(u.banned?'Unban':'Ban')+'</button></div>';
+ }).join(''):'<p class="small">No users here</p>';
+ list.querySelectorAll('button[data-ban]').forEach(function(b){
+  b.onclick=async function(){
+   try{await window.update(window.ref(window.db,'users/'+b.dataset.ban),{banned:b.dataset.v=='1'});}
+   catch(e){alert('Failed: '+e.message);}
+  };
+ });
+}
+})();
+</script>
+
+
 <style>
 #bnChatBar{display:none!important}
 #bnWa{background:#ece5dd!important;height:100dvh!important}
@@ -1887,3 +1942,4 @@ setInterval(function(){
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
+<!-- BITNOVA v39 USERS + INBOX NAMES -->
