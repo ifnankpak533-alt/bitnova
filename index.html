@@ -8,6 +8,14 @@
 <div class="flex justify-between items-center" style="gap:6px;flex-wrap:nowrap"><div class="flex items-center gap-1" style="flex-shrink:0"><img src="/icon-192.png" style="width:34px;height:34px;border-radius:10px"><p class="font-bold leading-none" style="font-size:16px">BitNova <span style="font-size:10px;font-weight:normal">NETWORK</span></p></div><div class="flex" style="gap:5px;flex-shrink:0"><button onclick="toggleMenu()" style="width:34px;height:34px;border-radius:10px;background:#0e1a17;font-size:16px">☰</button></div></div>
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 
+<style>
+#bnWaBox{min-height:0!important}
+#bnEmoji2{align-content:start!important;grid-auto-rows:44px!important;height:260px!important}
+#bnWa>*{flex-shrink:0}
+#bnWaBox{flex-shrink:1!important}
+</style>
+
+
 <style>#bnEmojiPanel,#bnGifPanel{display:none!important}</style>
 <script>
 (function(){
