@@ -9,6 +9,23 @@
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 
 <style>
+#bnWa{top:0!important;left:0!important;right:0!important;bottom:0!important;height:auto!important}
+#bnWaBox{padding-bottom:90px!important}
+#bnEmoji2{position:absolute!important;left:0;right:0;bottom:64px;z-index:5}
+</style>
+<script>
+setInterval(function(){
+ var inp=document.getElementById('bnWaIn');if(!inp)return;
+ var row=inp.parentNode.parentNode;
+ if(row&&!row._bnBottom){
+  row._bnBottom=1;
+  row.style.position='absolute';row.style.left='0';row.style.right='0';row.style.bottom='0';row.style.zIndex='6';
+ }
+},500);
+</script>
+
+
+<style>
 #bnWaBox{min-height:0!important}
 #bnEmoji2{align-content:start!important;grid-auto-rows:44px!important;height:260px!important}
 #bnWa>*{flex-shrink:0}
