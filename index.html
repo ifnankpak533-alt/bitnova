@@ -583,99 +583,48 @@ window.bnEndCall=function(silent){
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style>
-<!-- BITNOVA NEAT HOME V1 -->
+<!-- BITNOVA BACK BUTTON V1 -->
 <script>
 (function(){
-if(window._bnNeat)return;window._bnNeat=1;
-function hideHome(){
- var home=document.getElementById('homePage');
- if(home){
-  var f=document.getElementById('followBitNovaCard');if(f)f.style.display='none';
-  home.querySelectorAll('button').forEach(function(b){
-   var t=b.textContent||'';
-   if(/NOVA AI - Ask|NOVA GAMES -|Announcements|Enable Notifications|Download App|SOCIAL/.test(t))b.style.display='none';
-  });
- }
- document.querySelectorAll('button').forEach(function(b){
-  if((b.textContent||'').indexOf('Download App / Install')>-1&&!b.closest('#menu'))b.style.display='none';
- });
+if(window._bnBack)return;window._bnBack=1;
+var pages=['home','wallet','kyc','team','whitepaper','founder','chat','social','private','profile','ai','games'];
+var stack=['home'],cur='home',goingBack=false;
+var btn=document.createElement('button');btn.id='bnBackBtn';btn.textContent='←';
+btn.style.cssText='position:fixed;left:14px;top:74px;z-index:99997;width:46px;height:46px;border-radius:50%;border:1px solid #1f7a4d;background:#0c2418;color:#fff;font-size:24px;font-weight:900;display:none;box-shadow:0 4px 14px #0008';
+document.body.appendChild(btn);
+function visiblePage(){
+ for(var i=0;i<pages.length;i++){var e=document.getElementById(pages[i]+'Page');
+  if(e&&!e.classList.contains('hidden'))return pages[i];}
+ return 'home';
+}
+function closeTop(){
+ var m=document.querySelector('.modal.show');
+ if(m){m.classList.remove('show');return true;}
+ var wa=document.getElementById('bnWa');
+ if(wa&&wa.style.display!='none'&&wa.style.display!=''){wa.style.display='none';return true;}
  var menu=document.getElementById('menu');
- if(menu&&!document.getElementById('bnFollowMenu')){
-  var d=document.createElement('div');d.id='bnFollowMenu';
-  d.innerHTML='<div class="row"><b>📱 Follow BitNova</b></div>'
-  +'<a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a>'
-  +'<a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a>'
-  +'<a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a>';
-  menu.appendChild(d);
- }
+ if(menu&&!menu.classList.contains('hidden')){menu.classList.add('hidden');return true;}
+ return false;
 }
-function drag(el,key){
- if(!el||el._bnDrag)return;el._bnDrag=1;el.style.touchAction='none';
- var side=localStorage.getItem(key);if(side){el.style.left=side=='left'?'14px':'auto';el.style.right=side=='right'?'14px':'auto';}
- var sx=0,moved=false;
- el.addEventListener('touchstart',function(e){sx=e.touches[0].clientX;moved=false},{passive:true});
- el.addEventListener('touchmove',function(e){var x=e.touches[0].clientX;if(Math.abs(x-sx)>12){moved=true;el.style.left=Math.max(8,Math.min(innerWidth-el.offsetWidth-8,x-el.offsetWidth/2))+'px';el.style.right='auto';}},{passive:true});
- el.addEventListener('touchend',function(e){if(!moved)return;e.preventDefault();e.stopPropagation();
-  var left=el.getBoundingClientRect().left<innerWidth/2;
-  el.style.left=left?'14px':'auto';el.style.right=left?'auto':'14px';localStorage.setItem(key,left?'left':'right');
- },{passive:false});
- el.addEventListener('click',function(e){if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
+function goBack(){
+ if(closeTop())return;
+ if(stack.length>1)stack.pop();
+ var prev=stack[stack.length-1]||'home';
+ goingBack=true;
+ if(window.showPage)window.showPage(prev);
+ setTimeout(function(){goingBack=false;cur=prev},300);
 }
-function floats(){
- document.querySelectorAll('button').forEach(function(b){
-  var t=(b.textContent||'').trim();
-  if(getComputedStyle(b).position=='fixed'&&t=='✨ Nova')drag(b,'bnNovaSide');
-  if(getComputedStyle(b).position=='fixed'&&t=='🎮 Games')drag(b,'bnGamesSide');
- });
-}
-// Swipe to reply in private chat
-var replyText='';
-function quoteBar(){
- var inp=document.getElementById('privateInput');if(!inp)return null;
- var bar=document.getElementById('bnReplyBar');
- if(!bar){bar=document.createElement('div');bar.id='bnReplyBar';
-  bar.style.cssText='display:none;background:#e7f6ef;border-left:4px solid #00a884;color:#111;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:13px';
-  var row=inp.closest('.flex');row.parentNode.insertBefore(bar,row);}
- return bar;
-}
-document.addEventListener('touchstart',function(e){
- var b=e.target.closest&&e.target.closest('#privateChatBox .wame,#privateChatBox .wathem');
- if(b)b._sx=e.touches[0].clientX;
-},{passive:true});
-document.addEventListener('touchend',function(e){
- var b=e.target.closest&&e.target.closest('#privateChatBox .wame,#privateChatBox .wathem');
- if(!b||b._sx==null)return;
- var dx=e.changedTouches[0].clientX-b._sx;b._sx=null;
- if(dx>55){replyText=(b.textContent||'').trim().slice(0,120);
-  var bar=quoteBar();bar.style.display='block';
-  bar.innerHTML='↩️ Replying: <b></b> <button id="bnReplyX" style="float:right">✕</button>';
-  bar.querySelector('b').textContent=replyText;
-  document.getElementById('bnReplyX').onclick=function(){replyText='';bar.style.display='none'};
-  document.getElementById('privateInput').focus();}
-},{passive:true});
-var wrap=setInterval(function(){
- if(typeof window.sendPrivateText=='function'&&!window.sendPrivateText._bn){
-  var old=window.sendPrivateText;
-  window.sendPrivateText=function(){
-   var inp=document.getElementById('privateInput');
-   if(replyText&&inp&&inp.value.trim()){inp.value='↩️ "'+replyText+'"\n'+inp.value;replyText='';var bar=quoteBar();if(bar)bar.style.display='none';}
-   return old.apply(this,arguments);};
-  window.sendPrivateText._bn=1;clearInterval(wrap);}
-},700);
-// Chat Core messages display fix
-var coreStarted=false;
+btn.onclick=goBack;
+history.pushState({bn:1},'',location.href);
+window.addEventListener('popstate',function(){
+ history.pushState({bn:1},'',location.href);
+ goBack();
+});
 setInterval(function(){
- if(coreStarted||!window.db||!window.ref||!window.onValue||!window.uid)return;
- coreStarted=true;
- window.onValue(window.ref(window.db,'chats/'+window.uid+'/messages'),function(s){
-  var box=document.getElementById('chatBox');if(!box)return;var h='';
-  s.forEach(function(c){var m=c.val()||{};var d=document.createElement('div');
-   d.className=m.from=='user'?'me':'them';d.textContent=m.text||'';h+=d.outerHTML;});
-  box.innerHTML=h||'<p class="small">No messages yet. Send message to Core Team.</p>';
-  box.scrollTop=box.scrollHeight;
- });
-},800);
-setInterval(function(){hideHome();floats()},700);
+ var p=visiblePage();
+ if(p!=cur){cur=p;if(!goingBack&&stack[stack.length-1]!=p)stack.push(p);}
+ btn.style.display=(cur=='home')?'none':'block';
+},400);
 })();
 </script>
 </body> -->
