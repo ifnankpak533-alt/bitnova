@@ -10,6 +10,49 @@
 
 <script>
 (function(){
+if(window._bnCoreRebuild)return;window._bnCoreRebuild=1;
+var uidSeen=null;
+function build(){
+ var page=document.getElementById('chatPage');if(!page||page._bnBuilt)return;
+ page._bnBuilt=1;
+ page.innerHTML='<div class="card"><b>🛡️ Chat Core Team</b><p class="small">Message Core Team here</p>'
+ +'<div id="bnCoreBox" class="chatbox mt-3"></div>'
+ +'<div class="flex gap-2 mt-2"><input id="bnCoreInput" placeholder="Message Core Team...">'
+ +'<button id="bnCoreSend" class="orange px-5 rounded-xl font-bold">Send</button></div>'
+ +'<div id="chatBox" style="display:none"></div><input id="chatInput" style="display:none"></div>';
+ document.getElementById('bnCoreSend').onclick=send;
+ document.getElementById('bnCoreInput').addEventListener('keydown',function(e){if(e.key=='Enter')send()});
+}
+async function send(){
+ var inp=document.getElementById('bnCoreInput');var t=inp.value.trim();if(!t)return;
+ if(!window.uid){alert('Login first');return;}
+ inp.value='';
+ var box=document.getElementById('bnCoreBox');
+ var d=document.createElement('div');d.className='me';d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;
+ try{
+  await window.push(window.ref(window.db,'chats/'+window.uid+'/messages'),{from:'user',text:t,createdAt:Date.now()});
+  await window.update(window.ref(window.db,'chats/'+window.uid),{lastText:t,updatedAt:Date.now()});
+ }catch(e){alert('Not sent: '+e.message);}
+}
+setInterval(function(){
+ build();
+ if(window.db&&window.onValue&&window.uid&&uidSeen!==window.uid){
+  uidSeen=window.uid;
+  window.onValue(window.ref(window.db,'chats/'+uidSeen+'/messages'),function(sn){
+   var box=document.getElementById('bnCoreBox');if(!box)return;box.innerHTML='';
+   var any=false;
+   sn.forEach(function(c){any=true;var m=c.val()||{};var d=document.createElement('div');
+    d.className=m.from=='user'?'me':'them';d.textContent=m.text||'';box.appendChild(d);});
+   if(!any)box.innerHTML='<p class="small">No messages yet</p>';
+   box.scrollTop=box.scrollHeight;
+  },function(e){alert('Chat Core load error: '+e.message)});}
+},600);
+})();
+</script>
+
+
+<script>
+(function(){
 if(window._bnFix3)return;window._bnFix3=1;
 // CHAT CORE: optimistic + listener per uid
 var coreUid=null;
