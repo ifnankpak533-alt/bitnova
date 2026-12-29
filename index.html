@@ -10,6 +10,66 @@
 
 <script>
 (function(){
+if(window._bnCoreInbox)return;window._bnCoreInbox=1;
+var current=null;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+setInterval(function(){
+ var fc=document.getElementById('founderContent');
+ if(!fc||document.getElementById('bnCoreInbox'))return;
+ var d=document.createElement('div');d.id='bnCoreInbox';d.className='card';
+ d.style.cssText='border:1px solid #00a884;margin-top:12px';
+ d.innerHTML='<b>💬 User Messages to Core Team</b><div id="bnCoreList" style="margin-top:10px">Loading...</div>'
+ +'<div id="bnCoreThread" style="display:none;margin-top:12px"><b id="bnCoreWho"></b>'
+ +'<div id="bnCoreMsgs" style="max-height:320px;overflow-y:auto;background:#0b1020;border-radius:12px;padding:10px;margin:8px 0"></div>'
+ +'<div style="display:flex;gap:8px"><input id="bnCoreReply" placeholder="Reply as Core Team..." style="flex:1"><button id="bnCoreReplyBtn" style="background:#00a884;color:#fff;border:0;border-radius:12px;padding:0 18px;font-weight:900">Send</button></div></div>';
+ fc.appendChild(d);
+ d.querySelector('#bnCoreReplyBtn').onclick=async function(){
+  var inp=document.getElementById('bnCoreReply'),t=inp.value.trim();
+  if(!t||!current)return;inp.value='';
+  try{
+   await window.push(window.ref(window.db,'chats/'+current+'/messages'),{from:'core',text:t,createdAt:Date.now()});
+   await window.update(window.ref(window.db,'chats/'+current),{lastText:t,updatedAt:Date.now()});
+  }catch(e){alert('Reply failed: '+e.message);}
+ };
+ if(window.db&&window.onValue){
+  window.onValue(window.ref(window.db,'chats'),function(snap){
+   var v=snap.val()||{},list=document.getElementById('bnCoreList');if(!list)return;
+   var items=Object.entries(v).filter(function(e){return e[1]&&(e[1].messages||e[1].lastText);})
+    .sort(function(a,b){return (b[1].updatedAt||0)-(a[1].updatedAt||0);});
+   if(!items.length){list.innerHTML='<p class="small">No user message yet</p>';return;}
+   list.innerHTML=items.map(function(e){
+    var u=(window.allUsers||{})[e[0]]||{};
+    var name=u.nickname?'@'+u.nickname:(u.fullName||u.name||e[0].slice(0,8));
+    return '<button data-uid="'+e[0]+'" style="width:100%;text-align:left;background:#0b1020;color:#fff;border:0;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(name)+'</b><br><small>'+esc(e[1].lastText||'')+'</small></button>';
+   }).join('');
+   list.querySelectorAll('button').forEach(function(b){
+    b.onclick=function(){openThread(b.dataset.uid,b.textContent);};
+   });
+   if(current)renderThread(v[current]);
+  });
+ }
+ function openThread(uid,label){
+  current=uid;
+  document.getElementById('bnCoreThread').style.display='block';
+  document.getElementById('bnCoreWho').textContent=label.split('\n')[0];
+  window.onValue(window.ref(window.db,'chats/'+uid+'/messages'),function(snap){
+   var msgs=[];snap.forEach(function(c){msgs.push(c.val()||{});});
+   var box=document.getElementById('bnCoreMsgs');
+   box.innerHTML=msgs.map(function(m){
+    var me=m.from=='core';
+    return '<div style="display:flex;justify-content:'+(me?'flex-end':'flex-start')+';margin:6px 0"><div style="max-width:82%;padding:9px 12px;border-radius:14px;background:'+(me?'#00a884':'#1f2c34')+';color:#fff">'+esc(m.text)+'</div></div>';
+   }).join('')||'<p class="small">No messages</p>';
+   box.scrollTop=box.scrollHeight;
+  });
+ }
+ function renderThread(){}
+},700);
+})();
+</script>
+
+
+<script>
+(function(){
 if(window._bnMineAd)return;window._bnMineAd=1;
 var allow=false;
 document.addEventListener('click',function(e){
@@ -2232,3 +2292,4 @@ setInterval(function(){
 <!-- BITNOVA v32 MINING AD -->
 <!-- BITNOVA v33 OLD CORE TOP REMOVED -->
 <!-- BITNOVA v34 OLD ANNOUNCEMENT REMOVED -->
+<!-- BITNOVA v35 CORE INBOX -->
