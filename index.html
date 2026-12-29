@@ -27,7 +27,7 @@ setInterval(function(){
    var list=document.getElementById('bnLeaderList');if(!list)return;
    var medals=['🥇','🥈','🥉'];
    list.innerHTML=items.map(function(e,i){
-    var u=e[1]||{},name=u.nickname?'@'+u.nickname:(u.fullName||u.name||'User');
+    var u=e[1]||{},un=String(u.nickname||u.username||u.userName||'').replace(/^@/,'').trim().split(/\s+/)[0];if(!un)un=String(u.fullName||u.name||'user').trim().split(/\s+/)[0].toLowerCase();var name='@'+un;
     var me=window.uid&&e[0]==window.uid;
     return '<div style="display:flex;justify-content:space-between;padding:10px;border-radius:12px;margin-bottom:6px;background:'+(me?'#14532d':'#0b1020')+';color:#fff"><span>'+(medals[i]||(i+1)+'.')+' <b>'+esc(name)+'</b>'+(me?' (You)':'')+'</span><b style="color:#f59e0b">'+(+(u.balance||0)).toFixed(4)+' BNVA</b></div>';
    }).join('');
@@ -2130,3 +2130,4 @@ var t=bal.toFixed(6);if(sp.textContent!==t)sp.textContent=t;});},1000);})();
 <!-- BITNOVA v50 SUSPEND + ACCURATE BOT -->
 <!-- BITNOVA v51 NO JUMP CHAT DISPLAY -->
 <!-- BITNOVA v52 LIVE BAL NO JUMP -->
+<!-- BITNOVA v53 TOP MINERS USERNAME ONLY -->
