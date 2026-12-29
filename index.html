@@ -8,6 +8,60 @@
 <div class="flex justify-between items-center" style="gap:6px;flex-wrap:nowrap"><div class="flex items-center gap-1" style="flex-shrink:0"><img src="/icon-192.png" style="width:34px;height:34px;border-radius:10px"><p class="font-bold leading-none" style="font-size:16px">BitNova <span style="font-size:10px;font-weight:normal">NETWORK</span></p></div><div class="flex" style="gap:5px;flex-shrink:0"><button onclick="toggleMenu()" style="width:34px;height:34px;border-radius:10px;background:#0e1a17;font-size:16px">☰</button></div></div>
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 
+<style>#bnChatBar{display:none!important}</style>
+<script>
+(function(){
+if(window._bnWaBar)return;window._bnWaBar=1;
+function btn(txt,fn,title){
+ var b=document.createElement('button');b.textContent=txt;b.title=title||'';
+ b.style.cssText='background:none;border:0;font-size:21px;padding:6px 4px;color:#54656f;flex-shrink:0';
+ b.onclick=function(e){e.preventDefault();fn();};return b;
+}
+setInterval(function(){
+ var bar=document.getElementById('bnChatBar');if(bar)bar.remove();
+ var wa=document.getElementById('bnWa');if(!wa)return;
+ var inp=document.getElementById('bnWaIn');if(!inp)return;
+ var row=inp.parentNode;
+ if(!row._bnArranged){
+  row._bnArranged=1;
+  row.style.cssText='display:flex;gap:6px;padding:8px;background:#ece5dd;align-items:center';
+  var pill=document.createElement('div');
+  pill.style.cssText='flex:1;display:flex;align-items:center;background:#fff;border-radius:999px;padding:2px 8px;box-shadow:0 1px 2px #0002;min-width:0';
+  row.insertBefore(pill,inp);
+  pill.appendChild(btn('😀',function(){window.bnEmoji&&bnEmoji()}));
+  pill.appendChild(inp);
+  inp.style.cssText='flex:1;border:none;outline:none;padding:11px 6px;background:#fff;color:#111;font-size:16px;min-width:0';
+  pill.appendChild(btn('📎',function(){window.bnShareFile&&bnShareFile()}));
+  pill.appendChild(btn('📷',function(){window.bnShareFile&&bnShareFile(true)}));
+  var gif=btn('GIF',function(){window.bnGif&&bnGif()});
+  gif.style.fontSize='12px';gif.style.fontWeight='900';gif.style.border='1.5px solid #54656f';gif.style.borderRadius='6px';gif.style.padding='2px 4px';
+  pill.appendChild(gif);
+  var send=document.getElementById('bnWaSend');
+  var mic=btn('🎤',function(){window.bnVoiceNote&&bnVoiceNote()});
+  mic.id='bnWaMic';
+  mic.style.cssText='width:48px;height:48px;border-radius:50%;background:#00a884;color:#fff;font-size:20px;border:0;flex-shrink:0';
+  row.insertBefore(mic,send);
+  send.style.display='none';
+  inp.addEventListener('input',function(){
+   var has=inp.value.trim().length>0;
+   mic.style.display=has?'none':'block';
+   send.style.display=has?'block':'none';
+  });
+  // calls in header right
+  var head=wa.children[0];
+  if(head&&!document.getElementById('bnWaCalls')){
+   var calls=document.createElement('div');calls.id='bnWaCalls';
+   calls.style.cssText='display:flex;gap:4px;margin-left:auto';
+   calls.appendChild(btn('📹',function(){window.bnStartCall&&bnStartCall(true)}));
+   calls.appendChild(btn('📞',function(){window.bnStartCall&&bnStartCall(false)}));
+   head.appendChild(calls);
+  }
+ }
+},600);
+})();
+</script>
+
+
 <script>
 setInterval(function(){
  var wa=document.getElementById('bnWa');if(!wa)return;
