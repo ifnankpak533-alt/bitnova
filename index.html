@@ -10,6 +10,62 @@
 
 <script>
 setInterval(function(){
+ var wa=document.getElementById('bnWa');if(!wa)return;
+ wa.style.background='#ece5dd';
+ var head=wa.children[0];
+ if(head){head.style.background='#ffffff';head.style.color='#111';head.style.boxShadow='0 1px 3px #0002';}
+ var name=document.getElementById('bnWaName');if(name)name.style.color='#111';
+ var sub=document.getElementById('bnWaSub');if(sub)sub.style.color='#667781';
+ var box=document.getElementById('bnWaBox');
+ if(box){
+  box.style.background='#ece5dd';
+  box.querySelectorAll(':scope > div[onclick]').forEach(function(row){
+   var bub=row.children[0];if(!bub)return;
+   var mine=row.style.justifyContent=='flex-end';
+   bub.style.background=mine?'#d9fdd3':'#ffffff';
+   bub.style.color='#111';
+   bub.style.borderRadius=mine?'12px 0 12px 12px':'0 12px 12px 12px';
+   bub.style.boxShadow='0 1px 1px #0002';
+   bub.querySelectorAll('span').forEach(function(sp){sp.style.color='#667781'});
+  });
+ }
+ var inp=document.getElementById('bnWaIn');
+ if(inp){
+  var row=inp.parentNode;row.style.background='#ece5dd';
+  inp.style.background='#ffffff';inp.style.color='#111';inp.style.boxShadow='0 1px 2px #0002';
+ }
+ var send=document.getElementById('bnWaSend');
+ if(send){send.style.background='#00a884';send.style.color='#fff';}
+ var pin=document.getElementById('bnWaPin');
+ if(pin){pin.style.background='#ffffff';pin.style.color='#111';}
+ var rep=document.getElementById('bnWaReply');
+ if(rep){rep.style.background='#ffffff';rep.style.color='#111';}
+},500);
+</script>
+
+
+<script>
+setInterval(function(){
+ var home=document.getElementById('homePage');
+ var onHome=home&&!home.classList.contains('hidden');
+ var call=document.getElementById('callModal');
+ var inCall=call&&(call.classList.contains('show')||getComputedStyle(call).display!='none');
+ var wa=document.getElementById('bnWa');
+ var inChat=wa&&wa.style.display!='none'&&wa.style.display!='';
+ var modal=document.querySelector('.modal.show');
+ var show=onHome&&!inCall&&!inChat&&!modal;
+ document.querySelectorAll('button').forEach(function(b){
+  var t=(b.textContent||'').trim();
+  if((t=='✨ Nova'||t=='🎮 Games')&&getComputedStyle(b).position=='fixed'){
+   b.style.display=show?'block':'none';
+  }
+ });
+},400);
+</script>
+
+
+<script>
+setInterval(function(){
  var bar=document.getElementById('bnWaPin');
  if(bar){bar.style.paddingRight='84px';bar.style.whiteSpace='nowrap';bar.style.overflow='hidden';bar.style.textOverflow='ellipsis';}
  var x=document.getElementById('bnWaPinX');
@@ -335,7 +391,7 @@ try{Object.defineProperties(window,{uid:{get:()=>uid},allUsers:{get:()=>allUsers
 let _pcId=null,_pcOff=null;setInterval(()=>{if(!uid||!currentChatId||currentChatId===_pcId)return;_pcId=currentChatId;if(_pcOff)_pcOff();_pcOff=onValue(ref(db,"privateChats/"+_pcId+"/messages"),s=>{if(_pcId!==currentChatId)return;let msgs=[];s.forEach(c=>msgs.push(c.val()));if(window.renderPrivateMsgs)renderPrivateMsgs(msgs);});},800);  
 const nickOnly=u=>{if(!u)return "User";if(u.nickname)return "@"+u.nickname;if(u.fullName)return (u.fullName||"").split(" ")[0];return "User"};
 const displayName=u=>{if(!u)return "User";return u.nickname||(u.fullName||"").split(" ")[0]||"User"};
-async function notifyUser(t,b){if(!("Notification" in window)||Notification.permission!=="granted")return false;try{let r=await navigator.serviceWorker.ready;await r.showNotification(t,{body:b,icon:"/icon-192.png",badge:"/icon-192.png",vibrate:[200,100,200]});return true}catch(e){try{new Notification(t,{body:b,icon:"/icon-192.png"});return true}catch(x){return false}}}window.testCoreNotification=async()=>{updateNotifyStatus();if(Notification.permission!=="granted")return alert("Notification status: "+Notification.permission);let ok=await notifyUser("👑 Core Team Test","Notifications work ✅");alert(ok?"✅ Test sent":"❌ Test failed")};window.enablePushNotifications=async()=>{if(!("Notification" in window))return alert("Open in Chrome");let p=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;updateNotifyStatus();if(p==="granted"){alert("✅ Notifications ON");notifyUser("BitNova","Notifications ON 🔔")}else alert("❌ BLOCKED. Chrome 🔒 > Permissions > Notifications > Allow")};window.openAnnouncements=()=>{announcementModal.classList.add("show");menu.classList.add("hidden");if(latestAnnouncement)localStorage.setItem("bitnova_announce_read",latestAnnouncement.createdAt);if($("announcementBanner"))$("announcementBanner").classList.add("hidden");if($("announceBadge"))$("announceBadge").classList.add("hidden")};window.closeAnnouncements=()=>announcementModal.classList.remove("show");window.publishAnnouncement=async()=>{let t=announceTitleInput.value.trim(),b=announceBodyInput.value.trim();if(!t||!b)return alert("Write title/body");let d={title:t,body:b,createdAt:Date.now(),active:true,from:"BitNova Core Team"};await push(ref(db,"announcements"),d);await set(ref(db,"settings/announcement"),d);announceTitleInput.value="";announceBodyInput.value="";announceMsg.textContent="✅ Published";alert("✅ Published to all users")};window.stopAnnouncement=async()=>{await update(ref(db,"settings/announcement"),{active:false});announceMsg.textContent="Banner hidden"};function renderAnnouncements(){let l=Object.values(allAnnouncements).sort((a,b)=>b.createdAt-a.createdAt);announcementList.innerHTML=l.length?l.map(a=>`<div class="card" style="border:1px solid #facc15"><p class="font-black text-yellow-300">📣 ${esc(a.title)}</p><p class="text-sm" style="white-space:pre-wrap">${esc(a.body)}</p><p class="small">${new Date(a.createdAt).toLocaleString()} • Core Team</p></div>`).join(""):'<p class="text-center small py-8">No announcement yet</p>'}function updRate(){let r=rate();rateText.textContent=r.toFixed(3);rateText2.textContent=r.toFixed(3);dailyText.textContent=(r*24).toFixed(2);boostText.textContent=refs*5+"%";boost2.textContent=refs*5;teamCount.textContent=refs;teamCountText.textContent=refs;refTotal.textContent=refs;refBoost.textContent=refs*5;refRate.textContent=r.toFixed(3);walletRate.textContent=r.toFixed(3);walletBoost.textContent=refs*5;pTeam.textContent=refs}function upd(){let b=balance.toFixed(6);$("balance").textContent=b;balance2.textContent=b;minedBalance.textContent=b;walletBnvaBalance.textContent=b;profileBalance.textContent=b}function setKyc(st){kycStatus=String(st||"NOT SUBMITTED").toUpperCase();kycBadge.textContent=kycStatus;kycBadgeHome.textContent=kycStatus;profileKyc.textContent=kycStatus}
+async function notifyUser(t,b){if(!("Notification" in window)||Notification.permission!=="granted")return false;try{let r=await navigator.serviceWorker.ready;await r.showNotification(t,{body:b,icon:"/icon-192.png",badge:"/icon-192.png",vibrate:[200,100,200]});return true}catch(e){try{new Notification(t,{body:b,icon:"/icon-192.png"});return true}catch(x){return false}}}window.testCoreNotification=async()=>{updateNotifyStatus();if(Notification.permission!=="granted")return alert("Notification status: "+Notification.permission);let ok=await notifyUser("👑 Core Team Test","Notifications work ✅");alert(ok?"✅ Test sent":"❌ Test failed")};window.enablePushNotifications=async()=>{if(!("Notification" in window))return alert("Open in Chrome");let p=Notification.permission==="default"?await Notification.requestPermission():Notification.permission;updateNotifyStatus();if(p==="granted"){alert("✅ Notifications ON");notifyUser("BitNova","Notifications ON 🔔")}else alert("❌ BLOCKED. Chrome 🔒 > Permissions > Notifications > Allow")};window.openAnnouncements=()=>{announcementModal.classList.add("show");menu.classList.add("hidden");if(latestAnnouncement)localStorage.setItem("bitnova_announce_read",latestAnnouncement.createdAt);if($("announcementBanner"))$("announcementBanner").classList.add("hidden");if($("announceBadge"))$("announceBadge").classList.add("hidden")};window.closeAnnouncements=()=>announcementModal.classList.remove("show");window.publishAnnouncement=async()=>{let t=announceTitleInput.value.trim(),b=announceBodyInput.value.trim();if(!t||!b)return alert("Write title/body");let d={title:t,body:b,createdAt:Date.now(),active:true,from:"BitNova Core Team"};await push(ref(db,"announcements"),d);await set(ref(db,"settings/announcement"),d);announceTitleInput.value="";announceBodyInput.value="";announceMsg.textContent="✅ Published";alert("✅ Published to all users")};window.stopAnnouncement=async()=>{await update(ref(db,"settings/announcement"),{active:false});announceMsg.textContent="Banner hidden"};function renderAnnouncements(){let l=Object.values(allAnnouncements).sort((a,b)=>b.createdAt-a.createdAt);announcementList.innerHTML=l.length?l.map(a=>`<div class="card" style="border:1px solid #facc15"><p class="font-black text-yellow-300">📣 ${esc(a.title)}</p>${a.image?`<img src="${a.image}" style="width:100%;border-radius:14px;margin:8px 0">`:""}<p class="text-sm" style="white-space:pre-wrap">${esc(a.body)}</p><p class="small">${new Date(a.createdAt).toLocaleString()} • Core Team</p></div>`).join(""):'<p class="text-center small py-8">No announcement yet</p>'}function updRate(){let r=rate();rateText.textContent=r.toFixed(3);rateText2.textContent=r.toFixed(3);dailyText.textContent=(r*24).toFixed(2);boostText.textContent=refs*5+"%";boost2.textContent=refs*5;teamCount.textContent=refs;teamCountText.textContent=refs;refTotal.textContent=refs;refBoost.textContent=refs*5;refRate.textContent=r.toFixed(3);walletRate.textContent=r.toFixed(3);walletBoost.textContent=refs*5;pTeam.textContent=refs}function upd(){let b=balance.toFixed(6);$("balance").textContent=b;balance2.textContent=b;minedBalance.textContent=b;walletBnvaBalance.textContent=b;profileBalance.textContent=b}function setKyc(st){kycStatus=String(st||"NOT SUBMITTED").toUpperCase();kycBadge.textContent=kycStatus;kycBadgeHome.textContent=kycStatus;profileKyc.textContent=kycStatus}
 async function save(){if(!uid||!loaded)return;try{let s=await get(ref(db,"users/"+uid));if(s.exists()&&+s.val().balance>balance+.01)balance=+s.val().balance;await update(ref(db,"users/"+uid),{ balance:+balance.toFixed(6),miningStart:start,miningBaseBalance:+miningBaseBalance.toFixed(6),kycStatus,country,lastSeen:Date.now() });upd()}catch(e){}}
 // MINING FIXED - base balance set BEFORE save, so redeploy never resets
 function runTimer(){clearInterval(timerInt);if(!miningBaseBalance)miningBaseBalance=balance;miningBaseTime=start;lastSaveSec=-1;timerInt=setInterval(()=>{let now=Date.now(),el=Math.floor((now-start)/1000);if(el>=86400){balance=miningBaseBalance+86400*rate()/3600;mining=false;clearInterval(timerInt);timer.textContent="00:00:00";mineBtn.textContent="⚡ START MINING - 24H";upd();save();notifyUser("⚡ Mining","24H finished");return}timer.textContent=new Date((86400-el)*1000).toISOString().substr(11,8);balance=miningBaseBalance+(now-miningBaseTime)/1000*rate()/3600;upd();if(el%10===0&&el!==lastSaveSec){lastSaveSec=el;save()}},1000)}
@@ -1881,7 +1937,7 @@ function listen(){
   if(items.length&&window.uid)showPopup(items[0][0],items[0][1]);
   var list=document.getElementById('bnAnnList');
   if(list)list.innerHTML=items.slice(0,5).map(function(e){
-   return '<div style="background:#0b1020;border-radius:12px;padding:10px;margin-bottom:8px"><b>'+esc(e[1].title)+'</b><p style="margin:4px 0">'+esc(e[1].text)+'</p><small>'+new Date(e[1].createdAt||0).toLocaleString()+'</small><br><button onclick="bnEditAnn(\''+e[0]+'\')" style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:800">✏️ Edit</button> <button onclick="bnDeleteAnn(\''+e[0]+'\')" style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:800">🗑️ Delete</button></div>';
+   return '<div style="background:#0b1020;border-radius:12px;padding:10px;margin-bottom:8px"><b>'+esc(e[1].title)+'</b>'+(e[1].image?'<img src="'+e[1].image+'" style="width:100%;border-radius:12px;margin:8px 0">':'')+'<p style="margin:4px 0">'+esc(e[1].text)+'</p><small>'+new Date(e[1].createdAt||0).toLocaleString()+'</small><br><button onclick="bnEditAnn(\''+e[0]+'\')" style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:800">✏️ Edit</button> <button onclick="bnDeleteAnn(\''+e[0]+'\')" style="margin-top:8px;padding:8px 14px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:800">🗑️ Delete</button></div>';
   }).join('');
  });
 }
@@ -1907,7 +1963,7 @@ setInterval(function(){
  if(list&&window._bnAnnItems){
   var items=Object.entries(window._bnAnnItems).sort(function(a,b){return (b[1].createdAt||b[1].timestamp||0)-(a[1].createdAt||a[1].timestamp||0);});
   list.innerHTML=items.slice(0,10).map(function(e){
-   return '<div style="background:#0b1020;border-radius:12px;padding:10px;margin-bottom:8px"><b>'+esc(e[1].title)+'</b><p style="margin:4px 0">'+esc(e[1].text||e[1].message||e[1].body||'')+'</p><br><button onclick="bnEditAnn(\''+e[0]+'\')" style="padding:8px 14px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:800">✏️ Edit</button> <button onclick="bnDeleteAnn(\''+e[0]+'\')" style="padding:8px 14px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:800">🗑️ Delete</button></div>';
+   return '<div style="background:#0b1020;border-radius:12px;padding:10px;margin-bottom:8px"><b>'+esc(e[1].title)+'</b>'+(e[1].image?'<img src="'+e[1].image+'" style="width:100%;border-radius:12px;margin:8px 0">':'')+'<p style="margin:4px 0">'+esc(e[1].text||e[1].message||e[1].body||'')+'</p><br><button onclick="bnEditAnn(\''+e[0]+'\')" style="padding:8px 14px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:800">✏️ Edit</button> <button onclick="bnDeleteAnn(\''+e[0]+'\')" style="padding:8px 14px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:800">🗑️ Delete</button></div>';
   }).join('');
  }
 },1500);
