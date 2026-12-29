@@ -1482,7 +1482,8 @@ p.style.cssText='position:fixed;inset:0;z-index:99998;background:#06130d;color:#
 document.body.appendChild(p);
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function isCore(){var m=window.myProfile||{};return CORE.indexOf((m.email||'').toLowerCase())>=0||m.isCoreTeam||m.role=='core'||m.role=='admin'}
-function active(u){var n=Date.now();return (u.miningStart&&n-u.miningStart<86400000)||(u.lastSeen&&n-u.lastSeen<900000)}
+function active(u){var n=Date.now();return u.lastSeen&&n-u.lastSeen<120000}
+function liveBal2(u){var bal=+(u.balance||0);if(u.miningStart){var el=(Date.now()-u.miningStart)/1000;if(el>0&&el<86400){var c=(+(u.miningBaseBalance||0))+el*0.18/3600;if(c>bal)bal=c;}}return bal.toFixed(6)}
 function status(u){return u.banned?'BANNED':u.suspended?'SUSPENDED':active(u)?'ACTIVE':'INACTIVE'}
 async function setUser(id,data){
  if(!window.db||!window.ref||!window.update)throw new Error('update not exposed');
@@ -1507,8 +1508,8 @@ function render(){
    var col=s=='ACTIVE'?'#22c55e':s=='BANNED'?'#ef4444':s=='SUSPENDED'?'#ffb020':'#94a3b8';
    return '<div style="background:#0c2418;border-radius:20px;padding:16px;margin:12px 0">'
    +'<div style="display:flex;justify-content:space-between;gap:10px"><div><b>@'+esc(u.nickname||'user')+'</b><div style="opacity:.75">'+esc(u.name||'')+'</div><div style="opacity:.6;font-size:13px">'+esc(u.email||'')+'</div></div><b style="color:'+col+'">● '+s+'</b></div>'
-   +'<div style="opacity:.7;margin:10px 0">Balance: '+esc(u.balance||0)+' BNVA · KYC: '+esc(u.kycStatus||'NONE')+'</div>'
-   +(id==window.uid?'<div style="color:#ffb020">Your account</div>':'<div style="display:flex;gap:10px"><button data-act="'+(u.banned?'unban':'ban')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.banned?'#16a34a':'#dc2626')+';color:#fff;font-weight:900">'+(u.banned?'Unban':'Ban')+'</button><button data-act="'+(u.suspended?'unsuspend':'suspend')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.suspended?'#16a34a':'#d97706')+';color:#fff;font-weight:900">'+(u.suspended?'Unsuspend':'Suspend')+'</button></div>')
+   +'<div style="opacity:.7;margin:10px 0">Balance: '+liveBal2(u)+' BNVA · KYC: '+esc(u.kycStatus||'NONE')+'</div>'
+   +(id==window.uid?'<div style="color:#ffb020">Your account</div>':'<div style="display:flex;gap:10px"><button data-act="'+(u.banned?'unban':'ban')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.banned?'#16a34a':'#dc2626')+';color:#fff;font-weight:900">'+(u.banned?'Unban':'Ban')+'</button><button data-act="'+(u.suspended?'unsuspend':'suspend')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.suspended?'#16a34a':'#d97706')+';color:#fff;font-weight:900">'+(u.suspended?'Unsuspend':'Suspend')+'</button></div><div style="display:flex;gap:10px;margin-top:8px"><button data-act="unban" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:900;opacity:'+(u.banned?1:0.45)+'">Unban</button><button data-act="unsuspend" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:#0ea5e9;color:#fff;font-weight:900;opacity:'+(u.suspended?1:0.45)+'">Unsuspend</button></div>')
    +'</div>'}).join(''):'<p style="text-align:center;opacity:.7">No users here</p>')+'</div>';
  p.style.display='block';
  document.getElementById('cuBack').onclick=function(){p.style.display='none'};
@@ -1534,7 +1535,7 @@ function enforce(){
  if((m.banned||m.suspended)&&!document.getElementById('bnBlocked')){
   var d=document.createElement('div');d.id='bnBlocked';
   d.style.cssText='position:fixed;inset:0;z-index:999999;background:#06130d;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;font-family:system-ui';
-  d.innerHTML='<div><div style="font-size:60px">'+(m.banned?'🚫':'⏸️')+'</div><h2>Account '+(m.banned?'Banned':'Suspended')+'</h2><p style="opacity:.75">Contact BitNova Core Team.</p></div>';
+  d.innerHTML='<div><div style="font-size:60px">'+(m.banned?'🚫':'⏸️')+'</div><h2>Account '+(m.banned?'Banned':'Suspended')+'</h2><p style="opacity:.75">You can appeal to BitNova Core Team below.</p><textarea id="bnAppealText" placeholder="Write your appeal here..." style="width:100%;box-sizing:border-box;min-height:110px;padding:14px;border-radius:14px;border:1px solid #1f7a4d;background:#0c2418;color:#fff;font-size:16px"></textarea><button id="bnAppealSend" style="width:100%;padding:15px;border:0;border-radius:14px;background:#ff8a00;color:#000;font-weight:900;margin-top:12px">Send Appeal to Core Team</button><p id="bnAppealStatus" style="opacity:.85"></p></div>';
   document.body.appendChild(d);
  }
 }
@@ -2003,6 +2004,33 @@ setInterval(function(){
 },800);
 })();
 </script>
+
+<script>
+(function(){if(window._bnV47)return;window._bnV47=1;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
+</script>
+
+<script>
+(function(){
+if(window._bnAppeal)return;window._bnAppeal=1;
+document.addEventListener('click',async function(e){
+ if(!e.target||e.target.id!='bnAppealSend')return;
+ var ta=document.getElementById('bnAppealText'),st=document.getElementById('bnAppealStatus');
+ var t=(ta.value||'').trim();
+ if(!t){st.textContent='Write your appeal first.';return;}
+ if(!window.db||!window.uid){st.textContent='Please wait, loading...';return;}
+ e.target.disabled=true;st.textContent='Sending...';
+ var m=window.myProfile||{};
+ var msg='🚨 APPEAL ('+(m.banned?'Banned':'Suspended')+') @'+(m.nickname||'user')+' '+(m.email||'')+': '+t;
+ try{
+  await window.push(window.ref(window.db,'chats/'+window.uid+'/messages'),{from:'user',appeal:true,text:msg,createdAt:Date.now()});
+  await window.update(window.ref(window.db,'chats/'+window.uid),{lastText:msg,updatedAt:Date.now(),appeal:true});
+  await window.push(window.ref(window.db,'appeals'),{uid:window.uid,nickname:m.nickname||'',email:m.email||'',status:m.banned?'BANNED':'SUSPENDED',text:t,createdAt:Date.now(),read:false});
+  ta.value='';st.textContent='✅ Appeal sent to Core Team. Please wait for reply.';
+ }catch(err){st.textContent='❌ '+err.message;}
+ e.target.disabled=false;
+});
+})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2011,3 +2039,5 @@ setInterval(function(){
 <!-- BITNOVA v41 LIVE BALANCE ACTIVE UNBAN -->
 <!-- BITNOVA v42 LEADERBOARD -->
 <!-- BITNOVA v46 FROM v42 CORRECT -->
+<!-- BITNOVA v47 CORE ALL IN ONE -->
+<!-- BITNOVA v48 APPEAL -->
