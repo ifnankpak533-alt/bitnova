@@ -10,104 +10,109 @@
 
 <script>
 (function(){
-if(window._bnChatCore2)return;window._bnChatCore2=1;
-// REBUILT CHAT CORE
-var started=false;
-function renderCore(sn){
- var box=document.getElementById('chatBox');if(!box)return;box.innerHTML='';
- var any=false;
- sn.forEach(function(c){any=true;var m=c.val()||{};var d=document.createElement('div');
-  d.className=m.from=='user'?'me':'them';d.textContent=m.text||'';box.appendChild(d);});
- if(!any)box.innerHTML='<p class="small">No messages yet</p>';
- box.scrollTop=box.scrollHeight;
-}
+if(window._bnFix3)return;window._bnFix3=1;
+// CHAT CORE: optimistic + listener per uid
+var coreUid=null;
 async function sendCore(){
  var inp=document.getElementById('chatInput');var t=inp.value.trim();if(!t)return;
- if(!window.uid){alert('Login first');return;}
  inp.value='';
+ var box=document.getElementById('chatBox');
+ if(box){var d=document.createElement('div');d.className='me';d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;}
  try{await window.push(window.ref(window.db,'chats/'+window.uid+'/messages'),{from:'user',text:t,createdAt:Date.now()});}
- catch(e){inp.value=t;alert('Not sent: '+e.message);}
+ catch(e){alert('Not sent: '+e.message);}
 }
 setInterval(function(){
  var btn=document.getElementById('chatSendBtn');
- if(btn&&!btn._bn){btn._bn=1;btn.onclick=sendCore;
-  document.getElementById('chatInput').addEventListener('keydown',function(e){if(e.key=='Enter')sendCore()});}
+ if(btn)btn.onclick=sendCore;
  window.sendChat=sendCore;
- if(!started&&window.db&&window.ref&&window.onValue&&window.uid){
-  started=true;
-  window.onValue(window.ref(window.db,'chats/'+window.uid+'/messages'),renderCore,function(e){console.log(e)});}
+ if(window.db&&window.onValue&&window.uid&&coreUid!==window.uid){
+  coreUid=window.uid;
+  window.onValue(window.ref(window.db,'chats/'+coreUid+'/messages'),function(sn){
+   var box=document.getElementById('chatBox');if(!box)return;box.innerHTML='';
+   sn.forEach(function(c){var m=c.val()||{};var d=document.createElement('div');
+    d.className=m.from=='user'?'me':'them';d.textContent=m.text||'';box.appendChild(d);});
+   box.scrollTop=box.scrollHeight;});}
 },600);
-// PRIVATE CHAT: SWIPE / LONG PRESS -> REPLY + PIN
+// PRIVATE bnWa: tap/long-press/swipe menu Reply Pin Delete
 var replyText='';
 function pinBar(){
- var box=document.getElementById('privateChatBox');if(!box)return null;
- var bar=document.getElementById('bnPinBar');
- if(!bar){bar=document.createElement('div');bar.id='bnPinBar';
-  bar.style.cssText='display:none;background:#fff3cd;border-left:4px solid #ff8a00;color:#111;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:13px';
+ var box=document.getElementById('bnWaBox');if(!box)return null;
+ var bar=document.getElementById('bnWaPin');
+ if(!bar){bar=document.createElement('div');bar.id='bnWaPin';
+  bar.style.cssText='display:none;background:#1f2c34;border-left:4px solid #ff8a00;color:#fff;padding:8px 12px;font-size:13px';
   box.parentNode.insertBefore(bar,box);}
  return bar;
 }
 function showPin(){
  var bar=pinBar();if(!bar)return;
- var key='bnPin_'+(window.currentChatUid||'');
- var txt=localStorage.getItem(key);
- if(txt){bar.style.display='block';bar.innerHTML='📌 Pinned: <b></b> <button id="bnPinX" style="float:right">✕</button>';
+ var key='bnPin_'+(window.currentChatUid||'');var txt=localStorage.getItem(key);
+ if(txt){bar.style.display='block';bar.innerHTML='📌 <b></b> <button id="bnWaPinX" style="float:right;background:none;border:0;color:#fff">✕</button>';
   bar.querySelector('b').textContent=txt;
-  document.getElementById('bnPinX').onclick=function(){localStorage.removeItem(key);showPin()};}
+  document.getElementById('bnWaPinX').onclick=function(){localStorage.removeItem(key);showPin()};}
  else bar.style.display='none';
 }
-function quoteBar(){
- var inp=document.getElementById('privateInput');if(!inp)return null;
- var bar=document.getElementById('bnReplyBar');
- if(!bar){bar=document.createElement('div');bar.id='bnReplyBar';
-  bar.style.cssText='display:none;background:#e7f6ef;border-left:4px solid #00a884;color:#111;padding:8px 10px;border-radius:10px;margin:6px 0;font-size:13px';
-  var row=inp.closest('.flex');row.parentNode.insertBefore(bar,row);}
+function replyBar(){
+ var inp=document.getElementById('bnWaIn');if(!inp)return null;
+ var bar=document.getElementById('bnWaReply');
+ if(!bar){bar=document.createElement('div');bar.id='bnWaReply';
+  bar.style.cssText='display:none;background:#1f2c34;border-left:4px solid #00a884;color:#fff;padding:8px 12px;font-size:13px';
+  var row=inp.parentNode;row.parentNode.insertBefore(bar,row);}
  return bar;
 }
 function doReply(txt){
- replyText=txt.slice(0,120);var bar=quoteBar();bar.style.display='block';
- bar.innerHTML='↩️ Replying: <b></b> <button id="bnReplyX" style="float:right">✕</button>';
+ replyText=txt.slice(0,120);var bar=replyBar();bar.style.display='block';
+ bar.innerHTML='↩️ <b></b> <button id="bnWaReplyX" style="float:right;background:none;border:0;color:#fff">✕</button>';
  bar.querySelector('b').textContent=replyText;
- document.getElementById('bnReplyX').onclick=function(){replyText='';bar.style.display='none'};
- document.getElementById('privateInput').focus();
+ document.getElementById('bnWaReplyX').onclick=function(){replyText='';bar.style.display='none'};
+ document.getElementById('bnWaIn').focus();
 }
-function doPin(txt){
- localStorage.setItem('bnPin_'+(window.currentChatUid||''),txt.slice(0,160));showPin();
-}
-function menuFor(txt){
+function menu(txt,delArgs){
  var old=document.getElementById('bnMsgMenu');if(old)old.remove();
  var m=document.createElement('div');m.id='bnMsgMenu';
- m.style.cssText='position:fixed;left:16px;right:16px;bottom:110px;z-index:999999;background:#0c2418;color:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 30px #000a';
- m.innerHTML='<p style="opacity:.8;font-size:13px;margin-bottom:10px"></p><button id="bnMReply" style="width:100%;padding:14px;border:0;border-radius:12px;background:#00a884;color:#fff;font-weight:900;margin-bottom:8px">↩️ Reply</button><button id="bnMPin" style="width:100%;padding:14px;border:0;border-radius:12px;background:#ff8a00;color:#fff;font-weight:900;margin-bottom:8px">📌 Pin message</button><button id="bnMCancel" style="width:100%;padding:12px;border:0;border-radius:12px;background:#1e2e28;color:#fff">Cancel</button>';
+ m.style.cssText='position:fixed;left:16px;right:16px;bottom:90px;z-index:9999999;background:#1f2c34;color:#fff;border-radius:18px;padding:14px;box-shadow:0 8px 30px #000a;font-family:sans-serif';
+ m.innerHTML='<p style="opacity:.8;font-size:13px;margin:0 0 10px"></p>'
+ +'<button id="bnMReply" style="width:100%;padding:14px;border:0;border-radius:12px;background:#00a884;color:#fff;font-weight:900;margin-bottom:8px">↩️ Reply</button>'
+ +'<button id="bnMPin" style="width:100%;padding:14px;border:0;border-radius:12px;background:#ff8a00;color:#fff;font-weight:900;margin-bottom:8px">📌 Pin message</button>'
+ +'<button id="bnMDelete" style="width:100%;padding:14px;border:0;border-radius:12px;background:#dc2626;color:#fff;font-weight:900;margin-bottom:8px">🗑️ Delete</button>'
+ +'<button id="bnMCancel" style="width:100%;padding:12px;border:0;border-radius:12px;background:#0b141a;color:#fff">Cancel</button>';
  m.querySelector('p').textContent=txt.slice(0,120);
  document.body.appendChild(m);
  document.getElementById('bnMReply').onclick=function(){m.remove();doReply(txt)};
- document.getElementById('bnMPin').onclick=function(){m.remove();doPin(txt)};
+ document.getElementById('bnMPin').onclick=function(){m.remove();localStorage.setItem('bnPin_'+(window.currentChatUid||''),txt.slice(0,160));showPin()};
+ document.getElementById('bnMDelete').onclick=function(){m.remove();if(delArgs&&window.bnDelMsg)window.bnDelMsg(delArgs[0],delArgs[1],delArgs[2])};
  document.getElementById('bnMCancel').onclick=function(){m.remove()};
 }
-var pressTimer=null,sx=0;
+function bubbleOf(e){return e.target.closest&&e.target.closest('#bnWaBox > div[onclick]');}
+function argsOf(b){
+ var oc=b.getAttribute('onclick')||'';
+ var mm=oc.match(/bnDelMsg\('([^']*)','([^']*)',(\d)\)/);
+ return mm?[mm[1],mm[2],+mm[3]]:null;
+}
+var sx=0,timer=null,longPressed=false;
 document.addEventListener('touchstart',function(e){
- var b=e.target.closest&&e.target.closest('#privateChatBox .wame,#privateChatBox .wathem');
- if(!b)return;sx=e.touches[0].clientX;
- pressTimer=setTimeout(function(){menuFor((b.textContent||'').trim())},550);
-},{passive:true});
-document.addEventListener('touchmove',function(){clearTimeout(pressTimer)},{passive:true});
+ var b=bubbleOf(e);if(!b)return;sx=e.touches[0].clientX;longPressed=false;
+ timer=setTimeout(function(){longPressed=true;menu((b.textContent||'').trim(),argsOf(b))},500);
+},{passive:true,capture:true});
+document.addEventListener('touchmove',function(){clearTimeout(timer)},{passive:true,capture:true});
 document.addEventListener('touchend',function(e){
- clearTimeout(pressTimer);
- var b=e.target.closest&&e.target.closest('#privateChatBox .wame,#privateChatBox .wathem');
- if(!b)return;
- if(e.changedTouches[0].clientX-sx>55)doReply((b.textContent||'').trim());
-},{passive:true});
-var wrapDone=false;
-setInterval(function(){
- showPin();
- if(!wrapDone&&typeof window.sendPrivateText=='function'){
-  wrapDone=true;var old=window.sendPrivateText;
-  window.sendPrivateText=function(){
-   var inp=document.getElementById('privateInput');
-   if(replyText&&inp&&inp.value.trim()){inp.value='↩️ "'+replyText+'"\n'+inp.value;replyText='';var bar=quoteBar();if(bar)bar.style.display='none';}
-   return old.apply(this,arguments);};}
-},700);
+ clearTimeout(timer);
+ var b=bubbleOf(e);if(!b)return;
+ if(e.changedTouches[0].clientX-sx>55){doReply((b.textContent||'').trim());}
+},{passive:true,capture:true});
+document.addEventListener('click',function(e){
+ var b=bubbleOf(e);if(!b)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ if(longPressed){longPressed=false;return;}
+ menu((b.textContent||'').trim(),argsOf(b));
+},true);
+// prepend reply quote on send
+document.addEventListener('click',function(e){
+ if(e.target.id=='bnWaSend'&&replyText){
+  var inp=document.getElementById('bnWaIn');
+  if(inp.value.trim())inp.value='↩️ "'+replyText+'"\n'+inp.value;
+  replyText='';var bar=replyBar();if(bar)bar.style.display='none';}
+},true);
+setInterval(showPin,800);
 })();
 </script>
 
@@ -190,16 +195,6 @@ setInterval(function(){
    var inp=document.getElementById('privateInput');
    if(replyText&&inp&&inp.value.trim()){inp.value='↩️ "'+replyText+'"\n'+inp.value;replyText='';var bar=quoteBar();if(bar)bar.style.display='none';}
    return old.apply(this,arguments);};}
- if(!window._bnSendChat&&window.db&&window.push){
-  window._bnSendChat=1;
-  window.sendChat=async function(){
-   var inp=document.getElementById('chatInput');var t=inp.value.trim();if(!t)return;
-   inp.value='';
-   var box=document.getElementById('chatBox');
-   if(box){var d=document.createElement('div');d.className='me';d.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;}
-   try{await window.push(window.ref(window.db,'chats/'+window.uid+'/messages'),{from:'user',text:t,createdAt:Date.now()});}
-   catch(e){alert('Message not sent: '+e.message);}
-  };}
  if(!coreStarted&&window.db&&window.ref&&window.onValue&&window.uid){
   coreStarted=true;
   window.onValue(window.ref(window.db,'chats/'+window.uid+'/messages'),function(sn){
@@ -250,7 +245,7 @@ setInterval(function(){
 <div id="profilePage" class="hidden"><div class="flex justify-between items-center mt-3"><button onclick="showPage('home')">‹</button><p class="font-black text-xl">👤 Profile</p><span></span></div><div class="card text-center"><label><div id="mainProfileAvatar" class="avatar mx-auto" style="width:96px;height:96px;font-size:40px">B</div><p class="small text-blue-400 font-bold">📸 Change photo</p><input type="file" id="profilePhotoFile" accept="image/*" class="hidden"></label><p id="mainProfileName" class="font-black text-xl"></p><p id="mainProfileNick" class="small"></p><p id="mainProfileEmail" class="small"></p><p id="mainProfileLevel" class="small text-yellow-300"></p><div class="grid grid-cols-4 gap-2 mt-4"><div class="card"><b id="pFollowers">0</b><p class="small">Followers</p></div><div class="card"><b id="pFollowing">0</b><p class="small">Following</p></div><div class="card"><b id="pPosts">0</b><p class="small">Posts</p></div><div class="card"><b id="pTeam">0</b><p class="small">Team</p></div></div><p>Balance <b class="text-orange-400"><span id="profileBalance">0.000000</span> BNVA</b></p><p class="small">KYC <span id="profileKyc" class="badge">NOT SUBMITTED</span></p><p class="small text-green-400">💬 Chat: <span id="e2eeStatus">Plain test mode</span></p><p class="notifyStatusText small text-yellow-300">Notification status: checking...</p><button onclick="testCoreNotification()" class="btn bg-blue-600">🧪 Test Notification</button></div><div class="card" style="border:1px solid #ff2e7a"><b>✏️ Create / Change Nickname</b><p class="small">Current: <b id="currentNickText" class="text-yellow-300"></b></p><input id="newNicknameInput" placeholder="new_nickname"><button onclick="saveNickname()" class="btn" style="background:#ff2e7a">✅ SAVE NICKNAME</button><p id="nicknameMsg" class="small text-center"></p></div><div class="card"><b>✏️ Edit Profile</b><input id="editFullName"><select id="editCountry"><option value="">Country</option></select><textarea id="editBio" placeholder="Bio"></textarea><button onclick="saveProfileEdit()" class="btn orange">SAVE</button><p id="profileEditMsg" class="small text-center"></p></div><div class="card"><button onclick="openAnnouncements()" class="row">📣 Announcements ›</button><button onclick="showPage('social');showSocialTab('profile')" class="row">📱 My Posts ›</button><button onclick="showPage('private')" class="row">💬 Chat + Call ›</button><button onclick="showPage('wallet')" class="row">👛 Wallet ›</button><button onclick="showPage('kyc')" class="row">🪪 KYC ›</button><button onclick="showPage('team')" class="row">👥 Team ›</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper ›</button><button onclick="forceUpdate()" class="row">🔄 Update ›</button><button onclick="logout()" class="row text-red-400">🚪 Sign Out ›</button></div></div>
 <div id="socialPage" class="hidden"><div class="flex justify-between items-center mt-3"><button onclick="showPage('home')">‹</button><p class="font-black text-xl">Nova<span style="color:#ff2e7a">Social</span></p><button onclick="showPage('profile')">👤</button></div><div class="flex gap-2 mt-3"><button id="tabFeed" onclick="showSocialTab('feed')" class="tab active">For You</button><button id="tabVideos" onclick="showSocialTab('videos')" class="tab">🎬 Videos</button><button id="tabProfile" onclick="showSocialTab('profile')" class="tab">Profile</button></div><div id="socialFeedBox"><button onclick="openCreatePost()" class="btn" style="background:#ff2e7a;border-radius:999px">+ Create Post</button><div id="socialFeed" class="mt-3"></div></div><div id="socialProfileBox" class="hidden"><div class="card text-center"><div id="profileAvatar" class="avatar mx-auto" style="width:84px;height:84px;font-size:34px">B</div><p id="profileName" class="font-black text-xl"></p><p id="profileNick" class="small"></p><p id="profileBio"></p><p id="profileLevel" class="small text-yellow-300"></p><div class="grid grid-cols-3 gap-2"><div class="card"><b id="profileFollowers">0</b><p class="small">Followers</p></div><div class="card"><b id="profileFollowing">0</b><p class="small">Following</p></div><div class="card"><b id="profilePostsCount">0</b><p class="small">Posts</p></div></div><button onclick="showPage('profile')" class="btn bg-[#1e2e28]">✏️ Edit Profile</button><button onclick="openCreatePost()" class="btn" style="background:#ff2e7a">+ Post</button></div><p class="font-bold mt-4">My Posts</p><div id="myPosts"></div></div><button onclick="openCreatePost()" class="fab">+</button></div>
 <div id="privatePage" class="hidden" style="background:#fff;color:#111;margin:0 -16px;padding:18px 16px 90px;min-height:100vh"><div id="chatListBox"><div class="wahead"><div class="flex justify-between items-center px-2"><b style="color:#25d366;font-size:24px">BitNova Chat</b><div class="flex gap-4 text-2xl"><label style="cursor:pointer;padding:6px">📷<input type="file" accept="image/,video/" capture="environment" class="hidden" onchange="let f=this.files;document.querySelectorAll('button').forEach(b=>{if(b.textContent.trim()=='✨ Nova')b.click()});setTimeout(()=>{let i=document.querySelector('#aiPage input[type=file]');if(i&&f.length){i.files=f;i.dispatchEvent(new Event('change',{bubbles:true}))}},500)"></label><span>⋮</span></div></div><input id="chatSearch" class="wasearch mt-3" style="background:#f0f2f5;color:#111;border-radius:999px;padding:12px 16px;width:100%" placeholder="🔍 Ask Nova AIor Search" oninput="renderChatList()"></div><div id="chatList" style="background:#fff"></div><button class="wafab" onclick="showPage('private')">+</button></div><div id="conversationBox" class="hidden"><div class="flex items-center gap-2"><button onclick="backToChatList()" class="text-2xl px-1">‹</button><div id="convAvatar" class="avatar">B</div><div class="flex-1 min-w-0"><p id="convName" class="font-bold text-sm truncate"></p><p id="convNick" class="small"></p></div><button onclick="startCall('voice')" class="w-10 h-10 rounded-full bg-green-600">📞</button><button onclick="startCall('video')" class="w-10 h-10 rounded-full bg-blue-600">🎥</button></div><div class="flex gap-2 mt-2"><button onclick="reportChatUser()" class="flex-1 py-2 bg-yellow-500 text-black rounded-full text-xs font-bold">Report</button><button onclick="blockChatUser()" id="blockBtn" class="flex-1 py-2 bg-red-600 rounded-full text-xs font-bold">Block</button></div><div id="privateChatBox" class="wa mt-2"></div><p id="privateStatus" class="small text-yellow-300"></p><div class="flex gap-2 items-center mt-1"><div class="flex-1 flex items-center bg-white rounded-full px-2 min-w-0"><button onclick="toggleEmojiPanel()" class="text-2xl">😊</button><input id="privateInput" placeholder="Message" style="background:#fff!important;color:#111!important;border:0!important;margin:0"><label class="text-xl px-1">📎<input type="file" id="privatePhotoFile" accept="image/*" class="hidden"></label><label class="text-xl px-1">📷<input type="file" id="privateCameraFile" accept="image/*" capture="environment" class="hidden"></label></div><button id="voiceBtn" onclick="toggleVoiceRecord()" class="w-[52px] h-[52px] rounded-full bg-[#00a884] text-xl shrink-0">🎤</button><button onclick="sendPrivateText()" class="w-[52px] h-[52px] rounded-full bg-[#00a884] text-xl shrink-0">➤</button></div><div id="emojiPanel" class="hidden bg-white text-black rounded-t-3xl mt-2 p-3" style="height:340px"><div class="flex items-center gap-3"><span>🔍</span><input id="emojiSearch" placeholder="Search emoji" style="background:#f0f2f5!important;color:#111!important;border:0!important;margin:0"><button onclick="privateInput.value=[...privateInput.value].slice(0,-1).join('')">⌫</button></div><p id="emojiCatTitle" class="text-gray-500 font-bold text-sm">Smileys & People</p><div id="emojiGrid" class="grid grid-cols-8 gap-1 overflow-y-auto" style="height:220px"></div><div class="flex justify-around border-t pt-2 text-xl"><button onclick="setEmojiCat('smileys')">😊</button><button onclick="setEmojiCat('people')">👋</button><button onclick="setEmojiCat('animals')">🐶</button><button onclick="setEmojiCat('food')">🍔</button><button onclick="setEmojiCat('activity')">⚽</button><button onclick="setEmojiCat('travel')">🚗</button><button onclick="setEmojiCat('objects')">💡</button><button onclick="setEmojiCat('symbols')">❤️</button><button onclick="setEmojiCat('flags')">🏳️</button></div></div></div></div>
-<div id="chatPage" class="hidden"><div class="card"><b>🛡️ Chat Core Team</b><p class="small">Message Core Team here</p><div id="chatBox" class="chatbox mt-3"></div><div class="flex gap-2 mt-2"><input id="chatInput" placeholder="Message Core Team..."><button id="chatSendBtn" class="orange px-5 rounded-xl font-bold">Send</button></div></div></div>
+<div id="chatPage" class="hidden"><div class="card"><b>🛡️ Chat Core</b><div id="chatBox" class="chatbox mt-3"></div><div class="flex gap-2 mt-2"><input id="chatInput"><button onclick="sendChat()" class="orange px-5 rounded-xl font-bold">Send</button></div></div></div>
 <div id="walletPage" class="hidden" style="background:#10161f;margin:0 -16px;padding:18px 16px 30px;min-height:100vh"><div class="flex justify-between items-center"><button onclick="showPage('profile')" class="w-10 h-10 rounded-full bg-[#1b2430]">👤</button><button class="bg-[#1b2430] px-4 py-2 rounded-full font-bold text-sm">Wallet ⌄</button><div class="flex gap-2"><button onclick="refreshRealBalances();refreshPrices()" class="w-10 h-10 rounded-full bg-[#1b2430]">↻</button><button onclick="showPage('home')" class="w-10 h-10 rounded-full bg-[#1b2430]">⚙️</button></div></div><p class="text-center text-[42px] font-black mt-6">$<span id="walletTotalUsd">0.00</span></p><button onclick="copyTonAddress()" class="block mx-auto text-gray-300 text-sm"><span id="tonAddrShort">Connect wallet</span> ◇</button><p id="userEmail" class="text-center small"></p><div id="ton-connect" class="flex justify-center mt-3"></div><div class="flex justify-around mt-6 text-center"><div><button onclick="showWalletAction('send')" class="w-14 h-14 rounded-full bg-[#1b2430] text-xl">↑</button><p class="small">Send</p></div><div><button onclick="showWalletAction('buy')" class="w-14 h-14 rounded-full bg-[#1b2430] text-xl">↓</button><p class="small">Buy</p></div><div><button onclick="showWalletAction('swap')" class="w-14 h-14 rounded-full bg-[#1b2430] text-xl">⇅</button><p class="small">Swap</p></div><div><button onclick="alert('Staking after Mainnet')" class="w-14 h-14 rounded-full bg-[#1b2430] text-xl">◈</button><p class="small">Stake</p></div><div><button onclick="showWalletAction('receive')" class="w-14 h-14 rounded-full bg-[#1b2430] text-xl">⬇</button><p class="small">Receive</p></div></div><div class="rounded-2xl mt-6 p-4 flex justify-between" style="background:linear-gradient(90deg,#16202c,#12365e)"><div><p class="font-bold text-sm">BitNova Mainnet is coming</p><p class="small">Mine, KYC, chat, earn</p><button onclick="showPage('whitepaper')" class="small font-bold">Join Now ›</button></div><img src="/icon-192.png" class="w-16 h-16 rounded-2xl"></div><div id="receiveBox" class="card text-center" style="background:#151e29"><b>Receive TON / USDT</b><img id="receiveQr" class="mx-auto bg-white p-2 rounded-xl hidden" style="width:190px;height:190px"><p id="receiveAddr" class="small break-all bg-black/40 p-3 rounded-xl">Connect first</p><button onclick="copyTonAddress()" class="btn orange">Copy Address</button><button onclick="shareTonAddress()" class="btn bg-blue-600">Share</button><button onclick="disconnectTon()" class="btn bg-red-600">Disconnect</button></div><div id="sendBox" class="card hidden" style="background:#151e29"><b>Send</b><select id="sendCoin"><option>TON</option><option>USDT</option></select><input id="sendTo" placeholder="Receiver"><input id="sendAmount" type="number" step="any" placeholder="Amount"><input id="sendComment" placeholder="Comment"><button onclick="sendRealCrypto()" class="btn bg-green-600">Send Real</button></div><div id="buyBox" class="card hidden" style="background:#151e29"><b>Buy</b><button onclick="buyCrypto('ton')" class="btn bg-green-600">Buy TON</button><button onclick="buyCrypto('usdt')" class="btn bg-blue-600">Buy USDT</button></div><div id="swapBox" class="card hidden" style="background:#151e29"><b>Swap</b><button onclick="swapCrypto('TON','USDT')" class="btn bg-purple-600">TON → USDT</button><button onclick="swapCrypto('USDT','TON')" class="btn bg-purple-500">USDT → TON</button></div><div class="flex justify-between mt-7"><p class="font-bold text-lg">Crypto ›</p><button onclick="toggleAssetSearch()" class="small">Manage</button></div><div id="assetSearchBox" class="hidden"><input id="assetSearch" oninput="renderAssets()" placeholder="🔍 Search ticker"><div class="flex gap-2 overflow-x-auto"><button onclick="filterNetwork('all')" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold">All</button><button onclick="filterNetwork('TON')" class="px-4 py-2 rounded-full bg-[#1b2430] text-xs font-bold">◆ TON</button><button onclick="filterNetwork('Ethereum')" class="px-4 py-2 rounded-full bg-[#1b2430] text-xs font-bold">◆ Ethereum</button><button onclick="filterNetwork('BSC')" class="px-4 py-2 rounded-full bg-[#1b2430] text-xs font-bold">◆ BSC</button></div></div><div id="assetList" class="rounded-[24px] bg-[#151e29] overflow-hidden mt-2"></div><button onclick="toggleAssetSearch()" class="btn text-left" style="background:#151e29">▦ More assets <span class="float-right">•••</span></button><p class="font-bold text-lg mt-7">Perpetuals ›</p><div class="grid grid-cols-3 gap-2 text-center"><div class="card" style="background:#151e29">₿<br><b class="text-sm">BTC 50X</b><p class="small text-red-400" id="btcChange">--</p></div><div class="card" style="background:#151e29">◆<br><b class="text-sm">ETH 50X</b><p class="small text-red-400" id="ethChange2">--</p></div><div class="card" style="background:#151e29"><b>US100</b><br><b class="text-sm">US100 30X</b><p class="small text-green-400">+1.95%</p></div></div><p class="font-bold text-lg mt-7">Earn ›</p><div class="grid grid-cols-3 gap-2 text-center"><div class="card" style="background:#151e29"><img src="/icon-192.png" class="w-9 h-9 rounded-full mx-auto"><b class="text-sm">BNVA</b><p class="small text-green-400">Mining</p></div><div class="card" style="background:#151e29">◆<br><b class="text-sm">TON</b><p class="small text-green-400">12.4% APY</p></div><div class="card" style="background:#151e29"><span class="text-green-400 text-2xl">₮</span><br><b class="text-sm">USDT</b><p class="small text-green-400">5.53% APY</p></div></div><div class="card" style="background:#151e29"><b>🪙 BNVA Locked</b><p class="small">Rate <span id="walletRate">0.18</span>/h • Boost +<span id="walletBoost">0</span>%</p><button class="btn locked" disabled>🔒 WITHDRAW - MAINNET</button><div class="grid grid-cols-2 gap-2"><button onclick="window.open('https://tonviewer.com/UQAjdSbJxwDJr0AcQj9fXWeLO6A6s7lEsF_uBoqRsfZdbaL_','_blank')" class="btn bg-green-600">Verify 3B Pool</button><button onclick="window.open('https://tonviewer.com/EQA0umWOSJjflpu-mRmPIut0VVuxba0p_Zy6UNEtJ2iMfu0c','_blank')" class="btn bg-[#263242]">Contract</button></div></div><div class="card" style="background:#151e29"><b>🔐 Seed Wallet</b><div id="internalNoWallet"><button onclick="createInternalWallet()" class="btn orange">Create</button><textarea id="importSeedInput" placeholder="12 word seed"></textarea><button onclick="importInternalWallet()" class="btn bg-blue-600">Import</button></div><div id="internalHasWallet" class="hidden"><p id="internalAddr" class="small break-all bg-black/40 p-3 rounded-xl"></p><button onclick="copyInternalAddr()" class="btn bg-[#263242]">Copy Address</button><p id="internalSeed" class="bg-black/40 p-3 rounded-xl">••••</p><div class="grid grid-cols-2 gap-2"><button onclick="toggleSeed()" class="btn bg-yellow-500 text-black">Show Seed</button><button onclick="copySeed()" class="btn bg-blue-600">Copy Seed</button></div><button onclick="deleteInternalWallet()" class="btn bg-red-600">Remove</button></div><button onclick="openWalletHistory()" class="btn bg-[#263242]">🧾 History</button></div><span class="hidden"><span id="realTonBal">0</span><span id="realUsdtBal">0</span><span id="balance2"></span><span id="walletBnvaBalance"></span></span></div>
 <div id="kycPage" class="hidden"><div class="card"><div class="flex justify-between"><b>🪪 KYC</b><span id="kycBadge" class="badge">NOT SUBMITTED</span></div><input id="kycName" placeholder="Full Name"><input id="kycDob" type="date"><select id="kycCountry"><option value="">Country</option></select><input id="kycIdNumber" placeholder="ID Number"><select id="kycIdType"><option>National ID</option><option>Passport</option><option>NIN Slip</option><option>Driver License</option><option>Voter Card</option></select><label class="btn bg-[#1e2e28] text-center block">📸 FRONT ID<input type="file" id="kycIdFile" accept="image/*" class="hidden"></label><p id="kycIdStatus" class="small">❌</p><img id="kycIdPreview" class="w-full rounded-xl hidden"><label class="btn bg-yellow-500 text-black text-center block">📸 SELFIE WITH ID<input type="file" id="kycSelfieFile" accept="image/*" class="hidden"></label><p id="kycSelfieStatus" class="small">❌</p><img id="kycSelfiePreview" class="w-full rounded-xl hidden"><button onclick="tapSubmitKYC(event)" class="btn orange">🤖 SUBMIT KYC</button></div></div>
 <div id="teamPage" class="hidden"><div class="card"><b>👥 Team +5%</b>
