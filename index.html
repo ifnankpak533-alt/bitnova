@@ -8,6 +8,73 @@
 <div class="flex justify-between items-center" style="gap:6px;flex-wrap:nowrap"><div class="flex items-center gap-1" style="flex-shrink:0"><img src="/icon-192.png" style="width:34px;height:34px;border-radius:10px"><p class="font-bold leading-none" style="font-size:16px">BitNova <span style="font-size:10px;font-weight:normal">NETWORK</span></p></div><div class="flex" style="gap:5px;flex-shrink:0"><button onclick="toggleMenu()" style="width:34px;height:34px;border-radius:10px;background:#0e1a17;font-size:16px">☰</button></div></div>
 <div id="menu" class="card hidden"><button onclick="showPage('home')" class="row">🏠 Home</button><button onclick="openAnnouncements()" class="row">📣 Announcements</button><button onclick="showPage('profile')" class="row">👤 Profile</button><button onclick="showPage('social')" class="row">📱 NovaSocial</button><button onclick="showPage('private')" class="row">💬 Chat + Call</button><button onclick="showPage('wallet')" class="row">👛 Wallet</button><button onclick="showPage('kyc')" class="row">🪪 KYC</button><button onclick="showPage('team')" class="row">👥 Team</button><button onclick="showPage('chat')" class="row">🛡️ Chat Core</button><button onclick="enablePushNotifications()" class="row">🔔 Enable Notifications</button><button onclick="showPage('whitepaper')" class="row">📄 Whitepaper</button><button onclick="forceUpdate()" class="row">🔄 Update</button><button id="installBtn" onclick="installApp()" class="row">📲 Download / Install App</button><button id="menuFounder" onclick="showPage('founder')" class="row text-yellow-400 font-bold hidden">👑 Core Team</button><div id="bnFollowMenu"><div class="row"><b>📱 Follow BitNova</b></div><a class="row" target="_blank" href="https://x.com/Bitnovamine">𝕏 Twitter / X</a><a class="row" target="_blank" href="https://t.me/Bitnovamine">✈️ Telegram</a><a class="row" target="_blank" href="https://tiktok.com/@bitnova.mine">🎵 TikTok</a></div><button onclick="logout()" class="row text-red-400">🚪 Sign out</button></div>
 
+<style>
+#bnWa{height:100dvh!important;overflow:hidden!important}
+#bnWaBox{flex:1!important;overflow-y:auto!important;overscroll-behavior:contain}
+#bnEmojiPanel,#bnGifPanel{position:static!important;flex-shrink:0;height:300px;max-height:300px!important;overflow-y:auto!important;width:100%!important;box-sizing:border-box}
+</style>
+<script>
+setInterval(function(){
+ var wa=document.getElementById('bnWa');if(!wa)return;
+ var inp=document.getElementById('bnWaIn');if(!inp)return;
+ var row=inp.parentNode.parentNode; // pill parent = input row
+ ['bnEmojiPanel','bnGifPanel'].forEach(function(id){
+  var p=document.getElementById(id);
+  if(p&&p.parentNode!==wa){
+   wa.insertBefore(p,row);
+  }
+ });
+ if(row&&!row._bnStable){row._bnStable=1;row.style.flexShrink='0';}
+ var box=document.getElementById('bnWaBox');
+ if(box&&!box._bnStable){box._bnStable=1;box.style.flex='1';}
+},600);
+</script>
+
+
+<script>
+setInterval(function(){
+ document.querySelectorAll('button').forEach(function(b){
+  var t=(b.textContent||'').trim();
+  if(t!='✨ Nova'&&t!='🎮 Games')return;
+  if(getComputedStyle(b).position!='fixed')return;
+  var want=t=='✨ Nova'?'left':'right';
+  if(b._bnPinned!=want){
+   b._bnPinned=want;
+   b.style.animation='none';b.style.transition='none';b.style.transform='none';
+   b.style.top='auto';b.style.bottom='96px';
+   b.style.left=want=='left'?'14px':'auto';
+   b.style.right=want=='right'?'14px':'auto';
+  }
+ });
+},800);
+</script>
+
+
+<style>
+#bnEmojiPanel,#bnGifPanel{background:#ffffff!important;bottom:72px!important;left:0!important;right:0!important;border-radius:16px 16px 0 0!important;max-height:42vh!important;box-shadow:0 -2px 10px #0003}
+#bnWaPin{position:relative!important;top:auto!important}
+</style>
+<script>
+setInterval(function(){
+ ['bnEmojiPanel','bnGifPanel'].forEach(function(id){
+  var p=document.getElementById(id);
+  if(p&&!p._bnClose){
+   p._bnClose=1;
+   var x=document.createElement('button');x.textContent='✕ Close';
+   x.style.cssText='position:sticky;top:0;float:right;background:#00a884;color:#fff;border:0;border-radius:999px;padding:6px 14px;font-weight:800;z-index:2';
+   x.onclick=function(){p.style.display='none';};
+   p.insertBefore(x,p.firstChild);
+  }
+ });
+ var wa=document.getElementById('bnWa');
+ if(wa&&wa.style.display!='none'){
+  var inp=document.getElementById('bnWaIn');
+  if(inp){var row=inp.closest('div');}
+ }
+},700);
+</script>
+
+
 <style>#bnChatBar{display:none!important}</style>
 <script>
 (function(){
