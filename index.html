@@ -1191,7 +1191,7 @@ function render(){
    +(id==window.uid?'<div style="color:#ffb020">Your account</div>':'<div style="display:flex;gap:10px"><button data-act="'+(u.banned?'unban':'ban')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.banned?'#16a34a':'#dc2626')+';color:#fff;font-weight:900">'+(u.banned?'Unban':'Ban')+'</button><button data-act="'+(u.suspended?'unsuspend':'suspend')+'" data-id="'+id+'" style="flex:1;padding:13px;border:0;border-radius:14px;background:'+(u.suspended?'#16a34a':'#d97706')+';color:#fff;font-weight:900">'+(u.suspended?'Unsuspend':'Suspend')+'</button></div>')
    +'</div>'}).join(''):'<p style="text-align:center;opacity:.7">No users here</p>')+'</div>';
  p.style.display='block';
- document.getElementById('cuBack').onclick=function(){p.style.display='none'};
+ document.getElementById('cuBack').onclick=function(){p.style.display='none';window._bnCoreClosed=Date.now()};
  var si=document.getElementById('cuSearch');
  si.oninput=function(){query=si.value.toLowerCase();var pos=si.selectionStart;render();var n=document.getElementById('cuSearch');n.focus();n.setSelectionRange(pos,pos)};
  p.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){filter=b.dataset.f;render()}});
@@ -1207,7 +1207,7 @@ function render(){
 }
 document.addEventListener('click',function(e){
  var t=(e.target.textContent||'').replace(/\s+/g,' ').trim();
- if(t=='👑 Core Team'||t=='Core Team'){e.preventDefault();e.stopPropagation();render()}
+ if(e.target.closest&&e.target.closest('#menuFounder')||t=='👑 Core Team'||t=='Core Team'){e.preventDefault();e.stopPropagation();window._bnCoreClosed=0;render()}
 },true);
 function enforce(){
  var m=window.myProfile||{};
@@ -1219,6 +1219,7 @@ function enforce(){
  }
 }
 setInterval(enforce,1000);
+setInterval(function(){var f=document.getElementById('founderPage');if(f&&!f.classList.contains('hidden')&&p.style.display!='block'&&Date.now()-(window._bnCoreClosed||0)>3000&&isCore()){f.classList.add('hidden');render()}},500);
 window.openCoreUsers=render;
 })();
 </script>
