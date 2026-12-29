@@ -1976,6 +1976,35 @@ setInterval(function(){
  }
 },1500);
 })();
+<script>
+(function(){
+if(window._bnCoreBot)return;window._bnCoreBot=1;
+var seenUid=null;
+setInterval(function(){
+ if(!window.db||!window.onValue||!window.uid||seenUid==window.uid)return;
+ seenUid=window.uid;
+ window.onValue(window.ref(window.db,'chats/'+seenUid+'/messages'),async function(snap){
+  var msgs=[];snap.forEach(function(c){var m=c.val()||{};m._key=c.key;msgs.push(m);});
+  if(!msgs.length)return;
+  var last=msgs[msgs.length-1];
+  if(last.from!='user')return;
+  if(msgs.some(function(m){return m.from=='core'&&m.autoFor==last._key;}))return;
+  if(localStorage.getItem('bnBot_'+last._key))return;
+  localStorage.setItem('bnBot_'+last._key,'1');
+  var reply='👋 Thank you for contacting BitNova Core Team. We will reply soon.';
+  try{
+   var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({message:'You are BitNova Core Team support. Answer this user question short and helpful: '+last.text,
+     history:msgs.slice(-10).map(function(m){return{role:m.from=='user'?'user':'ai',text:m.text};})})});
+   var j=await r.json();
+   if(j.reply)reply=j.reply;
+  }catch(e){}
+  window.push(window.ref(window.db,'chats/'+seenUid+'/messages'),{
+   from:'core',autoFor:last._key,createdAt:Date.now(),text:reply
+  }).catch(function(){});
+ });
+},800);
+})();
 </script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
