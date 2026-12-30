@@ -1519,7 +1519,7 @@ function render(){
   if(filter!='all'&&s!=filter)return false;
   return (u.nickname+' '+u.name+' '+u.email).toLowerCase().indexOf(query)>=0;
  });
- var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="cuBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">👑 Core Team</h2><div style="opacity:.7">'+users.length+' total users</div></div></div>'
  +'<input id="cuSearch" placeholder="Search name, nickname, email" value="'+esc(query)+'" style="width:100%;box-sizing:border-box;margin:18px 0 12px;padding:15px;border-radius:16px;border:1px solid #1f7a4d;background:#0c2418;color:#fff">'
  +'<div style="display:flex;gap:8px;overflow:auto;padding-bottom:8px">'+['all','active','inactive','banned','suspended'].map(function(f){return '<button data-f="'+f+'" style="padding:10px 15px;border:0;border-radius:999px;font-weight:800;background:'+(filter==f?'#ff8a00':'#123524')+';color:#fff">'+f.toUpperCase()+' '+counts[f]+'</button>'}).join('')+'</div>'
@@ -1609,7 +1609,7 @@ function render(){
  Object.entries(window.allUsers||{}).forEach(function(e){if(['PENDING','APPROVED','REJECTED'].indexOf(String(e[1].kycStatus||'').toUpperCase())>=0&&!ids[e[0]])ids[e[0]]={}});
  var list=Object.entries(ids).filter(function(e){return filter=='all'||status(e[0],e[1]).toLowerCase()==filter});
  var count=function(s){return Object.entries(ids).filter(function(e){return status(e[0],e[1])==s}).length};
- var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="ckBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">🪪 KYC Applications</h2><div style="opacity:.7">Core Team approval</div></div></div>'
  +'<div style="display:flex;gap:8px;margin:18px 0;overflow:auto">'+[['pending','Pending '+count('PENDING')],['approved','Approved '+count('APPROVED')],['rejected','Rejected '+count('REJECTED')],['all','All']].map(function(x){return '<button data-f="'+x[0]+'" style="padding:11px 16px;border:0;border-radius:999px;font-weight:900;background:'+(filter==x[0]?'#ff8a00':'#123524')+';color:#fff">'+x[1]+'</button>'}).join('')+'</div>'
  +(list.length?list.map(function(e){
@@ -2039,7 +2039,7 @@ setInterval(function(){
 </script>
 
 <script>
-(function(){if(window._bnV47)return;window._bnV47=1;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox','bnThemeBox'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
+(function(){if(window._bnV47)return;window._bnV47=1;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
 </script>
 
 <script>
@@ -2209,7 +2209,7 @@ document.getElementById('bmSearch').oninput=render;
 async function buy(id){
  var it=items[id];if(!it)return;
  var fee=+(it.price*FEE/100).toFixed(6),sellerGets=+(it.price-fee).toFixed(6);
- if(!confirm('Buy '+it.title+' for '+it.price+' $BNVA?\nSeller gets '+sellerGets+' $BNVA\nCore Team fee '+FEE+'% = '+fee+' $BNVA'))return;
+ if(!confirm('Buy '+it.title+' for '+it.price+' $BNVA?\nAfter delivery seller gets '+sellerGets+' $BNVA\nCore Team fee '+FEE+'% = '+fee+' $BNVA'))return;
  try{
   var meSnap=await window.get(window.ref(window.db,'users/'+window.uid));
   var me=meSnap.val()||{};if((+me.balance||0)<it.price)return alert('Insufficient $BNVA balance');
@@ -2217,14 +2217,10 @@ async function buy(id){
   var seller=sellerSnap.val()||{};
   var coreUid=null;Object.entries(window.allUsers||{}).forEach(function(e){if((e[1].email||'').toLowerCase()=='ifnankpak533@gmail.com')coreUid=e[0];});
   await window.update(window.ref(window.db,'users/'+window.uid),{balance:+(me.balance-it.price).toFixed(6)});
-  await window.update(window.ref(window.db,'users/'+it.sellerUid),{balance:+((+seller.balance||0)+sellerGets).toFixed(6)});
-  if(coreUid&&coreUid!=window.uid&&coreUid!=it.sellerUid){
-   var coreSnap=await window.get(window.ref(window.db,'users/'+coreUid));var core=coreSnap.val()||{};
-   await window.update(window.ref(window.db,'users/'+coreUid),{balance:+((+core.balance||0)+fee).toFixed(6)});
-  }
-  await window.update(window.ref(window.db,'marketplace/'+id),{status:'sold',buyerUid:window.uid,soldAt:Date.now(),coreFee:fee,sellerGets:sellerGets});
-  await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:it.price,coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,createdAt:Date.now()});
-  alert('✅ Bought successfully. Contact seller '+it.sellerName+' in chat for delivery.');
+  /* escrow held by Core Team */
+  await window.update(window.ref(window.db,'marketplace/'+id),{status:'pending',buyerUid:window.uid,soldAt:Date.now(),coreFee:fee,sellerGets:sellerGets});
+  await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:it.price,coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,createdAt:Date.now(),status:'paid_held',coreConfirmed:false,buyerConfirmed:false,sellerName:it.sellerName});
+  alert('✅ Payment held by Core Team. Contact seller '+it.sellerName+' for delivery. After delivery, tap Confirm Delivery in Marketplace.');
  }catch(e){alert('Buy failed: '+e.message);}
 }
 var listened=false;
@@ -2242,6 +2238,62 @@ setInterval(function(){
 },1000);
 window.openMarketplace=function(){page.style.display='block';render();};
 })();
+</script>
+
+<script>
+(function(){if(window._bnMarketSales)return;window._bnMarketSales=1;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+var orders={},listened=false;
+function renderSales(){var box=document.getElementById('bnMarketSalesList');if(!box)return;
+var items=Object.entries(orders).map(function(e){e[1]._id=e[0];return e[1];}).sort(function(a,b){return b.createdAt-a.createdAt;});
+var total=items.reduce(function(sum,o){return sum+(+o.coreFee||0);},0);
+var head=document.getElementById('bnMarketFeeTotal');if(head)head.textContent=total.toFixed(6)+' $BNVA';
+box.innerHTML=items.length?items.slice(0,20).map(function(o){
+return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>Price: '+o.price+' $BNVA<br>Seller gets: '+o.sellerGets+' $BNVA<br><b style="color:#ff8a00">Core fee 5%: '+o.coreFee+' $BNVA</b><br>Status: <b>'+esc(o.status||'paid_held')+'</b>'+(o.buyerConfirmed?' · Buyer confirmed delivery':' · Waiting buyer delivery')+'<br><small style="opacity:.7">'+new Date(o.createdAt).toLocaleString()+'</small>'
++(o.status=='paid_held'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-coreconfirm="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Order</button><button data-release="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">Release Payment</button><button data-refund="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Refund Buyer</button></div>':'')
++'</div>';}).join(''):'<p style="opacity:.75">No sale yet</p>';}
+setInterval(function(){
+if(window.db&&window.onValue&&!listened){listened=true;
+window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};renderSales();});}
+var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;
+if(document.getElementById('bnMarketSales')){renderSales();return;}
+var d=document.createElement('div');d.id='bnMarketSales';
+d.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0';
+d.innerHTML='<b>🛒 Marketplace Sales</b><p style="opacity:.8">Total Core fee earned: <b id="bnMarketFeeTotal" style="color:#ff8a00">0 $BNVA</b></p><div id="bnMarketSalesList">Loading...</div>';
+panel.appendChild(d);renderSales();
+},1000);})();
+</script>
+
+<script>
+(function(){if(window._bnEscrow)return;window._bnEscrow=1;
+async function credit(uid,amt){var snap=await window.get(window.ref(window.db,'users/'+uid));var u=snap.val()||{};
+await window.update(window.ref(window.db,'users/'+uid),{balance:+((+u.balance||0)+amt).toFixed(6)});}
+document.addEventListener('click',async function(e){
+var cc=e.target.dataset&&e.target.dataset.coreconfirm,rel=e.target.dataset&&e.target.dataset.release,ref=e.target.dataset&&e.target.dataset.refund,bc=e.target.dataset&&e.target.dataset.buyerconfirm;
+var id=cc||rel||ref||bc;if(!id)return;
+try{var snap=await window.get(window.ref(window.db,'marketplaceOrders/'+id));var o=snap.val();if(!o)return;
+if(cc){await window.update(window.ref(window.db,'marketplaceOrders/'+id),{coreConfirmed:true,status:'core_confirmed'});alert('Order confirmed by Core Team');}
+if(bc){await window.update(window.ref(window.db,'marketplaceOrders/'+id),{buyerConfirmed:true,status:'buyer_confirmed'});alert('Delivery confirmed. Core Team will release payment to seller.');}
+if(rel){if(!o.buyerConfirmed&&!confirm('Buyer has NOT confirmed delivery. Release anyway?'))return;
+await credit(o.sellerUid,+o.sellerGets);await credit(window.uid,+o.coreFee);
+await window.update(window.ref(window.db,'marketplaceOrders/'+id),{status:'released',releasedAt:Date.now()});
+await window.update(window.ref(window.db,'marketplace/'+o.itemId),{status:'sold'});alert('Payment released: seller '+o.sellerGets+' , Core fee '+o.coreFee);}
+if(ref){if(!confirm('Refund buyer '+o.price+' $BNVA?'))return;await credit(o.buyerUid,+o.price);
+await window.update(window.ref(window.db,'marketplaceOrders/'+id),{status:'refunded',refundedAt:Date.now()});
+await window.update(window.ref(window.db,'marketplace/'+o.itemId),{status:'available',buyerUid:null});alert('Buyer refunded');}
+}catch(err){alert('Failed: '+err.message);}});
+var orders2={},listened2=false;
+setInterval(function(){
+if(window.db&&window.onValue&&!listened2){listened2=true;
+window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders2=snap.val()||{};});}
+var page=document.getElementById('bnMarketPage');if(!page||page.style.display=='none')return;
+var box=document.getElementById('bmMyOrders');
+if(!box){box=document.createElement('div');box.id='bmMyOrders';box.style.cssText='margin-top:18px';page.appendChild(box);}
+var mine=Object.entries(orders2).filter(function(e){return e[1].buyerUid==window.uid&&e[1].status!='released'&&e[1].status!='refunded';});
+var html='<b>My Orders - Confirm Delivery</b>'+(mine.length?mine.map(function(e){var o=e[1];
+return '<div style="background:#0c2418;border-radius:14px;padding:12px;margin-top:8px"><b>'+o.title+'</b> · '+o.price+' $BNVA<br>Status: '+o.status+(o.buyerConfirmed?'<br>Delivery confirmed, waiting Core release':'<br><button data-buyerconfirm="'+e[0]+'" style="margin-top:8px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">Confirm Delivery Received</button>')+'</div>';}).join(''):'<p style="opacity:.75">No pending order</p>');
+if(box.innerHTML!==html)box.innerHTML=html;
+},1200);})();
 </script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
@@ -2265,3 +2317,5 @@ window.openMarketplace=function(){page.style.display='block';render();};
 <!-- BITNOVA v58 MARKETPLACE -->
 <!-- BITNOVA v59 MARKETPLACE BNVA ONLY -->
 <!-- BITNOVA v60 $BNVA MARKETPLACE -->
+<!-- BITNOVA v61 CORE MARKETPLACE SALES -->
+<!-- BITNOVA v62 ESCROW CORE CONFIRM -->
