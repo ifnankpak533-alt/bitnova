@@ -15,6 +15,16 @@ export default async function handler(req,res){
  const uid=process.env.CLUBKONNECT_USER_ID,key=process.env.CLUBKONNECT_API_KEY;
  if(!uid||!key)return res.status(500).json({ok:false,error:'ClubKonnect keys not saved in Vercel'});
  const {service,network,phone,amount,code,action,disco,meter,meterType}=req.body||{};
+ if(action==='query_status'){
+  if(!code)return res.status(400).json({ok:false,error:'No order code'});
+  try{
+   const r=await fetch(`https://www.nellobytesystems.com/APIQueryV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&RequestID=${encodeURIComponent(code)}`);
+   const t=await r.text(); let j; try{j=JSON.parse(t)}catch{j={raw:t}}
+   const st=String(j.orderstatus||j.status||j.orderremark||t).slice(0,300);
+   const token=String(j.metertoken||j.token||j.pin||'');
+   return res.json({ok:true,providerStatus:st,token,provider:j});
+  }catch(e){return res.status(502).json({ok:false,error:e.message});}
+ }
  if(action==='verify_electricity'){
   const dc=DISCO[String(disco||'').toUpperCase()]; if(!dc)return res.status(400).json({ok:false,error:'Choose correct DisCo'});
   if(!meter)return res.status(400).json({ok:false,error:'Enter meter number'});
