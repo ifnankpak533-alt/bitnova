@@ -2067,7 +2067,7 @@ setInterval(function(){
 </script>
 
 <script>
-(function(){return;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
+(function(){return;setInterval(function(){var si=document.getElementById('cuSearch');var panel=si?si.parentNode:document.getElementById('founderContent');if(!panel)return;['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
 </script>
 
 <script>
@@ -2168,7 +2168,7 @@ var listened=false;
 setInterval(function(){
 if(window.db&&window.onValue&&!listened){listened=true;
 window.onValue(window.ref(window.db,'settings/theme'),function(snap){var v=snap.val();var name=(v&&v.name)||v;if(name){localStorage.setItem('bnTheme',name);if(!localStorage.getItem('bnUserTheme'))apply(name);}});}
-var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;
+var si=document.getElementById('cuSearch');var panel=si?si.parentNode:document.getElementById('founderContent');if(!panel)return;
 if(document.getElementById('bnThemeBox'))return;
 var d=document.createElement('div');d.id='bnThemeBox';
 d.style.cssText='background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:14px 0';
@@ -2277,7 +2277,7 @@ function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 var orders={},listened=false;
 function renderSales(){var box=document.getElementById('bnMarketSalesList');if(!box)return;var _h=JSON.stringify(orders);if(window._bnSalesHash==_h)return;window._bnSalesHash=_h;
 var items=Object.entries(orders).map(function(e){e[1]._id=e[0];return e[1];}).sort(function(a,b){return b.createdAt-a.createdAt;});
-var total=items.reduce(function(sum,o){return sum+(+o.coreFee||0);},0);
+var total=items.reduce(function(sum,o){return sum+(o.status=='released'?(+o.coreFee||0):0);},0);
 var head=document.getElementById('bnMarketFeeTotal');if(head)head.textContent=total.toFixed(6)+' $BNVA';
 box.innerHTML=items.length?items.slice(0,20).map(function(o){
 return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>Price: '+o.price+' $BNVA<br>Seller gets: '+o.sellerGets+' $BNVA<br><b style="color:#ff8a00">Core fee 5%: '+o.coreFee+' $BNVA</b><br>Status: <b>'+esc(o.status||'paid_held')+'</b>'+(o.buyerConfirmed?' · Buyer confirmed delivery':' · Waiting buyer delivery')+'<br><small style="opacity:.7">'+new Date(o.createdAt).toLocaleString()+'</small>'
@@ -2286,7 +2286,7 @@ return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-bo
 setInterval(function(){
 if(window.db&&window.onValue&&!listened){listened=true;
 window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};renderSales();});}
-var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;
+var si=document.getElementById('cuSearch');var panel=si?si.parentNode:document.getElementById('founderContent');if(!panel)return;
 if(document.getElementById('bnMarketSales'))return;
 var d=document.createElement('div');d.id='bnMarketSales';
 d.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0';
@@ -2446,3 +2446,4 @@ if(el&&el.parentNode!==target)target.appendChild(el);});
 <!-- BITNOVA v71 BOTS KNOW SWAP -->
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
+<!-- BITNOVA v74 CORE EARN INSIDE -->
