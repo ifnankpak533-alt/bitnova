@@ -1,0 +1,41 @@
+const NET={MTN:'01',Glo:'02','9mobile':'03',Airtel:'04',t2mobile:'03'};
+function findPlan(obj,network,out=[]){
+ if(!obj||typeof obj!=='object')return out;
+ if(!Array.isArray(obj)){
+  const txt=JSON.stringify(obj).toLowerCase();
+  const code=obj.PRODUCT_CODE||obj.ProductCode||obj.product_code||obj.DataPlan||obj.code||obj.id||obj.ID;
+  if(code && /1\s?gb|1000\s?mb|1024\s?mb/.test(txt) && txt.includes(network.toLowerCase())) out.push({code:String(code),txt});
+ }
+ for(const v of Object.values(obj)) findPlan(v,network,out);
+ return out;
+}
+export default async function handler(req,res){
+ if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST only'});
+ const uid=process.env.CLUBKONNECT_USER_ID,key=process.env.CLUBKONNECT_API_KEY;
+ if(!uid||!key)return res.status(500).json({ok:false,error:'ClubKonnect keys not saved in Vercel'});
+ const {service,network,phone,amount,code}=req.body||{};
+ if(!/^0\d{10}$/.test(phone||''))return res.status(400).json({ok:false,error:'Bad phone number'});
+ const net=NET[network]; if(!net)return res.status(400).json({ok:false,error:'Unknown network '+network});
+ const ref=String(code||('BN'+Date.now())).replace(/[^A-Za-z0-9]/g,'');
+ const cb='https://bitnovatoken-ten.vercel.app/';
+ let url;
+ try{
+  if(service==='airtime'){
+   if(!(amount>=100))return res.status(400).json({ok:false,error:'Bad amount'});
+   url=`https://www.nellobytesystems.com/APIAirtimeV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&MobileNetwork=${net}&Amount=${amount}&MobileNumber=${phone}&RequestID=${ref}&CallBackURL=${encodeURIComponent(cb)}`;
+  }else if(service==='data'){
+   const pr=await fetch(`https://www.nellobytesystems.com/APIDatabundlePlansV3.asp?UserID=${encodeURIComponent(uid)}`);
+   const pj=await pr.json().catch(()=>null);
+   const plans=findPlan(pj,network);
+   if(!plans.length)return res.status(502).json({ok:false,error:'1GB plan code not found for '+network+'. Deliver manually.'});
+   const plan=plans[0].code;
+   url=`https://www.nellobytesystems.com/APIDatabundleV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&MobileNetwork=${net}&DataPlan=${encodeURIComponent(plan)}&MobileNumber=${phone}&RequestID=${ref}&CallBackURL=${encodeURIComponent(cb)}`;
+  }else return res.status(400).json({ok:false,error:'Auto delivery only Airtime/Data'});
+  const r=await fetch(url); const t=await r.text();
+  let j; try{j=JSON.parse(t)}catch{j={raw:t}}
+  const st=String(j.status||j.Status||j.orderstatus||t).toUpperCase();
+  if(/RECEIVED|COMPLETED|SUCCESS|ORDER_COMPLETED/.test(st)&&!/FAIL|ERROR|INVALID|INSUFFICIENT/.test(st))
+   return res.json({ok:true,ref,provider:j});
+  return res.status(502).json({ok:false,error:String(j.remark||j.message||j.status||t).slice(0,300),provider:j});
+ }catch(e){return res.status(502).json({ok:false,error:e.message});}
+}
