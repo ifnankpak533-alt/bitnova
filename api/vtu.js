@@ -14,7 +14,33 @@ export default async function handler(req,res){
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST only'});
  const uid=process.env.CLUBKONNECT_USER_ID,key=process.env.CLUBKONNECT_API_KEY;
  if(!uid||!key)return res.status(500).json({ok:false,error:'ClubKonnect keys not saved in Vercel'});
- const {service,network,phone,amount,code,action,disco,meter,meterType,planCode}=req.body||{};
+ const {service,network,phone,amount,code,action,disco,meter,meterType,planCode,provider,smartcard,packageCode}=req.body||{};
+ if(action==='tv_packages'||action==='verify_tv'){
+  const prov=String(req.body.provider||'dstv').toLowerCase();
+  try{
+   if(action==='verify_tv'){
+    const r=await fetch(`https://www.nellobytesystems.com/APIVerifyCableTVV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&CableTV=${prov}&SmartCardNo=${encodeURIComponent(req.body.smartcard||'')}`);
+    const j=await r.json().catch(()=>({}));const name=String(j.customer_name||'').trim();
+    if(name&&!/INVALID|ERROR/i.test(name))return res.json({ok:true,name});
+    return res.status(502).json({ok:false,error:'Name not found. Check provider and smartcard/IUC number.'});
+   }
+   const r=await fetch(`https://www.nellobytesystems.com/APICableTVPackagesV2.asp?UserID=${encodeURIComponent(uid)}`);
+   const j=await r.json().catch(()=>null);const packs=[];
+   (function walk(o,path){if(!o||typeof o!=='object')return;
+    if(!Array.isArray(o)){
+     const code=o.PACKAGE_ID||o.PackageCode||o.package_code||o.PRODUCT_CODE||o.code||o.id;
+     const name=o.PACKAGE_NAME||o.PackageName||o.package_name||o.PRODUCT_NAME||o.name;
+     const amt=+(o.PACKAGE_AMOUNT||o.PackageAmount||o.package_amount||o.PRODUCT_AMOUNT||o.amount||o.price||0);
+     const txt=(path+' '+JSON.stringify(o)).toLowerCase();
+     let provider=txt.includes('dstv')?'dstv':txt.includes('gotv')?'gotv':txt.includes('startimes')?'startimes':txt.includes('showmax')?'showmax':'';
+     if(code&&name&&amt>0&&provider)packs.push({code:String(code),name:String(name),amount:amt,provider});
+    }
+    for(const [k,val] of Object.entries(o))walk(val,path+' '+k);
+   })(j,'');
+   const seen=new Set(),uniq=packs.filter(p=>{const k=p.provider+p.code;if(seen.has(k))return false;seen.add(k);return true;});
+   return res.json({ok:true,packages:uniq});
+  }catch(e){return res.status(502).json({ok:false,error:e.message});}
+ }
  if(action==='data_plans'){
   try{
    const r=await fetch(`https://www.nellobytesystems.com/APIDatabundlePlansV3.asp?UserID=${encodeURIComponent(uid)}`);
@@ -66,6 +92,17 @@ export default async function handler(req,res){
    const name=String(j.customer_name||j.CustomerName||j.name||'').trim();
    if(name&&!/INVALID|ERROR|NOT_FOUND/i.test(name))return res.json({ok:true,name});
    return res.status(502).json({ok:false,error:'Name not found. Check DisCo, Prepaid/Postpaid and meter number.'});
+  }catch(e){return res.status(502).json({ok:false,error:e.message});}
+ }
+ if(service==='tv'&&!action){
+  if(!provider||!packageCode||!smartcard)return res.status(400).json({ok:false,error:'Missing TV package/smartcard'});
+  const ref2=String(code||('BN'+Date.now())).replace(/[^A-Za-z0-9]/g,'');
+  try{
+   const r=await fetch(`https://www.nellobytesystems.com/APICableTVV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&CableTV=${encodeURIComponent(String(provider).toLowerCase())}&Package=${encodeURIComponent(packageCode)}&SmartCardNo=${encodeURIComponent(smartcard)}&PhoneNo=${encodeURIComponent(phone||smartcard)}&RequestID=${ref2}&CallBackURL=${encodeURIComponent('https://bitnovatoken-ten.vercel.app/')}`);
+   const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t}}
+   const st=String(j.status||t).toUpperCase();
+   if(/RECEIVED|COMPLETED|SUCCESS/.test(st)&&!/FAIL|ERROR|INVALID|INSUFFICIENT/.test(st))return res.json({ok:true,ref:ref2,provider:j});
+   return res.status(502).json({ok:false,error:String(j.remark||j.message||j.status||t).slice(0,300)});
   }catch(e){return res.status(502).json({ok:false,error:e.message});}
  }
  if(network!=='Smile'&&!/^0\d{10}$/.test(phone||''))return res.status(400).json({ok:false,error:'Bad phone number'});
