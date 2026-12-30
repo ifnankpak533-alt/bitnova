@@ -34,6 +34,14 @@ export default async function handler(req,res){
     }
     for(const [k,val] of Object.entries(o))walk(val,path+' '+k);
    })(j,'');
+   try{
+    const sr=await fetch(`https://www.nellobytesystems.com/APISmilePackagesV2.asp?UserID=${encodeURIComponent(uid)}`);
+    const sj=await sr.json().catch(()=>null);
+    (function walk2(o){if(!o||typeof o!=='object')return;
+     if(!Array.isArray(o)){const code=o.PACKAGE_ID||o.PRODUCT_CODE;const name=o.PACKAGE_NAME||o.PRODUCT_NAME;const amt=+(o.PACKAGE_AMOUNT||o.PRODUCT_AMOUNT||0);
+      if(code&&name&&amt>0&&String(code)!=='airtime')plans.push({code:String(code),name:String(name),amount:amt,network:'Smile'});}
+     for(const val of Object.values(o))walk2(val);})(sj);
+   }catch(e){}
    const seen=new Set(),uniq=plans.filter(p=>{const k=p.network+p.code;if(seen.has(k))return false;seen.add(k);return true;});
    return res.json({ok:true,plans:uniq});
   }catch(e){return res.status(502).json({ok:false,error:e.message});}
@@ -60,8 +68,8 @@ export default async function handler(req,res){
    return res.status(502).json({ok:false,error:'Name not found. Check DisCo, Prepaid/Postpaid and meter number.'});
   }catch(e){return res.status(502).json({ok:false,error:e.message});}
  }
- if(!/^0\d{10}$/.test(phone||''))return res.status(400).json({ok:false,error:'Bad phone number'});
- const net=NET[network]; if(!net)return res.status(400).json({ok:false,error:'Unknown network '+network});
+ if(network!=='Smile'&&!/^0\d{10}$/.test(phone||''))return res.status(400).json({ok:false,error:'Bad phone number'});
+ const net=network==='Smile'?'smile-direct':NET[network]; if(!net)return res.status(400).json({ok:false,error:'Unknown network '+network});
  const ref=String(code||('BN'+Date.now())).replace(/[^A-Za-z0-9]/g,'');
  const cb='https://bitnovatoken-ten.vercel.app/';
  let url;
@@ -75,7 +83,7 @@ export default async function handler(req,res){
    const plans=planCode?[{code:planCode}]:findPlan(pj,network);
    if(!plans.length)return res.status(502).json({ok:false,error:'1GB plan code not found for '+network+'. Deliver manually.'});
    const plan=planCode||plans[0].code;
-   url=`https://www.nellobytesystems.com/APIDatabundleV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&MobileNetwork=${net}&DataPlan=${encodeURIComponent(plan)}&MobileNumber=${phone}&RequestID=${ref}&CallBackURL=${encodeURIComponent(cb)}`;
+   url=network==='Smile'?`https://www.nellobytesystems.com/APISmileV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&MobileNetwork=smile-direct&DataPlan=${encodeURIComponent(plan)}&MobileNumber=${phone}&RequestID=${ref}&CallBackURL=${encodeURIComponent(cb)}`:`https://www.nellobytesystems.com/APIDatabundleV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&MobileNetwork=${net}&DataPlan=${encodeURIComponent(plan)}&MobileNumber=${phone}&RequestID=${ref}&CallBackURL=${encodeURIComponent(cb)}`;
   }else return res.status(400).json({ok:false,error:'Auto delivery only Airtime/Data'});
   const r=await fetch(url); const t=await r.text();
   let j; try{j=JSON.parse(t)}catch{j={raw:t}}
