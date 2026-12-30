@@ -89,7 +89,7 @@ function render(){
  list.innerHTML=items.length?items.map(function(e){
   var u=e[1]||{},act=isActive(u);
   return '<div style="background:#0b1020;border-radius:12px;padding:12px;margin-bottom:8px;color:#fff"><b>'+esc(nameOf(e[0]))+'</b> '
-  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br><b style="color:#f59e0b">⛏️ '+liveBal(u).toFixed(6)+' BNVA</b>'+(u.miningStart?'<br><small>Mining since '+new Date(u.miningStart).toLocaleString()+'</small>':'')+'<br>'
+  +'<small>'+(u.banned?'🚫 Banned':act?'🟢 Active':'⚪ Inactive')+'</small><br><small>'+esc(u.email||'')+'</small><br><b style="color:#f59e0b">⛏️ <span data-livebal="'+e[0]+'">'+liveBal(u).toFixed(6)+'</span> BNVA</b>'+(u.miningStart?'<br><small>Mining since '+new Date(u.miningStart).toLocaleString()+'</small>':'')+'<br>'
   +'<button data-ban="'+e[0]+'" data-v="1" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900;opacity:'+(u.banned?0.4:1)+'">Ban</button> <button data-ban="'+e[0]+'" data-v="0" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#00a884;color:#fff;font-weight:900;opacity:'+(u.banned?1:0.4)+'">Unban</button> <button data-sus="'+e[0]+'" data-v="1" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#d97706;color:#fff;font-weight:900;opacity:'+(u.suspended?0.4:1)+'">Suspend</button> <button data-sus="'+e[0]+'" data-v="0" style="margin-top:8px;padding:8px 16px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:900;opacity:'+(u.suspended?1:0.4)+'">Unsuspend</button></div>';
  }).join(''):'<p class="small">No users here</p>';
  list.querySelectorAll('button[data-sus]').forEach(function(b){
@@ -2075,7 +2075,7 @@ setInterval(function(){
  document.querySelectorAll('button').forEach(function(b){
   var t=(b.textContent||'').trim();
   if((t=='✨ Nova'||t=='🎮 Games')&&getComputedStyle(b).position=='fixed'){
-   b.style.display=open?'none':'';
+   b.style.display='none';
   }
  });
 },500);})();
@@ -2117,7 +2117,7 @@ if(box){box.innerHTML+='<div class="them">'+esc(reply)+'</div>';lastHash=box.inn
 <script>
 (function(){if(window._bnV52)return;window._bnV52=1;
 setInterval(function(){document.querySelectorAll('[data-livebal]').forEach(function(sp){
-var u=(window.allUsers||{})[sp.dataset.livebal];if(!u)return;
+var u=(window.allUsers||{})[sp.dataset.livebal]||(window._bnUsers||{})[sp.dataset.livebal];if(!u)return;
 var bal=+(u.balance||0);if(u.miningStart){var el=(Date.now()-u.miningStart)/1000;
 if(el>0&&el<86400){var rate=+(u.miningRate||u.rate||0.18);if(rate>1)rate=0.18;
 var c=(+(u.miningBaseBalance||0))+el*rate/3600;if(c>bal)bal=c;}}
@@ -2328,6 +2328,15 @@ n.onclick=function(){menu.classList.add('hidden');document.querySelectorAll('but
 menu.insertBefore(n,menu.children[2]||null);menu.insertBefore(g,menu.children[3]||null);
 },700);})();
 </script>
+
+<script>
+(function(){if(window._bnOrdersFounder)return;window._bnOrdersFounder=1;
+setInterval(function(){var box=document.getElementById('bnMarketSales');if(!box)return;
+var si=document.getElementById('cuSearch');var overlayOpen=si&&si.parentNode.style.display=='block';
+var fc=document.getElementById('founderContent');
+if(!overlayOpen&&fc&&!fc.classList.contains('hidden')&&box.parentNode!==fc)fc.insertBefore(box,fc.firstChild);
+},800);})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2355,3 +2364,4 @@ menu.insertBefore(n,menu.children[2]||null);menu.insertBefore(g,menu.children[3]
 <!-- BITNOVA v63 CORE NO JUMP FINAL -->
 <!-- BITNOVA v64 ORDERS TOP CONFIRM -->
 <!-- BITNOVA v65 GAMES NOVA IN MENU -->
+<!-- BITNOVA v66 FIX FLASH LIVE ORDERS -->
