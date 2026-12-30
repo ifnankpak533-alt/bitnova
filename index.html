@@ -2624,10 +2624,13 @@ setInterval(function(){
  var box=document.getElementById('bnAutoBotBox');
  if(!box){
   box=document.createElement('div');box.id='bnAutoBotBox';box.className='card';
-  box.style.cssText='border:1px solid #7c3aed;margin-top:12px';
-  var inbox=document.getElementById('bnCoreInbox');
-  if(inbox&&inbox.parentElement)inbox.parentElement.insertBefore(box,inbox.nextSibling);
-  else fc.appendChild(box);
+  box.style.cssText='border:1px solid #7c3aed;margin-top:12px;background:#0c2418;color:#fff;border-radius:18px;padding:16px';
+ }
+ var inbox=document.getElementById('bnCoreInbox');
+ var target=(inbox&&inbox.parentElement)?inbox.parentElement:fc;
+ if(box.parentElement!==target){
+  if(inbox&&inbox.parentElement===target)target.insertBefore(box,inbox.nextSibling);
+  else target.appendChild(box);
  }
  var st=window._bnAutoStatus;
  if(!st){try{st=JSON.parse(localStorage.getItem('bnAutoStatus')||'null');}catch(e){}}
@@ -2680,4 +2683,4 @@ setInterval(function(){
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.13 TOP MINERS FIX -->
+<!-- BITNOVA V2.14 TOP MINERS FIX -->
