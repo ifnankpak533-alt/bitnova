@@ -14,7 +14,30 @@ export default async function handler(req,res){
  if(req.method!=='POST')return res.status(405).json({ok:false,error:'POST only'});
  const uid=process.env.CLUBKONNECT_USER_ID,key=process.env.CLUBKONNECT_API_KEY;
  if(!uid||!key)return res.status(500).json({ok:false,error:'ClubKonnect keys not saved in Vercel'});
- const {service,network,phone,amount,code,action,disco,meter,meterType}=req.body||{};
+ const {service,network,phone,amount,code,action,disco,meter,meterType,planCode}=req.body||{};
+ if(action==='data_plans'){
+  try{
+   const r=await fetch(`https://www.nellobytesystems.com/APIDatabundlePlansV3.asp?UserID=${encodeURIComponent(uid)}`);
+   const j=await r.json().catch(()=>null);
+   const plans=[];
+   (function walk(o,path){
+    if(!o||typeof o!=='object')return;
+    if(!Array.isArray(o)){
+     const code=o.PRODUCT_CODE||o.ProductCode||o.product_code||o.DataPlan;
+     const name=o.PRODUCT_NAME||o.ProductName||o.product_name||o.name||o.Name;
+     const amt=+(o.PRODUCT_AMOUNT||o.ProductAmount||o.amount||o.Amount||o.price||o.Price||0);
+     if(code&&name&&amt>0){
+      const txt=(path+' '+JSON.stringify(o)).toLowerCase();
+      let network=txt.includes('mtn')?'MTN':txt.includes('glo')?'Glo':txt.includes('airtel')?'Airtel':(txt.includes('9mobile')||txt.includes('etisalat')||txt.includes('t2'))?'t2mobile':'';
+      if(network)plans.push({code:String(code),name:String(name),amount:amt,network});
+     }
+    }
+    for(const [k,val] of Object.entries(o))walk(val,path+' '+k);
+   })(j,'');
+   const seen=new Set(),uniq=plans.filter(p=>{const k=p.network+p.code;if(seen.has(k))return false;seen.add(k);return true;});
+   return res.json({ok:true,plans:uniq});
+  }catch(e){return res.status(502).json({ok:false,error:e.message});}
+ }
  if(action==='query_status'){
   if(!code)return res.status(400).json({ok:false,error:'No order code'});
   try{
@@ -49,9 +72,9 @@ export default async function handler(req,res){
   }else if(service==='data'){
    const pr=await fetch(`https://www.nellobytesystems.com/APIDatabundlePlansV3.asp?UserID=${encodeURIComponent(uid)}`);
    const pj=await pr.json().catch(()=>null);
-   const plans=findPlan(pj,network);
+   const plans=planCode?[{code:planCode}]:findPlan(pj,network);
    if(!plans.length)return res.status(502).json({ok:false,error:'1GB plan code not found for '+network+'. Deliver manually.'});
-   const plan=plans[0].code;
+   const plan=planCode||plans[0].code;
    url=`https://www.nellobytesystems.com/APIDatabundleV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&MobileNetwork=${net}&DataPlan=${encodeURIComponent(plan)}&MobileNumber=${phone}&RequestID=${ref}&CallBackURL=${encodeURIComponent(cb)}`;
   }else return res.status(400).json({ok:false,error:'Auto delivery only Airtime/Data'});
   const r=await fetch(url); const t=await r.text();
