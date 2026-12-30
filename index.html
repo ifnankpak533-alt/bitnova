@@ -2039,7 +2039,7 @@ setInterval(function(){
 
 
   if(/swap|buy.*bnva|bnva.*buy|ton.*bnva|usdt.*bnva|exchange|convert/.test(q))reply='🔁 To swap to $BNVA: open Wallet, tap Swap, choose TON to $BNVA or USDT to $BNVA. Connect TON wallet first and keep small TON for gas. It opens STON.fi with $BNVA already selected, enter amount and confirm in your wallet. You can also swap $BNVA to TON/USDT. If it shows no liquidity, pool is not live yet. Never send money to anybody claiming to swap for you, Core Team will never ask seed phrase.';
-  elseif(/market|buy|sell|order|escrow|delivery|seller|buyer/.test(q)){
+  else if(/market|buy|sell|order|escrow|delivery|seller|buyer/.test(q)){
    if(/cancel/.test(q))reply='🛒 To cancel: Marketplace, My Orders, tap Cancel Order. Only buyer can cancel. Your full $BNVA will be refunded and item goes back for sale. You cannot cancel after confirming delivery.';
    else if(/edit|delete|remove.*item|change.*price/.test(q))reply='🛒 Only seller can edit or delete own item. On your item tap Edit Item to change name, price, description, country, state/city, delivery duration, or tap Delete Listing to remove it.';
    else if(/fee|percent|%|charge/.test(q))reply='🛒 Core Team marketplace fee is 5%. Example: item 100 $BNVA, seller receives 95 $BNVA, Core Team earns 5 $BNVA when payment is released.';
@@ -2049,7 +2049,7 @@ setInterval(function(){
    else if(/buy|order|purchase/.test(q))reply='🛒 To buy: open Marketplace, check $BNVA price, country, state/city and delivery duration, tap Buy. Money held safe, Core Team confirms order, after delivery you confirm, Core Team releases payment to seller.';
    else reply='🛒 BitNova Marketplace is buy and sell with $BNVA only, worldwide. Money held safe until buyer confirms delivery, Core Team takes 5% fee. Ask me how to buy, sell, cancel order, edit item, fee or delivery.';
   }
-  elseif(/mine|mining|rate|earn|bnva per|how much/.test(q))reply='⛏️ BitNova mining rate is 0.18 BNVA per hour. One mining session lasts 24 hours, that is 4.32 BNVA if you mine full session. Tap Start Mining on Home, watch the ad, mining will start counting live.';
+  else if(/mine|mining|rate|earn|bnva per|how much/.test(q))reply='⛏️ BitNova mining rate is 0.18 BNVA per hour. One mining session lasts 24 hours, that is 4.32 BNVA if you mine full session. Tap Start Mining on Home, watch the ad, mining will start counting live.';
   else if(/kyc|verify|verification|id card|selfie/.test(q))reply='🪪 For KYC, go to Profile, tap KYC, upload clear ID photo and selfie, submit. Core Team will review and approve. Make sure name matches your account.';
   else if(/ban|suspend|appeal|blocked|block/.test(q))reply='🚨 If your account is banned or suspended, write your appeal on the blocked screen and tap Send Appeal to Core Team. Core Team will review it here.';
   else if(/wallet|withdraw|deposit|ton|connect/.test(q))reply='👛 Open Wallet tab to connect your TON wallet and see your BNVA balance. Do not share your seed phrase with anybody, Core Team will never ask for it.';
@@ -2448,4 +2448,4 @@ if(el&&el.parentNode!==target)target.appendChild(el);});
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.01 QUANTITY SOLD OUT -->
+<!-- BITNOVA V2.02 AUTO BOT FIX -->
