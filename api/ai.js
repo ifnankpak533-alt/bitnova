@@ -83,7 +83,7 @@ actions and background.`;
         lastError="Empty reply";continue;
       }
       lastError=(j?.error?.message||("HTTP "+r.status))+" ["+model+"]";
-      if(useSearch&&r.status==400)continue;
+      if(useSearch)continue;
       break;
      }catch(e){lastError=e.message;}
     }
