@@ -69,9 +69,12 @@ actions and background.`;
 
   let lastError="";
   const needNews=/news|war|latest|today|update|price|score|weather|election/i.test(message||"");
-  for(let KEY of KEYS){
-   for(let model of MODELS){
-    for(let useSearch of (needNews?[true,false]:[false])){
+  const attempts=[];
+  if(KEYS[0]&&needNews)attempts.push([KEYS[0],"gemini-2.5-flash-lite",true]);
+  if(KEYS[0])attempts.push([KEYS[0],"gemini-2.5-flash-lite",false]);
+  if(KEYS[1])attempts.push([KEYS[1],"gemini-2.5-flash-lite",false]);
+  if(KEYS[0])attempts.push([KEYS[0],"gemini-2.5-flash",false]);
+  for(let [KEY,model,useSearch] of attempts){
      try{
       let body={systemInstruction:{parts:[{text:system+"\nToday is "+new Date().toDateString()+". For latest/news use search results, give date. Plain text only, no ** markdown."}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}};
       if(useSearch)body.tools=[{google_search:{}}];
@@ -80,14 +83,9 @@ actions and background.`;
       if(r.ok){
         let reply=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();
         if(reply)return res.status(200).json({reply:reply.replace(/\*\*/g,"")});
-        lastError="Empty reply";continue;
       }
       lastError=(j?.error?.message||("HTTP "+r.status))+" ["+model+"]";
-      if(useSearch)continue;
-      break;
      }catch(e){lastError=e.message;}
-    }
-   }
   }
   return res.status(502).json({ error: "Nova AI busy: " + lastError });
 }
