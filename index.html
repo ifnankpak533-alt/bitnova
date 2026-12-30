@@ -2067,7 +2067,7 @@ setInterval(function(){
 </script>
 
 <script>
-(function(){if(window._bnV47)return;window._bnV47=1;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
+(function(){return;setInterval(function(){var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
 </script>
 
 <script>
@@ -2398,6 +2398,19 @@ var c=document.createElement('button');c.dataset.cancelorder=b.dataset.buyerconf
 c.style.cssText='margin-top:8px;width:100%;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900';
 b.parentNode.appendChild(c);});},1000);})();
 </script>
+
+<script>
+(function(){if(window._bnCoreBoxes72)return;window._bnCoreBoxes72=1;
+setInterval(function(){
+var fc=document.getElementById('founderContent');
+var si=document.getElementById('cuSearch');var panel=si?si.parentNode:null;
+var overlayOpen=panel&&panel.style.display=='block';
+var target=overlayOpen?panel:((fc&&!fc.classList.contains('hidden'))?fc:null);
+if(!target)return;
+['bnCoreInbox','bnMarketSales','bnAnnounceBox'].forEach(function(id){var el=document.getElementById(id);
+if(el&&el.parentNode!==target)target.appendChild(el);});
+},1000);})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2431,3 +2444,5 @@ b.parentNode.appendChild(c);});},1000);})();
 <!-- BITNOVA v69 NOVA CORE MARKETPLACE BOT -->
 <!-- BITNOVA v70 SWAP TO BNVA -->
 <!-- BITNOVA v71 BOTS KNOW SWAP -->
+<!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
+<!-- BITNOVA v73 CORE INBOX BACK -->
