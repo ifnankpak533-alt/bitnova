@@ -2200,6 +2200,7 @@ page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id
 +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:16px 0"><b>➕ Sell Item</b>'
 +'<input id="bmTitle" placeholder="Item name" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:10px">'
 +'<input id="bmPrice" type="number" placeholder="Price in $BNVA only e.g. 10 $BNVA" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
++'<input id="bmQty" type="number" min="1" placeholder="Quantity available e.g. 10" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<textarea id="bmDesc" placeholder="Description, condition, location" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px;min-height:70px"></textarea>'
 +'<input id="bmImg" type="file" accept="image/*" style="margin-top:10px;color:#fff"><img id="bmPrev" style="width:100%;border-radius:12px;margin-top:8px;display:none">'
 +'<select id="bmCountry" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px"><option value="">Choose Country</option>'+['Nigeria', 'Ghana', 'Kenya', 'South Africa', 'Cameroon', 'Uganda', 'Tanzania', 'Ethiopia', 'Egypt', 'Morocco', 'Algeria', 'Tunisia', 'Senegal', 'Ivory Coast', "Côte d'Ivoire", 'Mali', 'Burkina Faso', 'Niger', 'Chad', 'Sudan', 'Angola', 'Zambia', 'Zimbabwe', 'Mozambique', 'Madagascar', 'Rwanda', 'Botswana', 'Namibia', 'Liberia', 'Sierra Leone', 'Guinea', 'Benin', 'Togo', 'Gabon', 'Congo', 'DR Congo', 'United States', 'Canada', 'United Kingdom', 'Ireland', 'Germany', 'France', 'Spain', 'Italy', 'Portugal', 'Netherlands', 'Belgium', 'Switzerland', 'Austria', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Poland', 'Ukraine', 'Russia', 'Turkey', 'Saudi Arabia', 'UAE', 'Qatar', 'Kuwait', 'India', 'Pakistan', 'Bangladesh', 'China', 'Japan', 'South Korea', 'Indonesia', 'Malaysia', 'Singapore', 'Philippines', 'Vietnam', 'Thailand', 'Australia', 'New Zealand', 'Brazil', 'Mexico', 'Argentina', 'Colombia', 'Chile', 'Peru', 'Venezuela', 'Other Country'].map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>'
@@ -2215,30 +2216,30 @@ document.getElementById('bmList').onclick=async function(){
  var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
  if(!t||!pr||pr<=0)return alert('Enter item name and price');
  var m=window.myProfile||{};
- try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'available',country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'available',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
  alert('✅ Item listed');document.getElementById('bmTitle').value='';document.getElementById('bmPrice').value='';document.getElementById('bmDesc').value='';imgData='';document.getElementById('bmPrev').style.display='none';
  }catch(e){alert('Failed: '+e.message);}
 };
 var items={};
 function render(){
  var q=(document.getElementById('bmSearch').value||'').toLowerCase();
- var list=Object.entries(items).filter(function(e){return e[1].status=='available'&&(e[1].title+' '+e[1].desc).toLowerCase().indexOf(q)>=0;})
+ var list=Object.entries(items).filter(function(e){return (e[1].status=='available'||e[1].status=='soldout')&&(e[1].title+' '+e[1].desc).toLowerCase().indexOf(q)>=0;})
  .sort(function(a,b){return b[1].createdAt-a[1].createdAt;});
  document.getElementById('bmItems').innerHTML=list.length?list.map(function(e){
   var it=e[1],mine=it.sellerUid==window.uid;
   return '<div style="background:#0c2418;border-radius:18px;padding:14px;margin-bottom:12px">'
   +(it.image?'<img src="'+it.image+'" style="width:100%;border-radius:14px;margin-bottom:10px">':'')
   +'<b style="font-size:18px">'+esc(it.title)+'</b><div style="color:#ff8a00;font-weight:900;font-size:20px;margin:6px 0">'+it.price+' $BNVA</div>'
-  +'<p style="opacity:.85;margin:4px 0">'+esc(it.desc)+'</p><small style="opacity:.85">📍 '+esc((it.country?it.country+(it.state?', '+it.state:''):(it.state||'Worldwide')))+' · 🚚 '+esc(it.duration||'Ask seller')+'<br>Seller '+esc(it.sellerName)+'</small><br>'
+  +((it.qty==null?1:+it.qty)<=0||it.status=='soldout'?'<div style="background:#ef4444;color:#fff;font-weight:900;text-align:center;padding:8px;border-radius:10px;margin:6px 0">🚫 SOLD OUT</div>':'<div style="color:#22c55e;font-weight:900;margin:4px 0">📦 Quantity remaining: '+(it.qty==null?1:it.qty)+'</div>')+'<p style="opacity:.85;margin:4px 0">'+esc(it.desc)+'</p><small style="opacity:.85">📍 '+esc((it.country?it.country+(it.state?', '+it.state:''):(it.state||'Worldwide')))+' · 🚚 '+esc(it.duration||'Ask seller')+'<br>Seller '+esc(it.sellerName)+'</small><br>'
   +(mine?'<button data-edit="'+e[0]+'" style="margin-top:10px;padding:12px 18px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:900">✏️ Edit Item</button> <button data-del="'+e[0]+'" style="margin-top:10px;padding:12px 18px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900">Delete Listing</button>'
-        :'<button data-buy="'+e[0]+'" style="margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:900">Buy Now</button>')
+        :((it.qty==null?1:+it.qty)<=0||it.status=='soldout'?'<button disabled style="margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#555;color:#fff;font-weight:900">Sold Out</button>':'<button data-buy="'+e[0]+'" style="margin-top:10px;width:100%;padding:14px;border:0;border-radius:14px;background:#16a34a;color:#fff;font-weight:900">Buy Now</button>'))
   +'</div>';}).join(''):'<p style="text-align:center;opacity:.75">No items yet. List first item.</p>';
  page.querySelectorAll('[data-del]').forEach(function(b){b.onclick=async function(){if(confirm('Delete listing?'))await window.remove(window.ref(window.db,'marketplace/'+b.dataset.del));};});
  page.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){buy(b.dataset.buy);};});
 }
 document.getElementById('bmSearch').oninput=render;
 async function buy(id){
- var it=items[id];if(!it)return;
+ var it=items[id];if(!it)return;var qtyLeft=(it.qty==null?1:+it.qty);if(qtyLeft<=0||it.status=='soldout')return alert('🚫 Sold out');
  var fee=+(it.price*FEE/100).toFixed(6),sellerGets=+(it.price-fee).toFixed(6);
  if(!confirm('Buy '+it.title+' for '+it.price+' $BNVA?\nAfter delivery seller gets '+sellerGets+' $BNVA\nCore Team fee '+FEE+'% = '+fee+' $BNVA'))return;
  try{
@@ -2249,7 +2250,7 @@ async function buy(id){
   var coreUid=null;Object.entries(window.allUsers||{}).forEach(function(e){if((e[1].email||'').toLowerCase()=='ifnankpak533@gmail.com')coreUid=e[0];});
   await window.update(window.ref(window.db,'users/'+window.uid),{balance:+(me.balance-it.price).toFixed(6)});
   /* escrow held by Core Team */
-  await window.update(window.ref(window.db,'marketplace/'+id),{status:'pending',buyerUid:window.uid,soldAt:Date.now(),coreFee:fee,sellerGets:sellerGets});
+  await window.update(window.ref(window.db,'marketplace/'+id),{qty:qtyLeft-1,status:(qtyLeft-1<=0?'soldout':'available'),buyerUid:window.uid,soldAt:Date.now(),coreFee:fee,sellerGets:sellerGets});
   await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:it.price,coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,createdAt:Date.now(),status:'paid_held',coreConfirmed:false,buyerConfirmed:false,sellerName:it.sellerName});
   alert('✅ Payment held by Core Team. Contact seller '+it.sellerName+' for delivery. After delivery, tap Confirm Delivery in Marketplace.');
  }catch(e){alert('Buy failed: '+e.message);}
@@ -2311,7 +2312,7 @@ await window.update(window.ref(window.db,'marketplaceOrders/'+id),{status:'relea
 await window.update(window.ref(window.db,'marketplace/'+o.itemId),{status:'sold'});alert('Payment released: seller '+o.sellerGets+' , Core fee '+o.coreFee);}
 if(ref){if(!confirm('Refund buyer '+o.price+' $BNVA?'))return;await credit(o.buyerUid,+o.price);
 await window.update(window.ref(window.db,'marketplaceOrders/'+id),{status:'refunded',refundedAt:Date.now()});
-await window.update(window.ref(window.db,'marketplace/'+o.itemId),{status:'available',buyerUid:null});alert('Buyer refunded');}
+var _is=await window.get(window.ref(window.db,'marketplace/'+o.itemId));var _it=_is.val()||{};await window.update(window.ref(window.db,'marketplace/'+o.itemId),{status:'available',qty:((_it.qty==null?0:+_it.qty)+1),buyerUid:null});alert('Buyer refunded');}
 }catch(err){alert('Failed: '+err.message);}});
 var orders2={},listened2=false;
 setInterval(function(){
@@ -2380,8 +2381,8 @@ var t=prompt('Item name',it.title);if(t==null)return;
 var p=prompt('Price in $BNVA',it.price);if(p==null)return;
 var d=prompt('Description',it.desc||'');if(d==null)return;
 var co=prompt('Country',it.country||'Nigeria');if(co==null)return;var st=prompt('State / City delivery location',it.state||'');if(st==null)return;
-var du=prompt('Delivery duration e.g. 2-3 days',it.duration||'2-3 days');if(du==null)return;
-await window.update(window.ref(window.db,'marketplace/'+ed),{title:t,price:+p,desc:d,country:co,state:st,duration:du,updatedAt:Date.now()});
+var du=prompt('Delivery duration e.g. 2-3 days',it.duration||'2-3 days');if(du==null)return;var qt=prompt('Quantity remaining',it.qty==null?1:it.qty);if(qt==null)return;
+await window.update(window.ref(window.db,'marketplace/'+ed),{title:t,price:+p,desc:d,country:co,state:st,duration:du,qty:Math.max(0,parseInt(qt)||0),status:(parseInt(qt)>0?'available':'soldout'),updatedAt:Date.now()});
 alert('Item updated');}
 if(can){var snap2=await window.get(window.ref(window.db,'marketplaceOrders/'+can));var o=snap2.val();if(!o)return;
 if(o.buyerUid!=window.uid)return alert('Only buyer can cancel this order');
@@ -2389,7 +2390,7 @@ if(o.buyerConfirmed||o.status=='released')return alert('Cannot cancel after deli
 if(!confirm('Cancel order and refund '+o.price+' $BNVA to you?'))return;
 await credit(window.uid,+o.price);
 await window.update(window.ref(window.db,'marketplaceOrders/'+can),{status:'cancelled',cancelledAt:Date.now()});
-await window.update(window.ref(window.db,'marketplace/'+o.itemId),{status:'available',buyerUid:null});
+var _is=await window.get(window.ref(window.db,'marketplace/'+o.itemId));var _it=_is.val()||{};await window.update(window.ref(window.db,'marketplace/'+o.itemId),{status:'available',qty:((_it.qty==null?0:+_it.qty)+1),buyerUid:null});
 alert('Order cancelled, refunded');}
 }catch(err){alert('Failed: '+err.message);}});
 setInterval(function(){document.querySelectorAll('[data-buyerconfirm]').forEach(function(b){
@@ -2447,3 +2448,4 @@ if(el&&el.parentNode!==target)target.appendChild(el);});
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
+<!-- BITNOVA V2.01 QUANTITY SOLD OUT -->
