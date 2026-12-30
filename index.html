@@ -1904,7 +1904,7 @@ function kycBtn(){
  return best;
 }
 function addComposer(){
- var oldBox=document.getElementById('bnAnnounceBox');var fc0=document.getElementById('founderContent');if(oldBox&&fc0&&oldBox.parentNode!==fc0){fc0.appendChild(oldBox);return;}if(oldBox&&oldBox.offsetParent!==null)return;if(oldBox)oldBox.remove();
+ var oldBox=document.getElementById('bnAnnounceBox');if(oldBox&&oldBox.offsetParent!==null)return;var fc0=document.getElementById('founderContent');if(oldBox&&fc0&&oldBox.parentNode!==fc0){fc0.appendChild(oldBox);return;}if(oldBox)oldBox.remove();
  var btn=kycBtn();if(!btn)return;
  var d=document.createElement('div');
  d.id='bnAnnounceBox';
@@ -2470,4 +2470,4 @@ else{adDone=true;}
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.06 TOP MINERS FIX -->
+<!-- BITNOVA V2.07 TOP MINERS FIX -->
