@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   if (!KEY) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
-  const MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+  const MODELS = ["gemini-3.5-flash-lite", "gemini-flash-latest"];
 
   const system = `You are Nova AI, a fast friendly assistant inside the BitNova app.
 Answer ANY question: general knowledge, school, maths, coding, business,
