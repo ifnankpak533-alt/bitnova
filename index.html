@@ -215,7 +215,7 @@ setInterval(function(){
    await window.update(window.ref(window.db,'chats/'+current),{lastText:t,updatedAt:Date.now()});
   }catch(e){alert('Reply failed: '+e.message);}
  };}
- if(window.db&&window.onValue&&!window._bnInboxListening){window._bnInboxListening=1;
+ if(window.db&&window.onValue&&window.uid&&!window._bnInboxListening){window._bnInboxListening=1;
   window.onValue(window.ref(window.db,'chats'),function(snap){
    var v=snap.val()||{},list=document.getElementById('bnCoreList');if(!list)return;
    var items=Object.entries(v).filter(function(e){return e[1]&&(e[1].messages||e[1].lastText);})
@@ -227,7 +227,7 @@ setInterval(function(){
     return '<button data-uid="'+e[0]+'" style="width:100%;text-align:left;background:#0b1020;color:#fff;border:0;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(name)+'</b><br><small>'+esc(e[1].lastText||'')+'</small></button>';
    }).join('');
    list.querySelectorAll('button').forEach(function(b){b.onclick=function(){openThread(b.dataset.uid,b.textContent);};});
-  });
+  },function(e){window._bnInboxListening=0;var l=document.getElementById('bnCoreList');if(l)l.innerHTML='Retrying...';});
  }
  function openThread(uid,label){
   current=uid;
@@ -2647,6 +2647,115 @@ setInterval(function(){
 },1000);
 })();
 </script>
+
+<script>
+(function(){if(window._bnV217)return;window._bnV217=1;
+var USDT_MASTER='EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
+function addr(){return localStorage.getItem('bnWalletAddr')||localStorage.getItem('bitnova_ton_addr')||'';}
+/* MARKETPLACE LOCK */
+function comingSoon(){
+ var old=document.getElementById('bnMarketSoon');if(old)old.remove();
+ var d=document.createElement('div');d.id='bnMarketSoon';
+ d.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:22px';
+ d.innerHTML='<div style="background:#0c2418;color:#fff;border:1px solid #1f7a4d;border-radius:24px;padding:28px;text-align:center;font-family:system-ui;max-width:420px">'
+ +'<div style="font-size:52px">🛒🔒</div><h2 style="margin:10px 0">Marketplace Coming Soon</h2>'
+ +'<p style="opacity:.85;line-height:1.6">Buy and sell with $BNVA will open at Mainnet, when BNVA is listed. We do not use USDT for buying and selling.</p>'
+ +'<button id="bnMarketSoonClose" style="width:100%;margin-top:16px;padding:15px;border:0;border-radius:999px;background:#ff8a00;font-weight:900;font-size:16px">OK</button></div>';
+ document.body.appendChild(d);
+ d.onclick=function(e){if(e.target===d||e.target.id=='bnMarketSoonClose')d.remove();};
+}
+document.addEventListener('click',function(e){
+ var t=e.target.closest?e.target.closest('button,a,div'):null;if(!t)return;
+ var txt=(t.textContent||'').trim();
+ if(txt.indexOf('Marketplace - Buy & Sell')===0||txt=='🛒 Marketplace'){
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();comingSoon();
+ }
+},true);
+setInterval(function(){window.openMarketplace=comingSoon;},1000);
+/* USDT ROW IN REAL WALLET */
+function addUsdt(){
+ var ton=document.getElementById('bwTon');if(!ton||document.getElementById('bwUsdtRow'))return;
+ var row=ton.parentElement&&ton.parentElement.parentElement;if(!row||!row.parentElement)return;
+ var d=document.createElement('div');d.id='bwUsdtRow';
+ d.style.cssText='display:flex;align-items:center;gap:14px;padding:17px 0;border-bottom:1px solid #ffffff18;cursor:pointer';
+ d.innerHTML='<img src="https://assets.coingecko.com/coins/images/325/large/Tether.png" style="width:50px;height:50px;border-radius:50%;background:#fff">'
+ +'<div style="flex:1"><b>USDT</b> <span style="background:#26332c;border-radius:7px;padding:2px 7px;font-size:12px">TON</span><div style="opacity:.65">$1.00</div></div>'
+ +'<div style="text-align:right"><b id="bwUsdt">0</b><div style="opacity:.65">USDT</div></div>';
+ row.parentElement.insertBefore(d,row.nextSibling);
+ d.onclick=function(){
+  var bal=(document.getElementById('bwUsdt')||{}).textContent||'0';
+  var old=document.getElementById('bnCoinDetail');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='bnCoinDetail';
+  ov.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;overflow:auto';
+  ov.innerHTML='<div style="background:#151e29;color:#fff;width:100%;border-radius:24px 24px 0 0;padding:24px;font-family:system-ui;max-height:92vh;overflow:auto">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">USDT Tether</b><button id="bnCoinClose" style="background:#2a3357;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px">✕</button></div>'
+  +'<p style="opacity:.8;margin:14px 0 4px">Live market price</p><b style="font-size:28px;color:#22c55e">$1.00</b>'
+  +'<p style="opacity:.8;margin:16px 0 4px">Your balance</p><b style="font-size:20px">'+bal+' USDT</b></div>';
+  document.body.appendChild(ov);
+  ov.onclick=function(ev){if(ev.target===ov||ev.target.id=='bnCoinClose')ov.remove();};
+ };
+ loadUsdt();
+}
+async function loadUsdt(){
+ var a=addr(),el=document.getElementById('bwUsdt');if(!a||!el)return;
+ try{var j=await(await fetch('https://tonapi.io/v2/accounts/'+encodeURIComponent(a)+'/jettons/'+USDT_MASTER)).json();
+ el.textContent=((+j.balance||0)/1e6).toFixed(2);}catch(e){}
+}
+setInterval(addUsdt,700);setInterval(loadUsdt,30000);
+/* REAL SEND TON + USDT */
+document.addEventListener('click',function(e){
+ if(!e.target||e.target.id!='bwSend')return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var sh=document.getElementById('bwSheet');if(!sh)return;
+ sh.style.display='block';
+ sh.innerHTML='<h3>Send</h3>'
+ +'<select id="bwSendCoin" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0;margin-bottom:10px"><option>TON</option><option>USDT</option></select>'
+ +'<input id="bwTo2" placeholder="Receiver TON address" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0;margin-bottom:10px">'
+ +'<input id="bwAmt2" type="number" step="any" placeholder="Amount" style="width:100%;box-sizing:border-box;padding:14px;border-radius:14px;border:0">'
+ +'<button id="bwDoSend2" style="width:100%;margin-top:12px;padding:15px;border:0;border-radius:999px;background:#ff8a00;font-weight:900">Continue in Wallet App</button>'
+ +'<p style="opacity:.75">USDT send needs Tonkeeper connected and small TON for gas. Never paste seed phrase.</p>';
+ sh.scrollIntoView({behavior:'smooth'});
+ document.getElementById('bwDoSend2').onclick=async function(){
+  var coin=document.getElementById('bwSendCoin').value;
+  var to=document.getElementById('bwTo2').value.trim();
+  var amt=parseFloat(document.getElementById('bwAmt2').value);
+  if(!to||!amt||amt<=0)return alert('Enter receiver address and amount');
+  try{
+   if(coin=='TON'){
+    if(window.tonUI&&tonUI.wallet){
+     await tonUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+300,messages:[{address:to,amount:String(Math.round(amt*1e9))}]});
+     alert('✅ Sent');
+    }else location.href='ton://transfer/'+to+'?amount='+Math.round(amt*1e9);
+    return;
+   }
+   if(!window.tonUI||!tonUI.wallet){
+    alert('Connect Tonkeeper first, then send USDT');
+    if(window.tonUI&&tonUI.openModal)tonUI.openModal();
+    return;
+   }
+   var own=addr();if(!own)return alert('Connect wallet first');
+   var j=await(await fetch('https://tonapi.io/v2/accounts/'+encodeURIComponent(own)+'/jettons/'+USDT_MASTER)).json();
+   var jettonWallet=j.wallet_address&&j.wallet_address.address;
+   if(!jettonWallet)return alert('No USDT wallet found for this address');
+   var cell=new TonWeb.boc.Cell();
+   cell.bits.writeUint(0xf8a7ea5,32);
+   cell.bits.writeUint(0,64);
+   cell.bits.writeCoins(Math.round(amt*1e6));
+   cell.bits.writeAddress(new TonWeb.utils.Address(to));
+   cell.bits.writeAddress(new TonWeb.utils.Address(own));
+   cell.bits.writeBit(0);
+   cell.bits.writeCoins(1);
+   cell.bits.writeBit(0);
+   var boc=await cell.toBoc(false);
+   var payload=btoa(String.fromCharCode.apply(null,new Uint8Array(boc)));
+   await tonUI.sendTransaction({validUntil:Math.floor(Date.now()/1000)+300,
+    messages:[{address:jettonWallet,amount:'50000000',payload:payload}]});
+   alert('✅ USDT sent');setTimeout(loadUsdt,8000);
+  }catch(err){alert('❌ '+((err&&err.message)||err));}
+ };
+},true);
+})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2683,4 +2792,4 @@ setInterval(function(){
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.14 TOP MINERS FIX -->
+<!-- BITNOVA V2.17 TOP MINERS FIX -->
