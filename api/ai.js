@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   if(!KEYS.length) return res.status(500).json({error:"GEMINI key missing"});
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
-  const MODELS=["gemini-2.5-flash-lite","gemini-2.5-flash","gemini-flash-latest"];
+  const MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash-lite","gemini-flash-latest"];
 
   const system = `You are Nova AI, a fast friendly assistant inside the BitNova app.
 Answer ANY question: general knowledge, school, maths, coding, business,
@@ -70,10 +70,10 @@ actions and background.`;
   let lastError="";
   const needNews=/news|war|latest|today|update|price|score|weather|election/i.test(message||"");
   const attempts=[];
-  if(KEYS[0]&&needNews)attempts.push([KEYS[0],"gemini-2.5-flash-lite",true]);
-  if(KEYS[0])attempts.push([KEYS[0],"gemini-2.5-flash-lite",false]);
-  if(KEYS[1])attempts.push([KEYS[1],"gemini-2.5-flash-lite",false]);
-  if(KEYS[0])attempts.push([KEYS[0],"gemini-2.5-flash",false]);
+  if(KEYS[0]&&needNews)attempts.push([KEYS[0],"gemini-3.5-flash-lite",true]);
+  if(KEYS[0])attempts.push([KEYS[0],"gemini-3.5-flash-lite",false]);
+  if(KEYS[1])attempts.push([KEYS[1],"gemini-3.5-flash-lite",false]);
+  if(KEYS[0])attempts.push([KEYS[0],"gemini-3.5-flash-lite",false]);
   for(let [KEY,model,useSearch] of attempts){
      try{
       let body={systemInstruction:{parts:[{text:system+"\nToday is "+new Date().toDateString()+". For latest/news use search results, give date. Plain text only, no ** markdown."}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}};
