@@ -9,12 +9,11 @@ export default async function handler(req, res) {
   const { message, history = [], image, mimeType, isVideo, user } = req.body || {};
   if (!message && !image) return res.status(400).json({ error: "No message" });
 
-  const KEYS = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter(Boolean);
-  if (!KEYS.length) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
+  const KEYS=[process.env.GEMINI_API_KEY_2,process.env.GEMINI_API_KEY].filter(Boolean);
+  if(!KEYS.length) return res.status(500).json({error:"GEMINI key missing"});
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
-  const needsSearch=/\b(news|latest|today|now|current|update|war|price|score|weather|election|president|who won|breaking|2025|2026)\b/i.test(message||"");
-  const MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"];
+  const MODELS=["gemini-2.5-flash-lite","gemini-2.5-flash","gemini-flash-latest"];
 
   const system = `You are Nova AI, a fast friendly assistant inside the BitNova app.
 Answer ANY question: general knowledge, school, maths, coding, business,
@@ -26,15 +25,32 @@ BitNova facts ONLY if asked: $BNVA on TON, 5B supply, 0.18/h, 4.32/day,
 +5% referral, KYC 18+ (ID + selfie), contract
 EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w. Never invent a BNVA price.
 Never ask for seed phrase, PIN or password.
-Today is ${new Date().toDateString()}. For news, war, latest, today, price, score,
-weather or current events, use Google Search results and give latest update with date.
-Never say you have no real-time access when search is provided.
-Do not use markdown ** or ##. Use plain text and simple • bullets.
+SWAP facts, explain when asked: Users can buy/swap other currency to $BNVA.
+Wallet > Swap: TON -> $BNVA, USDT -> $BNVA, also $BNVA -> TON, $BNVA -> USDT,
+TON -> USDT, USDT -> TON. Wallet > Buy also has Buy $BNVA with TON/USDT.
+User must connect TON wallet first, keep small TON for gas fee. It opens
+STON.fi with $BNVA contract EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w
+already selected, enter amount, confirm in wallet. If STON.fi shows no
+liquidity, pool is not live yet. Warn never send money to anybody claiming
+to swap for them, never share seed phrase.
+MARKETPLACE facts, explain clearly when asked: BitNova Marketplace is buy and
+sell with $BNVA only, worldwide not only Nigeria. Seller: Marketplace > Sell,
+photo, name, price in $BNVA, description, choose Country, type State/City
+(e.g. FCT Abuja, Accra, London), choose delivery duration (Same day, 1 day,
+2-3 days, 4-7 days, 1-2 weeks), List Item. Only seller can Edit Item or
+Delete Listing. Buyer: check price, country, state/city, duration, tap Buy.
+Escrow safety: buyer $BNVA held, Core Team confirms order, seller delivers,
+buyer taps Confirm Delivery, Core Team releases payment to seller minus 5%
+Core fee (100 $BNVA item = seller 95, Core 5). Warn never confirm delivery
+before receiving item. Buyer can Cancel Order in My Orders before confirming
+delivery, full refund, item back for sale. If seller did not deliver, do not
+confirm, contact Core Team in Chat Core Team. Never invent item prices or
+promise delivery.
 If user sends photo, describe it in detail. If video, describe people,
 actions and background.`;
 
   // History: last 6, and drop duplicate of current message
-  let hist = needsSearch ? [] : history.slice(-6).filter(m => m && m.text);
+  let hist = history.slice(-6).filter(m => m && m.text);
   if (hist.length && message && hist[hist.length - 1].text === message) hist.pop();
 
   let contents = hist.map(m => ({
@@ -42,7 +58,7 @@ actions and background.`;
     parts: [{ text: String(m.text).slice(0, 2000) }]
   }));
 
-  let parts = [{ text: (needsSearch ? "Use Google Search now. Search for: "+message+"\nGive latest update with dates and sources names. Do not say you cannot browse.\n\nQuestion: "+message : message) || (isVideo ? "Describe this video in detail" : "Describe this photo in detail") }];
+  let parts = [{ text: message || (isVideo ? "Describe this video in detail" : "Describe this photo in detail") }];
   if (image) {
     parts.push({ inline_data: {
       mime_type: mimeType || (isVideo ? "video/mp4" : "image/jpeg"),
@@ -51,36 +67,27 @@ actions and background.`;
   }
   contents.push({ role: "user", parts });
 
-  let lastError = "";
-  for (let KEY of KEYS) for (let model of MODELS) {
-    try {
-      let r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: system }] },
-            contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 900 },
-            ...(needsSearch && !image ? { tools: [{ google_search: {} }] } : {})
-          })
-        }
-      );
-      let j = await r.json().catch(() => ({}));
-      if (r.ok) {
-        let reply = j?.candidates?.[0]?.content?.parts
-          ?.map(p => p.text || "").join("").trim();
-        if (reply) return res.status(200).json({ reply: reply.replace(/\*\*/g,"").replace(/^#+\s*/gm,"") });
-        lastError = "Empty reply";
-        continue;
+  let lastError="";
+  const needNews=/news|war|latest|today|update|price|score|weather|election/i.test(message||"");
+  for(let KEY of KEYS){
+   for(let model of MODELS){
+    for(let useSearch of (needNews?[true,false]:[false])){
+     try{
+      let body={systemInstruction:{parts:[{text:system+"\nToday is "+new Date().toDateString()+". For latest/news use search results, give date. Plain text only, no ** markdown."}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}};
+      if(useSearch)body.tools=[{google_search:{}}];
+      let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+      let j=await r.json().catch(()=>({}));
+      if(r.ok){
+        let reply=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();
+        if(reply)return res.status(200).json({reply:reply.replace(/\*\*/g,"")});
+        lastError="Empty reply";continue;
       }
-      lastError = j?.error?.message || ("HTTP " + r.status);
-      // 404 model gone, 429 busy, 500/503 overloaded -> try next model
-      continue;
-    } catch (e) {
-      lastError = e.message;
+      lastError=(j?.error?.message||("HTTP "+r.status))+" ["+model+"]";
+      if(useSearch&&r.status==400)continue;
+      break;
+     }catch(e){lastError=e.message;}
     }
+   }
   }
-  return res.status(502).json({ error: /quota/i.test(lastError) ? "Nova AI busy right now. Try again in some minutes." : "Nova AI busy: " + lastError.slice(0,200) });
+  return res.status(502).json({ error: "Nova AI busy: " + lastError });
 }
