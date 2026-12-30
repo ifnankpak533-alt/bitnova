@@ -14,7 +14,7 @@ export default async function handler(req, res) {
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
   const needsSearch=/\b(news|latest|today|now|current|update|war|price|score|weather|election|president|who won|breaking|2025|2026)\b/i.test(message||"");
-  const MODELS = needsSearch ? ["gemini-2.5-flash", "gemini-2.5-flash-lite"] : ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+  const MODELS = ["gemini-3.5-flash-lite", "gemini-2.5-flash", "gemini-3.5-flash"];
 
   const system = `You are Nova AI, a fast friendly assistant inside the BitNova app.
 Answer ANY question: general knowledge, school, maths, coding, business,
@@ -77,8 +77,8 @@ actions and background.`;
       }
       lastError = j?.error?.message || ("HTTP " + r.status);
       // 404 model gone, 429 busy, 500/503 overloaded -> try next model
-      if ([404, 429, 500, 503].includes(r.status)) continue;
-      break; // 400/401/403 = real problem, e.g. bad API key
+      if (!/api key/i.test(lastError)) continue;
+      break;
     } catch (e) {
       lastError = e.message;
     }
