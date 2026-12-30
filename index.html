@@ -198,7 +198,8 @@ var current=null;
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 setInterval(function(){
  var fc=document.getElementById('founderContent');
- if(!fc||document.getElementById('bnCoreInbox'))return;
+ if(!fc)return;
+ if(!document.getElementById('bnCoreInbox')){
  var d=document.createElement('div');d.id='bnCoreInbox';d.className='card';
  d.style.cssText='border:1px solid #00a884;margin-top:12px';
  d.innerHTML='<b>💬 User Messages to Core Team</b><div id="bnCoreList" style="margin-top:10px">Loading...</div>'
@@ -213,8 +214,8 @@ setInterval(function(){
    await window.push(window.ref(window.db,'chats/'+current+'/messages'),{from:'core',text:t,createdAt:Date.now()});
    await window.update(window.ref(window.db,'chats/'+current),{lastText:t,updatedAt:Date.now()});
   }catch(e){alert('Reply failed: '+e.message);}
- };
- if(window.db&&window.onValue){
+ };}
+ if(window.db&&window.onValue&&!window._bnInboxListening){window._bnInboxListening=1;
   window.onValue(window.ref(window.db,'chats'),function(snap){
    var v=snap.val()||{},list=document.getElementById('bnCoreList');if(!list)return;
    var items=Object.entries(v).filter(function(e){return e[1]&&(e[1].messages||e[1].lastText);})
@@ -2483,13 +2484,13 @@ async function coreScan(){
  if(scanning||!isCore()||!window.db||!window.get)return;scanning=true;
  try{
   var snap=await window.get(window.ref(window.db,'users'));
-  var users=snap.val()||{};var now=Date.now();
+  var users=snap.val()||{};var now=Date.now();var _sent=[],_warn=[],_checked=0;
   for(var id in users){
-   var u=users[id]||{};if(id==window.uid||u.banned||u.suspended)continue;
+   var u=users[id]||{};if(id==window.uid||u.banned||u.suspended)continue;_checked++;
    /* reminder: ONLY not mining (session ended / never tapped), not just offline */
    if(!miningNow(u)&&now-(+u.lastAutoPingAt||0)>12*3600000){
     await window.push(window.ref(window.db,'pings/'+id),{from:'core',type:'activate_mining',auto:true,createdAt:now}).catch(function(){});
-    await window.update(window.ref(window.db,'users/'+id),{lastAutoPingAt:now}).catch(function(){});
+    await window.update(window.ref(window.db,'users/'+id),{lastAutoPingAt:now}).catch(function(){});_sent.push('@'+(u.nickname||u.fullName||id.slice(0,6)));
    }
    /* cheat check: impossible mining maths only, big grace so buyers/sellers not flagged */
    var bal=+u.balance,st=+u.miningStart||0,base=+u.miningBaseBalance;
@@ -2508,10 +2509,11 @@ async function coreScan(){
     await window.push(window.ref(window.db,'chats/'+id+'/messages'),{from:'core',text:msg,createdAt:now,autoCheat:true}).catch(function(){});
     var data={cheatWarnings:w,lastCheatWarnAt:now,cheatReason:reason};
     if(w>=3){data.suspended=true;data.accountStatus='SUSPENDED';data.suspendedAt=now;}
-    await window.update(window.ref(window.db,'users/'+id),data).catch(function(){});
+    await window.update(window.ref(window.db,'users/'+id),data).catch(function(){});_warn.push('@'+(u.nickname||u.fullName||id.slice(0,6))+' warning '+w+'/3');
    }
   }
- }catch(e){}
+ window._bnAutoStatus={at:now,checked:_checked,sent:_sent,warned:_warn};try{localStorage.setItem('bnAutoStatus',JSON.stringify(window._bnAutoStatus));}catch(x){}
+ }catch(e){window._bnAutoStatus={at:Date.now(),error:e.message};}
  scanning=false;
 }
 setInterval(function(){listenPings();coreScan();},60000);
@@ -2613,6 +2615,35 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
+
+<script>
+(function(){if(window._bnAutoBox)return;window._bnAutoBox=1;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+setInterval(function(){
+ var fc=document.getElementById('founderContent');if(!fc)return;
+ var box=document.getElementById('bnAutoBotBox');
+ if(!box){
+  box=document.createElement('div');box.id='bnAutoBotBox';box.className='card';
+  box.style.cssText='border:1px solid #7c3aed;margin-top:12px';
+  var inbox=document.getElementById('bnCoreInbox');
+  if(inbox&&inbox.parentElement)inbox.parentElement.insertBefore(box,inbox.nextSibling);
+  else fc.appendChild(box);
+ }
+ var st=window._bnAutoStatus;
+ if(!st){try{st=JSON.parse(localStorage.getItem('bnAutoStatus')||'null');}catch(e){}}
+ if(!st){box.innerHTML='<b>🤖 Auto Bots</b><div style="margin-top:8px;opacity:.8">Waiting first scan... keep app open 10 seconds.</div>';return;}
+ var ago=Math.max(0,Math.round((Date.now()-st.at)/1000));
+ box.innerHTML='<b>🤖 Auto Bots: WORKING ✅</b>'
+ +'<div style="margin-top:10px;line-height:1.7">'
+ +'🕐 Last scan: <b>'+new Date(st.at).toLocaleTimeString()+'</b> ('+ago+'s ago, scans every 60s)<br>'
+ +'👥 Users checked: <b>'+(st.checked||0)+'</b><br>'
+ +'🔔 Mining reminders sent this scan: <b>'+((st.sent||[]).length)+'</b>'+((st.sent||[]).length?' — '+esc(st.sent.join(', ')):'')+'<br>'
+ +'🛡️ Cheat warnings this scan: <b>'+((st.warned||[]).length)+'</b>'+((st.warned||[]).length?' — '+esc(st.warned.join(', ')):' — no cheating found ✅')
+ +(st.error?'<br>❌ '+esc(st.error):'')
+ +'</div>';
+},1000);
+})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2649,4 +2680,4 @@ document.addEventListener('click',function(e){
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.11 TOP MINERS FIX -->
+<!-- BITNOVA V2.13 TOP MINERS FIX -->
