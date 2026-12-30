@@ -3351,10 +3351,12 @@ function orderLine(e,core){
  return '<div style="background:#0c2418;border:1px solid #ffffff22;border-radius:16px;padding:14px;margin:10px 0;line-height:1.6">'
  +'<b>'+esc(o.item||o.service)+'</b> • '+money(o.total)+'<br>'
  +'Code: <b>'+esc(o.code)+'</b> • Status: <b>'+esc(o.status)+'</b><br>'
- +esc(o.phone||o.smartcard||o.meter||'')+(o.disco?' • '+esc(o.disco):'')+'<br><span style="opacity:.75;font-size:13px">'+new Date(o.createdAt||Date.now()).toLocaleString()+'</span>'
+ +esc(o.phone||o.smartcard||o.meter||'')+(o.disco?' • '+esc(o.disco):'')+(o.customerName?'<br>Name: <b>'+esc(o.customerName)+'</b>':'')+(o.token?'<br>Token/PIN: <b style="font-size:18px">'+esc(o.token)+'</b>':'')+(o.providerStatus?'<br>ClubKonnect: <b>'+esc(o.providerStatus)+'</b>':'')+(o.deliveryError?'<br><span style="color:#fca5a5">'+esc(o.deliveryError)+'</span>':'')+'<br><span style="opacity:.75;font-size:13px">'+new Date(o.createdAt||Date.now()).toLocaleString()+'</span>'
  +(core?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
  +'<button data-vtu-act="PAID_CONFIRMED" data-k="'+e[0]+'" style="padding:10px 13px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-weight:900">Confirm Payment</button>'
  +'<button data-vtu-act="DELIVERED" data-k="'+e[0]+'" style="padding:10px 13px;border:0;border-radius:999px;background:#16a34a;color:#fff;font-weight:900">Mark Delivered</button>'
+ +'<button data-vtu-act="QUERY" data-k="'+e[0]+'" style="padding:10px 13px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:900">Query Status</button>'
+ +'<button data-vtu-act="REFUNDED" data-k="'+e[0]+'" style="padding:10px 13px;border:0;border-radius:999px;background:#f59e0b;color:#fff;font-weight:900">Mark Refunded</button>'
  +'<button data-vtu-act="REJECTED" data-k="'+e[0]+'" style="padding:10px 13px;border:0;border-radius:999px;background:#dc2626;color:#fff;font-weight:900">Reject</button></div>':'')
  +'</div>';
 }
@@ -3373,6 +3375,26 @@ function renderCore(){
  if(box._html!==html){box._html=html;box.innerHTML=html;
   box.querySelectorAll('[data-vtu-act]').forEach(function(b){b.onclick=async function(){
    var o=orders[b.dataset.k]||{};
+   if(o.status=='DELIVERED'&&b.dataset.vtuAct!='QUERY'){alert('Already DELIVERED. Do not deliver again.');return;}
+   if(b.dataset.vtuAct=='QUERY'){
+    b.disabled=true;b.textContent='Checking...';
+    try{
+     var r=await fetch('/api/vtu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'query_status',code:o.code})});
+     var j=await r.json().catch(function(){return{};});
+     var st=j.providerStatus||j.error||'No result';
+     await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{providerStatus:String(st).slice(0,300),token:j.token||o.token||'',updatedAt:Date.now()});
+     alert('ClubKonnect status:\n'+st+(j.token?'\nToken: '+j.token:''));
+    }catch(e){alert('Query failed: '+e.message);}
+    return;
+   }
+   if(b.dataset.vtuAct=='DELIVERED'&&(o.service=='light'||o.service=='exam')){
+    var tk=prompt(o.service=='light'?'Paste light TOKEN here. User will see it:':'Paste PIN here. User will see it:',o.token||'');
+    if(!tk)return alert('Token/PIN empty. Not marked delivered.');
+    if(!confirm('Save token and mark DELIVERED?'))return;
+    try{await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:'DELIVERED',token:tk.trim(),updatedAt:Date.now()});alert('✅ Delivered, token saved');}catch(e){alert('Failed: '+e.message);}
+    return;
+   }
+   if(b.dataset.vtuAct=='REFUNDED'&&!confirm('Have you sent full refund to user bank already?'))return;
    if(b.dataset.vtuAct=='PAID_CONFIRMED'&&(o.service=='airtime'||o.service=='data')){
     if(!confirm('Confirm payment received?\n'+o.item+' to '+o.phone+'\nThis will send automatically now.'))return;
     b.disabled=true;b.textContent='Sending...';
