@@ -15,12 +15,13 @@ function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');
 setInterval(function(){
  var home=document.getElementById('homePage');
  if(!home||home.classList.contains('hidden'))return;
- if(document.getElementById('bnLeader'))return;
+ if(!document.getElementById('bnLeader')){
  var d=document.createElement('div');d.id='bnLeader';d.className='card';
  d.style.cssText='border:1px solid #f59e0b;margin:14px 0';
  d.innerHTML='<b>🏆 Top Miners</b><div id="bnLeaderList" style="margin-top:10px">Loading...</div>';
  home.appendChild(d);
- if(window.db&&window.onValue){
+ }
+ if(window.db&&window.onValue&&!window._bnLeaderListening){window._bnLeaderListening=1;
   window.onValue(window.ref(window.db,'users'),function(s){
    var v=s.val()||{};
    var items=Object.entries(v).sort(function(a,b){return (+(b[1].balance||0))-(+(a[1].balance||0));}).slice(0,10);
@@ -2469,4 +2470,4 @@ else{adDone=true;}
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.05 MINING AD 20S -->
+<!-- BITNOVA V2.06 TOP MINERS FIX -->
