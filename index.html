@@ -2558,6 +2558,61 @@ async function fetchPrice(){
 setInterval(addPi,700);setInterval(fetchPrice,60000);
 })();
 </script>
+
+<script>
+(function(){if(window._bnCoinStats)return;window._bnCoinStats=1;
+var IDS={TON:'the-open-network',GRAM:'the-open-network',PI:'pi-network',ETH:'ethereum',BNB:'binancecoin',SOL:'solana',USDT:'tether',USDC:'usd-coin',BTC:'bitcoin'};
+var cache={};
+function fmt(n){if(n==null||isNaN(n))return '—';return Number(n).toLocaleString(undefined,{maximumFractionDigits:0});}
+function money(n){if(n==null||isNaN(n))return '—';if(n>=1e9)return '$'+(n/1e9).toFixed(2)+'B';if(n>=1e6)return '$'+(n/1e6).toFixed(2)+'M';return '$'+fmt(n);}
+function row(k,v){return '<div style="display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #ffffff14"><span style="opacity:.7">'+k+'</span><b style="text-align:right">'+v+'</b></div>';}
+async function fill(box,sym){
+ if(box.querySelector('#bnCoinStats'))return;
+ var d=document.createElement('div');d.id='bnCoinStats';d.style.marginTop='18px';
+ d.innerHTML='<b>Market details</b><p style="opacity:.7">Loading...</p>';box.appendChild(d);
+ if(sym=='BNVA'){d.innerHTML='<b>Market details</b>'+row('Rank','Unverified Token')+row('Market Cap','—')+row('Circulating Supply','—')+row('Max Supply','—')+row('Network','TON');return;}
+ var id=IDS[sym];if(!id){d.innerHTML='';return;}
+ try{
+  if(!cache[id]){var r=await fetch('https://api.coingecko.com/api/v3/coins/'+id+'?localization=false&tickers=false&community_data=false&developer_data=false');cache[id]=await r.json();}
+  var j=cache[id],m=j.market_data||{};
+  d.innerHTML='<b>Market details</b>'
+  +row('🏆 Rank','#'+(j.market_cap_rank||'—'))
+  +row('Market Cap',money(m.market_cap&&m.market_cap.usd))
+  +row('Circulating Supply',fmt(m.circulating_supply)+' '+sym)
+  +row('Total Supply',fmt(m.total_supply)+' '+sym)
+  +row('Max Supply',(m.max_supply?fmt(m.max_supply)+' '+sym:'No max supply'))
+  +row('24h High','$'+((m.high_24h&&m.high_24h.usd)||'—'))
+  +row('24h Low','$'+((m.low_24h&&m.low_24h.usd)||'—'));
+ }catch(e){d.innerHTML='<b>Market details</b><p style="opacity:.7">Could not load. Check network and tap again.</p>';}
+}
+new MutationObserver(function(){
+ var ov=document.getElementById('bnCoinDetail');if(!ov)return;
+ var box=ov.firstElementChild;if(!box||box.querySelector('#bnCoinStats'))return;
+ var title=(box.querySelector('b')||{}).textContent||'';
+ var sym=title.trim().split(/\s+/)[0].toUpperCase();
+ fill(box,sym);
+}).observe(document.body,{childList:true,subtree:true});
+/* TON + BNVA rows tap open too */
+document.addEventListener('click',function(e){
+ var t=e.target;
+ var isTon=t.closest&&document.getElementById('bwTon')&&t.closest('div')&&document.getElementById('bwTon').parentElement.parentElement.contains(t);
+ var isBnva=t.closest&&document.getElementById('bwBnva')&&document.getElementById('bwBnva').parentElement.parentElement.contains(t);
+ if(!isTon&&!isBnva)return;
+ var sym=isTon?'TON':'BNVA';
+ var price=isTon?((document.getElementById('bwTonPrice')||{}).textContent||''):'Unverified Token';
+ var bal=isTon?((document.getElementById('bwTon')||{}).textContent||'0'):((document.getElementById('bwBnva')||{}).textContent||'0');
+ var old=document.getElementById('bnCoinDetail');if(old)old.remove();
+ var ov=document.createElement('div');ov.id='bnCoinDetail';
+ ov.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;overflow:auto';
+ ov.innerHTML='<div style="background:#151e29;color:#fff;width:100%;border-radius:24px 24px 0 0;padding:24px;font-family:system-ui;max-height:92vh;overflow:auto">'
+ +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">'+sym+(sym=='BNVA'?' BitNova Token':'')+'</b><button id="bnCoinClose" style="background:#2a3357;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px">✕</button></div>'
+ +'<p style="opacity:.8;margin:14px 0 4px">Live market price</p><b style="font-size:28px;color:#22c55e">'+price+'</b>'
+ +'<p style="opacity:.8;margin:16px 0 4px">Your balance</p><b style="font-size:20px">'+bal+' '+sym+'</b></div>';
+ document.body.appendChild(ov);
+ ov.onclick=function(ev){if(ev.target===ov||ev.target.id=='bnCoinClose')ov.remove();};
+},true);
+})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2594,4 +2649,4 @@ setInterval(addPi,700);setInterval(fetchPrice,60000);
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.10 TOP MINERS FIX -->
+<!-- BITNOVA V2.11 TOP MINERS FIX -->
