@@ -2518,6 +2518,46 @@ setInterval(function(){listenPings();coreScan();},60000);
 setTimeout(function(){listenPings();coreScan();},8000);
 })();
 </script>
+
+<script>
+(function(){if(window._bnPiWallet)return;window._bnPiWallet=1;
+function addPi(){
+ var bn=document.getElementById('bwBnva');if(!bn||document.getElementById('bwPiRow'))return;
+ var row=bn.parentElement&&bn.parentElement.parentElement;if(!row||!row.parentElement)return;
+ row.style.borderBottom='1px solid #ffffff18';
+ var d=document.createElement('div');d.id='bwPiRow';
+ d.style.cssText='display:flex;align-items:center;gap:14px;padding:17px 0;cursor:pointer';
+ d.innerHTML='<img src="https://dct7n28vyz94d.cloudfront.net/ipfs/bafkreid35isonu6igfiywrogah7opjnt7k5nebntq2454vosh4hxdus7iu" style="width:50px;height:50px;border-radius:50%;background:#fff">'
+ +'<div style="flex:1"><b>PI</b> <span style="background:#26332c;border-radius:7px;padding:2px 7px;font-size:12px">Pi Network</span><div id="bwPiPrice" style="opacity:.65">Loading price...</div></div>'
+ +'<div style="text-align:right"><b>0</b><div style="opacity:.65">PI</div></div>';
+ row.parentElement.appendChild(d);
+ d.onclick=function(){
+  var p=(document.getElementById('bwPiPrice')||{}).textContent||'';
+  var old=document.getElementById('bnCoinDetail');if(old)old.remove();
+  var ov=document.createElement('div');ov.id='bnCoinDetail';
+  ov.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.7);display:flex;align-items:flex-end';
+  ov.innerHTML='<div style="background:#151e29;color:#fff;width:100%;border-radius:24px 24px 0 0;padding:24px;font-family:system-ui">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">PI Pi Network</b><button id="bnCoinClose" style="background:#2a3357;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px">✕</button></div>'
+  +'<p style="opacity:.8;margin:14px 0 4px">Live market price</p><b style="font-size:28px;color:#22c55e">'+p+'</b>'
+  +'<p style="opacity:.8;margin:16px 0 4px">Your balance</p><b style="font-size:20px">0 PI</b>'
+  +'<p style="opacity:.75;margin-top:16px">Price tracking only inside BitNova for now, you cannot send or receive PI here yet.</p></div>';
+  document.body.appendChild(ov);
+  ov.onclick=function(ev){if(ev.target===ov||ev.target.id=='bnCoinClose')ov.remove();};
+ };
+ fetchPrice();
+}
+async function fetchPrice(){
+ try{
+  var r=await fetch('https://api.coingecko.com/api/v3/simple/price?ids=pi-network&vs_currencies=usd&include_24hr_change=true');
+  var j=await r.json();var p=j['pi-network'];
+  var el=document.getElementById('bwPiPrice');if(!el||!p)return;
+  var c=p.usd_24h_change;
+  el.innerHTML='$'+Number(p.usd).toFixed(4)+' <span style="color:'+(c>=0?'#22c55e':'#ef4444')+'">'+(c>=0?'+':'')+Number(c).toFixed(2)+'%</span>';
+ }catch(e){}
+}
+setInterval(addPi,700);setInterval(fetchPrice,60000);
+})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2554,4 +2594,4 @@ setTimeout(function(){listenPings();coreScan();},8000);
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.09 TOP MINERS FIX -->
+<!-- BITNOVA V2.10 TOP MINERS FIX -->
