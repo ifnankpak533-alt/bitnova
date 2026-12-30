@@ -77,6 +77,8 @@ function liveBal(u){
 function render(){
  var list=document.getElementById('bnUsersList');if(!list)return;
  var f=window._bnUserFilter||'all';
+ var _sig=f+Object.entries(window._bnUsers).map(function(e){var u=e[1]||{};return e[0]+isActive(u)+u.banned+u.suspended}).join(',');
+ if(window._bnUsersSig==_sig)return;window._bnUsersSig=_sig;
  var items=Object.entries(window._bnUsers).filter(function(e){
   var u=e[1]||{};
   if(f=='active')return isActive(u)&&!u.banned;
@@ -2244,22 +2246,22 @@ window.openMarketplace=function(){page.style.display='block';render();};
 (function(){if(window._bnMarketSales)return;window._bnMarketSales=1;
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 var orders={},listened=false;
-function renderSales(){var box=document.getElementById('bnMarketSalesList');if(!box)return;
+function renderSales(){var box=document.getElementById('bnMarketSalesList');if(!box)return;var _h=JSON.stringify(orders);if(window._bnSalesHash==_h)return;window._bnSalesHash=_h;
 var items=Object.entries(orders).map(function(e){e[1]._id=e[0];return e[1];}).sort(function(a,b){return b.createdAt-a.createdAt;});
 var total=items.reduce(function(sum,o){return sum+(+o.coreFee||0);},0);
 var head=document.getElementById('bnMarketFeeTotal');if(head)head.textContent=total.toFixed(6)+' $BNVA';
 box.innerHTML=items.length?items.slice(0,20).map(function(o){
 return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>Price: '+o.price+' $BNVA<br>Seller gets: '+o.sellerGets+' $BNVA<br><b style="color:#ff8a00">Core fee 5%: '+o.coreFee+' $BNVA</b><br>Status: <b>'+esc(o.status||'paid_held')+'</b>'+(o.buyerConfirmed?' · Buyer confirmed delivery':' · Waiting buyer delivery')+'<br><small style="opacity:.7">'+new Date(o.createdAt).toLocaleString()+'</small>'
-+(o.status=='paid_held'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-coreconfirm="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Order</button><button data-release="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">Release Payment</button><button data-refund="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Refund Buyer</button></div>':'')
++(o.status!='released'&&o.status!='refunded'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-coreconfirm="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Order</button><button data-release="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">Release Payment</button><button data-refund="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Refund Buyer</button></div>':'')
 +'</div>';}).join(''):'<p style="opacity:.75">No sale yet</p>';}
 setInterval(function(){
 if(window.db&&window.onValue&&!listened){listened=true;
 window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};renderSales();});}
 var si=document.getElementById('cuSearch');if(!si)return;var panel=si.parentNode;
-if(document.getElementById('bnMarketSales')){renderSales();return;}
+if(document.getElementById('bnMarketSales'))return;
 var d=document.createElement('div');d.id='bnMarketSales';
 d.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0';
-d.innerHTML='<b>🛒 Marketplace Sales</b><p style="opacity:.8">Total Core fee earned: <b id="bnMarketFeeTotal" style="color:#ff8a00">0 $BNVA</b></p><div id="bnMarketSalesList">Loading...</div>';
+d.innerHTML='<b>🛒 Marketplace Orders - Confirm & Pay Seller</b><p style="opacity:.8">Total Core fee earned: <b id="bnMarketFeeTotal" style="color:#ff8a00">0 $BNVA</b></p><div id="bnMarketSalesList">Loading...</div>';
 panel.appendChild(d);renderSales();
 },1000);})();
 </script>
@@ -2295,6 +2297,37 @@ return '<div style="background:#0c2418;border-radius:14px;padding:12px;margin-to
 if(box.innerHTML!==html)box.innerHTML=html;
 },1200);})();
 </script>
+
+<script>
+(function(){if(window._bnNoJump63)return;window._bnNoJump63=1;
+setInterval(function(){var si=document.getElementById('cuSearch');
+var open=si&&si.parentNode&&si.parentNode.style.display=='block';
+document.body.style.overflow=open?'hidden':'';
+if(open){si.parentNode.style.overscrollBehavior='contain';si.parentNode.style.webkitOverflowScrolling='touch';}
+},500);})();
+</script>
+
+<script>
+(function(){if(window._bnOrdersTop)return;window._bnOrdersTop=1;
+setInterval(function(){var si=document.getElementById('cuSearch');var box=document.getElementById('bnMarketSales');
+if(!si||!box)return;var panel=si.parentNode;
+if(panel.children[2]!==box)panel.insertBefore(box,panel.children[2]||null);
+},800);})();
+</script>
+
+<script>
+(function(){if(window._bnMenuNovaGames)return;window._bnMenuNovaGames=1;
+setInterval(function(){
+document.querySelectorAll('button').forEach(function(b){var t=(b.textContent||'').trim();
+if((t=='✨ Nova'||t=='🎮 Games')&&getComputedStyle(b).position=='fixed')b.style.display='none';});
+var menu=document.getElementById('menu');if(!menu||document.getElementById('bnMenuGames'))return;
+var g=document.createElement('button');g.id='bnMenuGames';g.className='row';g.textContent='🎮 Games';
+g.onclick=function(){menu.classList.add('hidden');document.querySelectorAll('button').forEach(function(b){if((b.textContent||'').trim()=='🎮 Games'&&b.id!='bnMenuGames')b.click();});};
+var n=document.createElement('button');n.id='bnMenuNova';n.className='row';n.textContent='✨ Nova AI';
+n.onclick=function(){menu.classList.add('hidden');document.querySelectorAll('button').forEach(function(b){if((b.textContent||'').trim()=='✨ Nova'&&b.id!='bnMenuNova')b.click();});};
+menu.insertBefore(n,menu.children[2]||null);menu.insertBefore(g,menu.children[3]||null);
+},700);})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2319,3 +2352,6 @@ if(box.innerHTML!==html)box.innerHTML=html;
 <!-- BITNOVA v60 $BNVA MARKETPLACE -->
 <!-- BITNOVA v61 CORE MARKETPLACE SALES -->
 <!-- BITNOVA v62 ESCROW CORE CONFIRM -->
+<!-- BITNOVA v63 CORE NO JUMP FINAL -->
+<!-- BITNOVA v64 ORDERS TOP CONFIRM -->
+<!-- BITNOVA v65 GAMES NOVA IN MENU -->
