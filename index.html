@@ -3283,7 +3283,12 @@ var PLANS={
 function field(id,label,ph,type){return '<label style="display:block;margin:12px 0 5px;font-weight:700">'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" inputmode="'+(type=='number'?'numeric':'text')+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #ffffff33;background:#10251a;color:#fff;font-size:16px">';}
 function select(id,label,opts){return '<label style="display:block;margin:12px 0 5px;font-weight:700">'+label+'</label><select id="'+id+'" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #ffffff33;background:#10251a;color:#fff;font-size:16px">'+opts.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';}).join('')+'</select>';}
 function formHTML(){
- if(service=='data')return select('vtuNetwork','Network',[['MTN','MTN'],['Glo','Glo'],['Airtel','Airtel'],['t2mobile','t2mobile']])+select('vtuPlan','Data Plan',[['','Loading plans...']])+field('vtuPhone','Phone Number','08012345678','tel');
+ if(service=='data')return '<input type="hidden" id="vtuNetwork" value="MTN"><input type="hidden" id="vtuPlan" value="">'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+['MTN','Glo','Airtel','t2mobile'].map(function(n){return '<button data-vtu-net="'+n+'" style="flex:1;padding:13px 6px;border:0;border-radius:14px;font-weight:900;background:'+(n=='MTN'?'#ff8a00':'#123524')+';color:#fff">'+n+'</button>';}).join('')+'</div>'
+ +'<div style="display:flex;gap:14px;overflow-x:auto;padding:8px 2px">'+['HOT','Daily','Weekly','Weekend','Monthly'].map(function(c,i){return '<button data-vtu-cat="'+c+'" style="background:none;border:0;border-bottom:3px solid '+(i==0?'#16a34a':'transparent')+';color:'+(i==0?'#22c55e':'#fff')+';font-weight:900;font-size:16px;padding:6px 2px;white-space:nowrap">'+c+'</button>';}).join('')+'</div>'
+ +'<div id="vtuPlanGrid" style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px"><p>Loading plans...</p></div>'
+ +'<div id="vtuSelected" style="margin-top:10px;font-weight:800"></div>'
+ +field('vtuPhone','Phone Number','08012345678','tel');
  if(service=='airtime')return select('vtuNetwork','Network',[['MTN','MTN'],['Glo','Glo'],['Airtel','Airtel'],['t2mobile','t2mobile']])+field('vtuPhone','Phone Number','08012345678','tel')+field('vtuAmount','Amount (₦100 minimum)','500','number');
  if(service=='tv')return select('vtuProvider','TV Provider',[['DStv','DStv'],['GOtv','GOtv'],['StarTimes','StarTimes']])+field('vtuSmart','Smartcard / IUC Number','Enter smartcard number')+field('vtuPackage','Package Name','Example: Compact, Jolli, Basic')+field('vtuAmount','Package Price (₦)','Enter package price','number')+'<p style="opacity:.85">Service fee: ₦100 will be added.</p>';
  if(service=='light')return select('vtuDisco','DisCo',[['EKEDC','Eko Electric - EKEDC'],['IKEDC','Ikeja Electric - IKEDC'],['AEDC','Abuja Electric - AEDC'],['KEDC','Kano Electric - KEDC'],['PHEDC','Port Harcourt Electric - PHEDC'],['JEDC','Jos Electric - JEDC'],['IBEDC','Ibadan Electric - IBEDC'],['KAEDC','Kaduna Electric - KAEDC'],['EEDC','Enugu Electric - EEDC'],['BEDC','Benin Electric - BEDC'],['YEDC','Yola Electric - YEDC'],['APLE','Aba Electric - APLE']])+select('vtuMeterType','Meter Type',[['prepaid','Prepaid'],['postpaid','Postpaid']])+field('vtuMeter','Meter Number','Enter meter number')+'<button id="vtuVerify" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-weight:900">Verify Account Name</button><div id="vtuVerifyBox" style="margin-top:10px;line-height:1.6"></div>'+field('vtuAmount','Amount (₦)','2000','number')+'<p style="opacity:.85">Service fee: ₦100 will be added.</p>';
@@ -3303,18 +3308,42 @@ function renderPage(){
  p.querySelectorAll('[data-vtu-tab]').forEach(function(b){b.onclick=function(){service=b.dataset.vtuTab;currentOrder=null;renderPage();};});
  document.getElementById('vtuPlace').onclick=placeOrder;
  var vb=document.getElementById('vtuVerify');if(vb)vb.onclick=verifyMeter;
- var vn=document.getElementById('vtuNetwork');if(vn&&service=='data'){vn.onchange=loadPlans;loadPlans();}
+ if(service=='data'){
+  document.querySelectorAll('[data-vtu-net]').forEach(function(b){b.onclick=function(){document.getElementById('vtuNetwork').value=b.dataset.vtuNet;document.getElementById('vtuPlan').value='';document.querySelectorAll('[data-vtu-net]').forEach(function(x){x.style.background='#123524';});b.style.background='#ff8a00';loadPlans();};});
+  document.querySelectorAll('[data-vtu-cat]').forEach(function(b){b.onclick=function(){vtuCat=b.dataset.vtuCat;document.querySelectorAll('[data-vtu-cat]').forEach(function(x){x.style.color='#fff';x.style.borderBottomColor='transparent';});b.style.color='#22c55e';b.style.borderBottomColor='#16a34a';loadPlans();};});
+  loadPlans();
+ }
  renderMine();
 }
 function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
 function sellPrice(cost){return cost+(cost<=1000?50:100);}
+var vtuCat='HOT';
+function planDays(name){var m=String(name).match(/(\d+)\s*(day|days)/i);if(m)return +m[1];if(/monthly|30/i.test(name))return 30;if(/weekly/i.test(name))return 7;if(/daily/i.test(name))return 1;return 0;}
+function planSize(name){var m=String(name).match(/([\d.]+\s*(GB|MB|TB))/i);return m?m[1].replace(/\s+/g,'').toUpperCase():String(name).slice(0,14);}
 async function loadPlans(){
- var sel=document.getElementById('vtuPlan'),net=document.getElementById('vtuNetwork');if(!sel||!net)return;
+ var grid=document.getElementById('vtuPlanGrid'),net=document.getElementById('vtuNetwork');if(!grid||!net)return;
  if(!allPlans){
   try{var r=await fetch('/api/vtu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'data_plans'})});var j=await r.json();allPlans=j.plans||[];}catch(e){allPlans=[];}
  }
- var list=allPlans.filter(function(p){return p.network==net.value;}).sort(function(a,b){return a.amount-b.amount;});
- sel.innerHTML=list.length?list.map(function(p){return '<option value="'+esc(p.code)+'">'+esc(p.name)+' - '+money(sellPrice(p.amount))+'</option>';}).join(''):'<option value="">No plan loaded. Check network and reopen.</option>';
+ var list=allPlans.filter(function(p){return p.network==net.value;});
+ if(vtuCat=='Daily')list=list.filter(function(p){return planDays(p.name)<=2;});
+ if(vtuCat=='Weekly')list=list.filter(function(p){var d=planDays(p.name);return d>=3&&d<=14;});
+ if(vtuCat=='Weekend')list=list.filter(function(p){return /weekend/i.test(p.name)||planDays(p.name)==2||planDays(p.name)==3;});
+ if(vtuCat=='Monthly')list=list.filter(function(p){return planDays(p.name)>=21;});
+ list=list.sort(function(a,b){return a.amount-b.amount;}).slice(0,60);
+ grid.innerHTML=list.length?list.map(function(p){
+  return '<button data-vtu-plan="'+esc(p.code)+'" style="border:2px solid #ffffff22;border-radius:16px;background:#10251a;color:#fff;padding:14px 6px;text-align:center">'
+  +'<div style="font-size:20px;font-weight:900">'+esc(planSize(p.name))+'</div>'
+  +'<div style="opacity:.8;font-size:12px;margin:4px 0;min-height:28px">'+esc(p.name)+'</div>'
+  +'<div style="font-weight:900">'+money(sellPrice(p.amount))+'</div></button>';
+ }).join(''):'<p style="grid-column:1/4">No '+vtuCat+' plan for '+net.value+'. Try HOT.</p>';
+ grid.querySelectorAll('[data-vtu-plan]').forEach(function(b){b.onclick=function(){
+  document.getElementById('vtuPlan').value=b.dataset.vtuPlan;
+  grid.querySelectorAll('[data-vtu-plan]').forEach(function(x){x.style.borderColor='#ffffff22';x.style.background='#10251a';});
+  b.style.borderColor='#16a34a';b.style.background='#123524';
+  var p=allPlans.filter(function(x){return x.code==b.dataset.vtuPlan&&x.network==net.value;})[0];
+  document.getElementById('vtuSelected').textContent=p?('Selected: '+p.network+' '+p.name+' - '+money(sellPrice(p.amount))):'';
+ };});
 }
 async function verifyMeter(){
  var disco=val('vtuDisco'),meter=val('vtuMeter'),type=val('vtuMeterType'),box=document.getElementById('vtuVerifyBox');
@@ -3330,7 +3359,7 @@ async function verifyMeter(){
 async function placeOrder(){
  if(!window.uid){alert('Login first');return;}
  var o={uid:window.uid,service:service,status:'AWAITING_PAYMENT',createdAt:Date.now(),code:'BNVTU'+Math.random().toString(36).slice(2,8).toUpperCase()};
- if(service=='data'){var plan=(allPlans||[]).filter(function(x){return x.code==val('vtuPlan')&&x.network==val('vtuNetwork');})[0];if(!plan)return alert('Wait plans load, choose plan');o.item=plan.network+' '+plan.name;o.network=plan.network;o.planCode=plan.code;o.cost=plan.amount;o.phone=val('vtuPhone');o.amount=sellPrice(plan.amount);o.total=o.amount;}
+ if(service=='data'){var plan=(allPlans||[]).filter(function(x){return x.code==val('vtuPlan')&&x.network==val('vtuNetwork');})[0];if(!plan)return alert('Tap one data card first');o.item=plan.network+' '+plan.name;o.network=plan.network;o.planCode=plan.code;o.cost=plan.amount;o.phone=val('vtuPhone');o.amount=sellPrice(plan.amount);o.total=o.amount;}
  if(service=='airtime'){o.network=val('vtuNetwork');o.item=o.network+' Airtime';o.phone=val('vtuPhone');o.amount=+val('vtuAmount');o.total=o.amount;if(o.amount<100)return alert('Minimum airtime is ₦100');}
  if(service=='tv'){o.provider=val('vtuProvider');o.smartcard=val('vtuSmart');o.packageName=val('vtuPackage');o.item=o.provider+' '+o.packageName;o.amount=+val('vtuAmount');o.fee=100;o.total=o.amount+100;if(!o.smartcard||!o.packageName||o.amount<=0)return alert('Fill smartcard, package and price well');}
  if(service=='light'){o.disco=val('vtuDisco');o.meter=val('vtuMeter');o.meterType=val('vtuMeterType');o.item='Electricity '+o.disco;o.amount=+val('vtuAmount');o.fee=100;o.total=o.amount+100;if(!o.disco||!o.meter||o.amount<=0)return alert('Fill DisCo, meter and amount well');if(!verifiedMeter||verifiedMeter.meter!=o.meter||verifiedMeter.disco!=o.disco||verifiedMeter.meterType!=o.meterType)return alert('Tap Verify Account Name first and check the name');o.customerName=verifiedMeter.name;}
