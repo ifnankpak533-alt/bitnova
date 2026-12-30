@@ -9,8 +9,8 @@ export default async function handler(req, res) {
   const { message, history = [], image, mimeType, isVideo, user } = req.body || {};
   if (!message && !image) return res.status(400).json({ error: "No message" });
 
-  const KEY = process.env.GEMINI_API_KEY;
-  if (!KEY) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
+  const KEYS = [process.env.GEMINI_API_KEY, process.env.GEMINI_API_KEY_2].filter(Boolean);
+  if (!KEYS.length) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
   const needsSearch=/\b(news|latest|today|now|current|update|war|price|score|weather|election|president|who won|breaking|2025|2026)\b/i.test(message||"");
@@ -52,7 +52,7 @@ actions and background.`;
   contents.push({ role: "user", parts });
 
   let lastError = "";
-  for (let model of MODELS) {
+  for (let KEY of KEYS) for (let model of MODELS) {
     try {
       let r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,
@@ -77,11 +77,10 @@ actions and background.`;
       }
       lastError = j?.error?.message || ("HTTP " + r.status);
       // 404 model gone, 429 busy, 500/503 overloaded -> try next model
-      if (!/api key/i.test(lastError)) continue;
-      break;
+      continue;
     } catch (e) {
       lastError = e.message;
     }
   }
-  return res.status(502).json({ error: "Nova AI busy: " + lastError });
+  return res.status(502).json({ error: /quota/i.test(lastError) ? "Nova AI busy right now. Try again in some minutes." : "Nova AI busy: " + lastError.slice(0,200) });
 }
