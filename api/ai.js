@@ -13,7 +13,8 @@ export default async function handler(req, res) {
   if (!KEY) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
-  const MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
+  const needsSearch=/\b(news|latest|today|now|current|update|war|price|score|weather|election|president|who won|breaking|2025|2026)\b/i.test(message||"");
+  const MODELS = needsSearch ? ["gemini-2.5-flash", "gemini-2.5-flash-lite"] : ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
 
   const system = `You are Nova AI, a fast friendly assistant inside the BitNova app.
 Answer ANY question: general knowledge, school, maths, coding, business,
@@ -33,7 +34,7 @@ If user sends photo, describe it in detail. If video, describe people,
 actions and background.`;
 
   // History: last 6, and drop duplicate of current message
-  let hist = history.slice(-6).filter(m => m && m.text);
+  let hist = needsSearch ? [] : history.slice(-6).filter(m => m && m.text);
   if (hist.length && message && hist[hist.length - 1].text === message) hist.pop();
 
   let contents = hist.map(m => ({
@@ -41,7 +42,7 @@ actions and background.`;
     parts: [{ text: String(m.text).slice(0, 2000) }]
   }));
 
-  let parts = [{ text: message || (isVideo ? "Describe this video in detail" : "Describe this photo in detail") }];
+  let parts = [{ text: (needsSearch ? "Use Google Search now. Search for: "+message+"\nGive latest update with dates and sources names. Do not say you cannot browse.\n\nQuestion: "+message : message) || (isVideo ? "Describe this video in detail" : "Describe this photo in detail") }];
   if (image) {
     parts.push({ inline_data: {
       mime_type: mimeType || (isVideo ? "video/mp4" : "image/jpeg"),
@@ -50,7 +51,6 @@ actions and background.`;
   }
   contents.push({ role: "user", parts });
 
-  const needsSearch=/\b(news|latest|today|now|current|update|war|price|score|weather|election|president|who won|breaking|2025|2026)\b/i.test(message||"");
   let lastError = "";
   for (let model of MODELS) {
     try {
