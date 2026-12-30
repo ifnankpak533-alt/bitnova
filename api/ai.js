@@ -69,14 +69,21 @@ actions and background.`;
 
   let lastError="";
   const needNews=/news|war|latest|today|update|price|score|weather|election/i.test(message||"");
+  let newsText="";
+  if(needNews){
+   const feeds=["https://feeds.bbci.co.uk/news/world/rss.xml","https://www.aljazeera.com/xml/rss/all.xml"];
+   for(let f of feeds){try{let rr=await fetch(f);let tt=await rr.text();
+    let items=[...tt.matchAll(/<item>[\s\S]*?<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/g)].slice(0,15);
+    newsText+=items.map(m=>"- "+m[1].replace(/<[^>]+>/g,"").trim()+" ("+(m[2]||"").trim()+")").join("\n")+"\n";
+   }catch(e){}}
+  }
   const attempts=[];
-  if(KEYS[0]&&needNews)attempts.push([KEYS[0],"gemini-3.5-flash-lite",true]);
   if(KEYS[0])attempts.push([KEYS[0],"gemini-3.5-flash-lite",false]);
   if(KEYS[1])attempts.push([KEYS[1],"gemini-3.5-flash-lite",false]);
   if(KEYS[0])attempts.push([KEYS[0],"gemini-3.5-flash-lite",false]);
   for(let [KEY,model,useSearch] of attempts){
      try{
-      let body={systemInstruction:{parts:[{text:system+"\nToday is "+new Date().toDateString()+". For latest/news use search results, give date. Plain text only, no ** markdown."}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}};
+      let body={systemInstruction:{parts:[{text:system+"\nToday is "+new Date().toDateString()+". For latest/news use ONLY these headlines, give date, do not say cannot provide real-time: "+newsText+" Plain text only, no ** markdown."}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}};
       if(useSearch)body.tools=[{google_search:{}}];
       let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
       let j=await r.json().catch(()=>({}));
