@@ -2434,6 +2434,90 @@ if(typeof window.show_12464616=='function'){window.show_12464616().then(function
 else{adDone=true;}
 },true);})();
 </script>
+
+<script>
+(function(){if(window._bnV209)return;window._bnV209=1;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function isCore(){var m=window.myProfile||{};return window.isCoreTeam||m.isCoreTeam||m.role=='core'||(m.email||'').toLowerCase()=='ifnankpak533@gmail.com';}
+function miningNow(u){var st=+u.miningStart||0;return st&&Date.now()-st<86400000&&Date.now()>=st;}
+/* 1 COIN TAP DETAIL - all coins incl PI */
+document.addEventListener('click',function(e){
+ var row=e.target.closest?e.target.closest('#assetList > div'):null;if(!row)return;
+ var name=(row.querySelector('p')||{}).textContent||'Coin';
+ var ps=row.querySelectorAll('p');var price=ps[1]?ps[1].textContent:'';
+ var bal=row.lastElementChild?row.lastElementChild.textContent:'0';
+ var old=document.getElementById('bnCoinDetail');if(old)old.remove();
+ var d=document.createElement('div');d.id='bnCoinDetail';
+ d.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.7);display:flex;align-items:flex-end';
+ var pi=/^PI\b/.test(name.trim());
+ d.innerHTML='<div style="background:#151e29;color:#fff;width:100%;border-radius:24px 24px 0 0;padding:24px;font-family:system-ui">'
+ +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:22px">'+esc(name)+'</b><button id="bnCoinClose" style="background:#2a3357;color:#fff;border:0;border-radius:50%;width:40px;height:40px;font-size:18px">✕</button></div>'
+ +'<p style="opacity:.8;margin:14px 0 4px">Live market price</p><b style="font-size:28px;color:#22c55e">'+esc(price)+'</b>'
+ +'<p style="opacity:.8;margin:16px 0 4px">Your balance</p><b style="font-size:20px">'+esc(bal)+'</b>'
+ +(pi?'<p style="opacity:.75;margin-top:16px">Pi Network coin. Price tracking only inside BitNova for now, you cannot send or receive PI here yet.</p>':'')
+ +'</div>';
+ document.body.appendChild(d);
+ d.onclick=function(ev){if(ev.target===d||ev.target.id=='bnCoinClose')d.remove();};
+},true);
+/* 2 RECEIVE AUTO MINING REMINDER */
+var pingListened=false;
+function listenPings(){
+ if(pingListened||!window.db||!window.uid||!window.onValue)return;pingListened=true;
+ window.onValue(window.ref(window.db,'pings/'+window.uid),function(s){
+  var v=s.val()||{};var keys=Object.keys(v);if(!keys.length)return;
+  var last=v[keys[keys.length-1]]||{};
+  if(last.type=='activate_mining'&&Date.now()-(last.createdAt||0)<86400000){
+   if(window.notifyUser)notifyUser('⚡ Activate mining','Your 24H session has ended. Tap START MINING to earn again.');
+   var b=document.createElement('div');
+   b.style.cssText='position:fixed;top:14px;left:14px;right:14px;z-index:999998;background:#ff8a00;color:#000;font-weight:900;padding:16px;border-radius:16px;text-align:center;font-family:system-ui';
+   b.textContent='⚡ Your mining has ended. Tap START MINING to earn again.';
+   b.onclick=function(){b.remove();};document.body.appendChild(b);
+   setTimeout(function(){b.remove();},12000);
+  }
+  keys.forEach(function(k){window.update(window.ref(window.db,'pings/'+window.uid+'/'+k),{seen:true}).catch(function(){});});
+ });
+}
+/* 3 CORE AUTO SCAN: reminders + cheat detector */
+var scanning=false;
+async function coreScan(){
+ if(scanning||!isCore()||!window.db||!window.get)return;scanning=true;
+ try{
+  var snap=await window.get(window.ref(window.db,'users'));
+  var users=snap.val()||{};var now=Date.now();
+  for(var id in users){
+   var u=users[id]||{};if(id==window.uid||u.banned||u.suspended)continue;
+   /* reminder: ONLY not mining (session ended / never tapped), not just offline */
+   if(!miningNow(u)&&now-(+u.lastAutoPingAt||0)>12*3600000){
+    await window.push(window.ref(window.db,'pings/'+id),{from:'core',type:'activate_mining',auto:true,createdAt:now}).catch(function(){});
+    await window.update(window.ref(window.db,'users/'+id),{lastAutoPingAt:now}).catch(function(){});
+   }
+   /* cheat check: impossible mining maths only, big grace so buyers/sellers not flagged */
+   var bal=+u.balance,st=+u.miningStart||0,base=+u.miningBaseBalance;
+   var reason='';
+   if(isNaN(bal)||bal<0)reason='invalid balance';
+   else if(st>now+5*60000)reason='mining time in future';
+   else if(st&&now-st<86400000&&!isNaN(base)){
+    var maxBal=base+((now-st)/3600000)*0.18*3+5;
+    if(bal>maxBal)reason='balance higher than mining can produce';
+   }
+   if(reason&&now-(+u.lastCheatWarnAt||0)>3600000){
+    var w=(+u.cheatWarnings||0)+1;
+    var msg=w>=3
+     ?'🚨 FINAL: Cheating detected ('+reason+'). Warning 3/3. Your account is now SUSPENDED. Appeal to Core Team if this is wrong.'
+     :'⚠️ WARNING '+w+'/3: Cheating detected ('+reason+'). Stop now. Warning 3 will suspend your account.';
+    await window.push(window.ref(window.db,'chats/'+id+'/messages'),{from:'core',text:msg,createdAt:now,autoCheat:true}).catch(function(){});
+    var data={cheatWarnings:w,lastCheatWarnAt:now,cheatReason:reason};
+    if(w>=3){data.suspended=true;data.accountStatus='SUSPENDED';data.suspendedAt=now;}
+    await window.update(window.ref(window.db,'users/'+id),data).catch(function(){});
+   }
+  }
+ }catch(e){}
+ scanning=false;
+}
+setInterval(function(){listenPings();coreScan();},60000);
+setTimeout(function(){listenPings();coreScan();},8000);
+})();
+</script>
 </body></html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
@@ -2470,4 +2554,4 @@ else{adDone=true;}
 <!-- BITNOVA v72 ANN EDIT DELETE CORE EARN BACK -->
 <!-- BITNOVA v73 CORE INBOX BACK -->
 <!-- BITNOVA v74 CORE EARN INSIDE -->
-<!-- BITNOVA V2.08 TOP MINERS FIX -->
+<!-- BITNOVA V2.09 TOP MINERS FIX -->
