@@ -3274,7 +3274,7 @@ window.novaOfflineAnswer=function(q){
 <script>
 (function(){if(window._bnVTU)return;window._bnVTU=1;
 var PAY_BANK='Moniepoint',PAY_NAME='Nankpak Felix Isah',PAY_ACCT='9055572247';
-var service='data',orders={},currentOrder=null,listening=false;
+var service='data',orders={},currentOrder=null,listening=false,verifiedMeter=null;
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function money(n){return '₦'+(+n||0).toLocaleString();}
 var PLANS={
@@ -3286,7 +3286,7 @@ function formHTML(){
  if(service=='data')return select('vtuPlan','Data Plan',PLANS.data.map(function(p){return [p.id,p.label+' - '+money(p.price)];}))+field('vtuPhone','Phone Number','08012345678','tel');
  if(service=='airtime')return select('vtuNetwork','Network',[['MTN','MTN'],['Glo','Glo'],['Airtel','Airtel'],['t2mobile','t2mobile']])+field('vtuPhone','Phone Number','08012345678','tel')+field('vtuAmount','Amount (₦100 minimum)','500','number');
  if(service=='tv')return select('vtuProvider','TV Provider',[['DStv','DStv'],['GOtv','GOtv'],['StarTimes','StarTimes']])+field('vtuSmart','Smartcard / IUC Number','Enter smartcard number')+field('vtuPackage','Package Name','Example: Compact, Jolli, Basic')+field('vtuAmount','Package Price (₦)','Enter package price','number')+'<p style="opacity:.85">Service fee: ₦100 will be added.</p>';
- if(service=='light')return field('vtuDisco','DisCo','Example: AEDC, IKEDC, EKEDP')+field('vtuMeter','Meter Number','Enter meter number')+field('vtuAmount','Amount (₦)','2000','number')+'<p style="opacity:.85">Service fee: ₦100 will be added.</p>';
+ if(service=='light')return select('vtuDisco','DisCo',[['EKEDC','Eko Electric - EKEDC'],['IKEDC','Ikeja Electric - IKEDC'],['AEDC','Abuja Electric - AEDC'],['KEDC','Kano Electric - KEDC'],['PHEDC','Port Harcourt Electric - PHEDC'],['JEDC','Jos Electric - JEDC'],['IBEDC','Ibadan Electric - IBEDC'],['KAEDC','Kaduna Electric - KAEDC'],['EEDC','Enugu Electric - EEDC'],['BEDC','Benin Electric - BEDC'],['YEDC','Yola Electric - YEDC'],['APLE','Aba Electric - APLE']])+select('vtuMeterType','Meter Type',[['prepaid','Prepaid'],['postpaid','Postpaid']])+field('vtuMeter','Meter Number','Enter meter number')+'<button id="vtuVerify" style="width:100%;margin-top:14px;padding:14px;border:0;border-radius:999px;background:#2563eb;color:#fff;font-weight:900">Verify Account Name</button><div id="vtuVerifyBox" style="margin-top:10px;line-height:1.6"></div>'+field('vtuAmount','Amount (₦)','2000','number')+'<p style="opacity:.85">Service fee: ₦100 will be added.</p>';
  return select('vtuExam','Exam',[['WAEC','WAEC e-PIN'],['JAMB','JAMB e-PIN']])+field('vtuPhone','Phone Number for PIN','08012345678','tel')+field('vtuAmount','PIN Price (₦)','Enter PIN price','number')+'<p style="opacity:.85">Service fee: ₦100 will be added.</p>';
 }
 function renderPage(){
@@ -3302,19 +3302,31 @@ function renderPage(){
  document.getElementById('vtuBack').onclick=function(){p.style.display='none';};
  p.querySelectorAll('[data-vtu-tab]').forEach(function(b){b.onclick=function(){service=b.dataset.vtuTab;currentOrder=null;renderPage();};});
  document.getElementById('vtuPlace').onclick=placeOrder;
+ var vb=document.getElementById('vtuVerify');if(vb)vb.onclick=verifyMeter;
  renderMine();
 }
 function val(id){var e=document.getElementById(id);return e?e.value.trim():'';}
+async function verifyMeter(){
+ var disco=val('vtuDisco'),meter=val('vtuMeter'),type=val('vtuMeterType'),box=document.getElementById('vtuVerifyBox');
+ if(!meter)return alert('Enter meter number first');
+ box.innerHTML='Checking name...';verifiedMeter=null;
+ try{
+  var r=await fetch('/api/vtu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify_electricity',disco:disco,meter:meter,meterType:type})});
+  var j=await r.json().catch(function(){return{};});
+  if(r.ok&&j.ok&&j.name){verifiedMeter={disco:disco,meter:meter,meterType:type,name:j.name};box.innerHTML='<div style="background:#123524;border:1px solid #16a34a;border-radius:14px;padding:14px">✅ Account Name:<br><b style="font-size:18px">'+esc(j.name)+'</b><br><span style="opacity:.85">Check name well before Place Order.</span></div>';}
+  else box.innerHTML='<div style="background:#3a1111;border:1px solid #dc2626;border-radius:14px;padding:14px">❌ '+(esc(j.error||'Name not found. Check DisCo, meter type and meter number.'))+'</div>';
+ }catch(e){box.innerHTML='❌ Verify failed: '+esc(e.message);}
+}
 async function placeOrder(){
  if(!window.uid){alert('Login first');return;}
  var o={uid:window.uid,service:service,status:'AWAITING_PAYMENT',createdAt:Date.now(),code:'BNVTU'+Math.random().toString(36).slice(2,8).toUpperCase()};
  if(service=='data'){var plan=PLANS.data.filter(function(x){return x.id==val('vtuPlan');})[0];o.item=plan.label;o.network=plan.network;o.phone=val('vtuPhone');o.amount=plan.price;o.total=plan.price;}
  if(service=='airtime'){o.network=val('vtuNetwork');o.item=o.network+' Airtime';o.phone=val('vtuPhone');o.amount=+val('vtuAmount');o.total=o.amount;if(o.amount<100)return alert('Minimum airtime is ₦100');}
  if(service=='tv'){o.provider=val('vtuProvider');o.smartcard=val('vtuSmart');o.packageName=val('vtuPackage');o.item=o.provider+' '+o.packageName;o.amount=+val('vtuAmount');o.fee=100;o.total=o.amount+100;if(!o.smartcard||!o.packageName||o.amount<=0)return alert('Fill smartcard, package and price well');}
- if(service=='light'){o.disco=val('vtuDisco');o.meter=val('vtuMeter');o.item='Electricity '+o.disco;o.amount=+val('vtuAmount');o.fee=100;o.total=o.amount+100;if(!o.disco||!o.meter||o.amount<=0)return alert('Fill DisCo, meter and amount well');}
+ if(service=='light'){o.disco=val('vtuDisco');o.meter=val('vtuMeter');o.meterType=val('vtuMeterType');o.item='Electricity '+o.disco;o.amount=+val('vtuAmount');o.fee=100;o.total=o.amount+100;if(!o.disco||!o.meter||o.amount<=0)return alert('Fill DisCo, meter and amount well');if(!verifiedMeter||verifiedMeter.meter!=o.meter||verifiedMeter.disco!=o.disco||verifiedMeter.meterType!=o.meterType)return alert('Tap Verify Account Name first and check the name');o.customerName=verifiedMeter.name;}
  if(service=='exam'){o.exam=val('vtuExam');o.item=o.exam+' e-PIN';o.phone=val('vtuPhone');o.amount=+val('vtuAmount');o.fee=100;o.total=o.amount+100;if(o.amount<=0)return alert('Enter PIN price');}
  if((service=='data'||service=='airtime'||service=='exam')&&!/^0\d{10}$/.test(o.phone))return alert('Enter correct 11-digit phone number starting with 0');
- if(!confirm('Check well:\n'+o.item+'\n'+(o.phone||o.smartcard||o.meter||'')+'\nTotal: '+money(o.total)+'\n\nContinue?'))return;
+ if(!confirm('Check well:\n'+o.item+'\n'+(o.phone||o.smartcard||o.meter||'')+(o.customerName?'\nName: '+o.customerName:'')+'\nTotal: '+money(o.total)+'\n\nContinue?'))return;
  try{
   var r=await window.push(window.ref(window.db,'vtuOrders'),o);
   o._key=r.key;currentOrder=o;showPay(o);
