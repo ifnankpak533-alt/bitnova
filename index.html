@@ -2835,7 +2835,7 @@ async function save(x){
  if(x.type!='text'){cap=prompt('Caption (optional)','')||'';}
  try{
   await window.push(window.ref(window.db,'statuses'),{
-   uid:window.uid,username:uname(),type:x.type,data:x.data||'',caption:cap,
+   uid:window.uid,username:uname(),type:x.type,data:x.data||'',caption:cap,duration:x.duration||0,
    createdAt:Date.now(),expiresAt:Date.now()+24*60*60*1000});
   alert('✅ Status uploaded, disappears after 24 hours');
  }catch(e){alert('❌ Status failed: '+e.message);}
@@ -2843,7 +2843,11 @@ async function save(x){
 function uploadFile(f){
  if(f.type.indexOf('video')===0){
   if(f.size>5*1024*1024)return alert('Video too big. Use video under 5MB to save data.');
-  var r=new FileReader();r.onload=function(){save({type:'video',data:r.result});};r.readAsDataURL(f);return;
+  var vu=document.createElement('video');vu.preload='metadata';vu.src=URL.createObjectURL(f);
+  vu.onloadedmetadata=function(){var dur=vu.duration||0;URL.revokeObjectURL(vu.src);
+   var r=new FileReader();r.onload=function(){save({type:'video',data:r.result,duration:dur});};r.readAsDataURL(f);};
+  vu.onerror=function(){var r=new FileReader();r.onload=function(){save({type:'video',data:r.result});};r.readAsDataURL(f);};
+  return;
  }
  var img=new Image(),url=URL.createObjectURL(f);
  img.onload=function(){
@@ -2858,26 +2862,57 @@ function uploadFile(f){
 }
 function view(id){
  var items=fresh(),x=items.filter(function(i){return i._id==id;})[0];if(!x)return;
- var same=items.filter(function(i){return i.uid==x.uid;}).sort(function(a,b){return a.createdAt-b.createdAt;});
- var idx=same.findIndex(function(i){return i._id==id;});
- function show(){
-  var cur=same[idx];if(!cur){d.remove();return;}
-  var media=cur.type=='image'?'<img src="'+cur.data+'" style="max-width:100%;max-height:72vh;border-radius:16px">'
-   :cur.type=='video'?'<video src="'+cur.data+'" controls autoplay playsinline style="max-width:100%;max-height:72vh;border-radius:16px"></video>'
-   :'<div style="background:linear-gradient(135deg,#16a34a,#ff8a00);padding:50px 24px;border-radius:20px;font-size:28px;font-weight:900">'+esc(cur.caption)+'</div>';
-  d.innerHTML='<div style="width:100%;max-width:520px;text-align:center;color:#fff;font-family:system-ui">'
-  +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><b>'+esc(cur.username||'@user')+' · '+(idx+1)+'/'+same.length+'</b>'
-  +'<button id="bnStatusClose" style="background:#ffffff33;color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:18px">✕</button></div>'
-  +media+(cur.type!='text'&&cur.caption?'<p style="font-size:18px">'+esc(cur.caption)+'</p>':'')
-  +'<div style="display:flex;gap:10px;margin-top:16px"><button id="bnStatusPrev" style="flex:1;padding:14px;border:0;border-radius:999px;background:#ffffff33;color:#fff;font-weight:900">‹ Prev</button>'
-  +'<button id="bnStatusNext" style="flex:1;padding:14px;border:0;border-radius:999px;background:#25d366;color:#fff;font-weight:900">Next ›</button></div></div>';
-  document.getElementById('bnStatusClose').onclick=function(){d.remove();};
-  document.getElementById('bnStatusPrev').onclick=function(){if(idx>0){idx--;show();}};
-  document.getElementById('bnStatusNext').onclick=function(){idx++;show();};
- }
+ var users=[];items.forEach(function(i){if(users.indexOf(i.uid)<0)users.push(i.uid);});
+ var queue=[];users.forEach(function(u){items.filter(function(i){return i.uid==u;}).sort(function(a,b){return a.createdAt-b.createdAt;}).forEach(function(i){
+  if(i.type=='video'&&i.duration>30){var parts=Math.ceil(i.duration/30);
+   for(var p=0;p<parts;p++){var c=Object.assign({},i);c._id=i._id+'_p'+p;c.startAt=p*30;c.endAt=Math.min(i.duration,(p+1)*30);c.part=p+1;c.parts=parts;queue.push(c);}}
+  else queue.push(i);});});
+ var idx=queue.findIndex(function(i){return i.uid==x.uid;});if(idx<0)idx=0;
+ var timer=null,paused=false,started=0,remain=5000;
  var d=document.createElement('div');
- d.style.cssText='position:fixed;inset:0;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;padding:18px';
- document.body.appendChild(d);show();
+ d.style.cssText='position:fixed;inset:0;z-index:999999;background:#000;display:flex;align-items:center;justify-content:center;padding:14px;touch-action:manipulation;user-select:none;-webkit-user-select:none';
+ document.body.appendChild(d);
+ function close(){clearTimeout(timer);d.remove();}
+ function next(){clearTimeout(timer);idx++;if(idx>=queue.length){close();return;}show();}
+ function prev(){clearTimeout(timer);if(idx>0)idx--;show();}
+ function arm(ms){remain=ms;started=Date.now();clearTimeout(timer);timer=setTimeout(next,ms);
+  var bar=document.getElementById('bnStatusBar');if(bar){bar.style.transition='none';bar.style.width='0%';requestAnimationFrame(function(){bar.style.transition='width '+ms+'ms linear';bar.style.width='100%';});}}
+ function show(){
+  paused=false;var cur=queue[idx];if(!cur){close();return;}
+  var same=queue.filter(function(i){return i.uid==cur.uid;}),pos=same.findIndex(function(i){return i._id==cur._id;});
+  var bars=same.map(function(i,j){return '<div style="flex:1;height:4px;background:#ffffff55;border-radius:99px;overflow:hidden"><div '+(j==pos?'id="bnStatusBar"':'')+' style="height:100%;width:'+(j<pos?'100':'0')+'%;background:#fff"></div></div>';}).join('');
+  var media=cur.type=='image'?'<img src="'+cur.data+'" style="max-width:100%;max-height:74vh;border-radius:16px;pointer-events:none">'
+   :cur.type=='video'?'<video id="bnStatusVideo" src="'+cur.data+'" autoplay playsinline style="max-width:100%;max-height:74vh;border-radius:16px;pointer-events:none"></video>'
+   :'<div style="background:linear-gradient(135deg,#16a34a,#ff8a00);padding:60px 24px;border-radius:20px;font-size:30px;font-weight:900;word-break:break-word">'+esc(cur.caption)+'</div>';
+  d.innerHTML='<div style="width:100%;max-width:520px;text-align:center;color:#fff;font-family:system-ui">'
+  +'<div style="display:flex;gap:5px;margin-bottom:12px">'+bars+'</div>'
+  +'<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b>'+esc(cur.username||'@user')+' · '+(pos+1)+'/'+same.length+'</b>'
+  +'<button id="bnStatusClose" style="background:#ffffff33;color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:18px">✕</button></div>'
+  +media+(cur.parts?'<p style="font-weight:900">Part '+cur.part+'/'+cur.parts+'</p>':'')+(cur.type!='text'&&cur.caption?'<p style="font-size:18px">'+esc(cur.caption)+'</p>':'')
+  +'<p style="opacity:.65;font-size:13px">Tap right for next · Tap left for back · Hold to pause</p></div>';
+  document.getElementById('bnStatusClose').onclick=function(e){e.stopPropagation();close();};
+  if(cur.type=='video'){
+   var v=document.getElementById('bnStatusVideo');
+   v.onloadedmetadata=function(){if(cur.startAt)v.currentTime=cur.startAt;arm(Math.min(((cur.endAt||v.duration||10)-(cur.startAt||0))*1000,30000));};
+   v.onended=next;v.ontimeupdate=function(){if(cur.endAt&&v.currentTime>=cur.endAt)next();};v.onerror=function(){arm(5000);};
+   var p=v.play();if(p&&p.catch)p.catch(function(){v.muted=true;v.play().catch(function(){});});
+   arm(Math.min(30000,Math.max(5000,(cur.data||'').length/180)));
+  }else{var words=String(cur.caption||'').trim().split(/\s+/).filter(Boolean).length;
+   var secs=cur.type=='text'?Math.max(5,Math.min(20,4+words/2.5)):Math.max(5,Math.min(15,5+words/3));
+   arm(Math.round(secs*1000));}
+ }
+ var downAt=0;
+ d.onpointerdown=function(e){downAt=Date.now();paused=true;clearTimeout(timer);
+  remain=Math.max(300,remain-(Date.now()-started));
+  var bar=document.getElementById('bnStatusBar');if(bar){var w=getComputedStyle(bar).width;bar.style.transition='none';bar.style.width=w;}
+  var v=document.getElementById('bnStatusVideo');if(v)v.pause();};
+ d.onpointerup=function(e){
+  if(e.target.id=='bnStatusClose')return;
+  var held=Date.now()-downAt;
+  if(held>350){paused=false;var v=document.getElementById('bnStatusVideo');if(v)v.play().catch(function(){});arm(remain);return;}
+  if(e.clientX<window.innerWidth*0.35)prev();else next();
+ };
+ show();
 }
 function inject(){
  var box=document.getElementById('chatListBox');
@@ -3267,6 +3302,24 @@ var PLANS={
 };
 function field(id,label,ph,type){return '<label style="display:block;margin:12px 0 5px;font-weight:700">'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" inputmode="'+(type=='number'?'numeric':'text')+'" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #ffffff33;background:#10251a;color:#fff;font-size:16px">';}
 function select(id,label,opts){return '<label style="display:block;margin:12px 0 5px;font-weight:700">'+label+'</label><select id="'+id+'" style="width:100%;box-sizing:border-box;padding:14px;border-radius:12px;border:1px solid #ffffff33;background:#10251a;color:#fff;font-size:16px">'+opts.map(function(o){return '<option value="'+esc(o[0])+'">'+esc(o[1])+'</option>';}).join('')+'</select>';}
+
+function benList(){try{var a=JSON.parse(localStorage.getItem('bnBen_'+(window.uid||'guest'))||'[]');if(Array.isArray(a)&&a.length)return a;}catch(e){} var b=window.myProfile&&window.myProfile.beneficiaries;return Array.isArray(b)?b:[];}
+function benSave(a){try{localStorage.setItem('bnBen_'+(window.uid||'guest'),JSON.stringify(a));}catch(e){} if(window.uid&&window.update&&window.ref&&window.db)window.update(window.ref(window.db,'users/'+window.uid),{beneficiaries:a}).catch(function(){}); if(window.myProfile)window.myProfile.beneficiaries=a;}
+function benTarget(){return service=='tv'?'vtuSmart':service=='light'?'vtuMeter':'vtuPhone';}
+function benKind(){return service=='tv'?'TV':service=='light'?'Light':'Phone';}
+function benHTML(){var list=benList().filter(function(b){return b.kind==benKind();});
+ return '<div style="background:#10251a;border:1px solid #ff8a0055;border-radius:16px;padding:14px;margin:12px 0"><b>⭐ Saved Beneficiaries</b>'
+ +(list.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+list.map(function(b){return '<span style="display:inline-flex;gap:6px;align-items:center;background:#0c2418;border:1px solid #1f7a4d;border-radius:999px;padding:6px 8px 6px 12px"><button data-ben-use="'+esc(b.value)+'" data-ben-extra="'+esc(b.extra||'')+'" style="background:none;border:0;color:#fff;font-weight:800;padding:4px">'+esc(b.name)+' • '+esc(b.value)+(b.extra?' • '+esc(b.extra):'')+'</button><button data-ben-del="'+esc(b.kind+'|'+b.value)+'" style="background:#7f1d1d;border:0;color:#fff;border-radius:999px;width:26px;height:26px;font-weight:900">×</button></span>';}).join('')+'</div>':'<p style="opacity:.8;margin:8px 0">No saved '+benKind()+' beneficiary yet.</p>')
+ +'<div style="display:flex;gap:8px;margin-top:10px"><input id="benName" placeholder="Name e.g. My Wife" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0c2418;color:#fff"><button id="benAdd" style="padding:12px 16px;border:0;border-radius:12px;background:#ff8a00;color:#fff;font-weight:900">Save Number</button></div><p style="opacity:.75;font-size:13px;margin:8px 0 0">Type number below first, write name, tap Save Number. Next time tap saved name to fill.</p></div>';}
+function benBind(){var add=document.getElementById('benAdd');if(add)add.onclick=function(){var v=val(benTarget()),name=val('benName');if(!v)return alert('Type the number below first');if(!name)return alert('Write beneficiary name');var extra=service=='data'||service=='airtime'?val('vtuNetwork'):service=='tv'?val('vtuProvider'):val('vtuDisco');var a=benList().filter(function(b){return !(b.kind==benKind()&&b.value==v);});a.unshift({name:name,value:v,kind:benKind(),extra:extra||''});benSave(a.slice(0,30));alert('⭐ Beneficiary saved');renderPage();};
+ document.querySelectorAll('[data-ben-use]').forEach(function(b){b.onclick=function(){var use=b.dataset.benUse,extra=b.dataset.benExtra;
+  if(service=='data'&&extra){document.querySelectorAll('[data-vtu-net]').forEach(function(x){if(x.dataset.vtuNet==extra)x.click();});}
+  if(service=='tv'&&extra){document.querySelectorAll('[data-vtu-tv]').forEach(function(x){if(x.dataset.vtuTv==extra)x.click();});}
+  var t=document.getElementById(benTarget());if(t)t.value=use;
+  if(service=='airtime'&&extra){var n=document.getElementById('vtuNetwork');if(n)n.value=extra;}
+  if(service=='light'&&extra){var d=document.getElementById('vtuDisco');if(d)d.value=extra;}
+ };});
+ document.querySelectorAll('[data-ben-del]').forEach(function(b){b.onclick=function(){if(!confirm('Delete this beneficiary?'))return;var p=b.dataset.benDel.split('|');benSave(benList().filter(function(x){return !(x.kind==p[0]&&x.value==p[1]);}));renderPage();};});}
 function formHTML(){
  if(service=='data')return '<input type="hidden" id="vtuNetwork" value="MTN"><input type="hidden" id="vtuPlan" value="">'
  +'<div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">'+['MTN','Glo','Airtel','t2mobile','Smile'].map(function(n){return '<button data-vtu-net="'+n+'" style="flex:1;padding:13px 6px;border:0;border-radius:14px;font-weight:900;background:'+(n=='MTN'?'#ff8a00':'#123524')+';color:#fff">'+(n=='Smile'?'Smile Broadband':n)+'</button>';}).join('')+'</div>'
@@ -3293,14 +3346,14 @@ function renderPage(){
  +'<p style="opacity:.9;line-height:1.5">Buy Airtime, Data, TV, Light and Exam PIN. Payment in <b>Naira</b> for now. Core Team confirms payment before delivery.</p>'
  +'<div style="background:#fff;color:#111;border-radius:16px;padding:14px;margin:10px 0;line-height:1.6"><b>Pay to:</b> '+PAY_BANK+'<br>Account Name: <b>'+PAY_NAME+'</b><br>Account Number: <b style="font-size:20px">'+PAY_ACCT+'</b><button id="vtuCopyTop" style="width:100%;margin-top:8px;padding:11px;border:0;border-radius:999px;background:#111;color:#fff;font-weight:900">Copy Account Number</button><span style="font-size:13px">Place order first, use order code as narration.</span></div>'
  +'<div style="display:flex;gap:8px;flex-wrap:wrap">'+tabs.map(function(t){return '<button data-vtu-tab="'+t[0]+'" style="padding:11px 14px;border:0;border-radius:999px;font-weight:900;background:'+(service==t[0]?'#ff8a00':'#123524')+';color:#fff">'+t[1]+'</button>';}).join('')+'</div>'
- +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:20px;padding:18px;margin-top:16px">'+formHTML()
+ +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:20px;padding:18px;margin-top:16px">'+benHTML()+formHTML()
  +'<button id="vtuPlace" style="width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:17px">Place Order</button>'
  +'<div id="vtuPayBox"></div></div>'
  +'<h3 style="margin-top:24px">🧾 My Transactions</h3><p style="opacity:.8">All your VTU transactions, newest first.</p><div id="vtuMyOrders"></div>';
  document.getElementById('vtuBack').onclick=function(){p.style.display='none';};
  var ct=document.getElementById('vtuCopyTop');if(ct)ct.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(PAY_ACCT);alert('Account number copied');};
  p.querySelectorAll('[data-vtu-tab]').forEach(function(b){b.onclick=function(){service=b.dataset.vtuTab;currentOrder=null;renderPage();};});
- document.getElementById('vtuPlace').onclick=placeOrder;
+ document.getElementById('vtuPlace').onclick=placeOrder;benBind();
  var vb=document.getElementById('vtuVerify');if(vb)vb.onclick=verifyMeter;
  if(service=='tv'){
   document.querySelectorAll('[data-vtu-tv]').forEach(function(b){b.onclick=function(){document.getElementById('vtuProvider').value=b.dataset.vtuTv;document.getElementById('vtuPackage').value='';verifiedTv=null;document.querySelectorAll('[data-vtu-tv]').forEach(function(x){x.style.background='#123524';});b.style.background='#ff8a00';loadTv();};});
