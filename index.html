@@ -3307,6 +3307,41 @@ function benList(){try{var a=JSON.parse(localStorage.getItem('bnBen_'+(window.ui
 function benSave(a){try{localStorage.setItem('bnBen_'+(window.uid||'guest'),JSON.stringify(a));}catch(e){} if(window.uid&&window.update&&window.ref&&window.db)window.update(window.ref(window.db,'users/'+window.uid),{beneficiaries:a}).catch(function(){}); if(window.myProfile)window.myProfile.beneficiaries=a;}
 function benTarget(){return service=='tv'?'vtuSmart':service=='light'?'vtuMeter':'vtuPhone';}
 function benKind(){return service=='tv'?'TV':service=='light'?'Light':'Phone';}
+
+function detectNetwork(num){
+ var n=String(num||'').replace(/[^0-9]/g,'');
+ if(n.indexOf('234')==0&&n.length==13)n='0'+n.slice(3);
+ if(n.length<4)return '';
+ var p=n.slice(0,4),p5=n.slice(0,5);
+ var mtn=['0803','0806','0703','0706','0813','0816','0810','0814','0903','0906','0913','0916'];
+ var airtel=['0802','0808','0708','0812','0701','0902','0907','0901','0912','0911'];
+ var glo=['0805','0807','0705','0815','0811','0905','0915'];
+ var t2=['0809','0817','0818','0909','0908'];
+ if(p5=='07025'||p5=='07026')return 'MTN';
+ if(mtn.indexOf(p)>=0)return 'MTN';
+ if(airtel.indexOf(p)>=0)return 'Airtel';
+ if(glo.indexOf(p)>=0)return 'Glo';
+ if(t2.indexOf(p)>=0)return 't2mobile';
+ return '';
+}
+function autoNetwork(){
+ var t=document.getElementById('vtuPhone');if(!t)return;
+ var net=detectNetwork(t.value);if(!net)return;
+ if(service=='airtime'){var sel=document.getElementById('vtuNetwork');if(sel&&sel.value!=net)sel.value=net;}
+ if(service=='data'){
+  var cur=document.getElementById('vtuNetwork');
+  if(cur&&cur.value!=net&&cur.value!='Smile'){
+   var phone=t.value;
+   document.querySelectorAll('[data-vtu-net]').forEach(function(x){if(x.dataset.vtuNet==net)x.click();});
+   var t2=document.getElementById('vtuPhone');if(t2)t2.value=phone;
+   var b=document.getElementById('benName');
+  }
+ }
+ var note=document.getElementById('bnNetNote');
+ if(!note){note=document.createElement('div');note.id='bnNetNote';note.style.cssText='margin-top:7px;font-weight:900;color:#22c55e';
+  var ph=document.getElementById('vtuPhone');if(ph&&ph.parentNode)ph.parentNode.insertBefore(note,ph.nextSibling);}
+ note.textContent='Detected network: '+net+' (change above if number was ported)';
+}
 function benHTML(){var list=benList().filter(function(b){return b.kind==benKind();});
  var circles=list.map(function(b){var ini=esc((b.name||'?').trim().charAt(0).toUpperCase());
   return '<div style="position:relative;text-align:center;min-width:76px;max-width:76px">'
@@ -3320,12 +3355,12 @@ function benHTML(){var list=benList().filter(function(b){return b.kind==benKind(
  +(list.length?'<div style="display:flex;gap:12px;overflow-x:auto;padding:12px 2px 6px">'+circles+'</div>':'<p style="opacity:.75;margin:8px 0;font-size:14px">No saved '+benKind()+' beneficiary yet.</p>')
  +'<div style="display:flex;gap:8px;margin-top:8px"><input id="benName" placeholder="Beneficiary name" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0c2418;color:#fff"><button id="benAdd" style="padding:12px 16px;border:0;border-radius:12px;background:#ff8a00;color:#fff;font-weight:900">Save</button></div>'
  +'<p style="opacity:.7;font-size:13px;margin:7px 0 0">Type number below, write name, tap Save. Tap circle to fill number.</p></div>';}
-function benBind(){var cb=document.getElementById('benContacts');if(cb)cb.onclick=async function(){
+function benBind(){var ph=document.getElementById('vtuPhone');if(ph){ph.oninput=autoNetwork;ph.onchange=autoNetwork;} var cb=document.getElementById('benContacts');if(cb)cb.onclick=async function(){
   if(!navigator.contacts||!navigator.contacts.select)return alert('Phone contacts not supported on this browser. Use Chrome on Android, or type number manually.');
   try{var cs=await navigator.contacts.select(['name','tel'],{multiple:false});if(!cs||!cs.length)return;
    var c=cs[0],tel=((c.tel||[])[0]||'').replace(/[^0-9+]/g,'');
    if(tel.indexOf('+234')==0)tel='0'+tel.slice(4);else if(tel.indexOf('234')==0&&tel.length==13)tel='0'+tel.slice(3);
-   var t=document.getElementById(benTarget());if(t)t.value=tel;
+   var t=document.getElementById(benTarget());if(t){t.value=tel;autoNetwork();}
    var n=document.getElementById('benName');if(n)n.value=((c.name||[])[0]||'');
    alert('Contact selected. Check number, then tap Save to keep as beneficiary.');
   }catch(e){if(e&&e.name!='AbortError')alert('Contacts failed: '+e.message);}
@@ -3334,7 +3369,7 @@ function benBind(){var cb=document.getElementById('benContacts');if(cb)cb.onclic
  document.querySelectorAll('[data-ben-use]').forEach(function(b){b.onclick=function(){var use=b.dataset.benUse,extra=b.dataset.benExtra;
   if(service=='data'&&extra){document.querySelectorAll('[data-vtu-net]').forEach(function(x){if(x.dataset.vtuNet==extra)x.click();});}
   if(service=='tv'&&extra){document.querySelectorAll('[data-vtu-tv]').forEach(function(x){if(x.dataset.vtuTv==extra)x.click();});}
-  var t=document.getElementById(benTarget());if(t)t.value=use;
+  var t=document.getElementById(benTarget());if(t){t.value=use;autoNetwork();}
   if(service=='airtime'&&extra){var n=document.getElementById('vtuNetwork');if(n)n.value=extra;}
   if(service=='light'&&extra){var d=document.getElementById('vtuDisco');if(d)d.value=extra;}
  };});
