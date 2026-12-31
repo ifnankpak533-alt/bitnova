@@ -1173,6 +1173,26 @@ setInterval(function(){
 },700);
 })();
 </script>
+
+<script>
+(function(){if(window._bnLogoutDisplay)return;window._bnLogoutDisplay=1;
+setInterval(function(){
+ var logged=!!window.isLoggedIn&&!!window.uid;
+ var home=document.getElementById('homePage');
+ if(home)home.style.display=logged?'':'none';
+ document.querySelectorAll('.bottom').forEach(function(b){b.style.display=logged?'':'none';});
+ ['bmOpen','bnVtuOpen','bnLeader','bnSecurityBox'].forEach(function(id){
+  var e=document.getElementById(id);if(e)e.style.display=logged?'':'none';});
+ var auth=document.getElementById('authBox');
+ if(auth&&!logged)auth.classList.remove('hidden');
+ if(auth&&!document.getElementById('bnVersion')){
+  var v=document.createElement('p');v.id='bnVersion';
+  v.style.cssText='text-align:center;opacity:.55;font-size:12px;margin-top:12px';
+  v.textContent='BitNova V2.65';auth.appendChild(v);
+ }
+},400);
+})();
+</script>
 </body> -->
 <script>
 (function(){
