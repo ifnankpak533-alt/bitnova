@@ -3308,10 +3308,29 @@ function benSave(a){try{localStorage.setItem('bnBen_'+(window.uid||'guest'),JSON
 function benTarget(){return service=='tv'?'vtuSmart':service=='light'?'vtuMeter':'vtuPhone';}
 function benKind(){return service=='tv'?'TV':service=='light'?'Light':'Phone';}
 function benHTML(){var list=benList().filter(function(b){return b.kind==benKind();});
- return '<div style="background:#10251a;border:1px solid #ff8a0055;border-radius:16px;padding:14px;margin:12px 0"><b>⭐ Saved Beneficiaries</b>'
- +(list.length?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'+list.map(function(b){return '<span style="display:inline-flex;gap:6px;align-items:center;background:#0c2418;border:1px solid #1f7a4d;border-radius:999px;padding:6px 8px 6px 12px"><button data-ben-use="'+esc(b.value)+'" data-ben-extra="'+esc(b.extra||'')+'" style="background:none;border:0;color:#fff;font-weight:800;padding:4px">'+esc(b.name)+' • '+esc(b.value)+(b.extra?' • '+esc(b.extra):'')+'</button><button data-ben-del="'+esc(b.kind+'|'+b.value)+'" style="background:#7f1d1d;border:0;color:#fff;border-radius:999px;width:26px;height:26px;font-weight:900">×</button></span>';}).join('')+'</div>':'<p style="opacity:.8;margin:8px 0">No saved '+benKind()+' beneficiary yet.</p>')
- +'<div style="display:flex;gap:8px;margin-top:10px"><input id="benName" placeholder="Name e.g. My Wife" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0c2418;color:#fff"><button id="benAdd" style="padding:12px 16px;border:0;border-radius:12px;background:#ff8a00;color:#fff;font-weight:900">Save Number</button></div><p style="opacity:.75;font-size:13px;margin:8px 0 0">Type number below first, write name, tap Save Number. Next time tap saved name to fill.</p></div>';}
-function benBind(){var add=document.getElementById('benAdd');if(add)add.onclick=function(){var v=val(benTarget()),name=val('benName');if(!v)return alert('Type the number below first');if(!name)return alert('Write beneficiary name');var extra=service=='data'||service=='airtime'?val('vtuNetwork'):service=='tv'?val('vtuProvider'):val('vtuDisco');var a=benList().filter(function(b){return !(b.kind==benKind()&&b.value==v);});a.unshift({name:name,value:v,kind:benKind(),extra:extra||''});benSave(a.slice(0,30));alert('⭐ Beneficiary saved');renderPage();};
+ var circles=list.map(function(b){var ini=esc((b.name||'?').trim().charAt(0).toUpperCase());
+  return '<div style="position:relative;text-align:center;min-width:76px;max-width:76px">'
+  +'<button data-ben-use="'+esc(b.value)+'" data-ben-extra="'+esc(b.extra||'')+'" style="background:none;border:0;color:#fff;padding:0;cursor:pointer">'
+  +'<span style="display:grid;place-items:center;width:56px;height:56px;margin:auto;border-radius:50%;background:linear-gradient(135deg,#16a34a,#ff8a00);font-size:24px;font-weight:900">'+ini+'</span>'
+  +'<span style="display:block;font-size:12px;font-weight:700;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(b.name)+'</span>'
+  +'<span style="display:block;font-size:11px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(b.extra||b.value)+'</span></button>'
+  +'<button data-ben-del="'+esc(b.kind+'|'+b.value)+'" title="Delete" style="position:absolute;top:-4px;right:6px;background:#dc2626;border:2px solid #0c2418;color:#fff;border-radius:50%;width:22px;height:22px;font-size:13px;font-weight:900;line-height:1">×</button></div>';}).join('');
+ return '<div style="margin:14px 0 4px"><div style="display:flex;justify-content:space-between;align-items:center"><b>⭐ Beneficiaries</b>'
+ +(benKind()=='Phone'?'<button id="benContacts" style="background:none;border:0;color:#22c55e;font-weight:900;font-size:14px">👤 Choose from Contacts ›</button>':'')+'</div>'
+ +(list.length?'<div style="display:flex;gap:12px;overflow-x:auto;padding:12px 2px 6px">'+circles+'</div>':'<p style="opacity:.75;margin:8px 0;font-size:14px">No saved '+benKind()+' beneficiary yet.</p>')
+ +'<div style="display:flex;gap:8px;margin-top:8px"><input id="benName" placeholder="Beneficiary name" style="flex:1;min-width:0;padding:12px;border-radius:12px;border:1px solid #ffffff33;background:#0c2418;color:#fff"><button id="benAdd" style="padding:12px 16px;border:0;border-radius:12px;background:#ff8a00;color:#fff;font-weight:900">Save</button></div>'
+ +'<p style="opacity:.7;font-size:13px;margin:7px 0 0">Type number below, write name, tap Save. Tap circle to fill number.</p></div>';}
+function benBind(){var cb=document.getElementById('benContacts');if(cb)cb.onclick=async function(){
+  if(!navigator.contacts||!navigator.contacts.select)return alert('Phone contacts not supported on this browser. Use Chrome on Android, or type number manually.');
+  try{var cs=await navigator.contacts.select(['name','tel'],{multiple:false});if(!cs||!cs.length)return;
+   var c=cs[0],tel=((c.tel||[])[0]||'').replace(/[^0-9+]/g,'');
+   if(tel.indexOf('+234')==0)tel='0'+tel.slice(4);else if(tel.indexOf('234')==0&&tel.length==13)tel='0'+tel.slice(3);
+   var t=document.getElementById(benTarget());if(t)t.value=tel;
+   var n=document.getElementById('benName');if(n)n.value=((c.name||[])[0]||'');
+   alert('Contact selected. Check number, then tap Save to keep as beneficiary.');
+  }catch(e){if(e&&e.name!='AbortError')alert('Contacts failed: '+e.message);}
+ };
+ var add=document.getElementById('benAdd');if(add)add.onclick=function(){var v=val(benTarget()),name=val('benName');if(!v)return alert('Type the number below first');if(!name)return alert('Write beneficiary name');var extra=service=='data'||service=='airtime'?val('vtuNetwork'):service=='tv'?val('vtuProvider'):val('vtuDisco');var a=benList().filter(function(b){return !(b.kind==benKind()&&b.value==v);});a.unshift({name:name,value:v,kind:benKind(),extra:extra||''});benSave(a.slice(0,30));alert('⭐ Beneficiary saved');renderPage();};
  document.querySelectorAll('[data-ben-use]').forEach(function(b){b.onclick=function(){var use=b.dataset.benUse,extra=b.dataset.benExtra;
   if(service=='data'&&extra){document.querySelectorAll('[data-vtu-net]').forEach(function(x){if(x.dataset.vtuNet==extra)x.click();});}
   if(service=='tv'&&extra){document.querySelectorAll('[data-vtu-tv]').forEach(function(x){if(x.dataset.vtuTv==extra)x.click();});}
