@@ -936,263 +936,7 @@ window.bnEndCall=function(silent){
   font-family: "Optimistic Mono", ui-monospace, monospace;
 }
 </style>
-<script>
-(function(){if(window._bnBio)return;window._bnBio=1;
-function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-function unb64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var bin=atob(t),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer;}
-function supported(){return window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext;}
-async function registerBio(key,label){
- if(!supported()){alert('Biometric not supported on this phone/browser. Use Chrome and make sure fingerprint/face is set on phone.');return false;}
- try{
-  var cred=await navigator.credentials.create({publicKey:{
-   challenge:crypto.getRandomValues(new Uint8Array(32)),
-   rp:{name:'BitNova',id:location.hostname},
-   user:{id:crypto.getRandomValues(new Uint8Array(16)),name:label,displayName:label},
-   pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
-   timeout:60000,attestation:'none'}});
-  localStorage.setItem(key,b64(cred.rawId));
-  alert('✅ Biometric enabled for '+label);
-  return true;
- }catch(e){alert('Biometric setup failed/cancelled: '+e.message);return false;}
-}
-async function verifyBio(key){
- var id=localStorage.getItem(key);if(!id)return false;
- if(!supported()){alert('Biometric not supported on this phone/browser.');return false;}
- try{
-  await navigator.credentials.get({publicKey:{
-   challenge:crypto.getRandomValues(new Uint8Array(32)),
-   rpId:location.hostname,timeout:60000,userVerification:'required',
-   allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}]}});
-  return true;
- }catch(e){alert('Biometric failed/cancelled. Use PIN/password.');return false;}
-}
-window.bnRegisterBio=registerBio;window.bnVerifyBio=verifyBio;
 
-/* App biometric lock for logged-in session */
-var lock=document.createElement('div');lock.id='bnBioLock';
-lock.style.cssText='position:fixed;inset:0;z-index:9999999;background:#06130d;color:#fff;display:none;place-items:center;font-family:system-ui;padding:24px;text-align:center';
-lock.innerHTML='<div><div style="font-size:76px">👆</div><h2>BitNova Locked</h2><p style="opacity:.8">Use fingerprint or face to open BitNova</p>'
-+'<button id="bnBioUnlock" style="padding:16px 28px;border:0;border-radius:999px;background:#00a651;color:#fff;font-weight:900;font-size:17px">Unlock with Biometric</button>'
-+'<p style="opacity:.6;font-size:13px;margin-top:18px">If biometric fails, refresh and login with password.</p></div>';
-document.body.appendChild(lock);
-document.getElementById('bnBioUnlock').onclick=async function(){
- if(await verifyBio('bnBioLogin')){sessionStorage.setItem('bnBioUnlocked','1');lock.style.display='none';}
-};
-setInterval(function(){
- var need=localStorage.getItem('bnBioLogin')&&window.uid&&sessionStorage.getItem('bnBioUnlocked')!='1';
- if(need&&lock.style.display!='grid')lock.style.display='grid';
- if(!window.uid)sessionStorage.removeItem('bnBioUnlocked');
-},700);
-
-/* Login page fingerprint button + menu enable button + Core lock fingerprint */
-setInterval(function(){
- var login=document.getElementById('loginBtn');
- if(login&&!document.getElementById('bnBioLoginBtn')){
-  var b=document.createElement('button');b.id='bnBioLoginBtn';b.className='btn bg-[#123524]';
-  b.textContent='👆 Fingerprint / Face Login';
-  b.onclick=async function(){
-   if(!localStorage.getItem('bnBioLogin')){alert('First login with email and password once. Then open Menu and tap Enable Biometric Login.');return;}
-   if(await verifyBio('bnBioLogin')){
-    sessionStorage.setItem('bnBioUnlocked','1');lock.style.display='none';
-    if(!window.uid)alert('Biometric correct, but your login session has expired. Login with password once, then biometric will work.');
-   }
-  };
-  login.parentNode.insertBefore(b,login.nextSibling);
- }
- var logoutBtn=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /logout/i.test(x.textContent)&&x.offsetParent!==null;})[0];
- if(logoutBtn&&window.uid&&!document.getElementById('bnBioEnable')){
-  var e=document.createElement('button');e.id='bnBioEnable';e.className=logoutBtn.className;
-  e.textContent=localStorage.getItem('bnBioLogin')?'👆 Biometric Login Enabled':'👆 Enable Biometric Login';
-  e.onclick=function(){registerBio('bnBioLogin','BitNova Login').then(function(ok){if(ok){sessionStorage.setItem('bnBioUnlocked','1');e.textContent='👆 Biometric Login Enabled';}});};
-  logoutBtn.parentNode.insertBefore(e,logoutBtn);
- }
- var pin=document.getElementById('bnPin');
- if(pin&&!document.getElementById('bnBioCoreBtn')){
-  var c=document.createElement('button');c.id='bnBioCoreBtn';
-  c.style.cssText='width:100%;padding:15px;border:0;border-radius:999px;background:#00a651;color:#fff;font-weight:900;margin-top:12px;font-size:16px';
-  c.textContent=localStorage.getItem('bnBioCore')?'👆 Unlock Core Team with Fingerprint':'👆 Enable Core Team Fingerprint';
-  c.onclick=async function(){
-   if(!localStorage.getItem('bnBioCore')){
-    if(await registerBio('bnBioCore','BitNova Core Team'))c.textContent='👆 Unlock Core Team with Fingerprint';
-    return;
-   }
-   if(await verifyBio('bnBioCore')){
-    sessionStorage.setItem('bnCoreUnlock',''+Date.now());
-    var box=pin.closest('div');var overlay=box&&box.parentNode;
-    if(overlay)overlay.style.display='none';
-    var fc=document.getElementById('founderContent'),pb=document.getElementById('founderPinBox');
-    if(fc)fc.classList.remove('hidden');if(pb)pb.classList.add('hidden');
-   }
-  };
-  pin.parentNode.appendChild(c);
- }
-},800);
-})();
-</script>
-
-<script>
-(function(){if(window._bn2FA)return;window._bn2FA=1;
-var B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-function genSecret(){var a=crypto.getRandomValues(new Uint8Array(20)),out='';for(var i=0;i<a.length;i++)out+=B32[a[i]%32];return out;}
-function decodeB32(t){t=t.replace(/=+$/,'').toUpperCase();var bits=0,val=0,out=[];
- for(var i=0;i<t.length;i++){val=(val<<5)|B32.indexOf(t[i]);bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}
- return new Uint8Array(out);}
-async function totp(secret,offset){
- var counter=Math.floor(Date.now()/30000)+(offset||0);
- var msg=new ArrayBuffer(8),v=new DataView(msg);
- v.setUint32(0,Math.floor(counter/4294967296));v.setUint32(4,counter>>>0);
- var key=await crypto.subtle.importKey('raw',decodeB32(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);
- var sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,msg));
- var o=sig[19]&15,code=((sig[o]&127)<<24)|((sig[o+1]&255)<<16)|((sig[o+2]&255)<<8)|(sig[o+3]&255);
- return String(code%1000000).padStart(6,'0');
-}
-async function verify(secret,code){code=String(code||'').replace(/\s/g,'');
- for(var i=-1;i<=1;i++){if(await totp(secret,i)===code)return true;}return false;}
-async function setup(key,label){
- var secret=genSecret();
- var url='otpauth://totp/BitNova:'+encodeURIComponent(label)+'?secret='+secret+'&issuer=BitNova&digits=6&period=30';
- alert('2FA setup for '+label+'\n\n1. Open Google Authenticator / Microsoft Authenticator\n2. Tap + and Enter setup key\n3. Account: BitNova '+label+'\n4. Key: '+secret+'\n\nSave this key safe. Then tap OK and enter 6-digit code from authenticator to confirm.');
- var code=prompt('Enter 6-digit code from Authenticator app:');
- if(!code)return false;
- if(await verify(secret,code)){localStorage.setItem(key,secret);alert('✅ 2FA enabled for '+label);return true;}
- alert('❌ Wrong code. 2FA not enabled. Check phone time is automatic, then try again.');return false;
-}
-window.bn2FASetup=setup;window.bn2FAVerify=verify;
-
-/* Login 2FA lock */
-var lock=document.createElement('div');lock.id='bn2FALock';
-lock.style.cssText='position:fixed;inset:0;z-index:9999998;background:#06130d;color:#fff;display:none;place-items:center;font-family:system-ui;padding:24px;text-align:center';
-lock.innerHTML='<div style="width:100%;max-width:340px"><div style="font-size:64px">🛡️</div><h2>2FA Verification</h2>'
-+'<p style="opacity:.8">Enter 6-digit code from your Authenticator app</p>'
-+'<input id="bn2FACode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:0;text-align:center;font-size:26px;letter-spacing:6px">'
-+'<button id="bn2FAUnlock" style="width:100%;padding:16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-weight:900;font-size:17px;margin-top:14px">Verify 2FA</button></div>';
-document.body.appendChild(lock);
-document.getElementById('bn2FAUnlock').onclick=async function(){
- var secret=localStorage.getItem('bn2FA_'+window.uid);
- if(secret&&await verify(secret,document.getElementById('bn2FACode').value)){
-  sessionStorage.setItem('bn2FAUnlocked_'+window.uid,'1');lock.style.display='none';
- }else alert('❌ Wrong 2FA code');
-};
-setInterval(function(){
- if(!window.uid)return;
- var need=localStorage.getItem('bn2FA_'+window.uid)&&sessionStorage.getItem('bn2FAUnlocked_'+window.uid)!='1';
- var bio=document.getElementById('bnBioLock');
- if(need&&lock.style.display!='grid'&&(!bio||bio.style.display!='grid'))lock.style.display='grid';
-},800);
-
-/* Menu enable + Core lock 2FA */
-setInterval(function(){
- var logoutBtn=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /logout/i.test(x.textContent)&&x.offsetParent!==null;})[0];
- if(logoutBtn&&window.uid&&!document.getElementById('bn2FAEnable')){
-  var e=document.createElement('button');e.id='bn2FAEnable';e.className=logoutBtn.className;
-  e.textContent=localStorage.getItem('bn2FA_'+window.uid)?'🛡️ 2FA Enabled':'🛡️ Enable 2FA';
-  e.onclick=async function(){
-   if(localStorage.getItem('bn2FA_'+window.uid)){
-    var code=prompt('2FA is enabled. Enter current 6-digit code to turn it OFF:');
-    if(code&&await verify(localStorage.getItem('bn2FA_'+window.uid),code)){
-     localStorage.removeItem('bn2FA_'+window.uid);e.textContent='🛡️ Enable 2FA';alert('2FA turned off');
-    }else if(code)alert('Wrong code. 2FA still on.');
-    return;
-   }
-   if(await setup('bn2FA_'+window.uid,'Login')){sessionStorage.setItem('bn2FAUnlocked_'+window.uid,'1');e.textContent='🛡️ 2FA Enabled';}
-  };
-  logoutBtn.parentNode.insertBefore(e,logoutBtn);
- }
- var pin=document.getElementById('bnPin');
- if(pin&&!document.getElementById('bn2FACoreBtn')){
-  var c=document.createElement('button');c.id='bn2FACoreBtn';
-  c.style.cssText='width:100%;padding:15px;border:0;border-radius:999px;background:#ff8a00;color:#fff;font-weight:900;margin-top:12px;font-size:16px';
-  c.textContent=localStorage.getItem('bn2FACore')?'🛡️ Unlock Core with 2FA Code':'🛡️ Enable Core Team 2FA';
-  c.onclick=async function(){
-   if(!localStorage.getItem('bn2FACore')){
-    if(await setup('bn2FACore','Core Team'))c.textContent='🛡️ Unlock Core with 2FA Code';
-    return;
-   }
-   var code=prompt('Enter 6-digit Core Team 2FA code:');
-   if(code&&await verify(localStorage.getItem('bn2FACore'),code)){
-    sessionStorage.setItem('bnCoreUnlock',''+Date.now());
-    var overlay=pin.parentNode&&pin.parentNode.parentNode;if(overlay)overlay.style.display='none';
-    var fc=document.getElementById('founderContent'),pb=document.getElementById('founderPinBox');
-    if(fc)fc.classList.remove('hidden');if(pb)pb.classList.add('hidden');
-   }else if(code)alert('❌ Wrong 2FA code');
-  };
-  pin.parentNode.appendChild(c);
- }
-},800);
-})();
-</script>
-
-<script>
-(function(){if(window._bnSecurityBox)return;window._bnSecurityBox=1;
-function btn(text,bg){var b=document.createElement('button');b.textContent=text;
- b.style.cssText='width:100%;padding:15px;border:0;border-radius:999px;background:'+bg+';color:#fff;font-weight:900;font-size:16px;margin-top:10px';return b;}
-setInterval(function(){
- var home=document.getElementById('homePage');
- if(home&&window.uid&&!document.getElementById('bnSecurityBox')){
-  var d=document.createElement('div');d.id='bnSecurityBox';d.className='card';
-  d.style.cssText='border:1px solid #00a651;margin:14px 0;padding:18px';
-  d.innerHTML='<b style="font-size:19px">🔐 Security</b><p style="opacity:.8">Protect your BitNova account</p>';
-  var b1=btn(localStorage.getItem('bnBioLogin')?'👆 Biometric Login Enabled':'👆 Enable Biometric Login','#00a651');
-  b1.onclick=function(){window.bnRegisterBio&&bnRegisterBio('bnBioLogin','BitNova Login').then(function(ok){if(ok){sessionStorage.setItem('bnBioUnlocked','1');b1.textContent='👆 Biometric Login Enabled';}});};
-  var b2=btn(localStorage.getItem('bn2FA_'+window.uid)?'🛡️ 2FA Enabled':'🛡️ Enable 2FA','#ff8a00');
-  b2.onclick=async function(){
-   if(localStorage.getItem('bn2FA_'+window.uid)){alert('2FA already enabled on this phone.');return;}
-   if(window.bn2FASetup&&await bn2FASetup('bn2FA_'+window.uid,'Login')){
-    sessionStorage.setItem('bn2FAUnlocked_'+window.uid,'1');b2.textContent='🛡️ 2FA Enabled';}
-  };
-  d.appendChild(b1);d.appendChild(b2);
-  var app=document.getElementById('appBox');
-  if(app&&app.parentNode)app.parentNode.insertBefore(d,app.nextSibling);else home.appendChild(d);
- }
- var pinBox=document.getElementById('founderPinBox');
- if(pinBox&&!document.getElementById('bnCoreBioDirect')){
-  function unlockCore(){sessionStorage.setItem('bnCoreUnlock',''+Date.now());
-   pinBox.classList.add('hidden');
-   var fc=document.getElementById('founderContent');if(fc)fc.classList.remove('hidden');}
-  var c1=btn(localStorage.getItem('bnBioCore')?'👆 Unlock Core with Fingerprint':'👆 Enable Core Fingerprint','#00a651');
-  c1.id='bnCoreBioDirect';
-  c1.onclick=async function(){
-   if(!localStorage.getItem('bnBioCore')){
-    if(window.bnRegisterBio&&await bnRegisterBio('bnBioCore','BitNova Core Team'))c1.textContent='👆 Unlock Core with Fingerprint';
-    return;}
-   if(window.bnVerifyBio&&await bnVerifyBio('bnBioCore'))unlockCore();
-  };
-  var c2=btn(localStorage.getItem('bn2FACore')?'🛡️ Unlock Core with 2FA':'🛡️ Enable Core 2FA','#ff8a00');
-  c2.id='bnCore2FADirect';
-  c2.onclick=async function(){
-   if(!localStorage.getItem('bn2FACore')){
-    if(window.bn2FASetup&&await bn2FASetup('bn2FACore','Core Team'))c2.textContent='🛡️ Unlock Core with 2FA';
-    return;}
-   var code=prompt('Enter 6-digit Core Team 2FA code:');
-   if(code&&window.bn2FAVerify&&await bn2FAVerify(localStorage.getItem('bn2FACore'),code))unlockCore();
-   else if(code)alert('❌ Wrong 2FA code');
-  };
-  pinBox.appendChild(c1);pinBox.appendChild(c2);
- }
-},700);
-})();
-</script>
-
-<script>
-(function(){if(window._bnLogoutDisplay)return;window._bnLogoutDisplay=1;
-setInterval(function(){
- var logged=!!window.isLoggedIn&&!!window.uid;
- var home=document.getElementById('homePage');
- if(home)home.style.display=logged?'':'none';
- document.querySelectorAll('.bottom').forEach(function(b){b.style.display=logged?'':'none';});
- ['bmOpen','bnVtuOpen','bnLeader','bnSecurityBox'].forEach(function(id){
-  var e=document.getElementById(id);if(e)e.style.display=logged?'':'none';});
- var auth=document.getElementById('authBox');
- if(auth&&!logged)auth.classList.remove('hidden');
- if(auth&&!document.getElementById('bnVersion')){
-  var v=document.createElement('p');v.id='bnVersion';
-  v.style.cssText='text-align:center;opacity:.55;font-size:12px;margin-top:12px';
-  v.textContent='BitNova V2.65';auth.appendChild(v);
- }
-},400);
-})();
-</script>
 </body> -->
 <script>
 (function(){
@@ -4113,7 +3857,278 @@ window.addEventListener('popstate',function(){
 setInterval(ensure,1000);ensure();
 })();
 </script>
-</body></html>
+</body><script>
+(function(){if(window._bnBio)return;window._bnBio=1;
+function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function unb64(t){t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';var bin=atob(t),a=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a.buffer;}
+function supported(){return window.PublicKeyCredential&&navigator.credentials&&window.isSecureContext;}
+async function registerBio(key,label){
+ if(!supported()){alert('Biometric not supported on this phone/browser. Use Chrome and make sure fingerprint/face is set on phone.');return false;}
+ try{
+  var cred=await navigator.credentials.create({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   rp:{name:'BitNova',id:location.hostname},
+   user:{id:crypto.getRandomValues(new Uint8Array(16)),name:label,displayName:label},
+   pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+   timeout:60000,attestation:'none'}});
+  localStorage.setItem(key,b64(cred.rawId));
+  alert('✅ Biometric enabled for '+label);
+  return true;
+ }catch(e){alert('Biometric setup failed/cancelled: '+e.message);return false;}
+}
+async function verifyBio(key){
+ var id=localStorage.getItem(key);if(!id)return false;
+ if(!supported()){alert('Biometric not supported on this phone/browser.');return false;}
+ try{
+  await navigator.credentials.get({publicKey:{
+   challenge:crypto.getRandomValues(new Uint8Array(32)),
+   rpId:location.hostname,timeout:60000,userVerification:'required',
+   allowCredentials:[{type:'public-key',id:unb64(id),transports:['internal']}]}});
+  return true;
+ }catch(e){alert('Biometric failed/cancelled. Use PIN/password.');return false;}
+}
+window.bnRegisterBio=registerBio;window.bnVerifyBio=verifyBio;
+
+/* App biometric lock for logged-in session */
+var lock=document.createElement('div');lock.id='bnBioLock';
+lock.style.cssText='position:fixed;inset:0;z-index:9999999;background:#06130d;color:#fff;display:none;place-items:center;font-family:system-ui;padding:24px;text-align:center';
+lock.innerHTML='<div><div style="font-size:76px">👆</div><h2>BitNova Locked</h2><p style="opacity:.8">Use fingerprint or face to open BitNova</p>'
++'<button id="bnBioUnlock" style="padding:16px 28px;border:0;border-radius:999px;background:#00a651;color:#fff;font-weight:900;font-size:17px">Unlock with Biometric</button>'
++'<p style="opacity:.6;font-size:13px;margin-top:18px">If biometric fails, refresh and login with password.</p></div>';
+document.body.appendChild(lock);
+document.getElementById('bnBioUnlock').onclick=async function(){
+ if(await verifyBio('bnBioLogin')){sessionStorage.setItem('bnBioUnlocked','1');lock.style.display='none';}
+};
+setInterval(function(){
+ var need=localStorage.getItem('bnBioLogin')&&window.uid&&sessionStorage.getItem('bnBioUnlocked')!='1';
+ if(need&&lock.style.display!='grid')lock.style.display='grid';
+ if(!window.uid)sessionStorage.removeItem('bnBioUnlocked');
+},700);
+
+/* Login page fingerprint button + menu enable button + Core lock fingerprint */
+setInterval(function(){
+ var login=document.getElementById('loginBtn');
+ if(login&&!document.getElementById('bnBioLoginBtn')){
+  var b=document.createElement('button');b.id='bnBioLoginBtn';b.className='btn bg-[#123524]';
+  b.textContent='👆 Fingerprint / Face Login';
+  b.onclick=async function(){
+   if(!localStorage.getItem('bnBioLogin')){alert('First login with email and password once. Then open Menu and tap Enable Biometric Login.');return;}
+   if(await verifyBio('bnBioLogin')){
+    sessionStorage.setItem('bnBioUnlocked','1');lock.style.display='none';
+    if(!window.uid)alert('Biometric correct, but your login session has expired. Login with password once, then biometric will work.');
+   }
+  };
+  login.parentNode.insertBefore(b,login.nextSibling);
+ }
+ var logoutBtn=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /logout/i.test(x.textContent)&&x.offsetParent!==null;})[0];
+ if(logoutBtn&&window.uid&&!document.getElementById('bnBioEnable')){
+  var e=document.createElement('button');e.id='bnBioEnable';e.className=logoutBtn.className;
+  e.textContent=localStorage.getItem('bnBioLogin')?'👆 Biometric Login Enabled':'👆 Enable Biometric Login';
+  e.onclick=function(){registerBio('bnBioLogin','BitNova Login').then(function(ok){if(ok){sessionStorage.setItem('bnBioUnlocked','1');e.textContent='👆 Biometric Login Enabled';}});};
+  logoutBtn.parentNode.insertBefore(e,logoutBtn);
+ }
+ var pin=document.getElementById('bnPin');
+ if(pin&&!document.getElementById('bnBioCoreBtn')){
+  var c=document.createElement('button');c.id='bnBioCoreBtn';
+  c.style.cssText='width:100%;padding:15px;border:0;border-radius:999px;background:#00a651;color:#fff;font-weight:900;margin-top:12px;font-size:16px';
+  c.textContent=localStorage.getItem('bnBioCore')?'👆 Unlock Core Team with Fingerprint':'👆 Enable Core Team Fingerprint';
+  c.onclick=async function(){
+   if(!localStorage.getItem('bnBioCore')){
+    if(await registerBio('bnBioCore','BitNova Core Team'))c.textContent='👆 Unlock Core Team with Fingerprint';
+    return;
+   }
+   if(await verifyBio('bnBioCore')){
+    sessionStorage.setItem('bnCoreUnlock',''+Date.now());
+    var box=pin.closest('div');var overlay=box&&box.parentNode;
+    if(overlay)overlay.style.display='none';
+    var fc=document.getElementById('founderContent'),pb=document.getElementById('founderPinBox');
+    if(fc)fc.classList.remove('hidden');if(pb)pb.classList.add('hidden');
+   }
+  };
+  pin.parentNode.appendChild(c);
+ }
+},800);
+})();
+</script>
+
+<script>
+(function(){if(window._bn2FA)return;window._bn2FA=1;
+var B32='ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+function genSecret(){var a=crypto.getRandomValues(new Uint8Array(20)),out='';for(var i=0;i<a.length;i++)out+=B32[a[i]%32];return out;}
+function decodeB32(t){t=t.replace(/=+$/,'').toUpperCase();var bits=0,val=0,out=[];
+ for(var i=0;i<t.length;i++){val=(val<<5)|B32.indexOf(t[i]);bits+=5;if(bits>=8){out.push((val>>>(bits-8))&255);bits-=8;}}
+ return new Uint8Array(out);}
+async function totp(secret,offset){
+ var counter=Math.floor(Date.now()/30000)+(offset||0);
+ var msg=new ArrayBuffer(8),v=new DataView(msg);
+ v.setUint32(0,Math.floor(counter/4294967296));v.setUint32(4,counter>>>0);
+ var key=await crypto.subtle.importKey('raw',decodeB32(secret),{name:'HMAC',hash:'SHA-1'},false,['sign']);
+ var sig=new Uint8Array(await crypto.subtle.sign('HMAC',key,msg));
+ var o=sig[19]&15,code=((sig[o]&127)<<24)|((sig[o+1]&255)<<16)|((sig[o+2]&255)<<8)|(sig[o+3]&255);
+ return String(code%1000000).padStart(6,'0');
+}
+async function verify(secret,code){code=String(code||'').replace(/\s/g,'');
+ for(var i=-1;i<=1;i++){if(await totp(secret,i)===code)return true;}return false;}
+async function setup(key,label){
+ var secret=genSecret();
+ var url='otpauth://totp/BitNova:'+encodeURIComponent(label)+'?secret='+secret+'&issuer=BitNova&digits=6&period=30';
+ alert('2FA setup for '+label+'\n\n1. Open Google Authenticator / Microsoft Authenticator\n2. Tap + and Enter setup key\n3. Account: BitNova '+label+'\n4. Key: '+secret+'\n\nSave this key safe. Then tap OK and enter 6-digit code from authenticator to confirm.');
+ var code=prompt('Enter 6-digit code from Authenticator app:');
+ if(!code)return false;
+ if(await verify(secret,code)){localStorage.setItem(key,secret);alert('✅ 2FA enabled for '+label);return true;}
+ alert('❌ Wrong code. 2FA not enabled. Check phone time is automatic, then try again.');return false;
+}
+window.bn2FASetup=setup;window.bn2FAVerify=verify;
+
+/* Login 2FA lock */
+var lock=document.createElement('div');lock.id='bn2FALock';
+lock.style.cssText='position:fixed;inset:0;z-index:9999998;background:#06130d;color:#fff;display:none;place-items:center;font-family:system-ui;padding:24px;text-align:center';
+lock.innerHTML='<div style="width:100%;max-width:340px"><div style="font-size:64px">🛡️</div><h2>2FA Verification</h2>'
++'<p style="opacity:.8">Enter 6-digit code from your Authenticator app</p>'
++'<input id="bn2FACode" inputmode="numeric" maxlength="6" placeholder="123456" style="width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:0;text-align:center;font-size:26px;letter-spacing:6px">'
++'<button id="bn2FAUnlock" style="width:100%;padding:16px;border:0;border-radius:999px;background:#00a651;color:#fff;font-weight:900;font-size:17px;margin-top:14px">Verify 2FA</button></div>';
+document.body.appendChild(lock);
+document.getElementById('bn2FAUnlock').onclick=async function(){
+ var secret=localStorage.getItem('bn2FA_'+window.uid);
+ if(secret&&await verify(secret,document.getElementById('bn2FACode').value)){
+  sessionStorage.setItem('bn2FAUnlocked_'+window.uid,'1');lock.style.display='none';
+ }else alert('❌ Wrong 2FA code');
+};
+setInterval(function(){
+ if(!window.uid)return;
+ var need=localStorage.getItem('bn2FA_'+window.uid)&&sessionStorage.getItem('bn2FAUnlocked_'+window.uid)!='1';
+ var bio=document.getElementById('bnBioLock');
+ if(need&&lock.style.display!='grid'&&(!bio||bio.style.display!='grid'))lock.style.display='grid';
+},800);
+
+/* Menu enable + Core lock 2FA */
+setInterval(function(){
+ var logoutBtn=[].slice.call(document.querySelectorAll('button')).filter(function(x){return /logout/i.test(x.textContent)&&x.offsetParent!==null;})[0];
+ if(logoutBtn&&window.uid&&!document.getElementById('bn2FAEnable')){
+  var e=document.createElement('button');e.id='bn2FAEnable';e.className=logoutBtn.className;
+  e.textContent=localStorage.getItem('bn2FA_'+window.uid)?'🛡️ 2FA Enabled':'🛡️ Enable 2FA';
+  e.onclick=async function(){
+   if(localStorage.getItem('bn2FA_'+window.uid)){
+    var code=prompt('2FA is enabled. Enter current 6-digit code to turn it OFF:');
+    if(code&&await verify(localStorage.getItem('bn2FA_'+window.uid),code)){
+     localStorage.removeItem('bn2FA_'+window.uid);e.textContent='🛡️ Enable 2FA';alert('2FA turned off');
+    }else if(code)alert('Wrong code. 2FA still on.');
+    return;
+   }
+   if(await setup('bn2FA_'+window.uid,'Login')){sessionStorage.setItem('bn2FAUnlocked_'+window.uid,'1');e.textContent='🛡️ 2FA Enabled';}
+  };
+  logoutBtn.parentNode.insertBefore(e,logoutBtn);
+ }
+ var pin=document.getElementById('bnPin');
+ if(pin&&!document.getElementById('bn2FACoreBtn')){
+  var c=document.createElement('button');c.id='bn2FACoreBtn';
+  c.style.cssText='width:100%;padding:15px;border:0;border-radius:999px;background:#ff8a00;color:#fff;font-weight:900;margin-top:12px;font-size:16px';
+  c.textContent=localStorage.getItem('bn2FACore')?'🛡️ Unlock Core with 2FA Code':'🛡️ Enable Core Team 2FA';
+  c.onclick=async function(){
+   if(!localStorage.getItem('bn2FACore')){
+    if(await setup('bn2FACore','Core Team'))c.textContent='🛡️ Unlock Core with 2FA Code';
+    return;
+   }
+   var code=prompt('Enter 6-digit Core Team 2FA code:');
+   if(code&&await verify(localStorage.getItem('bn2FACore'),code)){
+    sessionStorage.setItem('bnCoreUnlock',''+Date.now());
+    var overlay=pin.parentNode&&pin.parentNode.parentNode;if(overlay)overlay.style.display='none';
+    var fc=document.getElementById('founderContent'),pb=document.getElementById('founderPinBox');
+    if(fc)fc.classList.remove('hidden');if(pb)pb.classList.add('hidden');
+   }else if(code)alert('❌ Wrong 2FA code');
+  };
+  pin.parentNode.appendChild(c);
+ }
+},800);
+})();
+</script>
+
+<script>
+(function(){if(window._bnSecurityBox)return;window._bnSecurityBox=1;
+function btn(text,bg){var b=document.createElement('button');b.textContent=text;
+ b.style.cssText='width:100%;padding:15px;border:0;border-radius:999px;background:'+bg+';color:#fff;font-weight:900;font-size:16px;margin-top:10px';return b;}
+setInterval(function(){
+ var home=document.getElementById('homePage');
+ if(home&&window.uid&&!document.getElementById('bnSecurityBox')){
+  var d=document.createElement('div');d.id='bnSecurityBox';d.className='card';
+  d.style.cssText='border:1px solid #00a651;margin:14px 0;padding:18px';
+  d.innerHTML='<b style="font-size:19px">🔐 Security</b><p style="opacity:.8">Protect your BitNova account</p>';
+  var b1=btn(localStorage.getItem('bnBioLogin')?'👆 Biometric Login Enabled':'👆 Enable Biometric Login','#00a651');
+  b1.onclick=function(){window.bnRegisterBio&&bnRegisterBio('bnBioLogin','BitNova Login').then(function(ok){if(ok){sessionStorage.setItem('bnBioUnlocked','1');b1.textContent='👆 Biometric Login Enabled';}});};
+  var b2=btn(localStorage.getItem('bn2FA_'+window.uid)?'🛡️ 2FA Enabled':'🛡️ Enable 2FA','#ff8a00');
+  b2.onclick=async function(){
+   if(localStorage.getItem('bn2FA_'+window.uid)){alert('2FA already enabled on this phone.');return;}
+   if(window.bn2FASetup&&await bn2FASetup('bn2FA_'+window.uid,'Login')){
+    sessionStorage.setItem('bn2FAUnlocked_'+window.uid,'1');b2.textContent='🛡️ 2FA Enabled';}
+  };
+  d.appendChild(b1);d.appendChild(b2);
+  var app=document.getElementById('appBox');
+  if(app&&app.parentNode)app.parentNode.insertBefore(d,app.nextSibling);else home.appendChild(d);
+ }
+ var pinBox=document.getElementById('founderPinBox');
+ if(pinBox&&!document.getElementById('bnCoreBioDirect')){
+  function unlockCore(){sessionStorage.setItem('bnCoreUnlock',''+Date.now());
+   pinBox.classList.add('hidden');
+   var fc=document.getElementById('founderContent');if(fc)fc.classList.remove('hidden');}
+  var c1=btn(localStorage.getItem('bnBioCore')?'👆 Unlock Core with Fingerprint':'👆 Enable Core Fingerprint','#00a651');
+  c1.id='bnCoreBioDirect';
+  c1.onclick=async function(){
+   if(!localStorage.getItem('bnBioCore')){
+    if(window.bnRegisterBio&&await bnRegisterBio('bnBioCore','BitNova Core Team'))c1.textContent='👆 Unlock Core with Fingerprint';
+    return;}
+   if(window.bnVerifyBio&&await bnVerifyBio('bnBioCore'))unlockCore();
+  };
+  var c2=btn(localStorage.getItem('bn2FACore')?'🛡️ Unlock Core with 2FA':'🛡️ Enable Core 2FA','#ff8a00');
+  c2.id='bnCore2FADirect';
+  c2.onclick=async function(){
+   if(!localStorage.getItem('bn2FACore')){
+    if(window.bn2FASetup&&await bn2FASetup('bn2FACore','Core Team'))c2.textContent='🛡️ Unlock Core with 2FA';
+    return;}
+   var code=prompt('Enter 6-digit Core Team 2FA code:');
+   if(code&&window.bn2FAVerify&&await bn2FAVerify(localStorage.getItem('bn2FACore'),code))unlockCore();
+   else if(code)alert('❌ Wrong 2FA code');
+  };
+  pinBox.appendChild(c1);pinBox.appendChild(c2);
+ }
+},700);
+})();
+</script>
+
+<script>
+(function(){if(window._bnLogoutDisplay)return;window._bnLogoutDisplay=1;
+setInterval(function(){
+ var logged=!!window.isLoggedIn&&!!window.uid;
+ var home=document.getElementById('homePage');
+ if(home)home.style.display=logged?'':'none';
+ document.querySelectorAll('.bottom').forEach(function(b){b.style.display=logged?'':'none';});
+ ['bmOpen','bnVtuOpen','bnLeader','bnSecurityBox'].forEach(function(id){
+  var e=document.getElementById(id);if(e)e.style.display=logged?'':'none';});
+ var auth=document.getElementById('authBox');
+ if(auth&&!logged)auth.classList.remove('hidden');
+ if(auth&&!document.getElementById('bnVersion')){
+  var v=document.createElement('p');v.id='bnVersion';
+  v.style.cssText='text-align:center;opacity:.55;font-size:12px;margin-top:12px';
+  v.textContent='BitNova V2.68';auth.appendChild(v);
+ }
+},400);
+})();
+</script>
+<script>
+(function(){if(window._bnLoginGuard)return;window._bnLoginGuard=1;
+document.addEventListener('click',function(e){
+ if(window.isLoggedIn&&window.uid)return;
+ var t=e.target.closest?e.target.closest('#bmOpen,#bnVtuOpen,[data-vtu-dash]'):null;
+ if(t){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();alert('Login first');}
+},true);
+setInterval(function(){
+ if(window.isLoggedIn&&window.uid)return;
+ var p=document.getElementById('bnVtuPage');if(p)p.style.display='none';
+ var home=document.getElementById('homePage');if(home)home.style.display='none';
+},300);
+})();
+</script>
+</html>
 <!-- BITNOVA v37 WA CHAT + CORE INBOX -->
 <!-- BITNOVA v38 OLD CORE DELETED FINAL -->
 <!-- BITNOVA v39 USERS + INBOX NAMES -->
