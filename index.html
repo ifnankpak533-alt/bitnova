@@ -3294,7 +3294,7 @@ window.novaOfflineAnswer=function(q){
 <script>
 (function(){if(window._bnVTU)return;window._bnVTU=1;
 var PAY_BANK='Moniepoint',PAY_NAME='Nankpak Felix Isah',PAY_ACCT='9055572247';
-var service='data',orders={},currentOrder=null,listening=false,verifiedMeter=null,allPlans=null,allTv=null,verifiedTv=null;
+var service='data',orders={},currentOrder=null,listening=false,listeningKey='',unsubOrders=null,verifiedMeter=null,allPlans=null,allTv=null,verifiedTv=null;
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
 function money(n){return '₦'+(+n||0).toLocaleString();}
 var PLANS={
@@ -3407,7 +3407,7 @@ function renderPage(){
  document.getElementById('vtuBack').onclick=function(){p.style.display='none';};
  var ct=document.getElementById('vtuCopyTop');if(ct)ct.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(PAY_ACCT);alert('Account number copied');};
  p.querySelectorAll('[data-vtu-tab]').forEach(function(b){b.onclick=function(){service=b.dataset.vtuTab;currentOrder=null;renderPage();};});
- document.getElementById('vtuPlace').onclick=placeOrder;benBind();
+ document.getElementById('vtuPlace').onclick=placeOrder;benBind();resumePending();
  var vb=document.getElementById('vtuVerify');if(vb)vb.onclick=verifyMeter;
  if(service=='tv'){
   document.querySelectorAll('[data-vtu-tv]').forEach(function(b){b.onclick=function(){document.getElementById('vtuProvider').value=b.dataset.vtuTv;document.getElementById('vtuPackage').value='';verifiedTv=null;document.querySelectorAll('[data-vtu-tv]').forEach(function(x){x.style.background='#123524';});b.style.background='#ff8a00';loadTv();};});
@@ -3731,6 +3731,23 @@ function renderCore(){
   };});
  }
 }
+
+function resumePending(){
+ var page=document.getElementById('bnVtuPage'),box=document.getElementById('vtuPayBox');
+ if(!page||page.style.display=='none'||!box||box.innerHTML.trim()||currentOrder)return;
+ var mine=Object.entries(orders).filter(function(e){var o=e[1]||{};
+  return o.uid==window.uid&&(o.status=='AWAITING_PAYMENT'||o.status=='PAYMENT_CLAIMED')&&Date.now()-(o.createdAt||0)<24*60*60*1000;})
+  .sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0);});
+ if(!mine.length)return;
+ var o=Object.assign({},mine[0][1]);o._key=mine[0][0];currentOrder=o;
+ showPay(o);
+ var note=document.createElement('div');
+ note.style.cssText='margin-top:12px;background:#7c2d12;border:1px solid #ff8a00;border-radius:14px;padding:13px;font-weight:800;line-height:1.5';
+ note.innerHTML=o.status=='PAYMENT_CLAIMED'
+  ?'⏳ You already tapped I Have Paid for this order. Core Team will confirm it. Do not pay again.'
+  :'⏳ Pending payment found after refresh. If you already transferred, tap <b>I Have Paid</b> below. Do not place new order.';
+ box.prepend(note);
+}
 function ensure(){
  var home=document.getElementById('homePage');
  if(home&&!document.getElementById('bnVtuOpen')){
@@ -3746,9 +3763,15 @@ function ensure(){
   p.style.cssText='position:fixed;inset:0;z-index:99995;background:#06130d;color:#fff;display:none;overflow:auto;font-family:system-ui;padding:16px 16px 70px';
   document.body.appendChild(p);
  }
- if(window.db&&window.onValue&&window.ref&&!listening){listening=true;
-  var q=(window.myProfile&&window.myProfile.email=='ifnankpak533@gmail.com')?window.ref(window.db,'vtuOrders'):window.query(window.ref(window.db,'vtuOrders'),window.orderByChild('uid'),window.equalTo(window.uid));
-   window.onValue(q,function(snap){orders=snap.val()||{};renderMine();renderCore();checkPaystackReturn();},function(){listening=false;});
+ if(window.db&&window.onValue&&window.ref&&window.uid){
+  var isCore=window.isCoreTeam||(window.myProfile&&window.myProfile.email=='ifnankpak533@gmail.com');
+  var key=isCore?'CORE':window.uid;
+  if(listeningKey!=key){
+   listeningKey=key;listening=true;
+   if(unsubOrders){try{unsubOrders();}catch(e){}unsubOrders=null;}
+   var q=isCore?window.ref(window.db,'vtuOrders'):window.query(window.ref(window.db,'vtuOrders'),window.orderByChild('uid'),window.equalTo(window.uid));
+   unsubOrders=window.onValue(q,function(snap){orders=snap.val()||{};renderMine();renderCore();resumePending();checkPaystackReturn();},function(){listeningKey='';});
+  }
  }
  renderCore();
 }
