@@ -3403,11 +3403,11 @@ function renderPage(){
  +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:20px;padding:18px;margin-top:16px">'+benHTML()+formHTML()
  +'<button id="vtuPlace" style="width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:17px">Place Order</button>'
  +'<div id="vtuPayBox"></div></div>'
- +'<h3 style="margin-top:24px">🧾 Transaction History</h3><p style="opacity:.8">Tap any transaction to see details.</p><div id="vtuMyOrders"></div>';
+ +'<div style="display:flex;align-items:center;margin:26px 2px 10px"><b style="flex:1;font-size:19px">🧾 Transaction History</b><button id="vtuTxAll" style="background:none;border:0;color:#22c55e;font-weight:900">See All ›</button></div><div id="vtuMyOrders"></div>';
  document.getElementById('vtuBack').onclick=function(){p.style.display='none';};
  var ct=document.getElementById('vtuCopyTop');if(ct)ct.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(PAY_ACCT);alert('Account number copied');};
  p.querySelectorAll('[data-vtu-tab]').forEach(function(b){b.onclick=function(){service=b.dataset.vtuTab;currentOrder=null;renderPage();};});
- document.getElementById('vtuPlace').onclick=placeOrder;benBind();resumePending();
+ document.getElementById('vtuPlace').onclick=placeOrder;benBind();renderMine();resumePending();document.getElementById('vtuTxAll').onclick=function(){openTxHistory('ALL');};
  var vb=document.getElementById('vtuVerify');if(vb)vb.onclick=verifyMeter;
  if(service=='tv'){
   document.querySelectorAll('[data-vtu-tv]').forEach(function(b){b.onclick=function(){document.getElementById('vtuProvider').value=b.dataset.vtuTv;document.getElementById('vtuPackage').value='';verifiedTv=null;document.querySelectorAll('[data-vtu-tv]').forEach(function(x){x.style.background='#123524';});b.style.background='#ff8a00';loadTv();};});
@@ -3664,21 +3664,57 @@ function txDetail(e){
    },150);}};
  d.querySelectorAll('[data-tx-copy]').forEach(function(b){b.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(b.dataset.txCopy);alert('Copied');};});
 }
-function renderMine(){
- var box=document.getElementById('vtuMyOrders');if(!box)return;
- var mine=Object.entries(orders).filter(function(e){return e[1]&&e[1].uid==window.uid;}).sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0);});
- if(!mine.length){box.innerHTML='<p style="opacity:.8">No transaction yet.</p>';return;}
- box.innerHTML='<div style="background:#0c2418;border:1px solid #ffffff22;border-radius:20px;overflow:hidden">'
- +mine.map(function(e){var o=e[1]||{};
-  return '<button data-tx="'+e[0]+'" style="width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:none;border:0;border-bottom:1px solid #ffffff18;color:#fff;padding:15px;cursor:pointer">'
-  +'<span style="display:grid;place-items:center;width:48px;height:48px;min-width:48px;border-radius:50%;background:#123524;font-size:23px">'+txIcon(o)+'</span>'
+function myTx(){return Object.entries(orders).filter(function(e){return e[1]&&e[1].uid==window.uid;}).sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0);});}
+function txStatusText(st){return st=='DELIVERED'?'Successful':st=='PAID_CONFIRMED'?'Processing':st=='PAYMENT_CLAIMED'?'Confirming Payment':st=='AWAITING_PAYMENT'?'Pending Payment':st;}
+function txListHTML(list){
+ if(!list.length)return '<div style="background:#fff;border-radius:20px;padding:34px 20px;text-align:center;color:#888"><div style="font-size:44px">🧾</div><b style="color:#111">No transaction yet</b><p>Your airtime, data, TV and light transactions will show here.</p></div>';
+ var lastDay='',html='';
+ list.forEach(function(e){var o=e[1]||{},d=new Date(o.createdAt||Date.now());
+  var day=d.toLocaleDateString([],{month:'short',day:'numeric',year:'numeric'});
+  if(day!=lastDay){if(lastDay)html+='</div>';lastDay=day;
+   html+='<div style="color:#888;font-size:13px;font-weight:700;margin:18px 4px 8px">'+day+'</div><div style="background:#fff;border-radius:20px;overflow:hidden">';
+  }
+  html+='<button data-tx="'+e[0]+'" style="width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:#fff;border:0;border-bottom:1px solid #f0f0f0;color:#111;padding:15px;cursor:pointer">'
+  +'<span style="display:grid;place-items:center;width:48px;height:48px;min-width:48px;border-radius:50%;background:#e8f8ef;font-size:23px">'+txIcon(o)+'</span>'
   +'<span style="flex:1;min-width:0"><b style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(o.item||o.service)+'</b>'
-  +'<span style="display:block;opacity:.65;font-size:13px;margin-top:3px">'+new Date(o.createdAt||Date.now()).toLocaleString()+'</span></span>'
-  +'<span style="text-align:right"><b style="display:block">'+money(o.total)+'</b>'
-  +'<span style="display:block;font-size:12px;font-weight:900;margin-top:3px;color:'+txStatusColor(o.status)+'">'+esc(o.status)+'</span></span>'
-  +'<span style="opacity:.5;font-size:20px">›</span></button>';}).join('')+'</div>';
- box.querySelectorAll('[data-tx]').forEach(function(b){b.onclick=function(){
-  var e=mine.filter(function(x){return x[0]==b.dataset.tx;})[0];if(e)txDetail(e);};});
+  +'<span style="display:block;color:#999;font-size:13px;margin-top:3px">'+esc(o.phone||o.smartcard||o.meter||'')+' • '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</span></span>'
+  +'<span style="text-align:right"><b style="display:block">-'+money(o.total)+'</b>'
+  +'<span style="display:block;font-size:12px;font-weight:800;margin-top:3px;color:'+txStatusColor(o.status)+'">'+esc(txStatusText(o.status))+'</span></span>'
+  +'<span style="color:#bbb;font-size:20px">›</span></button>';
+ });
+ return html+'</div>';
+}
+function bindTxList(root,list){root.querySelectorAll('[data-tx]').forEach(function(b){b.onclick=function(){
+ var e=list.filter(function(x){return x[0]==b.dataset.tx;})[0];if(e)txDetail(e);};});}
+function openTxHistory(filter){
+ filter=filter||window._txFilter||'ALL';window._txFilter=filter;
+ var old=document.getElementById('bnTxHistory');if(old)old.remove();
+ var mine=myTx(),q=(window._txSearch||'').toLowerCase();
+ var list=mine.filter(function(e){var o=e[1]||{};
+  if(filter=='SUCCESS'&&o.status!='DELIVERED')return false;
+  if(filter=='PENDING'&&['DELIVERED','REFUNDED','REJECTED'].indexOf(o.status)>=0)return false;
+  if(filter=='FAILED'&&['REFUNDED','REJECTED'].indexOf(o.status)<0)return false;
+  return !q||(o.item+' '+o.phone+' '+o.smartcard+' '+o.meter+' '+o.code+' '+o.status).toLowerCase().indexOf(q)>=0;});
+ function chip(k,label){return '<button data-txf="'+k+'" style="padding:9px 16px;border:0;border-radius:999px;font-weight:800;background:'+(filter==k?'#00a651':'#fff')+';color:'+(filter==k?'#fff':'#555')+'">'+label+'</button>';}
+ var d=document.createElement('div');d.id='bnTxHistory';
+ d.style.cssText='position:fixed;inset:0;z-index:999998;background:#f5f6f8;color:#111;overflow:auto;font-family:system-ui';
+ d.innerHTML='<div style="max-width:560px;margin:auto;padding:14px 14px 40px">'
+ +'<div style="display:flex;align-items:center;gap:16px;padding:8px 2px 14px"><button id="bnTxHistClose" style="background:none;border:0;font-size:30px">‹</button><b style="font-size:21px;flex:1">Transaction History</b><span style="font-size:22px">🧾</span></div>'
+ +'<input id="bnTxSearch" placeholder="Search number, service or order code" value="'+esc(window._txSearch||'')+'" style="width:100%;box-sizing:border-box;padding:15px 17px;border:0;border-radius:999px;background:#fff;font-size:15px;outline:none">'
+ +'<div style="display:flex;gap:9px;margin:14px 0 2px;overflow:auto">'+chip('ALL','All')+chip('SUCCESS','Successful')+chip('PENDING','Pending')+chip('FAILED','Failed')+'</div>'
+ +txListHTML(list)+'</div>';
+ document.body.appendChild(d);
+ document.getElementById('bnTxHistClose').onclick=function(){d.remove();};
+ d.querySelectorAll('[data-txf]').forEach(function(b){b.onclick=function(){openTxHistory(b.dataset.txf);};});
+ var si=document.getElementById('bnTxSearch');
+ si.oninput=function(){window._txSearch=this.value;var v=this.value;openTxHistory(filter);
+  var n=document.getElementById('bnTxSearch');n.focus();n.setSelectionRange(v.length,v.length);};
+ bindTxList(d,list);
+}
+function renderMine(){
+ var box=document.getElementById('vtuMyOrders');
+ if(box){var mine=myTx();box.innerHTML=txListHTML(mine.slice(0,5));bindTxList(box,mine);}
+ if(document.getElementById('bnTxHistory')&&document.activeElement.id!='bnTxSearch')openTxHistory();
 }
 function renderCore(){
  var fc=document.getElementById('founderContent');if(!fc)return;
