@@ -3672,7 +3672,7 @@ function renderPage(){
   +'<button id="vtuHelp" style="width:100%;text-align:left;background:#dbe7f5;border:0;border-radius:16px;padding:17px;margin-top:18px;display:flex;align-items:center"><span style="font-size:28px;margin-right:12px">❔</span><span style="flex:1"><b style="color:#123a6d">Need Help?</b><br><span style="color:#456">Try our self service or open a ticket</span></span><b>›</b></button>'
   +'<div style="display:flex;align-items:center;margin:22px 2px 10px"><b style="flex:1">Recent</b><span style="color:#123a6d;font-weight:800;margin-right:18px">Refresh ↻</span><button id="vtuTxAll" style="background:none;border:0;color:#123a6d;font-weight:900">See all ›</button></div>'
   +'<div id="vtuMyOrders"></div><div id="vtuPayBox"></div></div>';
-  document.getElementById('vtuBack').onclick=function(){vtuView='dashboard';renderPage();};
+  document.getElementById('vtuBack').onclick=function(){if(history.state&&history.state.bnVtu=='service')history.back();else{vtuView='dashboard';renderPage();}};
   document.getElementById('vtuFund').onclick=function(){alert('Fund Wallet: place any VTU order and pay with Paystack automatic, or manual Moniepoint transfer. Wallet funding coming soon.');};
   document.getElementById('vtuHelp').onclick=function(){p.style.display='none';if(window.showPage)showPage('chat');};
   document.getElementById('vtuTxAll').onclick=function(){openTxHistory('ALL');};
@@ -3684,7 +3684,7 @@ function renderPage(){
    else if(k=='jamb'){service='exam';examPreset='jamb';}
    else if(k=='smile'){service='data';smilePreset=true;}
    else service=k;
-   vtuView='service';currentOrder=null;renderPage();
+   vtuView='service';currentOrder=null;renderPage();try{history.pushState({bnVtu:'service'},'');}catch(e){}
   };});
   renderMine();resumePending();
   return;
@@ -3696,7 +3696,7 @@ function renderPage(){
  +'<button id="vtuPlace" style="width:100%;margin-top:18px;padding:16px;border:0;border-radius:999px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:17px">Proceed</button>'
  +'<div id="vtuPayBox"></div></div>'
  +'<div style="display:flex;align-items:center;margin:26px 2px 10px"><b style="flex:1;font-size:19px">🧾 Transaction History</b><button id="vtuTxAll" style="background:none;border:0;color:#22c55e;font-weight:900">See All ›</button></div><div id="vtuMyOrders"></div>';
- document.getElementById('vtuBack').onclick=function(){p.style.display='none';};
+ document.getElementById('vtuBack').onclick=function(){if(history.state&&history.state.bnVtu)history.back();else p.style.display='none';};
  var ct=document.getElementById('vtuCopyTop');if(ct)ct.onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(PAY_ACCT);alert('Account number copied');};
  p.querySelectorAll('[data-vtu-tab]').forEach(function(b){b.onclick=function(){service=b.dataset.vtuTab;currentOrder=null;renderPage();};});
  document.getElementById('vtuPlace').onclick=placeOrder;benBind();renderMine();resumePending();document.getElementById('vtuTxAll').onclick=function(){openTxHistory('ALL');};
@@ -4084,7 +4084,7 @@ function ensure(){
   var btn=document.createElement('button');btn.id='bnVtuOpen';
   btn.style.cssText='width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;margin:12px 0';
   btn.textContent='📱 Buy Airtime • Data • TV • Light';
-  btn.onclick=function(){var p=document.getElementById('bnVtuPage');p.style.display='block';renderPage();};
+  btn.onclick=function(){var p=document.getElementById('bnVtuPage');vtuView='dashboard';p.style.display='block';renderPage();try{history.pushState({bnVtu:'dashboard'},'');}catch(e){}};
   var market=document.getElementById('bmOpen');
   if(market&&market.parentNode)market.parentNode.insertBefore(btn,market.nextSibling);else home.appendChild(btn);
  }
@@ -4105,6 +4105,11 @@ function ensure(){
  }
  renderCore();
 }
+window.addEventListener('popstate',function(){
+ var p=document.getElementById('bnVtuPage');if(!p||p.style.display=='none')return;
+ if(vtuView=='service'){vtuView='dashboard';renderPage();}
+ else{p.style.display='none';}
+});
 setInterval(ensure,1000);ensure();
 })();
 </script>
