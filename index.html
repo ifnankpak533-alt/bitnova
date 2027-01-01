@@ -994,13 +994,13 @@ btn.onclick=function(){pick.click()};
 pick.onchange=function(){var f=pick.files[0];if(!f)return;var q=inp.value.trim()||'Describe / explain this file in detail';inp.value='';
 var box=document.getElementById('nvBox');
 function bubble(t,me){var d=document.createElement('div');d.style.cssText='display:flex;justify-content:'+(me?'flex-end':'flex-start')+';margin:8px 0';d.innerHTML='<div style="max-width:82%;padding:10px 13px;border-radius:16px;background:'+(me?'#7c3aed':'#1f2937')+'"></div>';d.firstChild.textContent=t;box.appendChild(d);box.scrollTop=box.scrollHeight;return d.firstChild}
-bubble('📎 '+f.name+'\n'+q,1);var wait=bubble('Reading file…',0);
+var userBubble=bubble('📎 '+f.name+'\n'+q,1);var wait=bubble('Reading file…',0);
 function save(role,text){try{var a=JSON.parse(localStorage.getItem('novaV2')||'[]');a.push({role:role,text:text,time:Date.now()});localStorage.setItem('novaV2',JSON.stringify(a.slice(-100)))}catch(e){}
 try{if(window.db&&window.uid&&window.ref&&window.push)window.push(window.ref(window.db,'aiChats/'+window.uid+'/messages'),{role:role,text:text,time:Date.now()})}catch(e){}}
 save('user','📎 '+f.name+'\n'+q);
 var rd=new FileReader();rd.onload=async function(){try{var body={message:q};
 if(f.type.indexOf('text')==0||/\.(txt|md|csv|json)$/i.test(f.name))body.message=q+'\n\nFILE '+f.name+':\n'+String(rd.result).slice(0,12000);
-else{body.image=String(rd.result);body.mimeType=f.type||'application/octet-stream';body.isVideo=f.type.indexOf('video')==0}
+else{body.image=String(rd.result).split(',')[1]||String(rd.result);body.mimeType=f.type||'image/jpeg';body.isVideo=f.type.indexOf('video')==0;if(f.type.indexOf('image')==0){var im=document.createElement('img');im.src=String(rd.result);im.style.cssText='width:100%;max-width:260px;border-radius:12px;display:block;margin-top:8px';userBubble.appendChild(im);box.scrollTop=box.scrollHeight}}
 var r=await fetch('/api/ai',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});var j=await r.json();wait.textContent=j.reply||j.error||'No reply'}catch(e){wait.textContent='File error, try smaller file'}
 save('ai',wait.textContent);box.scrollTop=box.scrollHeight};
 if(f.type.indexOf('text')==0||/\.(txt|md|csv|json)$/i.test(f.name))rd.readAsText(f);else rd.readAsDataURL(f);
