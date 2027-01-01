@@ -2229,8 +2229,8 @@ document.getElementById('bmList').onclick=async function(){
  var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
  if(!t||!pr||pr<=0)return alert('Enter item name and price');
  var m=window.myProfile||{};
- try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'available',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
- alert('✅ Item listed');document.getElementById('bmTitle').value='';document.getElementById('bmPrice').value='';document.getElementById('bmDesc').value='';imgData='';document.getElementById('bmPrev').style.display='none';
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ alert('✅ Item submitted. Core Team will review and approve before buyers see it.');document.getElementById('bmTitle').value='';document.getElementById('bmPrice').value='';document.getElementById('bmDesc').value='';imgData='';document.getElementById('bmPrev').style.display='none';
  }catch(e){alert('Failed: '+e.message);}
 };
 var items={};
@@ -4228,11 +4228,11 @@ document.addEventListener('click',async function(e){
   sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',
   desc:document.getElementById('bmDesc').value.trim(),
   image:(prev&&prev.style.display!='none')?prev.src:'',
-  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'available',
+  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'pending_review',
   qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),
   country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,
   duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
-  alert('✅ Item listed with USDT / Naira price');
+  alert('✅ Item submitted for Core Team review. Buyers will see it after approval.');
  }catch(err){alert('Failed: '+err.message);}
 },true);
 /* buy modal */
@@ -4250,7 +4250,9 @@ document.addEventListener('click',function(e){
  +'<div style="margin-top:14px;line-height:2">'
  +'<label><input type="radio" name="bn86Pay" value="USDT"> 💵 Pay with USDT '+(it.priceUsdt?('— <b>'+it.priceUsdt+' USDT</b>'):'— seller has not set USDT price')+'</label><br>'
  +'<label><input type="radio" name="bn86Pay" value="NGN"> 🇳🇬 Pay with Naira '+(it.priceNaira?('— <b>₦'+Number(it.priceNaira).toLocaleString()+'</b>'):'— seller has not set Naira price')+'</label><br>'
+ +'<label><input type="radio" name="bn86Pay" value="POD"> 🚚 Pay on Delivery (Transfer, No Cash) '+(it.priceNaira?('— <b>₦'+Number(it.priceNaira).toLocaleString()+'</b>'):'— seller has not set Naira price')+'</label><br>'
  +'<label style="opacity:.6"><input type="radio" disabled> 🪙 Pay with $BNVA — Coming soon at Mainnet</label></div>'
+ +'<small style="opacity:.8">⏰ You can cancel this order within 24 hours. After 24 hours, no cancellation.</small>'
  +'<div id="bn86Info" style="margin-top:10px;line-height:1.6"></div>'
  +'<button id="bn86Go" style="width:100%;padding:15px;border:0;border-radius:14px;background:#ff8a00;font-weight:900;margin-top:14px">Place Order</button>'
  +'<button id="bn86Close" style="width:100%;padding:13px;border:0;border-radius:14px;background:#123524;color:#fff;font-weight:900;margin-top:8px">Close</button></div>';
@@ -4259,6 +4261,7 @@ document.addEventListener('click',function(e){
  d.querySelectorAll('input[name=bn86Pay]').forEach(function(r){r.onchange=function(){
   var info=d.querySelector('#bn86Info');
   if(r.value=='USDT')info.innerHTML=it.sellerUsdtAddress?('Send <b>'+it.priceUsdt+' USDT</b> (TON network, same as BitNova wallet) to seller address:<br><b style="word-break:break-all">'+esc(it.sellerUsdtAddress)+'</b><br>Then tap Place Order. Core Team confirms before seller delivers. Do not send to any other address.'):'Seller did not add USDT address. Message seller '+esc(it.sellerName)+' first.';
+  else if(r.value=='POD')info.innerHTML='🚚 <b>Pay on Delivery by Transfer. No cash.</b><br>When item arrives, transfer <b>₦'+Number(it.priceNaira||0).toLocaleString()+'</b> to:<br>Bank: <b>Moniepoint</b><br>Account Name: <b>Nankpak Felix Isah</b><br>Account Number: <b>9055572247</b><br>Use order number shown after Place Order as narration. Do not give cash to delivery person.';
   else info.innerHTML='Same as VTU Naira payment:<br>Bank: <b>Moniepoint</b><br>Account Name: <b>Nankpak Felix Isah</b><br>Account Number: <b>9055572247</b><br>Transfer <b>₦'+Number(it.priceNaira||0).toLocaleString()+'</b>, use order code shown after Place Order as narration, then Core Team confirms.';
  };});
  d.querySelector('#bn86Go').onclick=async function(){
@@ -4267,14 +4270,14 @@ document.addEventListener('click',function(e){
   if(!loc)return alert('Enter your location / pickup location');
   if(!pay)return alert('Choose USDT or Naira. $BNVA is coming soon at Mainnet.');
   if(pay=='USDT'&&!it.priceUsdt)return alert('Seller has not set USDT price');
-  if(pay=='NGN'&&!it.priceNaira)return alert('Seller has not set Naira price');
+  if((pay=='NGN'||pay=='POD')&&!it.priceNaira)return alert('Seller has not set Naira price');
   var amount=pay=='USDT'?+it.priceUsdt:+it.priceNaira;
   var fee=+(amount*5/100).toFixed(6),sellerGets=+(amount-fee).toFixed(6);
   var code='BM'+Date.now().toString().slice(-8);
   try{
    var qtyLeft=(it.qty==null?1:+it.qty);if(qtyLeft<=0)return alert('Sold out');
    await window.update(window.ref(window.db,'marketplace/'+id),{qty:qtyLeft-1,status:(qtyLeft-1<=0?'soldout':'available')});
-   await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:pay,coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:'payment_claimed',coreConfirmed:false,buyerConfirmed:false});
+   await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:(pay=='POD'?'NGN_POD':pay),payOnDelivery:pay=='POD',coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:(pay=='POD'?'pay_on_delivery':'payment_claimed'),coreConfirmed:false,buyerConfirmed:false});
    alert('✅ Order placed\nCode: '+code+'\nPayment: '+(pay=='USDT'?amount+' USDT':'₦'+amount.toLocaleString())+'\nYour location: '+loc+'\n\n'+(pay=='NGN'?'Use code '+code+' as transfer narration. ':'')+'Core Team will confirm payment. Contact seller '+it.sellerName+' for delivery/pickup.');
    d.remove();
   }catch(err){alert('Order failed: '+err.message);}
@@ -4297,7 +4300,11 @@ document.addEventListener('click',async function(e){
  var c=e.target.dataset&&(e.target.dataset.bn86confirm||e.target.dataset.bn86release||e.target.dataset.bn86refund);if(!c)return;
  var st=e.target.dataset.bn86confirm?'core_confirmed':(e.target.dataset.bn86release?'released':'refunded');
  if(st!='core_confirmed'&&!confirm('Confirm you have actually sent this USDT/Naira payment outside BNVA balance?'))return;
- try{await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:st,coreConfirmed:true,updatedAt:Date.now()});alert('✅ '+st);}catch(err){alert(err.message);}
+ try{
+  if(st=='refunded'){var os=await window.get(window.ref(window.db,'marketplaceOrders/'+c));var o=os.val()||{};
+   if(o.itemId&&o.status!='refunded'){var is=await window.get(window.ref(window.db,'marketplace/'+o.itemId));var it=is.val()||{};
+    await window.update(window.ref(window.db,'marketplace/'+o.itemId),{qty:((it.qty==null?0:+it.qty)+1),status:'available'});}}
+  await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:st,coreConfirmed:true,updatedAt:Date.now()});alert('✅ '+st);}catch(err){alert(err.message);}
 });
 setInterval(renderCore,2000);
 })();</script>
@@ -4433,10 +4440,12 @@ function render(){
  }else if(view=='wish'){
   body='<h2 style="padding:0 12px">❤️ Wishlist</h2>'+grid(wish.map(function(id){return [id,items[id]];}).filter(function(e){return e[1];}));
  }else{
-  var mine=Object.values(orders).filter(function(o){return o.buyerUid==window.uid;}).sort(function(a,b){return b.createdAt-a.createdAt;});
+  var mine=Object.entries(orders).filter(function(e){return e[1].buyerUid==window.uid;}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});
   body='<h2 style="padding:0 12px">👤 My BitNova Account</h2><div style="padding:12px">'
   +'<button id="bn89Sell" style="width:100%;padding:16px;border:0;border-radius:14px;background:#ff8a00;font-weight:900;font-size:16px">➕ Sell Item</button>'
-  +'<h3>My Orders</h3>'+(mine.length?mine.map(function(o){return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>'+esc(o.code||'')+' · '+(o.currency=='USDT'?o.price+' USDT':o.currency=='NGN'?'₦'+Number(o.price).toLocaleString():o.price+' $BNVA')+'<br>📍 '+esc(o.buyerLocation||'')+'<br>Status: <b>'+esc(o.status)+'</b></div>';}).join(''):'<p style="opacity:.75">No order yet</p>')
+  +'<h3>My Orders</h3><p style="opacity:.8">⏰ Cancel within 24 hours only. After 24 hours, no cancellation.</p>'+(mine.length?mine.map(function(e){var o=e[1];var hrsLeft=Math.max(0,24-(Date.now()-o.createdAt)/3600000);var canCancel=hrsLeft>0&&['released','refunded','cancelled'].indexOf(o.status)<0&&!o.buyerConfirmed;
+return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>'+esc(o.code||'')+' · '+(o.currency=='USDT'?o.price+' USDT':(o.currency=='NGN'||o.currency=='NGN_POD')?'₦'+Number(o.price).toLocaleString()+(o.currency=='NGN_POD'?' · 🚚 Pay on Delivery (Transfer, No Cash)':''):o.price+' $BNVA')+'<br>📍 '+esc(o.buyerLocation||'')+'<br>Status: <b>'+esc(o.status)+'</b><br><small>'+(canCancel?'⏰ Cancel time left: '+hrsLeft.toFixed(1)+' hours':'⏰ Cannot cancel')+'</small>'
++(canCancel?'<br><button data-bn94cancel="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Cancel Order</button>':'')+'</div>';}).join(''):'<p style="opacity:.75">No order yet</p>')
   +'</div>';
  }
  page.innerHTML=head+body+nav();
@@ -4526,3 +4535,57 @@ setInterval(function(){
    h[i].parentNode.insertBefore(p,h[i].nextSibling);break;}}
  }
 },700);})();</script>
+<script>(function(){if(window._bn92)return;window._bn92=1;
+var items={},listening=false;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+ var sales=document.getElementById('bnMarketSales');if(!sales)return;
+ var box=document.getElementById('bn92Review');
+ if(!box){box=document.createElement('div');box.id='bn92Review';
+  box.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box;width:100%;overflow-wrap:anywhere';
+  sales.parentNode.insertBefore(box,sales);}
+ var pending=Object.entries(items).filter(function(e){return e[1].status=='pending_review';}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});
+ var html='<b>🛡️ Review Listed Items ('+pending.length+' pending)</b><p style="opacity:.8">Check item, price, picture and seller well before approving. Approved item will show to all buyers.</p>'
+ +(pending.length?pending.map(function(e){var it=e[1];
+  return '<div style="background:#06130d;border-radius:14px;padding:12px;margin-bottom:10px">'
+  +(it.image?'<img src="'+it.image+'" style="width:100%;border-radius:12px;margin-bottom:8px">':'')
+  +'<b>'+esc(it.title)+'</b><br>'
+  +(it.priceNaira?'₦'+Number(it.priceNaira).toLocaleString()+' ':'')+(it.priceUsdt?it.priceUsdt+' USDT ':'')+(it.price?it.price+' $BNVA':'')
+  +'<br><small style="opacity:.85">'+esc(it.desc||'')+'<br>Seller '+esc(it.sellerName||'')+' · 📍 '+esc((it.country||'')+' '+(it.state||''))+' · Qty '+(it.qty==null?1:it.qty)+' · 🚚 '+esc(it.duration||'')+'<br>'+new Date(it.createdAt||0).toLocaleString()+'</small>'
+  +'<div style="display:flex;gap:8px;margin-top:10px"><button data-bn92approve="'+e[0]+'" style="flex:1;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">✅ Approve</button>'
+  +'<button data-bn92reject="'+e[0]+'" style="flex:1;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">❌ Reject</button></div></div>';
+ }).join(''):'<p style="opacity:.75">No item waiting for review</p>');
+ if(box._h!=html){box._h=html;box.innerHTML=html;}
+}
+setInterval(function(){
+ if(!listening&&window.db&&window.onValue){listening=true;
+  window.onValue(window.ref(window.db,'marketplace'),function(snap){items=snap.val()||{};render();});}
+ render();
+},900);
+document.addEventListener('click',async function(e){
+ var ap=e.target.dataset&&e.target.dataset.bn92approve;
+ var rj=e.target.dataset&&e.target.dataset.bn92reject;
+ if(!ap&&!rj)return;
+ var id=ap||rj;
+ if(rj&&!confirm('Reject this listed item? Buyer will not see it.'))return;
+ try{
+  await window.update(window.ref(window.db,'marketplace/'+id),{
+   status:ap?'available':'rejected',reviewedAt:Date.now(),reviewedBy:window.uid||''});
+  alert(ap?'✅ Item approved. Buyers can now see it.':'❌ Item rejected');
+ }catch(err){alert('Failed: '+err.message);}
+});
+})();</script>
+<script>(function(){if(window._bn94)return;window._bn94=1;
+document.addEventListener('click',async function(e){
+ var id=e.target.dataset&&e.target.dataset.bn94cancel;if(!id)return;
+ if(!confirm('Cancel this order? You can only cancel within 24 hours.'))return;
+ try{
+  var snap=await window.get(window.ref(window.db,'marketplaceOrders/'+id));var o=snap.val();if(!o)return;
+  if(Date.now()-o.createdAt>24*3600000)return alert('⏰ 24 hours has passed. No cancellation.');
+  if(['released','refunded','cancelled'].indexOf(o.status)>-1||o.buyerConfirmed)return alert('This order cannot be cancelled.');
+  await window.update(window.ref(window.db,'marketplaceOrders/'+id),{status:'cancelled',cancelledAt:Date.now()});
+  if(o.itemId){var is=await window.get(window.ref(window.db,'marketplace/'+o.itemId));var it=is.val()||{};
+   await window.update(window.ref(window.db,'marketplace/'+o.itemId),{qty:((it.qty==null?0:+it.qty)+1),status:'available'});}
+  alert('✅ Order cancelled. Quantity added back.'+(o.currency=='NGN_POD'?'':' If you already paid, Core Team will refund you.'));
+ }catch(err){alert('Cancel failed: '+err.message);}
+});})();</script>
