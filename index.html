@@ -4301,3 +4301,20 @@ document.addEventListener('click',async function(e){
 });
 setInterval(renderCore,2000);
 })();</script>
+<script>(function(){if(window._bn87)return;window._bn87=1;
+var css=document.createElement('style');css.textContent=`
+#bnMarketSales,#bn86Core{box-sizing:border-box!important;width:100%!important;max-width:100%!important;overflow:hidden!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#bnMarketSales *,#bn86Core *{box-sizing:border-box!important;max-width:100%!important;overflow-wrap:anywhere!important}
+#bnMarketSales b{font-size:16px!important;line-height:1.4!important}
+#bnMarketSales p{font-size:14px!important;line-height:1.5!important}
+#bnMarketSalesList>div,#bn86Core>div{width:100%!important}
+#bnMarketSales button{flex:1 1 30%!important;min-width:0!important;font-size:13px!important;padding:11px 4px!important}
+`;document.head.appendChild(css);
+setInterval(function(){
+ var box=document.getElementById('bnMarketSales');if(!box)return;
+ box.style.marginLeft='0';box.style.marginRight='0';
+ var head=box.querySelector('b');
+ if(head&&head.textContent.indexOf('Marketplace Orders')>-1)head.textContent='🛒 Marketplace Orders';
+ var p=box.querySelector('p');
+ if(p&&p.textContent.indexOf('Total Core fee')>-1)p.innerHTML='Core fee earned: <b id="bnMarketFeeTotal" style="color:#ff8a00">'+((document.getElementById('bnMarketFeeTotal')||{}).textContent||'0 $BNVA')+'</b><br><small style="opacity:.75">$BNVA fee coming soon at Mainnet · USDT/Naira orders below</small>';
+},1000);})();</script>
