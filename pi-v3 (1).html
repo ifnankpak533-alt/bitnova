@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BitNova Pi Test</title><script src="https://sdk.minepi.com/pi-sdk.js"></script></head>
+<body style="margin:0;font-family:Arial;background:#0b1020;color:white;text-align:center;padding:30px 18px">
+<h1 style="font-size:32px;margin:20px 0 8px">BitNova Pi Test</h1>
+<p style="color:#cbd5e1">Testnet login test</p>
+<button id="loginBtn" style="width:100%;max-width:380px;padding:17px;border:0;border-radius:999px;background:#7c3aed;color:white;font-size:18px;font-weight:bold">Login with Pi</button>
+<p style="color:#cbd5e1">Open this page inside Pi Browser</p>
+<div id="status" style="color:#facc15;word-break:break-word;margin-top:20px"></div>
+<script>
+var s=document.getElementById('status');
+try{Pi.init({version:'2.0',sandbox:true});s.textContent='Pi SDK ready';}catch(e){s.textContent='Open inside Pi Browser to login';}
+document.getElementById('loginBtn').onclick=function(){s.textContent='Connecting to Pi...';Pi.authenticate(['username','payments'],function(p){}).then(function(a){s.textContent='Login successful: @'+a.user.username;}).catch(function(e){s.textContent='Login failed: '+(e.message||e);});};
+</script></body></html>
