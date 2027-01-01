@@ -2209,10 +2209,10 @@ var FEE=5,imgData='';
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 var page=document.createElement('div');page.id='bnMarketPage';
 page.style.cssText='position:fixed;inset:0;z-index:99990;background:#06130d;color:#fff;display:none;overflow:auto;font-family:system-ui;padding:16px 16px 60px';
-page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id="bmBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:20px">←</button><div><h2 style="margin:0">🛒 Marketplace</h2><small style="opacity:.75">Buy and sell with $BNVA ONLY · No cash, no TON · Core fee '+FEE+'%</small></div></div>'
+page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id="bmBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:20px">←</button><div><h2 style="margin:0">🛒 Marketplace</h2><small style="opacity:.75">Pay USDT or Naira · $BNVA coming soon at Mainnet · Core fee '+FEE+'%</small></div></div>'
 +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:16px 0"><b>➕ Sell Item</b>'
 +'<input id="bmTitle" placeholder="Item name" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:10px">'
-+'<input id="bmPrice" type="number" placeholder="Price in $BNVA only e.g. 10 $BNVA" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
++'<input id="bmPrice" type="number" placeholder="Price in $BNVA (coming soon at Mainnet)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<input id="bmQty" type="number" min="1" placeholder="Quantity available e.g. 10" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<textarea id="bmDesc" placeholder="Description, condition, location" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px;min-height:70px"></textarea>'
 +'<input id="bmImg" type="file" accept="image/*" style="margin-top:10px;color:#fff"><img id="bmPrev" style="width:100%;border-radius:12px;margin-top:8px;display:none">'
@@ -2276,7 +2276,7 @@ setInterval(function(){
  if(home&&!home.classList.contains('hidden')&&!document.getElementById('bmOpen')){
   var btn=document.createElement('button');btn.id='bmOpen';
   btn.style.cssText='width:100%;padding:16px;border:0;border-radius:16px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;font-weight:900;font-size:17px;margin:12px 0';
-  btn.textContent='🛒 Marketplace - Buy & Sell with $BNVA';
+  btn.textContent='🛒 Marketplace - Buy & Sell';
   btn.onclick=function(){page.style.display='block';render();};
   home.insertBefore(btn,home.firstChild);
  }
@@ -4171,7 +4171,7 @@ var css=document.createElement('style');css.textContent=`
 `;document.head.appendChild(css);
 setInterval(function(){var page=document.getElementById('bnMarketPage');if(!page||document.getElementById('bnJumiaBanner'))return;
 var search=document.getElementById('bmSearch');if(!search)return;
-var banner=document.createElement('div');banner.id='bnJumiaBanner';banner.innerHTML='<b style="font-size:22px">BitNova Mall</b><br><small>Buy & sell worldwide · Pay $BNVA only · Escrow protected</small>';
+var banner=document.createElement('div');banner.id='bnJumiaBanner';banner.innerHTML='<b style="font-size:22px">BitNova Mall</b><br><small>Buy & sell worldwide · USDT & Naira available · $BNVA coming soon at Mainnet</small>';
 search.parentNode.insertBefore(banner,search.nextSibling);
 var cats=document.createElement('div');cats.id='bnCats';
 ['All','Phones','Fashion','Electronics','Home','Beauty','Cars','Food'].forEach(function(c){var b=document.createElement('button');b.textContent=c;b.onclick=function(){search.value=c=='All'?'':c;search.dispatchEvent(new Event('input'))};cats.appendChild(b)});
@@ -4180,3 +4180,124 @@ banner.parentNode.insertBefore(cats,banner.nextSibling);
 var sellBox=page.children[1];
 if(sellBox){sellBox.style.display='none';sellBox.style.margin='0 12px 12px';var t=document.createElement('button');t.id='bnSellToggle';t.textContent='➕ Sell on BitNova';t.onclick=function(){sellBox.style.display=sellBox.style.display=='none'?'block':'none'};cats.parentNode.insertBefore(t,cats.nextSibling);}
 },800);})();</script>
+<script>(function(){if(window._bn86)return;window._bn86=1;
+var items={},orders={},listening=false;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');}
+function listen(){if(listening||!window.db||!window.onValue)return;listening=true;
+ window.onValue(window.ref(window.db,'marketplace'),function(snap){items=snap.val()||{};});
+ window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};renderCore();});}
+/* seller extra fields */
+setInterval(function(){listen();
+ var price=document.getElementById('bmPrice');
+ if(price&&!document.getElementById('bmPriceUsdt')){
+  var d=document.createElement('div');
+  d.innerHTML='<input id="bmPriceUsdt" type="number" step="any" placeholder="Price in USDT e.g. 5" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+  +'<input id="bmPriceNaira" type="number" placeholder="Price in Naira e.g. 7500" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+  +'<input id="bmUsdtAddr" placeholder="Your USDT wallet address (TON network) for receiving payment" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+  +'<small style="opacity:.8">💵 USDT available · 🇳🇬 Naira available · $BNVA payment coming soon at Mainnet</small>';
+  price.parentNode.insertBefore(d,price.nextSibling);
+ }
+ /* announcement edit heading */
+ var list=document.getElementById('bnAnnList');
+ if(list&&!document.getElementById('bnAnnEditHead')){
+  var h=document.createElement('div');h.id='bnAnnEditHead';h.innerHTML='<b>✏️ Edit / Delete Announcement</b><p style="opacity:.75;margin:4px 0">Tap Edit on any announcement below, change title, text or picture, then tap Save Edit.</p>';
+  list.parentNode.insertBefore(h,list);
+ }
+},800);
+/* robust announcement edit */
+var oldEdit=window.bnEditAnn;
+window.bnEditAnn=function(id){var a=(window._bnAnnItems||{})[id];if(!a)return alert('Announcement not loaded yet');
+ window._bnEditId=id;window._bnAnnImage=a.image||'';
+ var t=document.getElementById('bnAnnTitle'),x=document.getElementById('bnAnnText');
+ if(t)t.value=a.title||'';if(x)x.value=a.text||a.body||a.message||a.content||'';
+ var pv=document.getElementById('bnAnnPreview');if(pv){if(a.image){pv.src=a.image;pv.style.display='block';}else pv.style.display='none';}
+ var b=document.getElementById('bnAnnSend');if(b)b.textContent='💾 Save Edit';
+ var box=document.getElementById('bnAnnounceBox');if(box)box.scrollIntoView({behavior:'smooth'});};
+/* intercept sell to save USDT/Naira prices */
+document.addEventListener('click',async function(e){
+ if(e.target.id!='bmList')return;
+ var usdt=+((document.getElementById('bmPriceUsdt')||{}).value||0);
+ var naira=+((document.getElementById('bmPriceNaira')||{}).value||0);
+ if(!usdt&&!naira)return; /* old BNVA-only listing still works */
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var t=document.getElementById('bmTitle').value.trim();
+ if(!t)return alert('Enter item name');
+ var m=window.myProfile||{},prev=document.getElementById('bmPrev');
+ try{await window.push(window.ref(window.db,'marketplace'),{
+  title:t,price:+document.getElementById('bmPrice').value||0,priceUsdt:usdt||null,priceNaira:naira||null,
+  sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',
+  desc:document.getElementById('bmDesc').value.trim(),
+  image:(prev&&prev.style.display!='none')?prev.src:'',
+  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'available',
+  qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),
+  country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,
+  duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+  alert('✅ Item listed with USDT / Naira price');
+ }catch(err){alert('Failed: '+err.message);}
+},true);
+/* buy modal */
+document.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('[data-buy]'):null;if(!b)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var id=b.dataset.buy,it=items[id];if(!it)return alert('Item loading, tap again');
+ var old=document.getElementById('bn86Buy');if(old)old.remove();
+ var d=document.createElement('div');d.id='bn86Buy';
+ d.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.8);overflow:auto;padding:18px;font-family:system-ui';
+ d.innerHTML='<div style="background:#0c2418;color:#fff;border:1px solid #1f7a4d;border-radius:20px;padding:20px;max-width:480px;margin:auto">'
+ +'<h3 style="margin:0 0 6px">🛒 '+esc(it.title)+'</h3><small>Seller '+esc(it.sellerName)+' · 📍 '+esc((it.country||'')+' '+(it.state||''))+'</small>'
+ +'<input id="bn86Loc" placeholder="Your location / pickup location e.g. Wuse, Abuja" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:14px">'
+ +'<input id="bn86Phone" placeholder="Your phone number" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+ +'<div style="margin-top:14px;line-height:2">'
+ +'<label><input type="radio" name="bn86Pay" value="USDT"> 💵 Pay with USDT '+(it.priceUsdt?('— <b>'+it.priceUsdt+' USDT</b>'):'— seller has not set USDT price')+'</label><br>'
+ +'<label><input type="radio" name="bn86Pay" value="NGN"> 🇳🇬 Pay with Naira '+(it.priceNaira?('— <b>₦'+Number(it.priceNaira).toLocaleString()+'</b>'):'— seller has not set Naira price')+'</label><br>'
+ +'<label style="opacity:.6"><input type="radio" disabled> 🪙 Pay with $BNVA — Coming soon at Mainnet</label></div>'
+ +'<div id="bn86Info" style="margin-top:10px;line-height:1.6"></div>'
+ +'<button id="bn86Go" style="width:100%;padding:15px;border:0;border-radius:14px;background:#ff8a00;font-weight:900;margin-top:14px">Place Order</button>'
+ +'<button id="bn86Close" style="width:100%;padding:13px;border:0;border-radius:14px;background:#123524;color:#fff;font-weight:900;margin-top:8px">Close</button></div>';
+ document.body.appendChild(d);
+ d.querySelector('#bn86Close').onclick=function(){d.remove();};
+ d.querySelectorAll('input[name=bn86Pay]').forEach(function(r){r.onchange=function(){
+  var info=d.querySelector('#bn86Info');
+  if(r.value=='USDT')info.innerHTML=it.sellerUsdtAddress?('Send <b>'+it.priceUsdt+' USDT</b> (TON network, same as BitNova wallet) to seller address:<br><b style="word-break:break-all">'+esc(it.sellerUsdtAddress)+'</b><br>Then tap Place Order. Core Team confirms before seller delivers. Do not send to any other address.'):'Seller did not add USDT address. Message seller '+esc(it.sellerName)+' first.';
+  else info.innerHTML='Same as VTU Naira payment:<br>Bank: <b>Moniepoint</b><br>Account Name: <b>Nankpak Felix Isah</b><br>Account Number: <b>9055572247</b><br>Transfer <b>₦'+Number(it.priceNaira||0).toLocaleString()+'</b>, use order code shown after Place Order as narration, then Core Team confirms.';
+ };});
+ d.querySelector('#bn86Go').onclick=async function(){
+  var loc=d.querySelector('#bn86Loc').value.trim(),phone=d.querySelector('#bn86Phone').value.trim();
+  var pay=(d.querySelector('input[name=bn86Pay]:checked')||{}).value;
+  if(!loc)return alert('Enter your location / pickup location');
+  if(!pay)return alert('Choose USDT or Naira. $BNVA is coming soon at Mainnet.');
+  if(pay=='USDT'&&!it.priceUsdt)return alert('Seller has not set USDT price');
+  if(pay=='NGN'&&!it.priceNaira)return alert('Seller has not set Naira price');
+  var amount=pay=='USDT'?+it.priceUsdt:+it.priceNaira;
+  var fee=+(amount*5/100).toFixed(6),sellerGets=+(amount-fee).toFixed(6);
+  var code='BM'+Date.now().toString().slice(-8);
+  try{
+   var qtyLeft=(it.qty==null?1:+it.qty);if(qtyLeft<=0)return alert('Sold out');
+   await window.update(window.ref(window.db,'marketplace/'+id),{qty:qtyLeft-1,status:(qtyLeft-1<=0?'soldout':'available')});
+   await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:pay,coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:'payment_claimed',coreConfirmed:false,buyerConfirmed:false});
+   alert('✅ Order placed\nCode: '+code+'\nPayment: '+(pay=='USDT'?amount+' USDT':'₦'+amount.toLocaleString())+'\nYour location: '+loc+'\n\n'+(pay=='NGN'?'Use code '+code+' as transfer narration. ':'')+'Core Team will confirm payment. Contact seller '+it.sellerName+' for delivery/pickup.');
+   d.remove();
+  }catch(err){alert('Order failed: '+err.message);}
+ };
+},true);
+/* core: USDT/Naira orders with buyer location, no BNVA credit */
+function renderCore(){
+ var sales=document.getElementById('bnMarketSales');if(!sales)return;
+ var box=document.getElementById('bn86Core');
+ if(!box){box=document.createElement('div');box.id='bn86Core';box.style.cssText='margin-top:14px';sales.appendChild(box);}
+ var list=Object.entries(orders).filter(function(e){return e[1].currency&&e[1].currency!='BNVA';}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;}).slice(0,20);
+ box.innerHTML='<b>💵🇳🇬 USDT / Naira Orders</b>'+(list.length?list.map(function(e){var o=e[1];
+  return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-top:8px"><b>'+esc(o.title)+'</b> · '+esc(o.code||'')+'<br>'
+  +(o.currency=='USDT'?o.price+' USDT':'₦'+Number(o.price).toLocaleString())+' · Seller gets '+(o.currency=='USDT'?o.sellerGets+' USDT':'₦'+Number(o.sellerGets).toLocaleString())+' · Core fee 5%: '+o.coreFee+'<br>'
+  +'📍 Buyer location / pickup: <b>'+esc(o.buyerLocation||o.pickupLocation||'-')+'</b><br>📞 '+esc(o.buyerPhone||'-')+' · Seller '+esc(o.sellerName||'')+'<br>Status: <b>'+esc(o.status)+'</b>'
+  +(o.status!='released'&&o.status!='refunded'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-bn86confirm="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Payment</button><button data-bn86release="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900">Mark Released</button><button data-bn86refund="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#ef4444;color:#fff;font-weight:900">Mark Refunded</button></div>':'')
+  +'</div>';}).join(''):'<p style="opacity:.75">No USDT/Naira order yet</p>');
+}
+document.addEventListener('click',async function(e){
+ var c=e.target.dataset&&(e.target.dataset.bn86confirm||e.target.dataset.bn86release||e.target.dataset.bn86refund);if(!c)return;
+ var st=e.target.dataset.bn86confirm?'core_confirmed':(e.target.dataset.bn86release?'released':'refunded');
+ if(st!='core_confirmed'&&!confirm('Confirm you have actually sent this USDT/Naira payment outside BNVA balance?'))return;
+ try{await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:st,coreConfirmed:true,updatedAt:Date.now()});alert('✅ '+st);}catch(err){alert(err.message);}
+});
+setInterval(renderCore,2000);
+})();</script>
