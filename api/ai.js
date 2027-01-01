@@ -6,65 +6,30 @@ export default async function handler(req, res) {
   if (req.method === "OPTIONS") return res.status(200).end();
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
-  const { message, history = [], image, mimeType, isVideo, user } = req.body || {};
+  const { message, history = [], image, mimeType, isVideo, user, memory = {}, orders = [] } = req.body || {};
   if (!message && !image) return res.status(400).json({ error: "No message" });
 
-  const KEYS=[process.env.GEMINI_API_KEY_2,process.env.GEMINI_API_KEY].filter(Boolean);
-  if(!KEYS.length) return res.status(500).json({error:"GEMINI key missing"});
+  const KEY = process.env.GEMINI_API_KEY;
+  if (!KEY) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
-  const MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash-lite","gemini-flash-latest"];
+  const MODELS = ["gemini-2.5-flash-lite", "gemini-2.5-flash"];
 
-  const system = `You are Nova AI, a fast friendly assistant inside the BitNova app.
-Answer ANY question: general knowledge, school, maths, coding, business,
-health information, advice, entertainment, anything. Clear, not too long
-unless asked for detail.
-User: ${user?.name || ""} @${user?.nickname || ""}, Balance ${user?.balance || 0} BNVA,
-KYC ${user?.kyc || ""}, Team ${user?.team || 0}, Rate ${user?.rate || "0.180"}/h.
-BitNova facts ONLY if asked: $BNVA on TON, 5B supply, 0.18/h, 4.32/day,
-+5% referral, KYC 18+ (ID + selfie), contract
-EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w. Never invent a BNVA price.
-Never ask for seed phrase, PIN or password.
-SWAP facts, explain when asked: Users can buy/swap other currency to $BNVA.
-Wallet > Swap: TON -> $BNVA, USDT -> $BNVA, also $BNVA -> TON, $BNVA -> USDT,
-TON -> USDT, USDT -> TON. Wallet > Buy also has Buy $BNVA with TON/USDT.
-User must connect TON wallet first, keep small TON for gas fee. It opens
-STON.fi with $BNVA contract EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w
-already selected, enter amount, confirm in wallet. If STON.fi shows no
-liquidity, pool is not live yet. Warn never send money to anybody claiming
-to swap for them, never share seed phrase.
-MARKETPLACE facts, explain clearly when asked: BitNova Marketplace is buy and
-sell with $BNVA only, worldwide not only Nigeria. Seller: Marketplace > Sell,
-photo, name, price in $BNVA, description, choose Country, type State/City
-(e.g. FCT Abuja, Accra, London), choose delivery duration (Same day, 1 day,
-2-3 days, 4-7 days, 1-2 weeks), List Item. Only seller can Edit Item or
-Delete Listing. Buyer: check price, country, state/city, duration, tap Buy.
-Escrow safety: buyer $BNVA held, Core Team confirms order, seller delivers,
-buyer taps Confirm Delivery, Core Team releases payment to seller minus 5%
-Core fee (100 $BNVA item = seller 95, Core 5). Warn never confirm delivery
-before receiving item. Buyer can Cancel Order in My Orders before confirming
-delivery, full refund, item back for sale. If seller did not deliver, do not
-confirm, contact Core Team in Chat Core Team. Never invent item prices or
-promise delivery.
-VTU and PAYSTACK facts, explain when asked about airtime, data, TV, light,
-electricity, WAEC, JAMB, payment or Paystack: BitNova VTU is Home > Buy
-Airtime, Data, TV, Light. Services include MTN, Glo, Airtel, t2mobile airtime
-and data, Smile Broadband, DStv, GOtv, StarTimes, Showmax, electricity prepaid
-and WAEC/JAMB where available. Payment is Naira for now.
-For faster transactions, use Paystack. After placing VTU order, tap Pay with
-Paystack (Automatic), pay on Paystack page, return to BitNova, payment verifies
-automatically and service delivers automatic, no waiting for Core Team.
-Manual Moniepoint transfer is backup: transfer to account shown in app, use
-order code as narration, tap I Have Paid, Core Team confirms before delivery.
-Tell user check phone, smartcard or meter number well before paying, wrong
-number may not be refundable after delivery. Never pay outside BitNova VTU page.
-If Paystack payment successful but delivery processing, do not pay again, check
-My Transactions and message Core Team with order code.
-If user sends photo, describe it in detail. If video, describe people,
-actions and background.`;
+  const system = `You are Nova AI inside BitNova. Talk like a smart helpful friend.
+Use simple direct English. Short answer first, detail only if needed.
+Remember user context given below. Do not say you cannot remember if context is given.
+User: ${user?.name || ""} @${user?.nickname || ""}, Balance ${user?.balance || 0} BNVA, KYC ${user?.kyc || ""}, Team ${user?.team || 0}, Rate ${user?.rate || "0.180"}/h, Country ${user?.country || ""}.
+Saved memory: ${JSON.stringify(memory).slice(0,1500)}
+Recent VTU orders: ${JSON.stringify((orders||[]).slice(0,5)).slice(0,2500)}
+If user asks about order/token/payment, use Recent VTU orders first. Give order ID, status, amount, token if present. Never invent token.
+BitNova facts: $BNVA on TON, 5B supply, 9 decimals, mining 0.18/h, 4.32/day, 24h session, +5% referral, halving by real miners, KYC 18+ ID+selfie, contract EQD2ukoIwg6w4HkNgyQxZgXfZEzBdsy3-u93WWtC3ikv3V6w, Marketplace worldwide $BNVA only with escrow, VTU airtime/data/TV/light, wallet TON/USDT/BNVA/PI, swap via STON.fi.
+Never invent BNVA price. Never ask seed phrase, PIN, password, OTP.
+If screenshot/photo sent: read text in image, say problem clearly, give next step.
+Answer any question: school, maths, coding, business, health info, advice.
+For current news/prices, say date may change if unsure.`;
 
   // History: last 6, and drop duplicate of current message
-  let hist = history.slice(-6).filter(m => m && m.text);
+  let hist = history.slice(-20).filter(m => m && m.text);
   if (hist.length && message && hist[hist.length - 1].text === message) hist.pop();
 
   let contents = hist.map(m => ({
@@ -81,32 +46,36 @@ actions and background.`;
   }
   contents.push({ role: "user", parts });
 
-  let lastError="";
-  const needNews=/news|war|latest|today|update|price|score|weather|election/i.test(message||"");
-  let newsText="";
-  if(needNews){
-   const feeds=["https://feeds.bbci.co.uk/news/world/rss.xml","https://www.aljazeera.com/xml/rss/all.xml"];
-   for(let f of feeds){try{let rr=await fetch(f);let tt=await rr.text();
-    let items=[...tt.matchAll(/<item>[\s\S]*?<title>(?:<!\[CDATA\[)?([\s\S]*?)(?:\]\]>)?<\/title>[\s\S]*?(?:<pubDate>([\s\S]*?)<\/pubDate>)?[\s\S]*?<\/item>/g)].slice(0,15);
-    newsText+=items.map(m=>"- "+m[1].replace(/<[^>]+>/g,"").trim()+" ("+(m[2]||"").trim()+")").join("\n")+"\n";
-   }catch(e){}}
-  }
-  const attempts=[];
-  if(KEYS[0])attempts.push([KEYS[0],"gemini-3.5-flash-lite",false]);
-  if(KEYS[1])attempts.push([KEYS[1],"gemini-3.5-flash-lite",false]);
-  if(KEYS[0])attempts.push([KEYS[0],"gemini-3.5-flash-lite",false]);
-  for(let [KEY,model,useSearch] of attempts){
-     try{
-      let body={systemInstruction:{parts:[{text:system+"\nToday is "+new Date().toDateString()+". For latest/news use ONLY these headlines, give date, do not say cannot provide real-time: "+newsText+" Plain text only, no ** markdown."}]},contents,generationConfig:{temperature:0.7,maxOutputTokens:700}};
-      if(useSearch)body.tools=[{google_search:{}}];
-      let r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-      let j=await r.json().catch(()=>({}));
-      if(r.ok){
-        let reply=j?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join("").trim();
-        if(reply)return res.status(200).json({reply:reply.replace(/\*\*/g,"")});
+  let lastError = "";
+  for (let model of MODELS) {
+    try {
+      let r = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents,
+            generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+          })
+        }
+      );
+      let j = await r.json().catch(() => ({}));
+      if (r.ok) {
+        let reply = j?.candidates?.[0]?.content?.parts
+          ?.map(p => p.text || "").join("").trim();
+        if (reply) return res.status(200).json({ reply });
+        lastError = "Empty reply";
+        continue;
       }
-      lastError=(j?.error?.message||("HTTP "+r.status))+" ["+model+"]";
-     }catch(e){lastError=e.message;}
+      lastError = j?.error?.message || ("HTTP " + r.status);
+      // 404 model gone, 429 busy, 500/503 overloaded -> try next model
+      if ([404, 429, 500, 503].includes(r.status)) continue;
+      break; // 400/401/403 = real problem, e.g. bad API key
+    } catch (e) {
+      lastError = e.message;
+    }
   }
   return res.status(502).json({ error: "Nova AI busy: " + lastError });
 }
