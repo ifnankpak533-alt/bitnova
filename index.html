@@ -2254,7 +2254,8 @@ page.style.cssText='position:fixed;inset:0;z-index:99990;background:#06130d;colo
 page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id="bmBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:20px">←</button><div><h2 style="margin:0">🛒 Marketplace</h2><small style="opacity:.75">Pay USDT or Naira · $BNVA coming soon at Mainnet · Core fee '+FEE+'%</small></div></div>'
 +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:16px 0"><b>➕ Sell Item</b>'
 +'<input id="bmTitle" placeholder="Item name" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:10px">'
-+'<input id="bmPrice" type="number" placeholder="Price in $BNVA (coming soon at Mainnet)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
++'<select id="bmCategory" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px"><option value="">Choose Category</option><option>Phones</option><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Cars</option><option>Food</option><option>Games</option></select>'
+ +'<input id="bmPrice" type="number" placeholder="Price in $BNVA (coming soon at Mainnet)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<input id="bmQty" type="number" min="1" placeholder="Quantity available e.g. 10" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<textarea id="bmDesc" placeholder="Description, condition, location" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px;min-height:70px"></textarea>'
 +'<input id="bmImg" type="file" accept="image/*" multiple style="margin-top:10px;color:#fff"><img id="bmPrev" style="width:100%;border-radius:12px;margin-top:8px;display:none">'
@@ -2271,7 +2272,7 @@ document.getElementById('bmList').onclick=async function(){
  var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
  if(!t||!pr||pr<=0)return alert('Enter item name and price');
  var m=window.myProfile||{};
- try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
  try{var _txt='Item: '+t+'\nPrice: ₦'+Number(pr).toLocaleString()+'\nSeller: @'+(m.nickname||'user')+'\nLocation: '+document.getElementById('bmCountry').value+' '+document.getElementById('bmState').value+'\nQuantity: '+document.getElementById('bmQty').value+'\nDate: '+new Date().toLocaleString()+'\n\nThank you for using BitNova Mall.';
  if(m.email)fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:m.email,subject:'BitNova Mall: Item Submitted for Review',text:'Your item has been submitted. Core Team will review and approve before buyers see it.\n\n'+_txt})});
  fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:'ifnankpak533@gmail.com',subject:'BitNova Mall: New Item Waiting Approval - '+t,text:'A new Marketplace item is waiting for Core Team approval.\n\n'+_txt+'\nSeller Email: '+(m.email||'')+'\n\nOpen BitNova Core Team to approve or reject.'})});}catch(_e){}
@@ -4273,7 +4274,7 @@ document.addEventListener('click',async function(e){
   sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',
   desc:document.getElementById('bmDesc').value.trim(),
   image:(window._bn99Images&&window._bn99Images[0])||((prev&&prev.style.display!='none')?prev.src:''),images:window._bn99Images||[],
-  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'pending_review',
+  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',status:'pending_review',
   qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),
   country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,
   duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
@@ -4448,7 +4449,16 @@ function listen(){if(listening||!window.db||!window.onValue)return;listening=tru
  window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};if(page.style.display!='none'&&view=='account')render();});}
 setInterval(listen,800);
 function list(){return Object.entries(items).filter(function(e){var it=e[1];
- return (it.status=='available'||it.status=='soldout')&&(!query||(it.title+' '+it.desc).toLowerCase().indexOf(query)>=0)&&(!cat||(it.title+' '+it.desc).toLowerCase().indexOf(cat.toLowerCase())>=0);
+ var txt=((it.title||'')+' '+(it.desc||'')+' '+(it.category||'')).toLowerCase();
+  var kw={Electronics:['electronic','toaster','sandwich maker','tv','television','fridge','freezer','fan','blender','microwave','air conditioner','iron','kettle','washing machine','generator','inverter','speaker','earbud','charger','laptop','computer','oven','cooker'],
+  Phones:['phone','iphone','samsung','tecno','infinix','redmi','android'],
+  Fashion:['shirt','shoe','sneaker','dress','bag','watch','cloth','trouser','gown','heel'],
+  Home:['furniture','bed','chair','table','sofa','kitchen','mattress','wardrobe','curtain'],
+  Beauty:['cream','perfume','makeup','hair','wig','soap','lotion','beauty'],
+  Cars:['car','toyota','honda','benz','vehicle','tyre','tire'],
+  Food:['food','rice','beans','oil','yam','garri','snack','drink'],
+  Games:['game','ps4','ps5','xbox','console','controller']}[cat]||[cat.toLowerCase()];
+  return (it.status=='available'||it.status=='soldout')&&(!query||txt.indexOf(query)>=0)&&(!cat||it.category==cat||kw.some(function(k){return txt.indexOf(k)>=0;}));
 }).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});}
 function card(e){var it=e[1],id=e[0];
  return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;overflow:hidden;position:relative">'
@@ -4536,7 +4546,7 @@ document.addEventListener('click',function(e){
  var navb=e.target.closest?e.target.closest('[data-bn89nav]'):null;
  if(navb){view=navb.dataset.bn89nav;render();page.scrollTop=0;return;}
  var c=e.target.closest?e.target.closest('[data-bn89cat]'):null;
- if(c){cat=c.dataset.bn89cat;view='home';render();return;}
+ if(c){cat=c.dataset.bn89cat;view='cats';render();page.scrollTop=0;return;}
  var cartb=e.target.closest?e.target.closest('[data-bn89cart]'):null;
  if(cartb){var id=cartb.dataset.bn89cart;if(cart.indexOf(id)<0)cart.push(id);save();alert('✅ Cart successfully updated');render();return;}
  var wb=e.target.closest?e.target.closest('[data-bn89wish]'):null;
