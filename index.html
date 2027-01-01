@@ -4491,3 +4491,38 @@ document.addEventListener('click',function(e){
 },true);
 window.openMarketplace=function(){listen();page.style.display='block';render();};
 })();</script>
+<script>(function(){if(window._bn91)return;window._bn91=1;
+setInterval(function(){
+ /* Account / Sell page statement */
+ var sell=document.getElementById('bn89Sell');
+ if(sell&&!document.getElementById('bn91Fee')){
+  var d=document.createElement('div');d.id='bn91Fee';
+  d.style.cssText='background:#123524;border:1px solid #ff8a00;border-radius:14px;padding:14px;margin:14px 0;line-height:1.7';
+  d.innerHTML='<b>🧾 Core Team Percentage Statement</b><br>'
+  +'Core Team takes <b style="color:#ff8a00">5%</b> from each item bought.<br>'
+  +'Seller receives <b>95%</b> after buyer confirms delivery.<br>'
+  +'Example: Item ₦10,000 → Core Team ₦500, Seller ₦9,500.<br>'
+  +'Example: Item 10 USDT → Core Team 0.5 USDT, Seller 9.5 USDT.<br>'
+  +'<small style="opacity:.8">Same 5% will apply to $BNVA at Mainnet.</small>';
+  sell.parentNode.insertBefore(d,sell.nextSibling);
+ }
+ /* Checkout statement */
+ var buy=document.getElementById('bn86Buy');
+ if(buy&&!document.getElementById('bn91BuyFee')){
+  var go=document.getElementById('bn86Go');
+  if(go){var b=document.createElement('div');b.id='bn91BuyFee';
+   b.style.cssText='background:#123524;border:1px solid #ff8a00;border-radius:12px;padding:12px;margin-top:12px;line-height:1.6';
+   b.innerHTML='🧾 <b>Core Team percentage: 5%</b> of this item price.<br>Seller receives 95% after you confirm delivery.';
+   go.parentNode.insertBefore(b,go);}
+ }
+ /* Product detail statement */
+ var detail=document.getElementById('bn89Detail');
+ if(detail&&!document.getElementById('bn91DetailFee')){
+  var h=detail.querySelectorAll('h3');
+  for(var i=0;i<h.length;i++){if(h[i].textContent.indexOf('Product Details')>-1){
+   var p=document.createElement('p');p.id='bn91DetailFee';
+   p.style.cssText='background:#123524;border:1px solid #ff8a00;border-radius:12px;padding:12px;line-height:1.6';
+   p.innerHTML='🧾 <b>Core Team percentage: 5%</b> from each item bought. Seller receives 95% after buyer confirms delivery.';
+   h[i].parentNode.insertBefore(p,h[i].nextSibling);break;}}
+ }
+},700);})();</script>
