@@ -3801,7 +3801,7 @@ function renderCore(){
     return;
    }
    if(!confirm('Change order to '+b.dataset.vtuAct+'?'))return;
-   try{await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:b.dataset.vtuAct,updatedAt:Date.now()});alert('✅ Done');}
+   try{await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:b.dataset.vtuAct,updatedAt:Date.now()});o.status=b.dataset.vtuAct;if(o.status=='REFUNDED')await bnAlert(o,'Refund sent','Your refund has been sent. Please check your bank account.');if(o.status=='REJECTED')await bnAlert(o,'Order rejected','Contact Core Team if you need help.');alert('✅ Done');}
    catch(e){alert('Failed: '+e.message);}
   };});
  }
@@ -4110,7 +4110,7 @@ setInterval(function(){
  if(auth&&!document.getElementById('bnVersion')){
   var v=document.createElement('p');v.id='bnVersion';
   v.style.cssText='text-align:center;opacity:.55;font-size:12px;margin-top:12px';
-  v.textContent='BitNova V2.73';auth.appendChild(v);
+  v.textContent='BitNova V2.74';auth.appendChild(v);
  }
 },400);
 })();
