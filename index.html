@@ -3536,10 +3536,11 @@ async function placeOrder(){
  if(((service=='data'&&o.network!='Smile')||service=='airtime'||service=='exam'||service=='light'||service=='tv')&&!/^0\d{10}$/.test(o.phone||''))return alert('Enter correct 11-digit phone number starting with 0');
  if(!confirm('Check well:\n'+o.item+'\n'+(o.phone||o.smartcard||o.meter||'')+(o.customerName?'\nName: '+o.customerName:'')+'\nTotal: '+money(o.total)+'\n\nContinue?'))return;
  try{
-  var r=await window.push(window.ref(window.db,'vtuOrders'),o);
+  o.email=(window.myProfile&&window.myProfile.email)||'';var r=await window.push(window.ref(window.db,'vtuOrders'),o);bnAlert(o,'Order placed','Please complete payment. Use order code as narration.');
   o._key=r.key;currentOrder=o;showPay(o);
  }catch(e){alert('Order failed: '+e.message+'\nCore Team must add vtuOrders Firebase rule.');}
 }
+function bnAlert(o,title,extra){if(!o||!o.email)return;fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:o.email,subject:'BitNova: '+title+' '+o.code,text:title+'\n\nOrder: '+o.code+'\nService: '+(o.item||o.service)+'\nAmount: '+money(o.total)+'\nStatus: '+(o.status||'')+(o.token?'\nToken/PIN: '+o.token:'')+(extra?'\n'+extra:'')+'\n\nThank you for using BitNova.'})}).catch(function(){});}
 function showPay(o){
  var b=document.getElementById('vtuPayBox');if(!b)return;
  b.innerHTML='<div style="margin-top:18px;background:#fff;color:#111;border-radius:16px;padding:18px;line-height:1.7">'
@@ -3561,7 +3562,7 @@ function showPay(o){
   }catch(e){alert('Paystack failed: '+e.message);this.disabled=false;}
  };
  document.getElementById('vtuPaid').onclick=async function(){
-  try{await window.update(window.ref(window.db,'vtuOrders/'+o._key),{status:'PAYMENT_CLAIMED',paidClaimedAt:Date.now()});
+  try{await window.update(window.ref(window.db,'vtuOrders/'+o._key),{status:'PAYMENT_CLAIMED',paidClaimedAt:Date.now()});o.status='PAYMENT_CLAIMED';bnAlert(o,'Payment claim received','Core Team will confirm and deliver.');
   b.innerHTML='<div style="margin-top:18px;background:#123524;border-radius:16px;padding:18px;line-height:1.6">✅ Payment claim sent.<br>Order code: <b>'+o.code+'</b><br>Core Team will confirm your transfer, then deliver your '+esc(o.item)+'.</div>';
   }catch(e){alert('Failed: '+e.message);}
  };
@@ -3784,7 +3785,7 @@ function renderCore(){
     var tk=prompt(o.service=='light'?'Paste light TOKEN here. User will see it:':'Paste PIN here. User will see it:',o.token||'');
     if(!tk)return alert('Token/PIN empty. Not marked delivered.');
     if(!confirm('Save token and mark DELIVERED?'))return;
-    try{await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:'DELIVERED',token:tk.trim(),updatedAt:Date.now()});alert('✅ Delivered, token saved');}catch(e){alert('Failed: '+e.message);}
+    try{await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:'DELIVERED',token:tk.trim(),updatedAt:Date.now()});o.status='DELIVERED';o.token=tk.trim();bnAlert(o,'Delivered successfully');alert('✅ Delivered, token saved');}catch(e){alert('Failed: '+e.message);}
     return;
    }
    if(b.dataset.vtuAct=='REFUNDED'&&!confirm('Have you sent full refund to user bank already?'))return;
@@ -3794,7 +3795,7 @@ function renderCore(){
     try{
      var r=await fetch('/api/vtu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({orderKey:b.dataset.k,service:o.service,network:o.network,item:o.item,phone:o.phone,amount:o.amount,code:o.code,planCode:o.planCode||'',provider:o.provider||'',smartcard:o.smartcard||'',packageCode:o.packageCode||'',disco:o.disco||'',meter:o.meter||'',meterType:o.meterType||''})});
      var j=await r.json().catch(function(){return{};});
-     if(r.ok&&j.ok){await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:'DELIVERED',phone:o.phone,deliveryError:'',updatedAt:Date.now(),deliveryRef:j.ref||'',token:j.token||o.token||''});alert('✅ Delivered automatically');}
+     if(r.ok&&j.ok){await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:'DELIVERED',phone:o.phone,deliveryError:'',updatedAt:Date.now(),deliveryRef:j.ref||'',token:j.token||o.token||''});o.status='DELIVERED';o.token=j.token||o.token||'';bnAlert(o,'Delivered successfully');alert('✅ Delivered automatically');}
      else{await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{status:'PAID_CONFIRMED',phone:o.phone,updatedAt:Date.now(),deliveryError:String(j.error||'Auto delivery failed')});alert('Payment confirmed, but auto delivery failed:\n'+(j.error||'Unknown error')+'\nDeliver manually on ClubKonnect, then Mark Delivered.');}
     }catch(e){alert('Failed: '+e.message);}
     return;
@@ -4109,7 +4110,7 @@ setInterval(function(){
  if(auth&&!document.getElementById('bnVersion')){
   var v=document.createElement('p');v.id='bnVersion';
   v.style.cssText='text-align:center;opacity:.55;font-size:12px;margin-top:12px';
-  v.textContent='BitNova V2.69';auth.appendChild(v);
+  v.textContent='BitNova V2.70';auth.appendChild(v);
  }
 },400);
 })();
