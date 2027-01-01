@@ -4428,7 +4428,7 @@ function render(){
   var hh=Math.floor(ms/3600000),mm=Math.floor(ms%3600000/60000);
   body='<div style="margin:0 12px;background:linear-gradient(90deg,#16a34a,#ff8a00);border-radius:14px;padding:18px"><b style="font-size:22px">BitNova Mall</b><br><small>USDT & Naira available · $BNVA coming soon at Mainnet · Escrow protected</small></div>'
   +'<div style="display:flex;gap:10px;overflow:auto;padding:14px 12px">'+cats.map(function(c){return '<button data-bn89cat="'+c+'" style="flex:none;border:0;background:none;color:#fff;text-align:center"><span style="display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#ff8a00;font-size:28px">'+({Phones:'📱',Fashion:'👕',Electronics:'📺',Home:'🏠',Beauty:'💄',Cars:'🚗',Food:'🍔',Games:'🎮'}[c])+'</span><small>'+c+'</small></button>';}).join('')+'</div>'
-  +'<div style="margin:0 12px;background:#7f1d1d;border-radius:14px;padding:14px"><b style="font-size:20px">⚡ Flash Sales</b> <span style="background:#fff;color:#111;border-radius:999px;padding:4px 10px;font-weight:900">⏰ '+hh+'h : '+mm+'m left</span></div>'
+  +'<div style="margin:0 12px;background:#7f1d1d;border-radius:14px;padding:14px"><b style="font-size:20px">⚡ Flash Sales</b> <span id="bn98FlashTimer" style="background:#fff;color:#111;border-radius:999px;padding:4px 10px;font-weight:900">⏰ '+hh+'h : '+mm+'m left</span></div>'
   +grid(l.slice(0,10))
   +'<h3 style="padding:0 12px;margin:8px 0">Top selling items</h3>'+grid(l.slice(10).length?l.slice(10):l);
  }else if(view=='cats'){
@@ -4635,4 +4635,58 @@ setInterval(function(){
   window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};banner();salesBox();});}
  banner();salesBox();
 },900);
+})();</script>
+<script>(function(){if(window._bn97)return;window._bn97=1;
+var items={},listening=false;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+async function editPrice(id){
+ var snap=await window.get(window.ref(window.db,'marketplace/'+id));var it=snap.val();if(!it)return;
+ if(it.sellerUid!=window.uid)return alert('Only seller can edit this item');
+ var naira=prompt('Price in Naira ₦ (leave empty if none)',it.priceNaira||'');if(naira==null)return;
+ var usdt=prompt('Price in USDT (leave empty if none)',it.priceUsdt||'');if(usdt==null)return;
+ if(!+naira&&!+usdt)return alert('Enter Naira price or USDT price');
+ var qt=prompt('Quantity remaining',it.qty==null?1:it.qty);if(qt==null)return;
+ var changed=(+naira||0)!=(+it.priceNaira||0)||(+usdt||0)!=(+it.priceUsdt||0);
+ await window.update(window.ref(window.db,'marketplace/'+id),{
+  priceNaira:+naira||null,priceUsdt:+usdt||null,
+  qty:Math.max(0,parseInt(qt)||0),
+  status:(parseInt(qt)<=0?'soldout':changed?'pending_review':it.status),
+  priceUpdatedAt:Date.now()});
+ alert(changed?'✅ Price updated. Core Team will review again before buyers see new price.':'✅ Item updated');
+}
+document.addEventListener('click',function(e){
+ var id=e.target.dataset&&(e.target.dataset.bn97edit||e.target.dataset.edit);
+ if(!id)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ editPrice(id).catch(function(err){alert('Edit failed: '+err.message);});
+},true);
+function myItemsBox(){
+ var page=document.getElementById('bn89Page');
+ if(!page||page.style.display=='none'||page.innerHTML.indexOf('My Orders')<0)return;
+ var box=document.getElementById('bn97Items');
+ if(!box){box=document.createElement('div');box.id='bn97Items';box.style.cssText='padding:0 16px 20px';page.appendChild(box);}
+ var list=Object.entries(items).filter(function(e){return e[1].sellerUid==window.uid;}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});
+ var html='<h3>📦 My Items - Edit Price Anytime</h3>'+(list.length?list.map(function(e){var it=e[1];
+  return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(it.title)+'</b><br>'
+  +(it.priceNaira?'₦'+Number(it.priceNaira).toLocaleString()+' ':'')+(it.priceUsdt?it.priceUsdt+' USDT':'')
+  +'<br>Qty '+(it.qty==null?1:it.qty)+' · Status: <b>'+esc(it.status||'available')+'</b>'
+  +'<br><button data-bn97edit="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:900">✏️ Edit Price / Quantity</button></div>';}).join('')
+  :'<p style="opacity:.75">You have not listed any item yet</p>');
+ if(box._h!=html){box._h=html;box.innerHTML=html;}
+}
+setInterval(function(){
+ if(!listening&&window.db&&window.onValue){listening=true;
+  window.onValue(window.ref(window.db,'marketplace'),function(snap){items=snap.val()||{};myItemsBox();});}
+ myItemsBox();
+},900);
+})();</script>
+<script>(function(){if(window._bn98)return;window._bn98=1;
+function tick(){
+ var el=document.getElementById('bn98FlashTimer');if(!el)return;
+ var end=new Date();end.setHours(23,59,59,999);
+ var ms=Math.max(0,end-Date.now());
+ var h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),sec=Math.floor(ms%60000/1000);
+ el.textContent='⏰ '+h+'h : '+String(m).padStart(2,'0')+'m : '+String(sec).padStart(2,'0')+'s left';
+}
+setInterval(tick,1000);tick();
 })();</script>
