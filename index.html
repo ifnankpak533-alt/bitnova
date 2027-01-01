@@ -4318,3 +4318,62 @@ setInterval(function(){
  var p=box.querySelector('p');
  if(p&&p.textContent.indexOf('Total Core fee')>-1)p.innerHTML='Core fee earned: <b id="bnMarketFeeTotal" style="color:#ff8a00">'+((document.getElementById('bnMarketFeeTotal')||{}).textContent||'0 $BNVA')+'</b><br><small style="opacity:.75">$BNVA fee coming soon at Mainnet · USDT/Naira orders below</small>';
 },1000);})();</script>
+<script>(function(){if(window._bn88)return;window._bn88=1;
+var anns={},listening=false;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function render(){
+ var head=document.getElementById('bnAnnEditHead');if(!head)return;
+ var box=document.getElementById('bn88AnnList');
+ if(!box){box=document.createElement('div');box.id='bn88AnnList';box.style.cssText='margin-top:12px';head.parentNode.insertBefore(box,head.nextSibling);}
+ var items=Object.entries(anns).sort(function(a,b){return (b[1].createdAt||b[1].timestamp||0)-(a[1].createdAt||a[1].timestamp||0);});
+ var html=items.length?items.slice(0,20).map(function(e){var a=e[1];
+  return '<div style="background:#06130d;border:1px solid #1f7a4d;border-radius:14px;padding:12px;margin-bottom:10px;overflow-wrap:anywhere">'
+  +(a.image?'<img src="'+a.image+'" style="width:100%;border-radius:12px;margin-bottom:8px">':'')
+  +'<b>'+esc(a.title||'Announcement')+'</b><p style="opacity:.85;margin:6px 0;white-space:pre-wrap">'+esc((a.text||a.body||a.message||a.content||'').slice(0,300))+'</p>'
+  +'<small style="opacity:.7">'+new Date(a.createdAt||a.timestamp||0).toLocaleString()+'</small><br>'
+  +'<button data-bn88edit="'+e[0]+'" style="margin-top:10px;padding:11px 18px;border:0;border-radius:999px;background:#0ea5e9;color:#fff;font-weight:900">✏️ Edit Published</button> '
+  +'<button data-bn88del="'+e[0]+'" style="margin-top:10px;padding:11px 18px;border:0;border-radius:999px;background:#ef4444;color:#fff;font-weight:900">Delete</button></div>';
+ }).join(''):'<p style="opacity:.75">Loading published announcements...</p>';
+ if(box._h!=html){box._h=html;box.innerHTML=html;}
+}
+setInterval(function(){
+ if(!listening&&window.db&&window.onValue){listening=true;
+  window.onValue(window.ref(window.db,'announcements'),function(snap){anns=snap.val()||{};window._bnAnnItems=anns;render();});}
+ render();
+},800);
+document.addEventListener('click',async function(e){
+ var edit=e.target.dataset&&e.target.dataset.bn88edit;
+ var del=e.target.dataset&&e.target.dataset.bn88del;
+ if(edit){var a=anns[edit];if(!a)return;
+  window._bnEditId=edit;window._bnAnnImage=a.image||'';
+  document.getElementById('bnAnnTitle').value=a.title||'';
+  document.getElementById('bnAnnText').value=a.text||a.body||a.message||a.content||'';
+  var pv=document.getElementById('bnAnnPreview');
+  if(pv){if(a.image){pv.src=a.image;pv.style.display='block';}else pv.style.display='none';}
+  var b=document.getElementById('bnAnnSend');if(b)b.textContent='💾 Save Edit';
+  document.getElementById('bnAnnounceBox').scrollIntoView({behavior:'smooth'});
+  alert('Editing published announcement. Change it, then tap Save Edit.');
+ }
+ if(del){if(!confirm('Delete this published announcement?'))return;
+  try{await window.remove(window.ref(window.db,'announcements/'+del));alert('✅ Deleted');}catch(err){alert('Delete failed: '+err.message);}}
+},true);
+/* save edit reliably, same announcement id, no new announcement */
+document.addEventListener('click',async function(e){
+ if(e.target.id!='bnAnnSend'||!window._bnEditId)return;
+ e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+ var title=document.getElementById('bnAnnTitle').value.trim();
+ var text=document.getElementById('bnAnnText').value.trim();
+ if(!title||!text)return alert('Write title and announcement');
+ var id=window._bnEditId,old=anns[id]||{};
+ e.target.disabled=true;e.target.textContent='Saving...';
+ try{
+  var data={title:title,text:text,message:text,body:text,content:text,image:window._bnAnnImage||old.image||'',createdAt:old.createdAt||Date.now(),timestamp:old.createdAt||Date.now(),editedAt:Date.now(),from:old.from||window.uid||''};
+  await window.set(window.ref(window.db,'announcements/'+id),data);
+  window._bnEditId=null;
+  document.getElementById('bnAnnTitle').value='';document.getElementById('bnAnnText').value='';
+  window._bnAnnImage='';var pv=document.getElementById('bnAnnPreview');if(pv)pv.style.display='none';
+  alert('✅ Published announcement edited');
+ }catch(err){alert('Edit failed: '+err.message);}
+ e.target.disabled=false;e.target.textContent='📢 Push to All Users';
+},true);
+})();</script>
