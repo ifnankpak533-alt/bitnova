@@ -2255,6 +2255,8 @@ page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id
 +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:16px 0"><b>➕ Sell Item</b>'
 +'<input id="bmTitle" placeholder="Item name" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:10px">'
 +'<select id="bmCategory" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px"><option value="">Choose Category</option><option>Phones</option><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Cars</option><option>Food</option><option>Games</option></select>'
+ +'<input id="bmBrand" placeholder="Brand e.g. TCL, Samsung, LG (optional)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+ +'<input id="bmOldPrice" type="number" placeholder="Old price ₦ before discount (optional)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
  +'<input id="bmPrice" type="number" placeholder="Price in $BNVA (coming soon at Mainnet)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<input id="bmQty" type="number" min="1" placeholder="Quantity available e.g. 10" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<textarea id="bmDesc" placeholder="Description, condition, location" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px;min-height:70px"></textarea>'
@@ -2272,7 +2274,7 @@ document.getElementById('bmList').onclick=async function(){
  var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
  if(!t||!pr||pr<=0)return alert('Enter item name and price');
  var m=window.myProfile||{};
- try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',brand:(document.getElementById('bmBrand')||{}).value||'',oldPriceNaira:+((document.getElementById('bmOldPrice')||{}).value||0)||null,status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
  try{var _txt='Item: '+t+'\nPrice: ₦'+Number(pr).toLocaleString()+'\nSeller: @'+(m.nickname||'user')+'\nLocation: '+document.getElementById('bmCountry').value+' '+document.getElementById('bmState').value+'\nQuantity: '+document.getElementById('bmQty').value+'\nDate: '+new Date().toLocaleString()+'\n\nThank you for using BitNova Mall.';
  if(m.email)fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:m.email,subject:'BitNova Mall: Item Submitted for Review',text:'Your item has been submitted. Core Team will review and approve before buyers see it.\n\n'+_txt})});
  fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:'ifnankpak533@gmail.com',subject:'BitNova Mall: New Item Waiting Approval - '+t,text:'A new Marketplace item is waiting for Core Team approval.\n\n'+_txt+'\nSeller Email: '+(m.email||'')+'\n\nOpen BitNova Core Team to approve or reject.'})});}catch(_e){}
@@ -4274,7 +4276,7 @@ document.addEventListener('click',async function(e){
   sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',
   desc:document.getElementById('bmDesc').value.trim(),
   image:(window._bn99Images&&window._bn99Images[0])||((prev&&prev.style.display!='none')?prev.src:''),images:window._bn99Images||[],
-  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',status:'pending_review',
+  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',brand:(document.getElementById('bmBrand')||{}).value||'',oldPriceNaira:+((document.getElementById('bmOldPrice')||{}).value||0)||null,status:'pending_review',
   qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),
   country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,
   duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
@@ -4518,22 +4520,56 @@ function detail(id){var it=items[id];if(!it)return;
  var states=['Abia','Adamawa','Akwa Ibom','Anambra','Bauchi','Bayelsa','Benue','Borno','Cross River','Delta','Ebonyi','Edo','Ekiti','Enugu','Federal Capital Territory','Gombe','Imo','Jigawa','Kaduna','Kano','Katsina','Kebbi','Kogi','Kwara','Lagos','Nasarawa','Niger','Ogun','Ondo','Osun','Oyo','Plateau','Rivers','Sokoto','Taraba','Yobe','Zamfara'];
  var d=document.createElement('div');d.id='bn89Detail';
  d.style.cssText='position:fixed;inset:0;z-index:99997;background:#06130d;color:#fff;overflow:auto;font-family:system-ui;padding-bottom:90px';
- d.innerHTML='<div style="padding:12px"><button id="bn89DBack" style="width:44px;height:44px;border-radius:50%;border:0;background:#123524;color:#fff;font-size:20px">←</button></div>'
- +(((it.images&&it.images.length)?it.images:(it.image?[it.image]:[])).length?'<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory">'+((it.images&&it.images.length)?it.images:[it.image]).map(function(src){return '<img src="'+src+'" style="width:100%;flex:0 0 100%;max-height:380px;object-fit:cover;scroll-snap-align:start">';}).join('')+'</div><p style="text-align:center;opacity:.75;margin:6px">📸 Tap picture to view big • Swipe to see all '+((it.images&&it.images.length)?it.images.length:1)+' picture(s)</p>':'')
- +'<div style="padding:16px"><h2 style="margin:0 0 8px">'+esc(it.title)+'</h2>'
- +'<div style="color:#ff8a00;font-size:24px;font-weight:900">'+price(it)+'</div>'
- +'<p style="opacity:.85;white-space:pre-wrap">'+esc(it.desc||'')+'</p>'
- +'<p>📦 '+(it.qty==null?1:it.qty)+' items left · Seller '+esc(it.sellerName||'')+'<br>📍 Seller location: '+esc((it.country||'')+' '+(it.state||''))+' · 🚚 '+esc(it.duration||'Ask seller')+'</p>'
+
+ var imgs=(it.images&&it.images.length)?it.images:(it.image?[it.image]:[]);
+ var qty=it.qty==null?1:it.qty;
+ var oldP=+it.oldPriceNaira||0, newP=+it.priceNaira||0;
+ var disc=(oldP>newP&&newP>0)?Math.round((oldP-newP)/oldP*100):0;
+ d.innerHTML='<div style="position:sticky;top:0;z-index:5;background:#06130d;display:flex;gap:10px;align-items:center;padding:12px">'
+ +'<button id="bn89DBack" style="width:44px;height:44px;border-radius:50%;border:0;background:#123524;color:#fff;font-size:20px">←</button>'
+ +'<div style="flex:1;background:#0c2418;border:1px solid #1f7a4d;border-radius:999px;padding:13px 16px;opacity:.9">🔍 Search on BitNova Mall</div>'
+ +'<button id="bn304CartTop" style="position:relative;width:44px;height:44px;border-radius:50%;border:0;background:#123524;color:#fff;font-size:20px">🛒'+(cart.length?'<span style="position:absolute;top:-4px;right:-4px;background:#ff8a00;color:#000;border-radius:999px;padding:1px 6px;font-size:12px;font-weight:900">'+cart.length+'</span>':'')+'</button></div>'
+ +(imgs.length?'<div style="display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12px">'
+   +imgs.map(function(src){return '<div style="flex:0 0 92%;scroll-snap-align:center;background:#fff;border-radius:14px;height:360px;display:grid;place-items:center;overflow:hidden"><img src="'+src+'" style="width:100%;height:100%;object-fit:contain"></div>';}).join('')
+   +'</div><p style="text-align:center;opacity:.75;margin:6px">📸 Tap picture to view big • Swipe • '+imgs.length+' picture(s)</p>':'')
+ +'<div style="padding:6px 16px 16px">'
+ +'<span style="background:#14532d;color:#fff;border-radius:4px;padding:3px 7px;font-size:12px;font-weight:800">Verified Seller</span> '
+ +'<span style="background:#dc2626;color:#fff;border-radius:4px;padding:3px 7px;font-size:12px;font-weight:800">BitNova Mall</span>'
+ +'<h2 style="margin:10px 0 6px;font-size:21px;line-height:1.35">'+esc(it.title)+'</h2>'
+ +'<p style="margin:0 0 10px;opacity:.9">'+(it.brand?'Brand: <b>'+esc(it.brand)+'</b> | ':'')+'Seller: <b>'+esc(it.sellerName||'')+'</b>'+(it.category?' | '+esc(it.category):'')+'</p>'
+ +'<div style="border:2px solid #dc2626;border-radius:8px;overflow:hidden;margin:10px 0">'
+ +'<div style="background:#dc2626;color:#fff;padding:10px 12px;display:flex;justify-content:space-between;font-weight:900"><span>⚡ Flash Sales</span><span id="bn304Timer">Time Left --</span></div>'
+ +'<div style="background:#fff;color:#111;padding:12px"><span style="font-size:28px;font-weight:900">'+price(it)+'</span>'
+ +(disc?' <s style="opacity:.6">₦'+oldP.toLocaleString()+'</s> <span style="background:#ffedd5;color:#ea580c;font-weight:900;padding:2px 6px">-'+disc+'%</span>':'')
+ +'<div style="margin-top:8px;font-size:14px">'+qty+' items left</div>'
+ +'<div style="height:8px;background:#e5e7eb;border-radius:999px;margin-top:5px;overflow:hidden"><div style="height:100%;width:'+Math.max(8,Math.min(100,qty*10))+'%;background:#f59e0b;border-radius:999px"></div></div></div></div>'
+ +'<p style="margin:8px 0">+ shipping from '+esc((it.state||'')+' '+(it.country||''))+' <span style="color:#4ade80">See options below</span><br>🚚 '+esc(it.duration||'Ask seller')+' · Escrow protected · Core fee 5%</p>'
+ +'<div style="display:flex;align-items:center;gap:12px"><span style="color:#f59e0b;font-size:20px">☆☆☆☆☆</span><span style="opacity:.8">(No ratings yet)</span>'
+ +'<span style="flex:1"></span><button id="bn304Share" style="border:0;background:none;color:#ff8a00;font-size:24px">↗</button>'
+ +'<button data-bn89wish="'+id+'" style="border:0;background:none;color:#ff8a00;font-size:26px">♡</button></div>'
+ +'<p style="opacity:.9;white-space:pre-wrap;line-height:1.6">'+esc(it.desc||'')+'</p>'
  +'<h3>Delivery & Pickup</h3><label>Choose State</label><select id="bn89State" style="width:100%;padding:13px;border-radius:12px;border:0;margin:6px 0"><option value="">Select Region / State</option>'+states.map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>'
  +'<input id="bn89City" placeholder="City / pickup location e.g. Wuse, Abuja" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin:6px 0">'
  +'<label><input type="radio" name="bn89Del" value="Pickup" checked> 🏪 Pickup Station</label><br><label><input type="radio" name="bn89Del" value="Door Delivery"> 🚚 Door Delivery</label>'
  +'<p style="opacity:.75">Delivery fee agreed with seller. Core Team escrow protects payment until you confirm delivery.</p>'
- +'<h3>Product Details</h3><p style="opacity:.85">Pay USDT or Naira now. Pay with $BNVA coming soon at Mainnet.</p></div>'
- +'<div style="position:fixed;left:0;right:0;bottom:0;background:#0c2418;padding:12px;display:flex;gap:10px"><button data-bn89wish="'+id+'" style="padding:15px;border:1px solid #ff8a00;border-radius:12px;background:none;color:#fff;font-size:18px">❤️</button>'
- +'<button data-bn89cart="'+id+'" style="flex:1;padding:15px;border:0;border-radius:12px;background:#123524;color:#fff;font-weight:900">Add To Cart</button>'
- +'<button id="bn89BuyNow" style="flex:1;padding:15px;border:0;border-radius:12px;background:#ff8a00;font-weight:900">Buy Now</button></div>';
+ +'<h3>Product Details</h3><p style="opacity:.85">Pay USDT or Naira now. Pay on delivery by transfer with order number, no cash. Pay with $BNVA coming soon at Mainnet.</p></div>'
+ +'<div style="position:fixed;left:0;right:0;bottom:0;z-index:6;background:#06130d;padding:10px 12px;display:flex;gap:10px;align-items:stretch">'
+ +'<button id="bn304Home" style="width:56px;border:1px solid #ff8a00;border-radius:8px;background:none;color:#ff8a00;font-size:24px">⌂</button>'
+ +'<button id="bn304Chat" style="width:56px;border:1px solid #ff8a00;border-radius:8px;background:none;color:#ff8a00;font-size:22px">💬</button>'
+ +'<button data-bn89cart="'+id+'" style="flex:1;padding:16px;border:0;border-radius:8px;background:#ff8a00;color:#fff;font-weight:900;font-size:17px">Add To Cart</button>'
+ +'<button id="bn89BuyNow" style="flex:1;padding:16px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:900;font-size:17px">Buy Now</button></div>';
  document.body.appendChild(d);
- d.querySelector('#bn89DBack').onclick=function(){d.remove();};
+ var _tm=setInterval(function(){var el=d.querySelector('#bn304Timer');if(!el){clearInterval(_tm);return;}
+  var end=new Date();end.setHours(23,59,59,999);var ms=Math.max(0,end-Date.now());
+  var hh=Math.floor(ms/3600000),mm=Math.floor(ms%3600000/60000),ss=Math.floor(ms%60000/1000);
+  el.textContent='Time Left '+hh+'h : '+String(mm).padStart(2,'0')+'m : '+String(ss).padStart(2,'0')+'s';},1000);
+ d.querySelector('#bn89DBack').onclick=function(){clearInterval(_tm);d.remove();};
+ d.querySelector('#bn304Home').onclick=function(){clearInterval(_tm);d.remove();};
+ d.querySelector('#bn304CartTop').onclick=function(){clearInterval(_tm);d.remove();view='cart';render();};
+ d.querySelector('#bn304Chat').onclick=function(){alert('Chat seller '+(it.sellerName||'')+' inside BitNova Chat');};
+ d.querySelector('#bn304Share').onclick=function(){var txt=it.title+' - '+price(it)+' on BitNova Mall bitnovatoken-ten.vercel.app';
+  if(navigator.share)navigator.share({title:it.title,text:txt});else if(navigator.clipboard){navigator.clipboard.writeText(txt);alert('✅ Copied to share');}};
+ 
  d.querySelector('#bn89BuyNow').onclick=function(){
   var loc=((d.querySelector('#bn89State').value||'')+' '+(d.querySelector('#bn89City').value||'')).trim();
   var del=(d.querySelector('input[name=bn89Del]:checked')||{}).value||'Pickup';
