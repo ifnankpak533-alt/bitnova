@@ -2422,28 +2422,6 @@ if(!target)return;
 if(el&&el.parentNode!==target)target.appendChild(el);});
 },1000);})();
 </script>
-<script data-cfasync="false" src="https://bauval.org/14/d4b6398b367f722b12861651f0962096"></script>
-
-<script src="https://libtl.com/sdk.js" data-zone="12464616" data-sdk="show_12464616"></script>
-<script>
-(function(){if(window._bnMineAd)return;window._bnMineAd=1;var bypass=false;
-document.addEventListener('click',function(e){
-var b=e.target.closest?e.target.closest('#mineBtn'):null;if(!b||bypass)return;
-if(!/START MINING/.test(b.textContent))return;
-e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
-var left=20,adDone=false,timeDone=false;
-var ov=document.createElement('div');ov.id='bnAdCount';
-ov.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.92);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:system-ui;text-align:center;padding:20px';
-ov.innerHTML='<div style="font-size:22px;font-weight:900">📺 Watch ad to start mining</div><div id="bnAdSec" style="font-size:64px;font-weight:900;color:#ff8a00;margin:16px">20</div><div style="opacity:.85">Mining starts after countdown</div>';
-document.body.appendChild(ov);
-function go(){if(!adDone||!timeDone)return;ov.remove();bypass=true;b.click();setTimeout(function(){bypass=false;},500);}
-var iv=setInterval(function(){left--;var el=document.getElementById('bnAdSec');if(el)el.textContent=Math.max(left,0);
-if(left<=0){clearInterval(iv);timeDone=true;go();}},1000);
-if(typeof window.show_12464616=='function'){window.show_12464616().then(function(){adDone=true;go();}).catch(function(){adDone=true;go();});}
-else{adDone=true;}
-},true);})();
-</script>
-
 <script>
 (function(){if(window._bnV209)return;window._bnV209=1;
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
