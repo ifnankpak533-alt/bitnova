@@ -95,12 +95,13 @@ export default async function handler(req,res){
   }catch(e){return res.status(502).json({ok:false,error:e.message});}
  }
  if(service==='light'&&!action){
+  if(!/^0\d{10}$/.test(phone||''))return res.status(400).json({ok:false,error:'Enter correct 11-digit phone number'});
   const MAP={EKEDC:'01',IKEDC:'02',AEDC:'03',KEDC:'04',PHEDC:'05',JEDC:'06',IBEDC:'07',KAEDC:'08',EEDC:'09',BEDC:'10',YEDC:'11',APLE:'12'};
   const dc=MAP[String(disco||'').toUpperCase()];if(!dc||!meter)return res.status(400).json({ok:false,error:'Missing DisCo/meter'});
   const mt=String(meterType||'prepaid').toLowerCase().includes('post')?'02':'01';
   const ref2=String(code||('BN'+Date.now())).replace(/[^A-Za-z0-9]/g,'');
   try{
-   const r=await fetch(`https://www.nellobytesystems.com/APIElectricityV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&ElectricCompany=${dc}&MeterType=${mt}&MeterNo=${encodeURIComponent(meter)}&Amount=${Math.round(+amount)}&PhoneNo=${encodeURIComponent(phone||meter)}&RequestID=${ref2}&CallBackURL=${encodeURIComponent('https://bitnovatoken-ten.vercel.app/')}`);
+   const r=await fetch(`https://www.nellobytesystems.com/APIElectricityV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&ElectricCompany=${dc}&MeterType=${mt}&MeterNo=${encodeURIComponent(meter)}&Amount=${Math.round(+amount)}&PhoneNo=${encodeURIComponent(phone)}&RequestID=${ref2}&CallBackURL=${encodeURIComponent('https://bitnovatoken-ten.vercel.app/')}`);
    const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t}}
    const st=String(j.status||t).toUpperCase();const token=String(j.metertoken||j.meter_token||j.token||'').trim();
    if(/RECEIVED|COMPLETED|SUCCESS/.test(st)&&!/FAIL|ERROR|INVALID|INSUFFICIENT/.test(st))return res.json({ok:true,ref:ref2,token,provider:j});
@@ -108,10 +109,11 @@ export default async function handler(req,res){
   }catch(e){return res.status(502).json({ok:false,error:e.message});}
  }
  if(service==='tv'&&!action){
+  if(!/^0\d{10}$/.test(phone||''))return res.status(400).json({ok:false,error:'Enter correct 11-digit phone number'});
   if(!provider||!packageCode||!smartcard)return res.status(400).json({ok:false,error:'Missing TV package/smartcard'});
   const ref2=String(code||('BN'+Date.now())).replace(/[^A-Za-z0-9]/g,'');
   try{
-   const r=await fetch(`https://www.nellobytesystems.com/APICableTVV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&CableTV=${encodeURIComponent(String(provider).toLowerCase())}&Package=${encodeURIComponent(packageCode)}&SmartCardNo=${encodeURIComponent(smartcard)}&PhoneNo=${encodeURIComponent(phone||smartcard)}&RequestID=${ref2}&CallBackURL=${encodeURIComponent('https://bitnovatoken-ten.vercel.app/')}`);
+   const r=await fetch(`https://www.nellobytesystems.com/APICableTVV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&CableTV=${encodeURIComponent(String(provider).toLowerCase())}&Package=${encodeURIComponent(packageCode)}&SmartCardNo=${encodeURIComponent(smartcard)}&PhoneNo=${encodeURIComponent(phone)}&RequestID=${ref2}&CallBackURL=${encodeURIComponent('https://bitnovatoken-ten.vercel.app/')}`);
    const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t}}
    const st=String(j.status||t).toUpperCase();
    if(/RECEIVED|COMPLETED|SUCCESS/.test(st)&&!/FAIL|ERROR|INVALID|INSUFFICIENT/.test(st))return res.json({ok:true,ref:ref2,provider:j});
