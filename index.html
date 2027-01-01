@@ -940,7 +940,7 @@ window.bnEndCall=function(silent){
 
 <script>(function(){if(window._bn300)return;window._bn300=1;
 document.addEventListener('click',function(e){
- var img=e.target.closest?e.target.closest('#bn89Detail img'):null;
+ var img=e.target.closest?e.target.closest('#bn89Detail img, #bn92Review img'):null;
  if(!img)return;
  e.preventDefault();e.stopPropagation();
  var box=img.parentNode;
@@ -2271,7 +2271,10 @@ document.getElementById('bmList').onclick=async function(){
  var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
  if(!t||!pr||pr<=0)return alert('Enter item name and price');
  var m=window.myProfile||{};
- try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ try{var _txt='Item: '+t+'\nPrice: ₦'+Number(pr).toLocaleString()+'\nSeller: @'+(m.nickname||'user')+'\nLocation: '+document.getElementById('bmCountry').value+' '+document.getElementById('bmState').value+'\nQuantity: '+document.getElementById('bmQty').value+'\nDate: '+new Date().toLocaleString()+'\n\nThank you for using BitNova Mall.';
+ if(m.email)fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:m.email,subject:'BitNova Mall: Item Submitted for Review',text:'Your item has been submitted. Core Team will review and approve before buyers see it.\n\n'+_txt})});
+ fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:'ifnankpak533@gmail.com',subject:'BitNova Mall: New Item Waiting Approval - '+t,text:'A new Marketplace item is waiting for Core Team approval.\n\n'+_txt+'\nSeller Email: '+(m.email||'')+'\n\nOpen BitNova Core Team to approve or reject.'})});}catch(_e){}
  alert('✅ Item submitted. Core Team will review and approve before buyers see it.');document.getElementById('bmTitle').value='';document.getElementById('bmPrice').value='';document.getElementById('bmDesc').value='';imgData='';document.getElementById('bmPrev').style.display='none';
  }catch(e){alert('Failed: '+e.message);}
 };
@@ -4594,7 +4597,7 @@ function render(){
  var html='<b>🛡️ Review Listed Items ('+pending.length+' pending)</b><p style="opacity:.8">Check item, price, picture and seller well before approving. Approved item will show to all buyers.</p>'
  +(pending.length?pending.map(function(e){var it=e[1];
   return '<div style="background:#06130d;border-radius:14px;padding:12px;margin-bottom:10px">'
-  +(it.image?'<img src="'+it.image+'" style="width:100%;border-radius:12px;margin-bottom:8px">':'')
+  +(((it.images&&it.images.length)?it.images:(it.image?[it.image]:[])).length?'<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;margin-bottom:4px">'+((it.images&&it.images.length)?it.images:[it.image]).map(function(src){return '<img src="'+src+'" style="width:100%;flex:0 0 100%;max-height:320px;object-fit:cover;scroll-snap-align:start">';}).join('')+'</div><p style="text-align:center;opacity:.8;margin:4px 0 8px">📸 Tap picture to view big • Swipe • '+((it.images&&it.images.length)?it.images.length:1)+' picture(s)</p>':'<p style="color:#ffb020">⚠️ No picture submitted</p>')
   +'<b>'+esc(it.title)+'</b><br>'
   +(it.priceNaira?'₦'+Number(it.priceNaira).toLocaleString()+' ':'')+(it.priceUsdt?it.priceUsdt+' USDT ':'')+(it.price?it.price+' $BNVA':'')
   +'<br><small style="opacity:.85">'+esc(it.desc||'')+'<br>Seller '+esc(it.sellerName||'')+' · 📍 '+esc((it.country||'')+' '+(it.state||''))+' · Qty '+(it.qty==null?1:it.qty)+' · 🚚 '+esc(it.duration||'')+'<br>'+new Date(it.createdAt||0).toLocaleString()+'</small>'
@@ -4615,8 +4618,13 @@ document.addEventListener('click',async function(e){
  var id=ap||rj;
  if(rj&&!confirm('Reject this listed item? Buyer will not see it.'))return;
  try{
+  var _snap=await window.get(window.ref(window.db,'marketplace/'+id));var _it=_snap.val()||{};
   await window.update(window.ref(window.db,'marketplace/'+id),{
    status:ap?'available':'rejected',reviewedAt:Date.now(),reviewedBy:window.uid||''});
+  try{var _em=_it.sellerEmail||'';
+   if(!_em&&_it.sellerUid){var _us=await window.get(window.ref(window.db,'users/'+_it.sellerUid));_em=(_us.val()||{}).email||'';}
+   if(_em)fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:_em,subject:ap?'BitNova Mall: Your Item is Approved':'BitNova Mall: Your Item was Rejected',text:(ap?'Congratulations! Your item is approved. Buyers can now see and buy it on BitNova Mall.':'Your item was rejected by Core Team and will not show to buyers. Check item picture, price and description, then list again.')+'\n\nItem: '+(_it.title||'')+'\nPrice: ₦'+Number(_it.price||0).toLocaleString()+'\nStatus: '+(ap?'APPROVED':'REJECTED')+'\nDate: '+new Date().toLocaleString()+'\n\nThank you for using BitNova Mall.'})});
+  }catch(_e2){}
   alert(ap?'✅ Item approved. Buyers can now see it.':'❌ Item rejected');
  }catch(err){alert('Failed: '+err.message);}
 });
