@@ -1,3 +1,4 @@
+function findToken(o){let f='';(function w(x){if(f||!x||typeof x!=='object')return;for(const[k,v]of Object.entries(x)){if(/token|pin/i.test(k)&&typeof v!=='object'&&String(v).trim()){f=String(v).trim();return;}w(v);}})(o);return f;}
 const DISCO={EKEDC:'01',IKEDC:'02',AEDC:'03',KEDC:'04',PHEDC:'05',JEDC:'06',IBEDC:'07',KAEDC:'08',EEDC:'09',BEDC:'10',YEDC:'11',APLE:'12'};
 const NET={MTN:'01',Glo:'02','9mobile':'03',Airtel:'04',t2mobile:'03'};
 function findPlan(obj,network,out=[]){
@@ -103,14 +104,16 @@ export default async function handler(req,res){
   try{
    const r=await fetch(`https://www.nellobytesystems.com/APIElectricityV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&ElectricCompany=${dc}&MeterType=${mt}&MeterNo=${encodeURIComponent(meter)}&Amount=${Math.round(+amount)}&PhoneNo=${encodeURIComponent(phone)}&RequestID=${ref2}&CallBackURL=${encodeURIComponent('https://bitnovatoken-ten.vercel.app/')}`);
    const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t}}
-   const st=String(j.status||j.remark||t).toUpperCase();let token=String(j.metertoken||j.meter_token||j.token||'').trim();
+   const st=String(j.status||j.remark||t).toUpperCase();let token=findToken(j);
    if(st.includes('TXN_HISTORY')||token){
     try{const qr=await fetch(`https://www.nellobytesystems.com/APIQueryV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&RequestID=${encodeURIComponent(ref2)}`);const qt=await qr.text();let qj;try{qj=JSON.parse(qt)}catch{qj={}}
-    const qs=String(qj.orderstatus||qj.status||qt).toUpperCase();token=String(qj.metertoken||qj.token||token).trim();
+    const qs=String(qj.orderstatus||qj.status||qt).toUpperCase();token=findToken(qj)||token;
     if(qs.includes('ORDER_COMPLETED')||token)return res.json({ok:true,ref:ref2,token,provider:qj});}catch(e){}
     if(token)return res.json({ok:true,ref:ref2,token,provider:j});
    }
-   if(/RECEIVED|COMPLETED|SUCCESS/.test(st)&&!/FAIL|ERROR|INVALID|INSUFFICIENT/.test(st))return res.json({ok:true,ref:ref2,token,provider:j});
+   if(/RECEIVED|COMPLETED|SUCCESS/.test(st)&&!/FAIL|ERROR|INVALID|INSUFFICIENT/.test(st)){
+    for(let i=0;i<5&&!token;i++){await new Promise(r=>setTimeout(r,3000));try{const qr=await fetch(`https://www.nellobytesystems.com/APIQueryV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&RequestID=${encodeURIComponent(ref2)}`);const qt=await qr.text();let qj;try{qj=JSON.parse(qt)}catch{qj={}}token=findToken(qj)||token;}catch(e){}}
+    return res.json({ok:true,ref:ref2,token,provider:j});}
    return res.status(502).json({ok:false,error:String(j.remark||j.message||j.status||t).slice(0,300)});
   }catch(e){return res.status(502).json({ok:false,error:e.message});}
  }
