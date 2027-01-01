@@ -103,7 +103,13 @@ export default async function handler(req,res){
   try{
    const r=await fetch(`https://www.nellobytesystems.com/APIElectricityV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&ElectricCompany=${dc}&MeterType=${mt}&MeterNo=${encodeURIComponent(meter)}&Amount=${Math.round(+amount)}&PhoneNo=${encodeURIComponent(phone)}&RequestID=${ref2}&CallBackURL=${encodeURIComponent('https://bitnovatoken-ten.vercel.app/')}`);
    const t=await r.text();let j;try{j=JSON.parse(t)}catch{j={raw:t}}
-   const st=String(j.status||t).toUpperCase();const token=String(j.metertoken||j.meter_token||j.token||'').trim();
+   const st=String(j.status||j.remark||t).toUpperCase();let token=String(j.metertoken||j.meter_token||j.token||'').trim();
+   if(st.includes('TXN_HISTORY')||token){
+    try{const qr=await fetch(`https://www.nellobytesystems.com/APIQueryV1.asp?UserID=${encodeURIComponent(uid)}&APIKey=${encodeURIComponent(key)}&RequestID=${encodeURIComponent(ref2)}`);const qt=await qr.text();let qj;try{qj=JSON.parse(qt)}catch{qj={}}
+    const qs=String(qj.orderstatus||qj.status||qt).toUpperCase();token=String(qj.metertoken||qj.token||token).trim();
+    if(qs.includes('ORDER_COMPLETED')||token)return res.json({ok:true,ref:ref2,token,provider:qj});}catch(e){}
+    if(token)return res.json({ok:true,ref:ref2,token,provider:j});
+   }
    if(/RECEIVED|COMPLETED|SUCCESS/.test(st)&&!/FAIL|ERROR|INVALID|INSUFFICIENT/.test(st))return res.json({ok:true,ref:ref2,token,provider:j});
    return res.status(502).json({ok:false,error:String(j.remark||j.message||j.status||t).slice(0,300)});
   }catch(e){return res.status(502).json({ok:false,error:e.message});}
