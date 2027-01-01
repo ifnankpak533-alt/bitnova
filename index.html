@@ -3540,7 +3540,7 @@ async function placeOrder(){
   o._key=r.key;currentOrder=o;showPay(o);
  }catch(e){alert('Order failed: '+e.message+'\nCore Team must add vtuOrders Firebase rule.');}
 }
-function bnAlert(o,title,extra){if(!o||!o.email)return;fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:o.email,subject:'BitNova: '+title+' '+o.code,text:title+'\n\nOrder: '+o.code+'\nService: '+(o.item||o.service)+'\nAmount: '+money(o.total)+'\nStatus: '+(o.status||'')+(o.token?'\nToken/PIN: '+o.token:'')+(extra?'\n'+extra:'')+'\n\nThank you for using BitNova.'})}).catch(function(){});}
+function bnAlert(o,title,extra){if(!o||!o.email)return Promise.resolve();return fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:o.email,subject:'BitNova: '+title+' '+o.code,text:title+'\n\nOrder: '+o.code+'\nService: '+(o.item||o.service)+'\nAmount: '+money(o.total)+'\nStatus: '+(o.status||'')+(o.token?'\nToken/PIN: '+o.token:'')+(extra?'\n'+extra:'')+'\n\nThank you for using BitNova.'})}).catch(function(){});}
 function showPay(o){
  var b=document.getElementById('vtuPayBox');if(!b)return;
  b.innerHTML='<div style="margin-top:18px;background:#fff;color:#111;border-radius:16px;padding:18px;line-height:1.7">'
@@ -3562,7 +3562,7 @@ function showPay(o){
   }catch(e){alert('Paystack failed: '+e.message);this.disabled=false;}
  };
  document.getElementById('vtuPaid').onclick=async function(){
-  try{await window.update(window.ref(window.db,'vtuOrders/'+o._key),{status:'PAYMENT_CLAIMED',paidClaimedAt:Date.now()});o.status='PAYMENT_CLAIMED';bnAlert(o,'Payment claim received','Core Team will confirm and deliver.');
+  try{await window.update(window.ref(window.db,'vtuOrders/'+o._key),{status:'PAYMENT_CLAIMED',paidClaimedAt:Date.now()});o.status='PAYMENT_CLAIMED';await bnAlert(o,'Payment claim received','Core Team will confirm and deliver.');
   b.innerHTML='<div style="margin-top:18px;background:#123524;border-radius:16px;padding:18px;line-height:1.6">✅ Payment claim sent.<br>Order code: <b>'+o.code+'</b><br>Core Team will confirm your transfer, then deliver your '+esc(o.item)+'.</div>';
   }catch(e){alert('Failed: '+e.message);}
  };
@@ -4110,7 +4110,7 @@ setInterval(function(){
  if(auth&&!document.getElementById('bnVersion')){
   var v=document.createElement('p');v.id='bnVersion';
   v.style.cssText='text-align:center;opacity:.55;font-size:12px;margin-top:12px';
-  v.textContent='BitNova V2.70';auth.appendChild(v);
+  v.textContent='BitNova V2.71';auth.appendChild(v);
  }
 },400);
 })();
