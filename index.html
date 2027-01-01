@@ -4277,7 +4277,7 @@ document.addEventListener('click',function(e){
   try{
    var qtyLeft=(it.qty==null?1:+it.qty);if(qtyLeft<=0)return alert('Sold out');
    await window.update(window.ref(window.db,'marketplace/'+id),{qty:qtyLeft-1,status:(qtyLeft-1<=0?'soldout':'available')});
-   await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:(pay=='POD'?'NGN_POD':pay),payOnDelivery:pay=='POD',coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:(pay=='POD'?'pay_on_delivery':'payment_claimed'),coreConfirmed:false,buyerConfirmed:false});
+   await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:(pay=='POD'?'NGN_POD':pay),payOnDelivery:pay=='POD',coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,sellerLocation:((it.country||'')+' '+(it.state||'')).trim(),buyerName:'@'+((window.myProfile||{}).nickname||'user'),buyerFullName:(window.myProfile||{}).fullName||'',buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:(pay=='POD'?'pay_on_delivery':'payment_claimed'),coreConfirmed:false,buyerConfirmed:false});
    alert('✅ Order placed\nCode: '+code+'\nPayment: '+(pay=='USDT'?amount+' USDT':'₦'+amount.toLocaleString())+'\nYour location: '+loc+'\n\n'+(pay=='NGN'?'Use code '+code+' as transfer narration. ':'')+'Core Team will confirm payment. Contact seller '+it.sellerName+' for delivery/pickup.');
    d.remove();
   }catch(err){alert('Order failed: '+err.message);}
@@ -4292,7 +4292,11 @@ function renderCore(){
  box.innerHTML='<b>💵🇳🇬 USDT / Naira Orders</b>'+(list.length?list.map(function(e){var o=e[1];
   return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-top:8px"><b>'+esc(o.title)+'</b> · '+esc(o.code||'')+'<br>'
   +(o.currency=='USDT'?o.price+' USDT':'₦'+Number(o.price).toLocaleString())+' · Seller gets '+(o.currency=='USDT'?o.sellerGets+' USDT':'₦'+Number(o.sellerGets).toLocaleString())+' · Core fee 5%: '+o.coreFee+'<br>'
-  +'📍 Buyer location / pickup: <b>'+esc(o.buyerLocation||o.pickupLocation||'-')+'</b><br>📞 '+esc(o.buyerPhone||'-')+' · Seller '+esc(o.sellerName||'')+'<br>Status: <b>'+esc(o.status)+'</b>'
+  +(o.currency=='NGN_POD'?'<br>🚚 <b>Pay on Delivery by Transfer (No Cash)</b> — order number as narration':'')
+   +'<br>🧑 Buyer: <b>'+esc(o.buyerName||'-')+'</b>'+(o.buyerFullName?' ('+esc(o.buyerFullName)+')':'')+'<br>📞 Buyer phone: '+esc(o.buyerPhone||'-')
+   +'<br>📍 Buyer location / pickup: <b>'+esc(o.buyerLocation||o.pickupLocation||'-')+'</b>'
+   +'<br>🏪 Seller: <b>'+esc(o.sellerName||'-')+'</b>'+(o.sellerLocation?'<br>📍 Seller location: '+esc(o.sellerLocation):'')
+   +'<br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small><br>Status: <b>'+esc(o.status)+'</b>'
   +(o.status!='released'&&o.status!='refunded'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-bn86confirm="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Payment</button><button data-bn86release="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900">Mark Released</button><button data-bn86refund="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#ef4444;color:#fff;font-weight:900">Mark Refunded</button></div>':'')
   +'</div>';}).join(''):'<p style="opacity:.75">No USDT/Naira order yet</p>');
 }
@@ -4589,3 +4593,46 @@ document.addEventListener('click',async function(e){
   alert('✅ Order cancelled. Quantity added back.'+(o.currency=='NGN_POD'?'':' If you already paid, Core Team will refund you.'));
  }catch(err){alert('Cancel failed: '+err.message);}
 });})();</script>
+<script>(function(){if(window._bn96)return;window._bn96=1;
+var orders={},listening=false;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function money(o){return o.currency=='USDT'?o.price+' USDT':(o.currency=='NGN'||o.currency=='NGN_POD')?'₦'+Number(o.price).toLocaleString():o.price+' $BNVA';}
+function mySales(){return Object.entries(orders).filter(function(e){return e[1].sellerUid==window.uid;}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});}
+function banner(){
+ if(!window.uid)return;
+ var seen={};try{seen=JSON.parse(localStorage.getItem('bn96Seen')||'{}');}catch(e){}
+ var fresh=mySales().filter(function(e){return !seen[e[0]]&&['cancelled','refunded'].indexOf(e[1].status)<0;});
+ var old=document.getElementById('bn96Banner');
+ if(!fresh.length){if(old)old.remove();return;}
+ var e=fresh[0],o=e[1];
+ if(!old){old=document.createElement('div');old.id='bn96Banner';document.body.appendChild(old);}
+ old.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99999;background:#123524;border:2px solid #ff8a00;border-radius:18px;padding:16px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5);line-height:1.6';
+ var html='🔔 <b>New Marketplace Order!</b><br><b>'+esc(o.title)+'</b> · '+money(o)+'<br>Order: <b>'+esc(o.code||'')+'</b>'
+ +(o.currency=='NGN_POD'?'<br>🚚 Pay on Delivery by Transfer (No Cash)':'<br>⏳ Wait for Core Team to confirm payment before delivery')
+ +'<br>🧑 Buyer '+esc(o.buyerName||'')+' · 📞 '+esc(o.buyerPhone||'-')
+ +'<br>📍 '+esc(o.buyerLocation||o.pickupLocation||'-')
+ +'<br><button id="bn96Ok" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#ff8a00;color:#fff;font-weight:900">I Have Seen It</button>';
+ if(old._h!=html){old._h=html;old.innerHTML=html;
+  document.getElementById('bn96Ok').onclick=function(){seen[e[0]]=1;localStorage.setItem('bn96Seen',JSON.stringify(seen));old.remove();};}
+}
+function salesBox(){
+ var page=document.getElementById('bn89Page');
+ if(!page||page.style.display=='none'||page.innerHTML.indexOf('My Orders')<0)return;
+ var box=document.getElementById('bn96Sales');
+ if(!box){box=document.createElement('div');box.id='bn96Sales';box.style.cssText='padding:0 16px 90px';page.appendChild(box);}
+ var list=mySales();
+ var html='<h3>🏪 My Sales ('+list.length+')</h3>'+(list.length?list.map(function(e){var o=e[1];
+  return '<div style="background:#0c2418;border:1px solid #ff8a00;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>'+esc(o.code||'')+' · '+money(o)
+  +(o.currency=='NGN_POD'?' · 🚚 Pay on Delivery (Transfer, No Cash)':'')
+  +'<br>🧑 Buyer '+esc(o.buyerName||'-')+(o.buyerFullName?' ('+esc(o.buyerFullName)+')':'')
+  +'<br>📞 '+esc(o.buyerPhone||'-')+'<br>📍 '+esc(o.buyerLocation||o.pickupLocation||'-')
+  +'<br>Status: <b>'+esc(o.status)+'</b><br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small></div>';}).join('')
+  :'<p style="opacity:.75">No sale yet. When somebody buys your item, it will show here and alert will pop up.</p>');
+ if(box._h!=html){box._h=html;box.innerHTML=html;}
+}
+setInterval(function(){
+ if(!listening&&window.db&&window.onValue){listening=true;
+  window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};banner();salesBox();});}
+ banner();salesBox();
+},900);
+})();</script>
