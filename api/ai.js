@@ -41,7 +41,7 @@ For current news/prices, say date may change if unsure.`;
   if (image) {
     parts.push({ inline_data: {
       mime_type: mimeType || (isVideo ? "video/mp4" : "image/jpeg"),
-      data: image
+      data: String(image).includes(",") ? String(image).split(",")[1] : image
     }});
   }
   contents.push({ role: "user", parts });
