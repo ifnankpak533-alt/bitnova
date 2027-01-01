@@ -2254,7 +2254,8 @@ page.style.cssText='position:fixed;inset:0;z-index:99990;background:#06130d;colo
 page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id="bmBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:20px">←</button><div><h2 style="margin:0">🛒 Marketplace</h2><small style="opacity:.75">Pay USDT or Naira · $BNVA coming soon at Mainnet · Core fee '+FEE+'%</small></div></div>'
 +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:18px;padding:16px;margin:16px 0"><b>➕ Sell Item</b>'
 +'<input id="bmTitle" placeholder="Item name" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:10px">'
-+'<select id="bmCategory" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px"><option value="">Choose Category</option><option>Phones</option><option>Fashion</option><option>Electronics</option><option>Home</option><option>Beauty</option><option>Cars</option><option>Food</option><option>Games</option></select>'
++'<select id="bmCategory" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px"><option value="">Choose Category</option><option>Toys & Games</option><option>Home & Office</option><option>Phones & Tablets</option><option>Fashion</option><option>Health & Beauty</option><option>Electronics</option><option>Computing</option><option>Grocery</option><option>Baby Products</option><option>Gaming</option><option>Sporting Goods</option><option>Automobile</option><option>Garden & Outdoors</option></select>'
+ +'<input id="bmSubCategory" placeholder="Subcategory e.g. TVs, Toasters, Smartphones, Shoes" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
  +'<input id="bmBrand" placeholder="Brand e.g. TCL, Samsung, LG (optional)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
  +'<input id="bmOldPrice" type="number" placeholder="Old price ₦ before discount (optional)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
  +'<input id="bmPrice" type="number" placeholder="Price in $BNVA (coming soon at Mainnet)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
@@ -2274,7 +2275,7 @@ document.getElementById('bmList').onclick=async function(){
  var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
  if(!t||!pr||pr<=0)return alert('Enter item name and price');
  var m=window.myProfile||{};
- try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',brand:(document.getElementById('bmBrand')||{}).value||'',oldPriceNaira:+((document.getElementById('bmOldPrice')||{}).value||0)||null,status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',subcategory:(document.getElementById('bmSubCategory')||{}).value||'',brand:(document.getElementById('bmBrand')||{}).value||'',oldPriceNaira:+((document.getElementById('bmOldPrice')||{}).value||0)||null,status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
  try{var _txt='Item: '+t+'\nPrice: ₦'+Number(pr).toLocaleString()+'\nSeller: @'+(m.nickname||'user')+'\nLocation: '+document.getElementById('bmCountry').value+' '+document.getElementById('bmState').value+'\nQuantity: '+document.getElementById('bmQty').value+'\nDate: '+new Date().toLocaleString()+'\n\nThank you for using BitNova Mall.';
  if(m.email)fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:m.email,subject:'BitNova Mall: Item Submitted for Review',text:'Your item has been submitted. Core Team will review and approve before buyers see it.\n\n'+_txt})});
  fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:'ifnankpak533@gmail.com',subject:'BitNova Mall: New Item Waiting Approval - '+t,text:'A new Marketplace item is waiting for Core Team approval.\n\n'+_txt+'\nSeller Email: '+(m.email||'')+'\n\nOpen BitNova Core Team to approve or reject.'})});}catch(_e){}
@@ -4276,7 +4277,7 @@ document.addEventListener('click',async function(e){
   sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',
   desc:document.getElementById('bmDesc').value.trim(),
   image:(window._bn99Images&&window._bn99Images[0])||((prev&&prev.style.display!='none')?prev.src:''),images:window._bn99Images||[],
-  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',brand:(document.getElementById('bmBrand')||{}).value||'',oldPriceNaira:+((document.getElementById('bmOldPrice')||{}).value||0)||null,status:'pending_review',
+  sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',subcategory:(document.getElementById('bmSubCategory')||{}).value||'',brand:(document.getElementById('bmBrand')||{}).value||'',oldPriceNaira:+((document.getElementById('bmOldPrice')||{}).value||0)||null,status:'pending_review',
   qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),
   country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,
   duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
@@ -4451,7 +4452,8 @@ function listen(){if(listening||!window.db||!window.onValue)return;listening=tru
  window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};if(page.style.display!='none'&&view=='account')render();});}
 setInterval(listen,800);
 function list(){return Object.entries(items).filter(function(e){var it=e[1];
- var txt=((it.title||'')+' '+(it.desc||'')+' '+(it.category||'')).toLowerCase();
+ var txt=((it.title||'')+' '+(it.desc||'')+' '+(it.category||'')+' '+(it.subcategory||'')+' '+(it.brand||'')).toLowerCase();
+  var alias={'Phones & Tablets':'Phones','Health & Beauty':'Beauty','Home & Office':'Home',Automobile:'Cars',Grocery:'Food',Gaming:'Games','Toys & Games':'Games'}[cat]||cat;
   var kw={Electronics:['electronic','toaster','sandwich maker','tv','television','fridge','freezer','fan','blender','microwave','air conditioner','iron','kettle','washing machine','generator','inverter','speaker','earbud','charger','laptop','computer','oven','cooker'],
   Phones:['phone','iphone','samsung','tecno','infinix','redmi','android'],
   Fashion:['shirt','shoe','sneaker','dress','bag','watch','cloth','trouser','gown','heel'],
@@ -4459,8 +4461,8 @@ function list(){return Object.entries(items).filter(function(e){var it=e[1];
   Beauty:['cream','perfume','makeup','hair','wig','soap','lotion','beauty'],
   Cars:['car','toyota','honda','benz','vehicle','tyre','tire'],
   Food:['food','rice','beans','oil','yam','garri','snack','drink'],
-  Games:['game','ps4','ps5','xbox','console','controller']}[cat]||[cat.toLowerCase()];
-  return (it.status=='available'||it.status=='soldout')&&(!query||txt.indexOf(query)>=0)&&(!cat||it.category==cat||kw.some(function(k){return txt.indexOf(k)>=0;}));
+  Games:['game','ps4','ps5','xbox','console','controller']}[alias]||[cat.toLowerCase()];
+  return (it.status=='available'||it.status=='soldout')&&(!query||txt.indexOf(query)>=0)&&(!cat||it.category==cat||it.category==alias||kw.some(function(k){return txt.indexOf(k)>=0;}));
 }).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});}
 function card(e){var it=e[1],id=e[0];
  return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;overflow:hidden;position:relative">'
@@ -4476,7 +4478,7 @@ function nav(){return '<div style="position:fixed;left:0;right:0;bottom:0;z-inde
  +[['home','🏠','Home'],['cats','▦','Categories'],['cart','🛒','Cart'+(cart.length?' ('+cart.length+')':'')],['wish','❤️','Wishlist'],['account','👤','Account']].map(function(x){
   return '<button data-bn89nav="'+x[0]+'" style="flex:1;padding:10px 2px;border:0;background:none;color:'+(view==x[0]?'#ff8a00':'#fff')+';font-weight:800;font-size:12px">'+x[1]+'<br>'+x[2]+'</button>';}).join('')+'</div>';}
 function render(){
- var l=list(),cats=['Phones','Fashion','Electronics','Home','Beauty','Cars','Food','Games'];
+ var l=list(),cats=["Toys & Games", "Home & Office", "Phones & Tablets", "Fashion", "Health & Beauty", "Electronics", "Computing", "Grocery", "Baby Products", "Gaming", "Sporting Goods", "Automobile", "Garden & Outdoors"];
  var head='<div style="position:sticky;top:0;z-index:3;background:#06130d;padding:12px"><div style="display:flex;gap:10px;align-items:center"><button id="bn89Back" style="width:44px;height:44px;border-radius:50%;border:0;background:#123524;color:#fff;font-size:20px">←</button>'
  +'<input id="bn89Search" value="'+esc(query)+'" placeholder="🔍 Search on BitNova" style="flex:1;padding:14px;border-radius:999px;border:1px solid #1f7a4d;background:#0c2418;color:#fff"></div></div>';
  var body='';
@@ -4484,14 +4486,32 @@ function render(){
   var end=new Date();end.setHours(23,59,59,999);var ms=end-Date.now();
   var hh=Math.floor(ms/3600000),mm=Math.floor(ms%3600000/60000);
   body='<div style="margin:0 12px;background:linear-gradient(90deg,#16a34a,#ff8a00);border-radius:14px;padding:18px"><b style="font-size:22px">BitNova Mall</b><br><small>USDT & Naira available · $BNVA coming soon at Mainnet · Escrow protected</small></div>'
-  +'<div style="display:flex;gap:10px;overflow:auto;padding:14px 12px">'+cats.map(function(c){return '<button data-bn89cat="'+c+'" style="flex:none;border:0;background:none;color:#fff;text-align:center"><span style="display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#ff8a00;font-size:28px">'+({Phones:'📱',Fashion:'👕',Electronics:'📺',Home:'🏠',Beauty:'💄',Cars:'🚗',Food:'🍔',Games:'🎮'}[c])+'</span><small>'+c+'</small></button>';}).join('')+'</div>'
+  +'<div style="display:flex;gap:10px;overflow:auto;padding:14px 12px">'+cats.map(function(c){return '<button data-bn89cat="'+c+'" style="flex:none;border:0;background:none;color:#fff;text-align:center"><span style="display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#ff8a00;font-size:28px">'+({'Toys & Games':'🧸','Home & Office':'🏠','Phones & Tablets':'📱',Fashion:'👕','Health & Beauty':'💄',Electronics:'📺',Computing:'💻',Grocery:'🛒','Baby Products':'👶',Gaming:'🎮','Sporting Goods':'⚽',Automobile:'🚗','Garden & Outdoors':'🌿'}[c]||'🛒')+'</span><small>'+c+'</small></button>';}).join('')+'</div>'
   +'<div style="margin:0 12px;background:#7f1d1d;border-radius:14px;padding:14px"><b style="font-size:20px">⚡ Flash Sales</b> <span id="bn98FlashTimer" style="background:#fff;color:#111;border-radius:999px;padding:4px 10px;font-weight:900">⏰ '+hh+'h : '+mm+'m left</span></div>'
   +grid(l.slice(0,10))
   +'<h3 style="padding:0 12px;margin:8px 0">Top selling items</h3>'+grid(l.slice(10).length?l.slice(10):l);
  }else if(view=='cats'){
-  body='<h2 style="padding:0 12px">Categories</h2><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px">'
-  +cats.map(function(c){return '<button data-bn89cat="'+c+'" style="padding:22px;border:1px solid #1f7a4d;border-radius:14px;background:#0c2418;color:#fff;font-weight:900;font-size:17px">'+c+'</button>';}).join('')+'</div>'+(cat?'<h3 style="padding:0 12px">'+cat+'</h3>'+grid(l):'');
- }else if(view=='cart'){
+   var SUBS={"Toys & Games": [["Action Figures & Statues", ["Accessories", "Action Figures", "Playsets & Vehicles", "Statues & Bobbleheads"]], ["Arts & Crafts", ["Aprons & Smocks", "Craft Kits", "Drawing", "Painting"]], ["Building Toys", ["Building Sets", "Gear Sets", "Marble Runs", "Stacking Blocks"]], ["Dolls & Accessories", ["Doll Accessories", "Dollhouse Accessories", "Dollhouses", "Dolls", "Playsets"]], ["Learning & Education", ["Baby Toys", "Building Toys", "Stuffed Animals", "Puzzles", "Books"]]], "Home & Office": [["Home Appliances", ["Blenders", "Fans", "Fridges", "Cookers", "Washing Machines"]], ["Furniture", ["Beds", "Chairs", "Tables", "Sofas", "Wardrobes"]], ["Kitchen", ["Pots", "Plates", "Kettles", "Toasters", "Utensils"]], ["Office", ["Desks", "Office Chairs", "Printers", "Stationery"]]], "Phones & Tablets": [["Mobile Phones", ["Smartphones", "Feature Phones", "iPhones", "Android Phones"]], ["Tablets", ["iPads", "Android Tablets", "Kids Tablets"]], ["Accessories", ["Chargers", "Cases", "Earphones", "Power Banks", "Screen Guards"]]], "Fashion": [["Men Fashion", ["Shirts", "Trousers", "Shoes", "Watches", "Bags"]], ["Women Fashion", ["Dresses", "Heels", "Handbags", "Wigs", "Jewelry"]], ["Kids Fashion", ["Boys Clothing", "Girls Clothing", "Kids Shoes"]]], "Health & Beauty": [["Beauty", ["Makeup", "Perfumes", "Hair Care", "Skin Care"]], ["Health", ["Vitamins", "First Aid", "Personal Care", "Wellness"]]], "Electronics": [["TVs & Audio", ["TVs", "Speakers", "Home Theatre", "Sound Bars"]], ["Home Electronics", ["Toasters", "Blenders", "Microwaves", "Irons", "Kettles", "Fans"]], ["Cameras", ["Cameras", "Drones", "Accessories"]], ["Accessories", ["Chargers", "Cables", "Earbuds", "Flash Drives"]]], "Computing": [["Laptops", ["Laptops", "Desktops", "Monitors"]], ["Accessories", ["Mouse", "Keyboards", "Hard Drives", "Routers", "Printers"]]], "Grocery": [["Food", ["Rice", "Beans", "Garri", "Yam", "Oil"]], ["Drinks", ["Soft Drinks", "Juice", "Water", "Tea & Coffee"]], ["Household", ["Soap", "Detergent", "Tissue", "Cleaning"]]], "Baby Products": [["Baby Care", ["Diapers", "Wipes", "Baby Food", "Bottles"]], ["Baby Gear", ["Strollers", "Car Seats", "Baby Clothes", "Toys"]]], "Gaming": [["Consoles", ["PS4", "PS5", "Xbox", "Nintendo"]], ["Games", ["PS Games", "Xbox Games", "PC Games"]], ["Accessories", ["Controllers", "Headsets", "Gaming Chairs"]]], "Sporting Goods": [["Fitness", ["Dumbbells", "Yoga Mats", "Exercise Bikes"]], ["Sports", ["Football", "Basketball", "Bicycles", "Sport Shoes"]]], "Automobile": [["Cars", ["Cars for Sale", "Car Parts", "Tyres", "Batteries"]], ["Accessories", ["Car Chargers", "Seat Covers", "Dash Cameras", "Tools"]]], "Garden & Outdoors": [["Garden", ["Plants", "Garden Tools", "Outdoor Furniture"]], ["Outdoors", ["Camping", "Generators", "Solar", "Flashlights"]]]};
+   var main=(cat&&SUBS[cat])?cat:'Toys & Games';
+   if(window._bn306Products){
+    body='<div style="margin:12px;background:linear-gradient(90deg,#16a34a,#ff8a00);border-radius:14px;padding:22px;text-align:center"><b style="font-size:24px;text-transform:uppercase">'+esc(main)+'</b></div>'
+    +'<h2 style="padding:0 12px;margin:8px 0">Top Deals</h2>'+grid(l.slice(0,10))
+    +'<h2 style="padding:0 12px;margin:8px 0">All Products</h2>'+grid(l);
+   }else{
+    body='<div style="display:flex;align-items:flex-start">'
+    +'<div style="width:28%;flex:none;position:sticky;top:70px;max-height:calc(100vh - 150px);overflow:auto">'
+    +cats.map(function(c){return '<button data-bn306main="'+c+'" style="display:block;width:100%;padding:20px 6px;border:0;border-bottom:1px solid #1f7a4d;border-left:4px solid '+(c==main?'#ff8a00':'transparent')+';background:'+(c==main?'#0c2418':'#06130d')+';color:#fff;font-size:14px;line-height:1.35">'+c+'</button>';}).join('')
+    +'</div><div style="flex:1;padding:10px;min-width:0">'
+    +'<button data-bn306all="'+main+'" style="width:100%;display:flex;justify-content:space-between;padding:18px;border:0;border-radius:12px;background:#0c2418;color:#fff;font-size:16px;margin-bottom:12px"><span>All Products</span><b>›</b></button>'
+    +SUBS[main].map(function(g){
+      return '<div style="background:#0c2418;border-radius:12px;padding:14px;margin-bottom:12px">'
+      +'<div style="display:flex;justify-content:space-between;gap:8px"><b>'+g[0]+'</b><button data-bn306all="'+main+'" style="border:0;background:none;color:#ff8a00;font-weight:900">See All</button></div>'
+      +'<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px">'
+      +g[1].map(function(sub){return '<button data-bn306sub="'+sub+'" data-main="'+main+'" style="border:0;background:none;color:#fff;font-size:12px;line-height:1.3"><span style="display:grid;place-items:center;height:64px;border-radius:10px;background:#123524;font-size:28px;margin-bottom:6px">🛒</span>'+sub+'</button>';}).join('')
+      +'</div></div>';}).join('')
+    +'</div></div>';
+   }
+  }else if(view=='cart'){
   var cl=cart.map(function(id){return [id,items[id]];}).filter(function(e){return e[1];});
   var total=cl.reduce(function(s,e){return s+(+e[1].priceNaira||0);},0);
   body='<h2 style="padding:0 12px">🛒 Cart ('+cl.length+')</h2>'
@@ -4580,9 +4600,15 @@ function detail(id){var it=items[id];if(!it)return;
 }
 document.addEventListener('click',function(e){
  var navb=e.target.closest?e.target.closest('[data-bn89nav]'):null;
- if(navb){view=navb.dataset.bn89nav;render();page.scrollTop=0;return;}
- var c=e.target.closest?e.target.closest('[data-bn89cat]'):null;
- if(c){cat=c.dataset.bn89cat;view='cats';render();page.scrollTop=0;return;}
+ if(navb){view=navb.dataset.bn89nav;if(view=='cats')window._bn306Products=false;render();page.scrollTop=0;return;}
+ var m306=e.target.closest?e.target.closest('[data-bn306main]'):null;
+  if(m306){cat=m306.dataset.bn306main;query='';window._bn306Products=false;view='cats';render();return;}
+  var a306=e.target.closest?e.target.closest('[data-bn306all]'):null;
+  if(a306){cat=a306.dataset.bn306all;query='';window._bn306Products=true;view='cats';render();page.scrollTop=0;return;}
+  var s306=e.target.closest?e.target.closest('[data-bn306sub]'):null;
+  if(s306){cat=s306.dataset.main;query=s306.dataset.bn306sub.toLowerCase();window._bn306Products=true;view='cats';render();page.scrollTop=0;return;}
+  var c=e.target.closest?e.target.closest('[data-bn89cat]'):null;
+ if(c){cat=c.dataset.bn89cat;query='';window._bn306Products=false;view='cats';render();page.scrollTop=0;return;}
  var cartb=e.target.closest?e.target.closest('[data-bn89cart]'):null;
  if(cartb){var id=cartb.dataset.bn89cart;if(cart.indexOf(id)<0)cart.push(id);save();alert('✅ Cart successfully updated');render();return;}
  var wb=e.target.closest?e.target.closest('[data-bn89wish]'):null;
