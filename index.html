@@ -937,6 +937,48 @@ window.bnEndCall=function(silent){
 }
 </style>
 
+
+<script>(function(){if(window._bn300)return;window._bn300=1;
+document.addEventListener('click',function(e){
+ var img=e.target.closest?e.target.closest('#bn89Detail img'):null;
+ if(!img)return;
+ e.preventDefault();e.stopPropagation();
+ var box=img.parentNode;
+ var imgs=Array.from(box.querySelectorAll('img')).filter(function(x){return x.src;});
+ if(!imgs.length)imgs=[img];
+ var idx=Math.max(0,imgs.indexOf(img));
+ var ov=document.createElement('div');ov.id='bn300View';
+ ov.style.cssText='position:fixed;inset:0;z-index:999999;background:#000;color:#fff;display:flex;flex-direction:column;font-family:system-ui';
+ ov.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:12px">'
+ +'<b id="bn300Count"></b>'
+ +'<button id="bn300Close" style="width:44px;height:44px;border-radius:50%;border:0;background:#123524;color:#fff;font-size:22px">✕</button></div>'
+ +'<div id="bn300Stage" style="flex:1;overflow:auto;display:flex;align-items:center;justify-content:center">'
+ +'<img id="bn300Img" style="max-width:100%;max-height:100%;object-fit:contain;transition:transform .2s"></div>'
+ +'<div style="display:flex;gap:10px;padding:12px">'
+ +'<button id="bn300Prev" style="flex:1;padding:14px;border:0;border-radius:12px;background:#123524;color:#fff;font-weight:900;font-size:18px">◀ Prev</button>'
+ +'<button id="bn300Zoom" style="flex:1;padding:14px;border:0;border-radius:12px;background:#ff8a00;font-weight:900">🔍 Zoom</button>'
+ +'<button id="bn300Next" style="flex:1;padding:14px;border:0;border-radius:12px;background:#123524;color:#fff;font-weight:900;font-size:18px">Next ▶</button></div>'
+ +'<p style="text-align:center;opacity:.75;margin:0 0 10px">Swipe left/right • Double tap picture to zoom</p>';
+ document.body.appendChild(ov);
+ var big=ov.querySelector('#bn300Img'),count=ov.querySelector('#bn300Count'),zoom=false;
+ function show(){big.src=imgs[idx].src;zoom=false;big.style.transform='scale(1)';big.style.maxWidth='100%';
+  count.textContent=(idx+1)+' / '+imgs.length;}
+ function toggleZoom(){zoom=!zoom;big.style.transform=zoom?'scale(2)':'scale(1)';}
+ show();
+ ov.querySelector('#bn300Close').onclick=function(){ov.remove();};
+ ov.querySelector('#bn300Prev').onclick=function(){idx=(idx-1+imgs.length)%imgs.length;show();};
+ ov.querySelector('#bn300Next').onclick=function(){idx=(idx+1)%imgs.length;show();};
+ ov.querySelector('#bn300Zoom').onclick=toggleZoom;
+ big.ondblclick=toggleZoom;
+ var startX=null;
+ ov.addEventListener('touchstart',function(t){startX=t.touches[0].clientX;},{passive:true});
+ ov.addEventListener('touchend',function(t){if(startX==null||zoom)return;
+  var dx=t.changedTouches[0].clientX-startX;
+  if(dx<-50){idx=(idx+1)%imgs.length;show();}
+  else if(dx>50){idx=(idx-1+imgs.length)%imgs.length;show();}
+  startX=null;},{passive:true});
+},true);
+})();</script>
 </body> -->
 <script>
 (function(){
@@ -2215,7 +2257,7 @@ page.innerHTML='<div style="display:flex;align-items:center;gap:12px"><button id
 +'<input id="bmPrice" type="number" placeholder="Price in $BNVA (coming soon at Mainnet)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<input id="bmQty" type="number" min="1" placeholder="Quantity available e.g. 10" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<textarea id="bmDesc" placeholder="Description, condition, location" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px;min-height:70px"></textarea>'
-+'<input id="bmImg" type="file" accept="image/*" style="margin-top:10px;color:#fff"><img id="bmPrev" style="width:100%;border-radius:12px;margin-top:8px;display:none">'
++'<input id="bmImg" type="file" accept="image/*" multiple style="margin-top:10px;color:#fff"><img id="bmPrev" style="width:100%;border-radius:12px;margin-top:8px;display:none">'
 +'<select id="bmCountry" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px"><option value="">Choose Country</option>'+['Nigeria', 'Ghana', 'Kenya', 'South Africa', 'Cameroon', 'Uganda', 'Tanzania', 'Ethiopia', 'Egypt', 'Morocco', 'Algeria', 'Tunisia', 'Senegal', 'Ivory Coast', "Côte d'Ivoire", 'Mali', 'Burkina Faso', 'Niger', 'Chad', 'Sudan', 'Angola', 'Zambia', 'Zimbabwe', 'Mozambique', 'Madagascar', 'Rwanda', 'Botswana', 'Namibia', 'Liberia', 'Sierra Leone', 'Guinea', 'Benin', 'Togo', 'Gabon', 'Congo', 'DR Congo', 'United States', 'Canada', 'United Kingdom', 'Ireland', 'Germany', 'France', 'Spain', 'Italy', 'Portugal', 'Netherlands', 'Belgium', 'Switzerland', 'Austria', 'Sweden', 'Norway', 'Denmark', 'Finland', 'Poland', 'Ukraine', 'Russia', 'Turkey', 'Saudi Arabia', 'UAE', 'Qatar', 'Kuwait', 'India', 'Pakistan', 'Bangladesh', 'China', 'Japan', 'South Korea', 'Indonesia', 'Malaysia', 'Singapore', 'Philippines', 'Vietnam', 'Thailand', 'Australia', 'New Zealand', 'Brazil', 'Mexico', 'Argentina', 'Colombia', 'Chile', 'Peru', 'Venezuela', 'Other Country'].map(function(x){return '<option>'+x+'</option>';}).join('')+'</select>'
 +'<input id="bmState" placeholder="State / City e.g. FCT Abuja, Accra, London" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
 +'<select id="bmDuration" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px"><option value="">Delivery duration</option><option>Same day</option><option>1 day</option><option>2-3 days</option><option>4-7 days</option><option>1-2 weeks</option></select>'
@@ -2229,7 +2271,7 @@ document.getElementById('bmList').onclick=async function(){
  var t=document.getElementById('bmTitle').value.trim(),pr=+document.getElementById('bmPrice').value,d=document.getElementById('bmDesc').value.trim();
  if(!t||!pr||pr<=0)return alert('Enter item name and price');
  var m=window.myProfile||{};
- try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
+ try{await window.push(window.ref(window.db,'marketplace'),{title:t,price:pr,desc:d,image:imgData,images:window._bn99Images||[imgData],sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'pending_review',qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,duration:document.getElementById('bmDuration').value,createdAt:Date.now()});
  alert('✅ Item submitted. Core Team will review and approve before buyers see it.');document.getElementById('bmTitle').value='';document.getElementById('bmPrice').value='';document.getElementById('bmDesc').value='';imgData='';document.getElementById('bmPrev').style.display='none';
  }catch(e){alert('Failed: '+e.message);}
 };
@@ -4227,7 +4269,7 @@ document.addEventListener('click',async function(e){
   title:t,price:+document.getElementById('bmPrice').value||0,priceUsdt:usdt||null,priceNaira:naira||null,
   sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',
   desc:document.getElementById('bmDesc').value.trim(),
-  image:(prev&&prev.style.display!='none')?prev.src:'',
+  image:(window._bn99Images&&window._bn99Images[0])||((prev&&prev.style.display!='none')?prev.src:''),images:window._bn99Images||[],
   sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),status:'pending_review',
   qty:Math.max(1,parseInt(document.getElementById('bmQty').value)||1),
   country:document.getElementById('bmCountry').value,state:document.getElementById('bmState').value,
@@ -4464,7 +4506,7 @@ function detail(id){var it=items[id];if(!it)return;
  var d=document.createElement('div');d.id='bn89Detail';
  d.style.cssText='position:fixed;inset:0;z-index:99997;background:#06130d;color:#fff;overflow:auto;font-family:system-ui;padding-bottom:90px';
  d.innerHTML='<div style="padding:12px"><button id="bn89DBack" style="width:44px;height:44px;border-radius:50%;border:0;background:#123524;color:#fff;font-size:20px">←</button></div>'
- +(it.image?'<img src="'+it.image+'" style="width:100%;max-height:380px;object-fit:cover">':'')
+ +(((it.images&&it.images.length)?it.images:(it.image?[it.image]:[])).length?'<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory">'+((it.images&&it.images.length)?it.images:[it.image]).map(function(src){return '<img src="'+src+'" style="width:100%;flex:0 0 100%;max-height:380px;object-fit:cover;scroll-snap-align:start">';}).join('')+'</div><p style="text-align:center;opacity:.75;margin:6px">📸 Tap picture to view big • Swipe to see all '+((it.images&&it.images.length)?it.images.length:1)+' picture(s)</p>':'')
  +'<div style="padding:16px"><h2 style="margin:0 0 8px">'+esc(it.title)+'</h2>'
  +'<div style="color:#ff8a00;font-size:24px;font-weight:900">'+price(it)+'</div>'
  +'<p style="opacity:.85;white-space:pre-wrap">'+esc(it.desc||'')+'</p>'
@@ -4689,4 +4731,34 @@ function tick(){
  el.textContent='⏰ '+h+'h : '+String(m).padStart(2,'0')+'m : '+String(sec).padStart(2,'0')+'s left';
 }
 setInterval(tick,1000);tick();
+})();</script>
+<script>(function(){if(window._bn99)return;window._bn99=1;
+function compress(file){return new Promise(function(res){
+ var img=new Image();img.onload=function(){
+  var scale=Math.min(1,800/Math.max(img.width,img.height));
+  var cv=document.createElement('canvas');cv.width=img.width*scale;cv.height=img.height*scale;
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  res(cv.toDataURL('image/jpeg',0.7));};
+ img.src=URL.createObjectURL(file);});}
+document.addEventListener('change',async function(e){
+ if(e.target.id!='bmImg')return;
+ var files=Array.from(e.target.files||[]).slice(0,5);
+ if(e.target.files.length>5)alert('Maximum 5 pictures. First 5 selected.');
+ window._bn99Images=[];
+ for(var i=0;i<files.length;i++)window._bn99Images.push(await compress(files[i]));
+ var prev=document.getElementById('bmPrev');
+ if(prev&&window._bn99Images[0]){prev.src=window._bn99Images[0];prev.style.display='block';}
+ var grid=document.getElementById('bn99Grid');
+ if(!grid&&prev){grid=document.createElement('div');grid.id='bn99Grid';
+  grid.style.cssText='display:flex;gap:8px;overflow-x:auto;margin-top:8px';prev.parentNode.insertBefore(grid,prev.nextSibling);}
+ if(grid)grid.innerHTML=window._bn99Images.map(function(src){
+  return '<img src="'+src+'" style="width:80px;height:80px;object-fit:cover;border-radius:12px;flex:0 0 auto">';}).join('')
+  +'<small style="align-self:center">'+window._bn99Images.length+'/5 pictures</small>';
+},true);
+/* detail page: show all pictures */
+setInterval(function(){
+ var page=document.getElementById('bn89Page');if(!page||page.style.display=='none')return;
+ if(page.innerHTML.indexOf('Product Details')<0)return;
+ /* thumbnails added by title match is complex; main image tap cycles if data present */
+},1000);
 })();</script>
