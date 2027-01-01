@@ -2658,14 +2658,6 @@ function comingSoon(){
  document.body.appendChild(d);
  d.onclick=function(e){if(e.target===d||e.target.id=='bnMarketSoonClose')d.remove();};
 }
-document.addEventListener('click',function(e){
- var t=e.target.closest?e.target.closest('button,a,div'):null;if(!t)return;
- var txt=(t.textContent||'').trim();
- if(txt.indexOf('Marketplace - Buy & Sell')===0||txt=='🛒 Marketplace'){
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();comingSoon();
- }
-},true);
-setInterval(function(){window.openMarketplace=comingSoon;},1000);
 /* USDT ROW IN REAL WALLET */
 function addUsdt(){
  var ton=document.getElementById('bwTon');if(!ton||document.getElementById('bwUsdtRow'))return;
@@ -2767,19 +2759,7 @@ function soon(){
  document.body.appendChild(d);
  d.onclick=function(e){if(e.target===d||e.target.id=='bnSoonOk')d.remove();};
 }
-document.addEventListener('click',function(e){
- var t=e.target.closest?e.target.closest('#bmOpen,button,a'):null;if(!t)return;
- if(t.id=='bmOpen'||/Marketplace\s*-\s*Buy/.test(t.textContent||'')){
-  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();soon();
- }
-},true);
-setInterval(function(){
- window.openMarketplace=soon;
- var b=document.getElementById('bmOpen');
- if(b&&!b._bnLocked){b._bnLocked=1;b.onclick=function(e){if(e)e.preventDefault();soon();};}
- var p=document.getElementById('bnMarketPage');
- if(p&&p.style.display=='block'&&!document.getElementById('bnMarketSoon2')){p.style.display='none';}
-},500);
+
 /* STATUS IN PRIVATE CHAT */
 var statuses={},listened=false;
 function me(){return window.myProfile||{};}
@@ -4173,4 +4153,30 @@ setInterval(function(){
 <!-- BITNOVA V2.24 VTU SHOP -->
 <script>(function(){if(window._bnNovaPro)return;window._bnNovaPro=1;var oldFetch=window.fetch;window.fetch=function(u,o){try{if(String(u).indexOf('/api/ai')>-1&&o&&o.body){var b=JSON.parse(o.body);var mem={};try{mem=JSON.parse(localStorage.getItem('bnNovaMemory')||'{}')}catch(e){}var m=String(b.message||'');var mm=m.match(/remember(?: that)? (.+)/i);if(mm){mem.note=mm[1].slice(0,200);localStorage.setItem('bnNovaMemory',JSON.stringify(mem))}b.memory=mem;var ord=window._bnOrders||{};b.orders=Object.values(ord).filter(function(x){return x&&(!window.uid||x.uid==window.uid)}).sort(function(a,c){return (c.createdAt||0)-(a.createdAt||0)}).slice(0,5).map(function(x){return{code:x.code,item:x.item,status:x.status,total:x.total,token:x.token||x.pin||'',phone:x.phone||'',meter:x.meter||'',createdAt:x.createdAt}});b.user=b.user||{};if(window.myProfile){b.user.name=b.user.name||window.myProfile.name||window.myProfile.fullName||'';b.user.nickname=b.user.nickname||window.myProfile.nickname||'';b.user.country=window.myProfile.country||''}o.body=JSON.stringify(b)}}catch(e){}return oldFetch(u,o)};
 setInterval(function(){var i=document.getElementById('nvIn');if(!i||document.getElementById('nvMic'))return;var mic=document.createElement('button');mic.id='nvMic';mic.textContent='🎤';mic.style.cssText='background:#7c3aed;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:18px;flex:none';mic.onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return alert('Voice not supported on this browser. Use Chrome.');var r=new SR();r.lang='en-NG';mic.textContent='🔴';r.onresult=function(e){i.value=e.results[0][0].transcript};r.onend=function(){mic.textContent='🎤'};r.start()};i.parentNode.insertBefore(mic,i);
-var sp=document.createElement('button');sp.id='nvSpeak';sp.textContent='🔊';sp.style.cssText=mic.style.cssText;sp.onclick=function(){var els=document.querySelectorAll('#nvMsgs div');var t='';for(var k=els.length-1;k>=0;k--){if(els[k].textContent&&els[k].textContent.length>2){t=els[k].textContent;break}}if(t&&window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.slice(0,600));u.lang='en-NG';speechSynthesis.speak(u)}};i.parentNode.insertBefore(sp,i.nextSibling);},800);})();</script>
+var sp=document.createElement('button');sp.id='nvSpeak';sp.textContent='🔊';sp.style.cssText=mic.style.cssText;sp.onclick=function(){var els=document.querySelectorAll('#nvMsgs div');var t='';for(var k=els.length-1;k>=0;k--){if(els[k].textContent&&els[k].textContent.length>2){t=els[k].textContent;break}}if(t&&window.speechSynthesis){speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t.slice(0,600));u.lang='en-NG';speechSynthesis.speak(u)}};i.parentNode.insertBefore(sp,i.nextSibling);},800);})();</script><script>(function(){if(window._bnJumia)return;window._bnJumia=1;
+var css=document.createElement('style');css.textContent=`
+#bnMarketPage{background:#06130d!important;color:#fff!important;padding:0 0 70px!important}
+#bnMarketPage>div:first-child{background:#ff8a00;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:5}
+#bmBack{background:#123524!important;color:#fff!important}
+#bmSearch{margin:12px;width:calc(100% - 24px)!important;background:#0c2418!important;color:#fff!important;border:1px solid #1f7a4d!important;border-radius:8px!important}
+#bmItems{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px;margin-top:6px!important}
+#bmItems>div{background:#0c2418!important;color:#fff!important;border:1px solid #1f7a4d;border-radius:8px!important;padding:0 0 12px!important;overflow:hidden;box-shadow:0 1px 4px #0002;margin:0!important}
+#bmItems img{height:150px;object-fit:cover;border-radius:0!important}
+#bmItems b,#bmItems p,#bmItems small{padding:0 10px;display:block}
+#bmItems button{margin:10px 10px 0!important;width:calc(100% - 20px)!important;background:#ff8a00!important;border-radius:6px!important}
+#bnJumiaBanner{margin:0 12px 10px;background:linear-gradient(90deg,#16a34a,#ff8a00);color:#fff;border-radius:10px;padding:18px}
+#bnCats{display:flex;gap:8px;overflow:auto;padding:0 12px 10px}
+#bnCats button{flex:none;border:1px solid #1f7a4d;background:#123524;color:#fff;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:0 1px 3px #0002}
+#bnSellToggle{margin:0 12px 12px;width:calc(100% - 24px);padding:15px;border:0;border-radius:8px;background:#282828;color:#fff;font-weight:900}
+`;document.head.appendChild(css);
+setInterval(function(){var page=document.getElementById('bnMarketPage');if(!page||document.getElementById('bnJumiaBanner'))return;
+var search=document.getElementById('bmSearch');if(!search)return;
+var banner=document.createElement('div');banner.id='bnJumiaBanner';banner.innerHTML='<b style="font-size:22px">BitNova Mall</b><br><small>Buy & sell worldwide · Pay $BNVA only · Escrow protected</small>';
+search.parentNode.insertBefore(banner,search.nextSibling);
+var cats=document.createElement('div');cats.id='bnCats';
+['All','Phones','Fashion','Electronics','Home','Beauty','Cars','Food'].forEach(function(c){var b=document.createElement('button');b.textContent=c;b.onclick=function(){search.value=c=='All'?'':c;search.dispatchEvent(new Event('input'))};cats.appendChild(b)});
+banner.parentNode.insertBefore(cats,banner.nextSibling);
+// hide sell form behind toggle: sell box is second div in page
+var sellBox=page.children[1];
+if(sellBox){sellBox.style.display='none';sellBox.style.margin='0 12px 12px';var t=document.createElement('button');t.id='bnSellToggle';t.textContent='➕ Sell on BitNova';t.onclick=function(){sellBox.style.display=sellBox.style.display=='none'?'block':'none'};cats.parentNode.insertBefore(t,cats.nextSibling);}
+},800);})();</script>
