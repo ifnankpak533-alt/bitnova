@@ -3540,7 +3540,7 @@ async function placeOrder(){
   o._key=r.key;currentOrder=o;showPay(o);
  }catch(e){alert('Order failed: '+e.message+'\nCore Team must add vtuOrders Firebase rule.');}
 }
-function bnAlert(o,title,extra){if(!o)return Promise.resolve();if(!o.email&&o.uid==window.uid&&window.myProfile)o.email=window.myProfile.email||'';if(!o.email)return Promise.resolve();return fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:o.email,subject:'BitNova: '+title+' '+o.code,text:title+'\n\nOrder: '+o.code+'\nService: '+(o.item||o.service)+'\nAmount: '+money(o.total)+'\nStatus: '+(o.status||'')+(o.token?'\nToken/PIN: '+o.token:'')+(extra?'\n'+extra:'')+'\n\nThank you for using BitNova.'})}).catch(function(){});}
+function bnAlert(o,title,extra){if(!o)return Promise.resolve();if(!o.email&&window.allUsers&&window.allUsers[o.uid])o.email=window.allUsers[o.uid].email||'';if(!o.email&&o.uid==window.uid&&window.myProfile)o.email=window.myProfile.email||'';if(!o.email)return Promise.resolve();return fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:o.email,subject:'BitNova: '+title+' '+o.code,text:title+'\n\nOrder: '+o.code+'\nService: '+(o.item||o.service)+'\nAmount: '+money(o.total)+'\nStatus: '+(o.status||'')+(o.token?'\nToken/PIN: '+o.token:'')+(extra?'\n'+extra:'')+'\n\nThank you for using BitNova.'})}).then(async function(r){if(!r.ok){var j=await r.json().catch(function(){return{}});alert('Email failed: '+(j.error||r.status));}}).catch(function(e){alert('Email failed: '+e.message)});}
 function showPay(o){
  var b=document.getElementById('vtuPayBox');if(!b)return;
  b.innerHTML='<div style="margin-top:18px;background:#fff;color:#111;border-radius:16px;padding:18px;line-height:1.7">'
@@ -3776,7 +3776,7 @@ function renderCore(){
      var r=await fetch('/api/vtu',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'query_status',code:o.code})});
      var j=await r.json().catch(function(){return{};});
      var st=j.providerStatus||j.error||'No result';
-     await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{providerStatus:String(st).slice(0,300),token:j.token||o.token||'',status:j.token?'DELIVERED':o.status,updatedAt:Date.now()});if(j.token&&!o.token){o.token=j.token;o.status='DELIVERED';await bnAlert(o,'Delivered successfully');}
+     await window.update(window.ref(window.db,'vtuOrders/'+b.dataset.k),{providerStatus:String(st).slice(0,300),token:j.token||o.token||'',status:j.token?'DELIVERED':o.status,updatedAt:Date.now()});if(j.token){o.token=j.token;o.status='DELIVERED';await bnAlert(o,'Delivered successfully');}
      alert('ClubKonnect status:\n'+st+(j.token?'\nToken: '+j.token:''));
     }catch(e){alert('Query failed: '+e.message);}
     return;
@@ -4110,7 +4110,7 @@ setInterval(function(){
  if(auth&&!document.getElementById('bnVersion')){
   var v=document.createElement('p');v.id='bnVersion';
   v.style.cssText='text-align:center;opacity:.55;font-size:12px;margin-top:12px';
-  v.textContent='BitNova V2.72';auth.appendChild(v);
+  v.textContent='BitNova V2.73';auth.appendChild(v);
  }
 },400);
 })();
