@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.19 Track My Order + Email - additive only */
+/* BitNova V2.0.21 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5749,5 +5749,80 @@ document.addEventListener('click',function(e){
 setInterval(function(){
  document.querySelectorAll('#bn92Review img').forEach(function(i){i.style.cursor='zoom-in';});
 },900);
+})();
+</script>
+
+<script>
+/* BitNova V2.0.20 Review Listed Items collapse like VTU/Marketplace Orders - additive only */
+(function(){
+if(window._bn2020)return;window._bn2020=1;
+function apply(){
+ var box=document.getElementById('bn92Review');if(!box)return;
+ var btn=document.getElementById('bn2020Toggle');
+ if(!btn){
+  var wrap=document.createElement('div');wrap.id='bn2020Wrap';
+  wrap.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box;width:100%';
+  box.parentNode.insertBefore(wrap,box);
+  btn=document.createElement('button');btn.id='bn2020Toggle';
+  btn.style.cssText='width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;text-align:left';
+  var hint=document.createElement('p');hint.id='bn2020Hint';
+  hint.style.cssText='opacity:.85;font-size:14px;margin:10px 2px 0';
+  hint.textContent='Tap Open to see all listed items.';
+  wrap.appendChild(btn);wrap.appendChild(box);wrap.appendChild(hint);
+  box.style.margin='12px 0 0';box.style.border='0';box.style.padding='0';box.style.background='transparent';
+  btn.onclick=function(){window._bnReviewOpen=!window._bnReviewOpen;apply();};
+ }
+ var m=(box.textContent||'').match(/Review Listed Items \(([^)]+)\)/);
+ var open=!!window._bnReviewOpen;
+ var label='🛡️ Review Listed Items ('+(m?m[1]:'0 pending')+')';
+ var html=label+'<span style="float:right">'+(open?'▲ Close':'▼ Open')+'</span>';
+ if(btn.innerHTML!==html)btn.innerHTML=html;
+ box.style.display=open?'block':'none';
+ var hint=document.getElementById('bn2020Hint');
+ if(hint)hint.style.display=open?'none':'block';
+}
+setInterval(apply,700);apply();
+})();
+</script>
+
+<script>
+/* BitNova V2.0.21 ALL Core Team sections tap-to-open like VTU - additive only */
+(function(){
+if(window._bn2021)return;window._bn2021=1;
+var sections=[
+ {id:'bnUsersBox',label:function(b){var n=b.querySelectorAll('#bnUsersList > div').length;return '👥 Users'+(n?' ('+n+')':'');},hint:'Tap Open to see all users.'},
+ {id:'bnCoreInbox',label:function(b){var n=b.querySelectorAll('#bnCoreList button').length;return '💬 User Messages to Core Team'+(n?' ('+n+')':'');},hint:'Tap Open to see user messages.'},
+ {id:'bnAutoBotBox',label:function(b){return (b.textContent||'').indexOf('WORKING')>-1?'🤖 Auto Bots: WORKING ✅':'🤖 Auto Bots';},hint:'Tap Open to see auto bot status.'},
+ {id:'bnThemeBox',label:function(){return '🎨 App Theme';},hint:'Tap Open to change app background.'},
+ {id:'bnAnnounceBox',label:function(b){var n=b.querySelectorAll('#bnAnnList > div').length;return '📢 Push Announcement'+(n?' ('+n+' published)':'');},hint:'Tap Open for Total Mined, push, edit / delete announcement.'}
+];
+function apply(){
+ sections.forEach(function(sec){
+  var box=document.getElementById(sec.id);if(!box)return;
+  var wrap=document.getElementById(sec.id+'Wrap');
+  if(!wrap){
+   wrap=document.createElement('div');wrap.id=sec.id+'Wrap';
+   wrap.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box;width:100%';
+   box.parentNode.insertBefore(wrap,box);
+   var btn=document.createElement('button');btn.id=sec.id+'Toggle';
+   btn.style.cssText='width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;text-align:left';
+   var hint=document.createElement('p');hint.id=sec.id+'Hint';
+   hint.style.cssText='opacity:.85;font-size:14px;margin:10px 2px 0';
+   hint.textContent=sec.hint;
+   wrap.appendChild(btn);wrap.appendChild(hint);
+   btn.onclick=function(){window['_bnOpen_'+sec.id]=!window['_bnOpen_'+sec.id];apply();};
+  }
+  if(box.parentNode!==wrap)wrap.insertBefore(box,document.getElementById(sec.id+'Hint'));
+  box.style.margin='12px 0 0';box.style.border='0';box.style.padding='0';box.style.background='transparent';
+  var open=!!window['_bnOpen_'+sec.id];
+  var btn2=document.getElementById(sec.id+'Toggle');
+  var html=sec.label(box)+'<span style="float:right">'+(open?'▲ Close':'▼ Open')+'</span>';
+  if(btn2&&btn2.innerHTML!==html)btn2.innerHTML=html;
+  box.style.display=open?'block':'none';
+  var hint2=document.getElementById(sec.id+'Hint');
+  if(hint2)hint2.style.display=open?'none':'block';
+ });
+}
+setInterval(apply,700);apply();
 })();
 </script>
