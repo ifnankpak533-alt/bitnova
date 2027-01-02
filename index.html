@@ -1081,24 +1081,69 @@ function match(it,q){
  });
 }
 function price(it){return (it.priceNaira?'₦'+Number(it.priceNaira).toLocaleString():'')+(it.priceUsdt?' · '+it.priceUsdt+' USDT':'')+(!it.priceNaira&&!it.priceUsdt?(it.price+' $BNVA (coming soon)'):'')}
-function choose(q){
+function choose(q,brand,sort){
  q=q.trim();if(!q)return;saveRecent(q);
  input.value=q;clear.style.display='block';
- var list=Object.entries(items).filter(function(e){
+ var all=Object.entries(items).filter(function(e){
   return (e[1].status=='available'||e[1].status=='soldout')&&match(e[1],q);
- }).sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0)});
- body.innerHTML='<div style="display:flex;gap:8px;margin:6px 0 14px;overflow:auto">'
+ });
+ var brands=[];all.forEach(function(e){var b=(e[1].brand||'').trim();if(b&&brands.indexOf(b)<0)brands.push(b)});
+ var list=brand?all.filter(function(e){return (e[1].brand||'')==brand}):all.slice();
+ list.sort(function(a,b){
+  if(sort=='low')return (+a[1].priceNaira||1e18)-(+b[1].priceNaira||1e18);
+  if(sort=='high')return (+b[1].priceNaira||0)-(+a[1].priceNaira||0);
+  return (b[1].createdAt||0)-(a[1].createdAt||0);
+ });
+ body.innerHTML='<div style="display:flex;gap:8px;margin:6px 0 10px;overflow:auto">'
  +'<span style="flex:none;background:#fff7ed;color:#ea580c;border-radius:999px;padding:9px 14px;font-weight:800">⚡ BitNova Mall</span>'
- +'<span style="flex:none;border:1px solid #ddd;border-radius:999px;padding:9px 14px">Brand ⌄</span>'
- +'<span style="flex:none;border:1px solid #ddd;border-radius:999px;padding:9px 14px">Price</span></div>'
+ +'<button id="bnBrandBtn" style="flex:none;border:1px solid #ddd;background:#fff;color:#111;border-radius:999px;padding:9px 14px;font-size:15px">Brand'+(brand?': '+esc(brand):'')+' ⌄</button>'
+ +'<button id="bnPriceBtn" style="flex:none;border:1px solid #ddd;background:#fff;color:#111;border-radius:999px;padding:9px 14px;font-size:15px">Price'+(sort=='low'?' ↑':sort=='high'?' ↓':'')+' ⌄</button></div>'
+ +'<div id="bnFilterPanel"></div>'
  +(list.length?'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
   +list.map(function(e){var it=e[1];
-   return '<div data-bnresult="'+e[0]+'" style="background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden">'
+   return '<div data-bnresult="'+e[0]+'" style="background:#fff;border:1px solid #eee;border-radius:12px;overflow:hidden;position:relative">'
    +(it.image?'<img src="'+it.image+'" style="width:100%;height:160px;object-fit:cover">':'<div style="height:160px;display:grid;place-items:center;font-size:48px;background:#f1f1f1">🛒</div>')
+   +'<button data-bnadd="'+e[0]+'" style="position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:#111;color:#fff;font-size:22px;font-weight:900">+</button>'
    +'<div style="padding:10px"><div style="font-size:15px;line-height:1.35;min-height:40px">'+esc(it.title)+'</div>'
-   +'<b style="font-size:17px">'+price(it)+'</b><br><small style="color:#666">📍 '+esc((it.state||'')+' '+(it.country||''))+'<br>Seller '+esc(it.sellerName||'')+'</small></div></div>';
+   +(it.brand?'<small style="color:#666">Brand: '+esc(it.brand)+'</small><br>':'')
+   +'<b style="font-size:17px">'+price(it)+'</b><br><small style="color:#666">📍 '+esc((it.state||'')+' '+(it.country||''))+'<br>Seller '+esc(it.sellerName||'')+'</small>'
+   +'<button data-bnadd="'+e[0]+'" style="width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;background:#ff8a00;color:#fff;font-weight:900">🛒 Add to Cart</button>'
+   +'<button data-bnbuy="'+e[0]+'" style="width:100%;margin-top:8px;padding:12px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-weight:900">Buy Now</button>'
+   +'</div></div>';
   }).join('')+'</div>'
   :'<div style="text-align:center;padding:50px 10px"><div style="font-size:54px">🔍</div><b>No item found for “'+esc(q)+'”</b><p style="color:#666">Check spelling, or item is still waiting Core Team approval.</p></div>');
+ var panel=document.getElementById('bnFilterPanel');
+ document.getElementById('bnBrandBtn').onclick=function(){
+  panel.innerHTML='<div style="border:1px solid #eee;border-radius:12px;padding:8px;margin-bottom:12px">'
+  +'<button data-bnbrand="" style="display:block;width:100%;text-align:left;border:0;background:#fff;color:#111;padding:13px;font-size:16px">All Brands</button>'
+  +(brands.length?brands.map(function(b){return '<button data-bnbrand="'+esc(b)+'" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid #eee;background:#fff;color:#111;padding:13px;font-size:16px">'+esc(b)+'</button>'}).join('')
+   :'<p style="color:#666;padding:10px">Seller did not write brand for this item.</p>')
+  +'</div>';
+  panel.querySelectorAll('[data-bnbrand]').forEach(function(b){b.onclick=function(){choose(q,b.dataset.bnbrand,sort)}});
+ };
+ document.getElementById('bnPriceBtn').onclick=function(){
+  panel.innerHTML='<div style="border:1px solid #eee;border-radius:12px;padding:8px;margin-bottom:12px">'
+  +[['','Newest first'],['low','Price: Low to High'],['high','Price: High to Low']].map(function(x){
+    return '<button data-bnsort="'+x[0]+'" style="display:block;width:100%;text-align:left;border:0;border-top:1px solid #eee;background:#fff;color:#111;padding:13px;font-size:16px">'+x[1]+'</button>';
+   }).join('')+'</div>';
+  panel.querySelectorAll('[data-bnsort]').forEach(function(b){b.onclick=function(){choose(q,brand,b.dataset.bnsort)}});
+ };
+ body.querySelectorAll('[data-bnadd]').forEach(function(b){
+  b.onclick=function(ev){
+   ev.stopPropagation();
+   var cart=JSON.parse(localStorage.getItem('bnCart')||'[]');
+   if(cart.indexOf(b.dataset.bnadd)<0)cart.push(b.dataset.bnadd);
+   localStorage.setItem('bnCart',JSON.stringify(cart));
+   alert('✅ Added to cart 🛒 ('+cart.length+')');
+  };
+ });
+ body.querySelectorAll('[data-bnbuy]').forEach(function(b){
+  b.onclick=function(ev){
+   ev.stopPropagation();
+   var t=document.createElement('button');t.dataset.buy=b.dataset.bnbuy;t.style.display='none';
+   document.body.appendChild(t);t.click();t.remove();
+  };
+ });
  body.querySelectorAll('[data-bnresult]').forEach(function(card){
   card.onclick=function(){
    page.style.display='none';
