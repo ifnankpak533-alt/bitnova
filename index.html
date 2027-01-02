@@ -1420,7 +1420,7 @@ setInterval(function(){
 })();
 </script>
 <!-- END BITNOVA BANK VERIFY V2.0.3 -->
-<!-- BITNOVA NOVA FILE STAYS V2.0.6 -->
+<!-- BITNOVA NOVA FILE STAYS V2.0.8 -->
 <script>
 (function(){if(window._bn206)return;window._bn206=1;
 function load(){try{return JSON.parse(localStorage.getItem('bnNovaFiles')||'[]')}catch(e){return[]}}
@@ -1488,7 +1488,7 @@ document.addEventListener('click',function(e){
 setInterval(render,1000);render();
 })();
 </script>
-<!-- END BITNOVA NOVA FILE STAYS V2.0.6 -->
+<!-- END BITNOVA NOVA FILE STAYS V2.0.8 -->
 </body> -->
 <script>
 (function(){
@@ -5388,5 +5388,104 @@ setInterval(function(){
   b.style.position='static';
  });
 },500);
+})();
+</script>
+
+<script>
+/* BitNova V2.0.8 Track My Order + Email - additive only */
+(function(){
+if(window._bn208)return;window._bn208=1;
+var orders={},listened=false,openId=null;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function fmt(t){return t?new Date(t).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';}
+function events(o){
+ var ev=[{label:'Order placed',loc:o.sellerLocation||'',time:o.createdAt}];
+ if(o.coreConfirmed||o.status=='core_confirmed'||o.status=='released')ev.push({label:'Order confirmed by Core Team',loc:'BitNova Escrow',time:o.updatedAt||o.createdAt});
+ (o.trackingEvents||[]).forEach(function(e){ev.push(e);});
+ if(o.deliveryStatus=='out_for_delivery'&&!(o.trackingEvents||[]).some(function(e){return e.label=='Out for delivery';}))
+  ev.push({label:'Out for delivery',loc:o.buyerLocation||o.pickupLocation||'',time:o.outForDeliveryAt});
+ if(o.buyerConfirmed||o.status=='released')ev.push({label:'Delivered',loc:o.buyerLocation||o.pickupLocation||'',time:o.deliveredAt||o.updatedAt});
+ if(o.status=='released')ev.push({label:'Payment released to seller',loc:'BitNova Escrow',time:o.updatedAt});
+ return ev.sort(function(a,b){return (a.time||0)-(b.time||0);});
+}
+function current(o){var e=events(o);return e[e.length-1];}
+function listen(){
+ if(listened||!window.db||!window.onValue||!window.ref)return;listened=true;
+ window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};notifyBuyer();render();if(openId)showTrack(openId);});
+}
+function notifyBuyer(){
+ if(!window.uid)return;
+ Object.entries(orders).forEach(function(e){var o=e[1];if(!o||o.buyerUid!=window.uid)return;
+  var ev=events(o),last=ev[ev.length-1];
+  if(last&&/Out for delivery|In transit|Arrived/.test(last.label)){
+   var k='bnTrackSeen_'+e[0]+'_'+last.label+'_'+(last.time||'');
+   if(!localStorage.getItem(k)){localStorage.setItem(k,'1');
+    alert('🚚 '+last.label+'\n\n'+(o.title||'Item')+'\nOrder: '+(o.code||e[0])+(last.loc?'\nLocation: '+last.loc:'')+'\n'+fmt(last.time)+'\n\nTap Track My Order in Marketplace to see full journey.');}
+  }});
+}
+async function emailBuyer(o,label,loc){
+ try{
+  var to=o.buyerEmail||'';
+  if(!to&&o.buyerUid&&window.get){var snap=await window.get(window.ref(window.db,'users/'+o.buyerUid));var u=snap.val()||{};to=u.email||'';}
+  if(!to)return 'no buyer email';
+  var r=await fetch('/api/track-email',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({to:to,title:o.title||'Item',code:o.code||'',label:label,loc:loc||'',time:Date.now(),buyer:o.buyerName||''})});
+  var j=await r.json().catch(function(){return{};});
+  return j.ok?'email sent':'email not sent: '+(j.error||r.status);
+ }catch(e){return 'email failed: '+e.message;}
+}
+function render(){
+ var page=document.getElementById('bnMarketPage');
+ if(!page||page.style.display=='none'||!window.uid)return;
+ var box=document.getElementById('bn208Tracking');
+ if(!box){box=document.createElement('div');box.id='bn208Tracking';box.style.cssText='margin-top:18px';page.appendChild(box);}
+ var mine=Object.entries(orders).filter(function(e){var o=e[1];return o&&(o.buyerUid==window.uid||o.sellerUid==window.uid)&&o.status!='refunded';})
+  .sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0);}).slice(0,10);
+ if(!mine.length){box.innerHTML='';return;}
+ box.innerHTML='<b>🚚 My Orders Tracking</b>'+mine.map(function(e){
+  var o=e[1],cur=current(o),isSeller=o.sellerUid==window.uid;
+  return '<div style="background:#0c2418;border:1px solid #14532d;border-radius:14px;padding:12px;margin-top:8px;color:#fff">'
+   +'<b>'+esc(o.title||'Item')+'</b><br><small style="opacity:.75">Order: '+esc(o.code||e[0])+' · '+(isSeller?'You are seller':'You are buyer')+'</small>'
+   +'<div style="background:#f97316;border-radius:10px;padding:8px;margin:8px 0;font-weight:900">🚚 '+esc(cur.label)+(cur.loc?' · '+esc(cur.loc):'')+'<br><small>'+fmt(cur.time)+'</small></div>'
+   +'<button data-bn208track="'+e[0]+'" style="width:100%;padding:12px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">📍 Track My Order</button>'
+   +'</div>';}).join('');
+ box.querySelectorAll('[data-bn208track]').forEach(function(b){b.onclick=function(){showTrack(b.getAttribute('data-bn208track'));};});
+}
+function showTrack(id){
+ openId=id;var o=orders[id];if(!o)return;
+ var old=document.getElementById('bn208Page');if(old)old.remove();
+ var isSeller=o.sellerUid==window.uid,ev=events(o).slice().reverse();
+ var d=document.createElement('div');d.id='bn208Page';
+ d.style.cssText='position:fixed;inset:0;z-index:99999;background:#07130c;color:#fff;overflow:auto;padding:16px;box-sizing:border-box';
+ d.innerHTML='<button id="bn208Back" style="padding:12px 18px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:900">← Back</button>'
+  +'<h2 style="margin:16px 0 4px">📍 Track My Order</h2>'
+  +'<div style="opacity:.8">'+esc(o.title||'Item')+'<br>Order: '+esc(o.code||id)+'<br>Delivery to: '+esc(o.buyerLocation||o.pickupLocation||'-')+'</div>'
+  +'<div style="margin-top:20px">'+ev.map(function(e,i){
+     return '<div style="display:flex;gap:12px"><div style="display:flex;flex-direction:column;align-items:center">'
+      +'<div style="width:16px;height:16px;border-radius:50%;background:'+(i==0?'#f97316':'#16a34a')+';flex:none"></div>'
+      +(i<ev.length-1?'<div style="width:3px;flex:1;min-height:42px;background:#14532d"></div>':'')+'</div>'
+      +'<div style="padding-bottom:22px"><b style="font-size:17px">'+esc(e.label)+'</b>'
+      +(e.loc?'<div>📍 '+esc(e.loc)+'</div>':'')+'<div style="opacity:.7">'+fmt(e.time)+'</div></div></div>';}).join('')+'</div>'
+  +(isSeller&&o.status!='released'?'<div style="background:#0c2418;border-radius:14px;padding:12px"><b>Seller: add tracking update</b>'
+    +['In transit','Arrived at location','Out for delivery','Ready for pickup'].map(function(l){
+      return '<button data-bn208add="'+l+'" style="display:block;width:100%;padding:13px;border:0;border-radius:12px;background:#f97316;color:#fff;font-weight:900;margin-top:9px">'+l+'</button>';}).join('')
+    +'<small style="opacity:.7">Buyer will get in-app message + email.</small></div>':'');
+ document.body.appendChild(d);
+ document.getElementById('bn208Back').onclick=function(){openId=null;d.remove();};
+ d.querySelectorAll('[data-bn208add]').forEach(function(b){b.onclick=async function(){
+   var label=b.getAttribute('data-bn208add');
+   var loc=prompt(label+'\nEnter current location e.g. Wuse, Abuja / Garki hub / Buyer area',o.buyerLocation||o.pickupLocation||'');
+   if(loc===null)return;
+   b.disabled=true;b.textContent='Updating...';
+   var evs=(o.trackingEvents||[]).concat([{label:label,loc:loc.trim(),time:Date.now()}]);
+   var upd={trackingEvents:evs,updatedAt:Date.now()};
+   if(label=='Out for delivery'){upd.deliveryStatus='out_for_delivery';upd.outForDeliveryAt=Date.now();}
+   try{await window.update(window.ref(window.db,'marketplaceOrders/'+id),upd);
+    var em=await emailBuyer(o,label,loc.trim());
+    alert('✅ Tracking updated: '+label+(loc?'\n📍 '+loc:'')+'\nBuyer in-app message sent.\n'+em);
+   }catch(err){alert('Failed: '+err.message);b.disabled=false;b.textContent=label;}
+ };});
+}
+setInterval(function(){listen();render();},700);
 })();
 </script>
