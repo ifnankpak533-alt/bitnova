@@ -979,6 +979,28 @@ document.addEventListener('click',function(e){
   startX=null;},{passive:true});
 },true);
 })();</script>
+
+<script>
+(function(){if(window._bnMarketVtuAppSize)return;window._bnMarketVtuAppSize=1;
+setInterval(function(){
+ var m=document.getElementById('bmOpen'),v=document.getElementById('bnVtuOpen');
+ if(!m||!v)return;
+ var row=document.getElementById('bnMarketVtuRow');
+ if(!row){row=document.createElement('div');row.id='bnMarketVtuRow';
+  row.style.cssText='display:flex;gap:10px;margin:12px 0;align-items:stretch';
+  if(m.parentNode)m.parentNode.insertBefore(row,m);
+ }
+ if(m.parentNode!==row)row.appendChild(m);
+ if(v.parentNode!==row)row.appendChild(v);
+ [m,v].forEach(function(b){
+  b.style.width='auto';b.style.flex='1 1 0';b.style.minWidth='0';
+  b.style.height='92px';b.style.margin='0';b.style.padding='12px 8px';
+  b.style.borderRadius='20px';b.style.fontSize='15px';b.style.lineHeight='1.25';
+  b.style.position='static';
+ });
+},500);
+})();
+</script>
 </body> -->
 <script>
 (function(){
