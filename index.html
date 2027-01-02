@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.26 Track My Order + Email - additive only */
+/* BitNova V2.0.27 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5868,9 +5868,31 @@ function apply(){
  var box2=document.getElementById('bnTotalBox');
  var bd=open?'block':'none';if(box2&&box2.style.display!==bd)box2.style.display=bd;
  var btn2=document.getElementById('bnTotalBoxToggle');
- var val=(mined.textContent||'').replace(' BNVA','');
+ var val=(parseFloat(mined.textContent)||0).toFixed(2);
  var html='<span style="font-size:30px">⛏️</span><br>Mined<br><small>'+val+'</small>';
  if(btn2&&btn2.innerHTML!==html)btn2.innerHTML=html;
 }
 setInterval(apply,500);apply();})();
+</script>
+<style>
+#bnUsersBoxHint,#bnCoreInboxHint,#bnAutoBotBoxHint,#bnThemeBoxHint,#bnAnnounceBoxHint,#bn2020Hint,#bn2013Hint{display:none!important}
+</style>
+<script>
+/* BitNova V2.0.27 tile width fix - additive only */
+(function(){if(window._bn2027)return;window._bn2027=1;
+function setW(el,open){if(!el)return;var wd=open?'98%':'31%';
+ if(el.style.width!==wd)el.style.width=wd;
+ if(el.style.display!=='inline-block')el.style.display='inline-block';
+ if(el.style.verticalAlign!=='top')el.style.verticalAlign='top';
+ if(el.style.boxSizing!=='border-box')el.style.boxSizing='border-box';}
+function apply(){
+ setW(document.getElementById('bnMarketSales'),!!window._bnMarketOpen);
+ setW(document.getElementById('bnVtuCore'),!!window._vtuOpen);
+ var mk=document.getElementById('bnMarketSales');
+ if(mk&&!window._bnMarketOpen){mk.style.padding='0';mk.style.border='0';mk.style.background='transparent';mk.style.margin='6px 1%';}
+ var v=document.getElementById('bnVtuCore');
+ if(v&&!window._vtuOpen){v.style.padding='0';v.style.border='0';v.style.background='transparent';v.style.margin='6px 1%';
+  var vp=v.querySelector('p');if(vp)vp.style.display='none';}
+}
+setInterval(apply,400);apply();})();
 </script>
