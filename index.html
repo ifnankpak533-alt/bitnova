@@ -2459,7 +2459,7 @@ function kycBtn(){
  return best;
 }
 function addComposer(){
- var oldBox=document.getElementById('bnAnnounceBox');if(oldBox&&oldBox.offsetParent!==null)return;var fc0=document.getElementById('founderContent');if(oldBox&&fc0&&oldBox.parentNode!==fc0){fc0.appendChild(oldBox);return;}if(oldBox)oldBox.remove();
+ var oldBox=document.getElementById('bnAnnounceBox');var fc0=document.getElementById('founderContent');if(oldBox){if(document.getElementById('bnAnnounceBoxWrap'))return;if(fc0&&oldBox.parentNode!==fc0)fc0.appendChild(oldBox);return;}
  var btn=kycBtn();if(!btn)return;
  var d=document.createElement('div');
  d.id='bnAnnounceBox';
@@ -3179,9 +3179,9 @@ setInterval(function(){
   box=document.createElement('div');box.id='bnAutoBotBox';box.className='card';
   box.style.cssText='border:1px solid #7c3aed;margin-top:12px;background:#0c2418;color:#fff;border-radius:18px;padding:16px';
  }
- var inbox=document.getElementById('bnCoreInbox');
+ var inbox=document.getElementById('bnCoreInboxWrap')||document.getElementById('bnCoreInbox');
  var target=(inbox&&inbox.parentElement)?inbox.parentElement:fc;
- if(box.parentElement!==target){
+ if(box.parentElement!==target&&!(box.parentElement&&box.parentElement.id=='bnAutoBotBoxWrap')){
   if(inbox&&inbox.parentElement===target)target.insertBefore(box,inbox.nextSibling);
   else target.appendChild(box);
  }
@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.21 Track My Order + Email - additive only */
+/* BitNova V2.0.22 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5777,7 +5777,7 @@ function apply(){
  var label='🛡️ Review Listed Items ('+(m?m[1]:'0 pending')+')';
  var html=label+'<span style="float:right">'+(open?'▲ Close':'▼ Open')+'</span>';
  if(btn.innerHTML!==html)btn.innerHTML=html;
- box.style.display=open?'block':'none';
+ var _bd=open?'block':'none';if(box.style.display!==_bd)box.style.display=_bd;
  var hint=document.getElementById('bn2020Hint');
  if(hint)hint.style.display=open?'none':'block';
 }
@@ -5812,15 +5812,16 @@ function apply(){
    wrap.appendChild(btn);wrap.appendChild(hint);
    btn.onclick=function(){window['_bnOpen_'+sec.id]=!window['_bnOpen_'+sec.id];apply();};
   }
+  if(wrap.parentNode&&/Wrap$/.test(wrap.parentNode.id||''))wrap.parentNode.parentNode.insertBefore(wrap,wrap.parentNode.nextSibling);
   if(box.parentNode!==wrap)wrap.insertBefore(box,document.getElementById(sec.id+'Hint'));
-  box.style.margin='12px 0 0';box.style.border='0';box.style.padding='0';box.style.background='transparent';
+  if(!box._bnStyled){box._bnStyled=1;box.style.margin='12px 0 0';box.style.border='0';box.style.padding='0';box.style.background='transparent';}
   var open=!!window['_bnOpen_'+sec.id];
   var btn2=document.getElementById(sec.id+'Toggle');
   var html=sec.label(box)+'<span style="float:right">'+(open?'▲ Close':'▼ Open')+'</span>';
   if(btn2&&btn2.innerHTML!==html)btn2.innerHTML=html;
-  box.style.display=open?'block':'none';
+  var bd=open?'block':'none';if(box.style.display!==bd)box.style.display=bd;
   var hint2=document.getElementById(sec.id+'Hint');
-  if(hint2)hint2.style.display=open?'none':'block';
+  var hd=open?'none':'block';if(hint2&&hint2.style.display!==hd)hint2.style.display=hd;
  });
 }
 setInterval(apply,700);apply();
