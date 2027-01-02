@@ -4829,6 +4829,7 @@ function nav(){return '<div style="position:fixed;left:0;right:0;bottom:0;z-inde
  +[['home','🏠','Home'],['cats','▦','Categories'],['cart','🛒','Cart'+(cart.length?' ('+cart.length+')':'')],['wish','❤️','Wishlist'],['account','👤','Account']].map(function(x){
   return '<button data-bn89nav="'+x[0]+'" style="flex:1;padding:10px 2px;border:0;background:none;color:'+(view==x[0]?'#ff8a00':'#fff')+';font-weight:800;font-size:12px">'+x[1]+'<br>'+x[2]+'</button>';}).join('')+'</div>';}
 function render(){
+ cart=JSON.parse(localStorage.getItem('bnCart')||'[]');wish=JSON.parse(localStorage.getItem('bnWish')||'[]');
  var l=list(),cats=["Toys & Games", "Home & Office", "Phones & Tablets", "Fashion", "Health & Beauty", "Electronics", "Computing", "Grocery", "Baby Products", "Gaming", "Sporting Goods", "Automobile", "Garden & Outdoors"];
  var head='<div style="position:sticky;top:0;z-index:3;background:#06130d;padding:12px"><div style="display:flex;gap:10px;align-items:center"><button id="bn89Back" style="width:44px;height:44px;border-radius:50%;border:0;background:#123524;color:#fff;font-size:20px">←</button>'
  +'<input id="bn89Search" value="'+esc(query)+'" placeholder="🔍 Search on BitNova" style="flex:1;padding:14px;border-radius:999px;border:1px solid #1f7a4d;background:#0c2418;color:#fff"></div></div>';
