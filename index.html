@@ -2980,7 +2980,7 @@ var si=document.getElementById('cuSearch');var panel=si?si.parentNode:null;
 var overlayOpen=panel&&panel.style.display=='block';
 var target=overlayOpen?panel:((fc&&!fc.classList.contains('hidden'))?fc:null);
 if(!target)return;
-['bnCoreInbox','bnMarketSales','bnAnnounceBox'].forEach(function(id){var el=document.getElementById(id);
+['bnCoreInbox','bnMarketSales','bnAnnounceBox'].forEach(function(id){var el=document.getElementById(id+'Wrap')||document.getElementById(id);
 if(el&&el.parentNode!==target)target.appendChild(el);});
 },1000);})();
 </script>
@@ -4304,7 +4304,7 @@ function renderCore(){
  var delivered=all.filter(function(e){return e[1].status=='DELIVERED';});
  var totalDelivered=delivered.reduce(function(t,e){return t+(+e[1].total||0);},0);
  var open=!!window._vtuOpen;
- var html='<button id="bnVtuToggle" style="width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;text-align:left">📱 VTU Orders ('+all.length+')'+(pending.length?' • ⏳ '+pending.length+' pending':'')+'<span style="float:right">'+(open?'▲ Close':'▼ Open')+'</span></button>'
+ var html='<button id="bnVtuToggle" style="width:100%;height:112px;padding:14px 4px;border:1px solid #1f7a4d;border-radius:24px;background:#08170f;color:#d1d5db;font-weight:700;font-size:15px;text-align:center;line-height:1.45"><span style="font-size:30px">📱</span><br>VTU<br><small>'+all.length+(pending.length?' • ⏳'+pending.length:'')+'</small></button>'
  +(open?'<p style="opacity:.9;font-size:14px">Delivered: <b>'+delivered.length+'</b> • Delivered total: <b>'+money(totalDelivered)+'</b><br>Pending orders show first. Check payment first, then Confirm Payment.</p><input id="bnVtuSearch" placeholder="Search username, code, phone, status" value="'+esc(window._vtuSearch||'')+'" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:1px solid #ff8a00;background:#0c2418;color:#fff;margin:8px 0">'
  +(list.length?list.map(function(e){return orderLine(e,true);}).join(''):'<p>No VTU order yet.</p>'):'<p style="opacity:.85;font-size:14px;margin:10px 2px 0">Tap Open to see all orders. Auto bot reads these same orders from Firebase.</p>');
  if(box._html!==html){var _ss=document.getElementById('bnVtuSearch');var _focus=_ss&&document.activeElement===_ss;box._html=html;box.innerHTML=html;var _tg=document.getElementById('bnVtuToggle');if(_tg)_tg.onclick=function(){window._vtuOpen=!window._vtuOpen;box._html='';renderCore();};var _si=document.getElementById('bnVtuSearch');if(_si){_si.oninput=function(){window._vtuSearch=this.value;box._html='';renderCore();};if(_focus){_si.focus();_si.setSelectionRange(_si.value.length,_si.value.length);}}
@@ -5245,7 +5245,7 @@ function render(){
  var sales=document.getElementById('bnMarketSales');if(!sales)return;
  var box=document.getElementById('bn92Review');
  if(!box){box=document.createElement('div');box.id='bn92Review';
-  box.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box;width:100%;overflow-wrap:anywhere';
+  box.style.cssText='background:transparent;border:0;padding:0;margin:6px 1%;display:inline-block;vertical-align:top;box-sizing:border-box;width:31%;overflow-wrap:anywhere';
   sales.parentNode.insertBefore(box,sales);}
  var all=Object.entries(items).filter(function(e){return e[1]&&e[1].title;}).sort(function(a,b){var pa=a[1].status=='pending_review'?0:1,pb=b[1].status=='pending_review'?0:1;return pa-pb||(b[1].createdAt||0)-(a[1].createdAt||0);});
  var pending=all.filter(function(e){return e[1].status=='pending_review';});
@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.23 Track My Order + Email - additive only */
+/* BitNova V2.0.25 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5655,12 +5655,12 @@ function apply(){
  var btn=document.getElementById('bn2013Toggle'),body=document.getElementById('bn2013Body');
  if(!btn){
   btn=document.createElement('button');btn.id='bn2013Toggle';
-  btn.style.cssText='width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;text-align:left';
+  btn.style.cssText='width:100%;height:112px;padding:14px 4px;border:1px solid #1f7a4d;border-radius:24px;background:#08170f;color:#d1d5db;font-weight:700;font-size:15px;text-align:center;line-height:1.45';
   body=document.createElement('div');body.id='bn2013Body';
   var kids=Array.from(box.childNodes);kids.forEach(function(k){body.appendChild(k);});
   box.appendChild(btn);box.appendChild(body);
   var hint=document.createElement('p');hint.id='bn2013Hint';
-  hint.style.cssText='opacity:.85;font-size:14px;margin:10px 2px 0';
+  hint.style.cssText='display:none';
   hint.textContent='Tap Open to see all Marketplace orders.';
   box.appendChild(hint);
   btn.onclick=function(){window._bnMarketOpen=!window._bnMarketOpen;apply();};
@@ -5672,9 +5672,9 @@ function apply(){
  var all=Object.values(orders||{});
  var pending=all.filter(function(o){return o&&['released','refunded','cancelled'].indexOf(o.status)<0;}).length;
  var open=!!window._bnMarketOpen;
- var label='🛒 Marketplace Orders ('+all.length+')'+(pending?' • ⏳ '+pending+' pending':'');
+ var label='<span style="font-size:30px">🛒</span><br>Orders<br><small>'+all.length+(pending?' • ⏳'+pending:'')+'</small>';
  var right=open?'▲ Close':'▼ Open';
- var html=label+'<span style="float:right">'+right+'</span>';
+ var html=label;
  if(btn.innerHTML!==html)btn.innerHTML=html;
  body.style.display=open?'block':'none';
  var hint=document.getElementById('bn2013Hint');
@@ -5761,12 +5761,12 @@ function apply(){
  var btn=document.getElementById('bn2020Toggle');
  if(!btn){
   var wrap=document.createElement('div');wrap.id='bn2020Wrap';
-  wrap.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box;width:100%';
+  wrap.style.cssText='background:transparent;border:0;padding:0;margin:6px 1%;display:inline-block;vertical-align:top;box-sizing:border-box;width:31%';
   box.parentNode.insertBefore(wrap,box);
   btn=document.createElement('button');btn.id='bn2020Toggle';
-  btn.style.cssText='width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;text-align:left';
+  btn.style.cssText='width:100%;height:112px;padding:14px 4px;border:1px solid #1f7a4d;border-radius:24px;background:#08170f;color:#d1d5db;font-weight:700;font-size:15px;text-align:center;line-height:1.45';
   var hint=document.createElement('p');hint.id='bn2020Hint';
-  hint.style.cssText='opacity:.85;font-size:14px;margin:10px 2px 0';
+  hint.style.cssText='display:none';
   hint.textContent='Tap Open to see all listed items.';
   wrap.appendChild(btn);wrap.appendChild(box);wrap.appendChild(hint);
   box.style.margin='12px 0 0';box.style.border='0';box.style.padding='0';box.style.background='transparent';
@@ -5774,8 +5774,8 @@ function apply(){
  }
  var m=(box.textContent||'').match(/Review Listed Items \(([^)]+)\)/);
  var open=!!window._bnReviewOpen;
- var label='🛡️ Review Listed Items ('+(m?m[1]:'0 pending')+')';
- var html=label+'<span style="float:right">'+(open?'▲ Close':'▼ Open')+'</span>';
+ var label='<span style="font-size:30px">🛡️</span><br>Review<br><small>'+(m?m[1]:'0 pending')+'</small>';
+ var html=label;
  if(btn.innerHTML!==html)btn.innerHTML=html;
  var _bd=open?'block':'none';if(box.style.display!==_bd)box.style.display=_bd;
  var hint=document.getElementById('bn2020Hint');
@@ -5790,11 +5790,11 @@ setInterval(apply,700);apply();
 (function(){
 if(window._bn2021)return;window._bn2021=1;
 var sections=[
- {id:'bnUsersBox',label:function(b){var n=b.querySelectorAll('#bnUsersList > div').length;return '👥 Users'+(n?' ('+n+')':'');},hint:'Tap Open to see all users.'},
- {id:'bnCoreInbox',label:function(b){var n=b.querySelectorAll('#bnCoreList button').length;return '💬 User Messages to Core Team'+(n?' ('+n+')':'');},hint:'Tap Open to see user messages.'},
- {id:'bnAutoBotBox',label:function(b){return (b.textContent||'').indexOf('WORKING')>-1?'🤖 Auto Bots: WORKING ✅':'🤖 Auto Bots';},hint:'Tap Open to see auto bot status.'},
- {id:'bnThemeBox',label:function(){return '🎨 App Theme';},hint:'Tap Open to change app background.'},
- {id:'bnAnnounceBox',label:function(b){var n=b.querySelectorAll('#bnAnnList > div').length;return '📢 Push Announcement'+(n?' ('+n+' published)':'');},hint:'Tap Open for Total Mined, push, edit / delete announcement.'}
+ {id:'bnUsersBox',label:function(b){var n=b.querySelectorAll('#bnUsersList > div').length;return '<span style="font-size:30px">👥</span><br>Users'+(n?'<br><small>'+n+'</small>':'');},hint:'Tap Open to see all users.'},
+ {id:'bnCoreInbox',label:function(b){var n=b.querySelectorAll('#bnCoreList button').length;return '<span style="font-size:30px">💬</span><br>Messages'+(n?'<br><small>'+n+'</small>':'');},hint:'Tap Open to see user messages.'},
+ {id:'bnAutoBotBox',label:function(b){return (b.textContent||'').indexOf('WORKING')>-1?'<span style="font-size:30px">🤖</span><br>Bots ✅':'<span style="font-size:30px">🤖</span><br>Bots';},hint:'Tap Open to see auto bot status.'},
+ {id:'bnThemeBox',label:function(){return '<span style="font-size:30px">🎨</span><br>Theme';},hint:'Tap Open to change app background.'},
+ {id:'bnAnnounceBox',label:function(b){var n=b.querySelectorAll('#bnAnnList > div').length;return '<span style="font-size:30px">📢</span><br>Announce'+(n?'<br><small>'+n+'</small>':'');},hint:'Tap Open for Total Mined, push, edit / delete announcement.'}
 ];
 function apply(){
  sections.forEach(function(sec){
@@ -5802,12 +5802,12 @@ function apply(){
   var wrap=document.getElementById(sec.id+'Wrap');
   if(!wrap){
    wrap=document.createElement('div');wrap.id=sec.id+'Wrap';
-   wrap.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box;width:100%';
+   wrap.style.cssText='background:transparent;border:0;padding:0;margin:6px 1%;display:inline-block;vertical-align:top;box-sizing:border-box;width:31%';
    box.parentNode.insertBefore(wrap,box);
    var btn=document.createElement('button');btn.id=sec.id+'Toggle';
-   btn.style.cssText='width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;text-align:left';
+   btn.style.cssText='width:100%;height:112px;padding:14px 4px;border:1px solid #1f7a4d;border-radius:24px;background:#08170f;color:#d1d5db;font-weight:700;font-size:15px;text-align:center;line-height:1.45';
    var hint=document.createElement('p');hint.id=sec.id+'Hint';
-   hint.style.cssText='opacity:.85;font-size:14px;margin:10px 2px 0';
+   hint.style.cssText='display:none';
    hint.textContent=sec.hint;
    wrap.appendChild(btn);wrap.appendChild(hint);
    btn.onclick=function(){window['_bnOpen_'+sec.id]=!window['_bnOpen_'+sec.id];apply();};
@@ -5817,7 +5817,7 @@ function apply(){
   if(!box._bnStyled){box._bnStyled=1;box.style.margin='12px 0 0';box.style.border='0';box.style.padding='0';box.style.background='transparent';}
   var open=!!window['_bnOpen_'+sec.id];
   var btn2=document.getElementById(sec.id+'Toggle');
-  var html=sec.label(box)+'<span style="float:right">'+(open?'▲ Close':'▼ Open')+'</span>';
+  var html=sec.label(box);
   if(btn2&&btn2.innerHTML!==html)btn2.innerHTML=html;
   var bd=open?'block':'none';if(box.style.display!==bd)box.style.display=bd;
   var hint2=document.getElementById(sec.id+'Hint');
@@ -5826,4 +5826,21 @@ function apply(){
 }
 setInterval(apply,700);apply();
 })();
+</script>
+<script>
+/* BitNova V2.0.25 Core tiles like Profile - additive only */
+(function(){if(window._bn2025)return;window._bn2025=1;
+var map=[['bnUsersBoxWrap','_bnOpen_bnUsersBox'],['bnCoreInboxWrap','_bnOpen_bnCoreInbox'],['bnAutoBotBoxWrap','_bnOpen_bnAutoBotBox'],['bnThemeBoxWrap','_bnOpen_bnThemeBox'],['bnAnnounceBoxWrap','_bnOpen_bnAnnounceBox'],['bn2020Wrap','_bnReviewOpen']];
+function apply(){
+ map.forEach(function(m){var w=document.getElementById(m[0]);if(!w)return;var open=!!window[m[1]];var wd=open?'98%':'31%';if(w.style.width!==wd)w.style.width=wd;});
+ var v=document.getElementById('bnVtuCore');
+ if(v){var vo=!!window._vtuOpen;var vw=vo?'98%':'31%';
+  if(v.style.width!==vw){v.style.width=vw;v.style.display='inline-block';v.style.verticalAlign='top';v.style.margin='6px 1%';v.style.padding='0';v.style.border='0';v.style.background='transparent';v.style.boxSizing='border-box';}
+  var vp=v.querySelector('p');if(vp&&!vo&&vp.style.display!=='none')vp.style.display='none';}
+ var mk=document.getElementById('bnMarketSales');
+ if(mk){var mo=!!window._bnMarketOpen;var mw=mo?'98%':'31%';
+  if(mk.style.width!==mw){mk.style.width=mw;mk.style.display='inline-block';mk.style.verticalAlign='top';mk.style.margin='6px 1%';mk.style.padding='0';mk.style.border='0';mk.style.background='transparent';mk.style.boxSizing='border-box';}
+  var mh=document.getElementById('bn2013Hint');if(mh&&mh.style.display!=='none')mh.style.display='none';}
+}
+setInterval(apply,500);apply();})();
 </script>
