@@ -1385,6 +1385,41 @@ setInterval(function(){
 })();
 </script>
 <!-- END BITNOVA SELLER PAYOUT V2.0.2 -->
+<!-- BITNOVA BANK VERIFY V2.0.3 -->
+<script>
+(function(){if(window._bn203)return;window._bn203=1;
+var lastKey='';
+async function verify(){
+ var bank=document.getElementById('bmBankName'),acct=document.getElementById('bmBankAcct'),
+     name=document.getElementById('bmBankAcctName'),st=document.getElementById('bmBankStatus');
+ if(!bank||!acct||!name)return;
+ var opt=bank.options[bank.selectedIndex],code=opt?opt.dataset.code:'';
+ var num=acct.value.replace(/\D/g,'');acct.value=num.slice(0,10);
+ if(!bank.value||num.length<10){if(st)st.textContent=num.length?'Enter full 10 digit account number':'';
+  if(num.length<10)lastKey='';return;}
+ var key=code+'|'+num;if(key===lastKey)return;lastKey=key;
+ if(!code){if(st)st.textContent='Type account name yourself for Other Bank';return;}
+ name.value='';name.placeholder='Checking account name...';
+ if(st)st.textContent='⏳ Verifying account name...';
+ try{
+  var r=await fetch('/api/paystack',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({action:'resolve',accountNumber:num,bankCode:code})});
+  var j=await r.json().catch(function(){return{};});
+  if(j.ok&&j.accountName){name.value=j.accountName;
+   if(st)st.innerHTML='✅ <b>'+j.accountName+'</b>';}
+  else{name.placeholder='Your account name for payout';
+   if(st)st.textContent='⚠️ '+(j.error||'Could not verify. Type account name yourself.');}
+ }catch(e){name.placeholder='Your account name for payout';
+  if(st)st.textContent='⚠️ Verification failed. Type account name yourself.';}
+}
+setInterval(function(){
+ var bank=document.getElementById('bmBankName'),acct=document.getElementById('bmBankAcct');
+ if(bank&&!bank._bn203){bank._bn203=1;bank.onchange=function(){lastKey='';verify();};}
+ if(acct&&!acct._bn203){acct._bn203=1;acct.oninput=verify;}
+},800);
+})();
+</script>
+<!-- END BITNOVA BANK VERIFY V2.0.3 -->
 </body> -->
 <script>
 (function(){
@@ -4649,9 +4684,10 @@ setInterval(function(){listen();
   d.innerHTML='<input id="bmPriceUsdt" type="number" step="any" placeholder="Price in USDT e.g. 5" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
   +'<input id="bmPriceNaira" type="number" placeholder="Price in Naira e.g. 7500" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
   +'<input id="bmUsdtAddr" placeholder="Your USDT wallet address (TON network) for receiving payment" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
-  +'<input id="bmBankName" placeholder="Your bank for payout e.g. OPay (only Core Team sees it)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+  +"'<select id="bmBankName" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px;background:#fff;color:#111"><option value="">🏦 Choose your bank for payout (only Core Team sees it)</option><option value="OPay" data-code="999992">OPay</option><option value="Moniepoint" data-code="50515">Moniepoint</option><option value="PalmPay" data-code="999991">PalmPay</option><option value="Kuda" data-code="50211">Kuda</option><option value="Access Bank" data-code="044">Access Bank</option><option value="GTBank" data-code="058">GTBank</option><option value="First Bank" data-code="011">First Bank</option><option value="UBA" data-code="033">UBA</option><option value="Zenith Bank" data-code="057">Zenith Bank</option><option value="FCMB" data-code="214">FCMB</option><option value="Fidelity Bank" data-code="070">Fidelity Bank</option><option value="Sterling Bank" data-code="232">Sterling Bank</option><option value="Stanbic IBTC" data-code="221">Stanbic IBTC</option><option value="Union Bank" data-code="032">Union Bank</option><option value="Wema Bank" data-code="035">Wema Bank</option><option value="Ecobank" data-code="050">Ecobank</option><option value="Keystone Bank" data-code="082">Keystone Bank</option><option value="Polaris Bank" data-code="076">Polaris Bank</option><option value="Providus Bank" data-code="101">Providus Bank</option><option value="Jaiz Bank" data-code="301">Jaiz Bank</option><option value="TAJ Bank" data-code="302">TAJ Bank</option><option value="VFD Microfinance" data-code="566">VFD Microfinance</option><option value="Carbon" data-code="565">Carbon</option><option value="FairMoney" data-code="51318">FairMoney</option><option value="Paga" data-code="100002">Paga</option><option value="Rubies MFB" data-code="125">Rubies MFB</option><option value="Sparkle MFB" data-code="51310">Sparkle MFB</option><option value="Mint MFB" data-code="50304">Mint MFB</option><option value="Other Bank" data-code="">Other Bank</option></select>'
    +'<input id="bmBankAcct" inputmode="numeric" placeholder="Your account number for payout (only Core Team sees it)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
    +'<input id="bmBankAcctName" placeholder="Your account name for payout (only Core Team sees it)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+   +'<div id="bmBankStatus" style="font-size:13px;margin-top:6px;opacity:.9"></div>'
    +'<small style="opacity:.8">🏦 Bank details are for Core Team to pay you 95% after buyer confirms delivery. Buyers do not see them.<br>💵 USDT available · 🇳🇬 Naira available · $BNVA payment coming soon at Mainnet</small>';
   price.parentNode.insertBefore(d,price.nextSibling);
  }
