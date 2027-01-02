@@ -1420,6 +1420,72 @@ setInterval(function(){
 })();
 </script>
 <!-- END BITNOVA BANK VERIFY V2.0.3 -->
+<!-- BITNOVA NOVA FILE STAYS V2.0.5 -->
+<script>
+(function(){if(window._bn205)return;window._bn205=1;
+function load(){try{return JSON.parse(localStorage.getItem('bnNovaFiles')||'[]')}catch(e){return[]}}
+function store(a){try{localStorage.setItem('bnNovaFiles',JSON.stringify(a.slice(-20)))}catch(e){
+ try{localStorage.setItem('bnNovaFiles',JSON.stringify(a.slice(-5)))}catch(e2){}}}
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+function render(){
+ var files=load();if(!files.length)return;
+ ['aiChatBox','nvBox'].forEach(function(id){
+  var box=document.getElementById(id);if(!box)return;
+  files.forEach(function(f){
+   if(box.querySelector('[data-bnfile="'+f.id+'"]'))return;
+   var d=document.createElement('div');d.setAttribute('data-bnfile',f.id);
+   d.style.cssText='display:flex;justify-content:flex-end;margin:8px 0';
+   d.innerHTML='<div style="max-width:82%;padding:10px 13px;border-radius:16px;background:#7c3aed;color:#fff;word-break:break-word">'
+    +(f.thumb?'<img src="'+f.thumb+'" style="width:100%;max-width:260px;border-radius:12px;display:block;margin-bottom:8px">':'')
+    +'📎 '+esc(f.name)+'</div>';
+   box.appendChild(d);
+  });
+ });
+}
+function thumb(file,cb){
+ var url=URL.createObjectURL(file);
+ function done(data){URL.revokeObjectURL(url);cb(data||'')}
+ if(file.type.indexOf('image')==0){
+  var im=new Image();im.onload=function(){
+   var c=document.createElement('canvas'),sc=Math.min(1,800/Math.max(im.width,im.height));
+   c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);
+   c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   done(c.toDataURL('image/jpeg',0.7));};
+  im.onerror=function(){done('')};im.src=url;
+ }else if(file.type.indexOf('video')==0){
+  var v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='metadata';
+  v.onloadedmetadata=function(){try{v.currentTime=Math.min(0.5,(v.duration||1)/2)}catch(e){done('')}};
+  v.onseeked=function(){
+   var c=document.createElement('canvas'),sc=Math.min(1,800/Math.max(v.videoWidth||800,v.videoHeight||450));
+   c.width=Math.round((v.videoWidth||800)*sc);c.height=Math.round((v.videoHeight||450)*sc);
+   c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+   done(c.toDataURL('image/jpeg',0.7));};
+  v.onerror=function(){done('')};v.src=url;
+ }else done('');
+}
+document.addEventListener('change',function(e){
+ var inp=e.target;
+ if(!inp||inp.type!=='file'||!inp.files||!inp.files[0])return;
+ var p=inp.parentNode;
+ if(!p||(!p.querySelector('#nvIn')&&!p.querySelector('#aiInput')))return;
+ var f=inp.files[0];
+ thumb(f,function(t){
+  var a=load();
+  a.push({id:Date.now()+'',name:f.name,type:f.type,thumb:t,time:Date.now()});
+  store(a);render();
+ });
+},true);
+document.addEventListener('click',function(e){
+ var b=e.target.closest?e.target.closest('button'):null;
+ if(b&&/clear/i.test(b.textContent||'')){
+  var box=document.getElementById('aiChatBox');
+  if(box&&box.offsetParent!==null)localStorage.removeItem('bnNovaFiles');
+ }
+},true);
+setInterval(render,1000);render();
+})();
+</script>
+<!-- END BITNOVA NOVA FILE STAYS V2.0.5 -->
 </body> -->
 <script>
 (function(){
