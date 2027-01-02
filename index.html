@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.28 Track My Order + Email - additive only */
+/* BitNova V2.0.30 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5923,4 +5923,98 @@ function apply(){
  }
 }
 setInterval(apply,500);apply();})();
+</script>
+<script>
+/* BitNova V2.0.29 Core cancellation notification - additive only */
+(function(){if(window._bn2029)return;window._bn2029=1;
+var orders={},listening=false;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function isCore(){var m=window.myProfile||{};return !!(window.isCoreTeam||m.isCoreTeam||m.role=='core'||(m.email||'').toLowerCase()=='ifnankpak533@gmail.com');}
+function money(o){return o.currency=='USDT'?o.price+' USDT':(String(o.currency||'').indexOf('NGN')==0?'\u20A6'+Number(o.price||0).toLocaleString():o.price+' $BNVA');}
+function show(){
+ if(!isCore())return;
+ var list=Object.entries(orders).filter(function(e){var o=e[1]||{};return o.status=='cancelled'&&!o.coreCancelSeen;})
+  .sort(function(a,b){return (b[1].cancelledAt||0)-(a[1].cancelledAt||0);});
+ var old=document.getElementById('bn2029Banner');
+ if(!list.length){if(old)old.remove();return;}
+ var e=list[0],o=e[1];
+ if(!old){old=document.createElement('div');old.id='bn2029Banner';document.body.appendChild(old);}
+ old.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:999999;background:#2a0a0a;border:2px solid #ef4444;border-radius:18px;padding:16px;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.6);line-height:1.6;font-family:system-ui';
+ var html='<b style="font-size:18px">❌ Order Cancelled ('+list.length+')</b><br>'
+ +'<b>'+esc(o.title||'Item')+'</b> · '+esc(o.code||'')+' · '+money(o)
+ +'<br>🧑 Buyer: '+esc(o.buyerName||o.buyerFullName||'-')+' 📞 '+esc(o.buyerPhone||'-')
+ +'<br>🏪 Seller: '+esc(o.sellerName||'-')+' 📞 '+esc(o.sellerPhone||'-')
+ +(o.cancelReason?'<br>Reason: <b>'+esc(o.cancelReason)+'</b>'+(o.cancelReasonDetail?' - '+esc(o.cancelReasonDetail):''):'')
+ +'<br><small style="opacity:.8">'+new Date(o.cancelledAt||o.updatedAt||0).toLocaleString()+'</small>'
+ +'<div style="display:flex;gap:8px;margin-top:12px">'
+ +'<button id="bn2029Notify" style="flex:1;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">📩 Notify Seller</button>'
+ +'<button id="bn2029Seen" style="flex:1;padding:13px;border:0;border-radius:12px;background:#374151;color:#fff;font-weight:900">Mark Seen</button></div>';
+ if(old._h!==html){old._h=html;old.innerHTML=html;
+  document.getElementById('bn2029Seen').onclick=async function(){
+   try{await window.update(window.ref(window.db,'marketplaceOrders/'+e[0]),{coreCancelSeen:true,coreCancelSeenAt:Date.now()});}catch(err){alert('Failed: '+err.message);}
+  };
+  document.getElementById('bn2029Notify').onclick=async function(){
+   if(!o.sellerUid)return alert('Seller account not found on this order. Call seller: '+(o.sellerPhone||'-'));
+   var msg='❌ Order cancelled: '+(o.title||'Item')+' ('+(o.code||'')+', '+money(o)+'). Buyer: '+(o.buyerName||'-')+'. Reason: '+(o.cancelReason||'Not stated')+(o.cancelReasonDetail?' - '+o.cancelReasonDetail:'')+'. Please do not deliver this order. - Core Team';
+   try{
+    await window.push(window.ref(window.db,'chats/'+o.sellerUid+'/messages'),{from:'core',text:msg,createdAt:Date.now()});
+    await window.update(window.ref(window.db,'chats/'+o.sellerUid),{lastText:msg,updatedAt:Date.now()});
+    await window.update(window.ref(window.db,'marketplaceOrders/'+e[0]),{coreCancelSeen:true,sellerNotifiedAt:Date.now(),sellerNotifiedBy:'core'});
+    alert('✅ Seller notified in Core chat.');
+   }catch(err){alert('Notify failed: '+err.message);}
+  };
+ }
+}
+setInterval(function(){
+ if(!listening&&window.db&&window.onValue&&window.ref){listening=true;
+  window.onValue(window.ref(window.db,'marketplaceOrders'),function(x){orders=x.val()||{};show();});}
+ show();
+},1000);
+})();
+</script>
+<script>
+/* BitNova V2.0.30 Core email alert order placed/cancelled - additive only */
+(function(){if(window._bn2030)return;window._bn2030=1;
+var listening=false,claiming={};
+function money(o){return o.currency=='USDT'?o.price+' USDT':(String(o.currency||'').indexOf('NGN')==0?'₦'+Number(o.price||0).toLocaleString()+(o.currency=='NGN_POD'?' (Pay on Delivery)':''):o.price+' $BNVA');}
+function details(o){return 'Item: '+(o.title||'Item')+'\nOrder: '+(o.code||'')+'\nPrice: '+money(o)
++'\nBuyer: '+(o.buyerName||o.buyerFullName||'-')+'\nBuyer Phone: '+(o.buyerPhone||'-')
++'\nBuyer Location: '+(o.buyerLocation||o.pickupLocation||'-')
++'\nSeller: '+(o.sellerName||'-')+'\nSeller Phone: '+(o.sellerPhone||'-')
++'\nPayment: '+(o.paymentMethod||o.currency||'-')+'\nStatus: '+(o.status||'-');}
+async function send(id,o,kind){
+ var key=id+kind;if(claiming[key])return;claiming[key]=1;
+ var flag=kind=='placed'?'coreEmailPlacedSent':'coreEmailCancelSent';
+ try{
+  var snap=await window.get(window.ref(window.db,'marketplaceOrders/'+id));var cur=snap.val()||{};
+  if(cur[flag])return;
+  var claim={};claim[flag]=Date.now();
+  await window.update(window.ref(window.db,'marketplaceOrders/'+id),claim);
+  var subject=kind=='placed'?'🛒 BitNova Mall: New Order Placed - '+(o.code||'')+' '+(o.title||'')
+   :'❌ BitNova Mall: Order Cancelled - '+(o.code||'')+' '+(o.title||'');
+  var text=(kind=='placed'?'A new order has been placed. Core Team, please confirm order and notify seller.\n\n'
+   :'An order has been cancelled by buyer. Core Team, please notify seller not to deliver.\n\n')
+   +details(o)
+   +(kind=='cancelled'?'\nCancellation Reason: '+(o.cancelReason||'Not stated')+(o.cancelReasonDetail?'\nDetail: '+o.cancelReasonDetail:'')+'\nCancelled: '+new Date(o.cancelledAt||Date.now()).toLocaleString()
+   :'\nPlaced: '+new Date(o.createdAt||Date.now()).toLocaleString())
+   +'\n\nOpen BitNova Core Team > Orders.';
+  await fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+   body:JSON.stringify({to:'ifnankpak533@gmail.com',subject:subject,text:text})});
+ }catch(e){}finally{delete claiming[key];}
+}
+function check(orders){
+ if(!window.uid)return;
+ Object.entries(orders||{}).forEach(function(e){
+  var o=e[1]||{};
+  var mine=o.buyerUid==window.uid||o.sellerUid==window.uid||window.isCoreTeam;
+  if(!mine)return;
+  if(!o.coreEmailPlacedSent&&o.createdAt&&Date.now()-o.createdAt<86400000)send(e[0],o,'placed');
+  if(o.status=='cancelled'&&!o.coreEmailCancelSent&&(o.cancelledAt||o.updatedAt)&&Date.now()-(o.cancelledAt||o.updatedAt)<86400000)send(e[0],o,'cancelled');
+ });
+}
+setInterval(function(){
+ if(!listening&&window.db&&window.onValue&&window.ref&&window.uid){listening=true;
+  window.onValue(window.ref(window.db,'marketplaceOrders'),function(x){check(x.val()||{});});}
+},1000);
+})();
 </script>
