@@ -1420,7 +1420,7 @@ setInterval(function(){
 })();
 </script>
 <!-- END BITNOVA BANK VERIFY V2.0.3 -->
-<!-- BITNOVA NOVA FILE STAYS V2.0.8 -->
+<!-- BITNOVA NOVA FILE STAYS V2.0.9 -->
 <script>
 (function(){if(window._bn206)return;window._bn206=1;
 function load(){try{return JSON.parse(localStorage.getItem('bnNovaFiles')||'[]')}catch(e){return[]}}
@@ -1488,7 +1488,7 @@ document.addEventListener('click',function(e){
 setInterval(render,1000);render();
 })();
 </script>
-<!-- END BITNOVA NOVA FILE STAYS V2.0.8 -->
+<!-- END BITNOVA NOVA FILE STAYS V2.0.9 -->
 </body> -->
 <script>
 (function(){
@@ -5392,7 +5392,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.8 Track My Order + Email - additive only */
+/* BitNova V2.0.9 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5428,8 +5428,9 @@ async function emailBuyer(o,label,loc){
   var to=o.buyerEmail||'';
   if(!to&&o.buyerUid&&window.get){var snap=await window.get(window.ref(window.db,'users/'+o.buyerUid));var u=snap.val()||{};to=u.email||'';}
   if(!to)return 'no buyer email';
-  var r=await fetch('/api/track-email',{method:'POST',headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({to:to,title:o.title||'Item',code:o.code||'',label:label,loc:loc||'',time:Date.now(),buyer:o.buyerName||''})});
+  var r=await fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,
+   body:JSON.stringify({to:to,subject:'🚚 '+label+' - BitNova order '+(o.code||''),
+    text:'Hello '+(o.buyerName||'')+',\n\nYour order '+(o.title||'Item')+' ('+(o.code||'')+') is now: '+label+(loc?'\nLocation: '+loc:'')+'\nTime: '+new Date().toLocaleString()+'\n\nOpen BitNova Marketplace and tap Track My Order to see full journey.\nConfirm delivery only after you receive your item.\n\nBitNova Marketplace'})});
   var j=await r.json().catch(function(){return{};});
   return j.ok?'email sent':'email not sent: '+(j.error||r.status);
  }catch(e){return 'email failed: '+e.message;}
@@ -5487,5 +5488,58 @@ function showTrack(id){
  };});
 }
 setInterval(function(){listen();render();},700);
+})();
+</script>
+
+<script>
+/* BitNova V2.0.9 Sales Record - additive only */
+(function(){
+if(window._bn209)return;window._bn209=1;
+var orders={},items={},l1=false,l2=false;
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function isCore(){return !!(window.isCoreTeam||(window.myProfile&&window.myProfile.email=='ifnankpak533@gmail.com'));}
+function money(o){var c=o.currency||'';if(c=='USDT')return (+o.price||0)+' USDT';if(c.indexOf('NGN')==0||c=='NGN')return '₦'+Number(o.price||0).toLocaleString();return (+o.price||0)+' $BNVA';}
+function listen(){
+ if(!window.db||!window.onValue||!window.ref)return;
+ if(!l1){l1=true;window.onValue(window.ref(window.db,'marketplaceOrders'),function(x){orders=x.val()||{};render();});}
+ if(!l2){l2=true;window.onValue(window.ref(window.db,'marketplace'),function(x){items=x.val()||{};render();});}
+}
+function render(){
+ var page=document.getElementById('bnMarketPage');
+ if(!page||page.style.display=='none'||!window.uid)return;
+ var core=isCore();
+ var rows=Object.values(orders).filter(function(o){return o&&(core||o.sellerUid==window.uid);});
+ var box=document.getElementById('bn209Sales');
+ if(!box){box=document.createElement('div');box.id='bn209Sales';box.style.cssText='margin-top:18px';page.appendChild(box);}
+ if(!rows.length){box.innerHTML='';return;}
+ var groups={};
+ rows.forEach(function(o){
+  var k=o.itemId||o.title||'item';
+  if(!groups[k])groups[k]={title:o.title||'Item',seller:o.sellerName||'',bought:0,orders:0,cancelled:0,delivered:0,amounts:{},last:0,itemId:o.itemId};
+  var g=groups[k],q=+(o.qty||o.quantity||1)||1;
+  if(o.status=='cancelled'||o.status=='refunded'){g.cancelled+=q;return;}
+  g.bought+=q;g.orders++;if(o.buyerConfirmed||o.status=='released')g.delivered+=q;
+  var cur=o.currency||'BNVA';g.amounts[cur]=(g.amounts[cur]||0)+(+o.price||0)*q;
+  g.last=Math.max(g.last,o.createdAt||0);
+ });
+ var list=Object.values(groups).sort(function(a,b){return b.last-a.last;});
+ var totalBought=list.reduce(function(a,g){return a+g.bought;},0);
+ box.innerHTML='<b>🧾 Sales Record'+(core?' (Core Team - all sellers)':' (Your items)')+'</b>'
+  +'<div style="opacity:.8;margin-top:4px">Total bought: <b>'+totalBought+'</b> item(s) · '+list.length+' product(s)</div>'
+  +list.map(function(g){
+    var it=g.itemId?items[g.itemId]:null,left=it?(it.qty==null?1:it.qty):null;
+    var amt=Object.entries(g.amounts).map(function(e){return e[0]=='USDT'?e[1]+' USDT':e[0].indexOf('NGN')==0?'₦'+Number(e[1]).toLocaleString():e[1]+' $BNVA';}).join(' + ');
+    return '<div style="background:#0c2418;border:1px solid #14532d;border-radius:14px;padding:12px;margin-top:8px;color:#fff">'
+     +'<b>'+esc(g.title)+'</b>'+(core&&g.seller?'<br><small style="opacity:.75">Seller: '+esc(g.seller)+'</small>':'')
+     +'<div style="display:flex;gap:8px;margin-top:10px;text-align:center">'
+     +'<div style="flex:1;background:#07130c;border-radius:10px;padding:9px"><b style="font-size:20px;color:#f97316">'+g.bought+'</b><br><small>Bought</small></div>'
+     +'<div style="flex:1;background:#07130c;border-radius:10px;padding:9px"><b style="font-size:20px">'+g.orders+'</b><br><small>Orders</small></div>'
+     +'<div style="flex:1;background:#07130c;border-radius:10px;padding:9px"><b style="font-size:20px;color:#22c55e">'+(left==null?'-':left)+'</b><br><small>Remaining</small></div>'
+     +'<div style="flex:1;background:#07130c;border-radius:10px;padding:9px"><b style="font-size:20px">'+g.delivered+'</b><br><small>Delivered</small></div></div>'
+     +'<div style="margin-top:8px">Total sales: <b>'+esc(amt||'-')+'</b>'+(g.cancelled?' · Cancelled/refunded: '+g.cancelled:'')+'</div>'
+     +'<small style="opacity:.7">Last bought: '+(g.last?new Date(g.last).toLocaleString():'-')+'</small></div>';
+   }).join('');
+}
+setInterval(function(){listen();render();},800);
 })();
 </script>
