@@ -32,10 +32,17 @@ For current news/prices, say date may change if unsure.`;
   let hist = history.slice(-6).filter(m => m && m.text);
   if (hist.length && message && hist[hist.length - 1].text === message) hist.pop();
 
-  let contents = hist.map(m => ({
-    role: m.role === "ai" ? "model" : "user",
-    parts: [{ text: String(m.text).slice(0, 600) }]
-  }));
+  let contents = [];
+  for (let m of hist) {
+    let role = m.role === "ai" ? "model" : "user";
+    let text = String(m.text).slice(0, 600).trim();
+    if (!text) continue;
+    if (!contents.length && role === "model") continue; // must start with user
+    if (contents.length && contents[contents.length-1].role === role)
+      contents[contents.length-1].parts[0].text += "\n" + text;
+    else contents.push({ role, parts: [{ text }] });
+  }
+  if (contents.length && contents[contents.length-1].role === "user") contents.pop();
 
   let parts = [{ text: message || (isVideo ? "Describe this video in detail" : "Describe this photo in detail") }];
   if (image) {
