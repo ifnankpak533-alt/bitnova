@@ -1034,6 +1034,68 @@ btn.onclick=function(){box.style.display='block';render()};
 })();
 </script>
 <!-- END BITNOVA FREE FOOTBALL PREDICTION V2 -->
+<!-- BITNOVA MALL SEARCH LIKE JUMIA V3.10 -->
+<script>
+(function(){if(window._bnSearch310)return;window._bnSearch310=1;
+var TREND=['earbuds','football boots','oraimo earbuds','redmi phones','sandwich maker','smart watches','smart phones','a4 paper','power bank','blender','fridge','tv 32 inches','sneakers','handbag','generator','solar fan'];
+var items={},listening=false;
+function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')}
+function recent(){try{return JSON.parse(localStorage.getItem('bnRecentSearch')||'[]')}catch(e){return[]}}
+function saveRecent(q){q=q.trim().toLowerCase();if(!q)return;var r=recent().filter(function(x){return x!=q});r.unshift(q);localStorage.setItem('bnRecentSearch',JSON.stringify(r.slice(0,12)))}
+function listen(){if(listening||!window.db||!window.onValue)return;listening=true;window.onValue(window.ref(window.db,'marketplace'),function(s){items=s.val()||{}})}
+setInterval(listen,800);
+var page=document.createElement('div');page.id='bnSearchPage';
+page.style.cssText='position:fixed;inset:0;z-index:99999;background:#fff;color:#111;display:none;overflow:auto;font-family:system-ui';
+page.innerHTML='<div style="display:flex;gap:10px;align-items:center;padding:12px 12px 8px"><button id="bnSearchBack" style="border:0;background:none;font-size:26px">←</button><div style="flex:1;display:flex;align-items:center;gap:8px;border:1.5px solid #888;border-radius:999px;padding:0 14px"><span>🔍</span><input id="bnSearchInput" placeholder="Search on BitNova Mall" autocomplete="off" style="flex:1;border:0!important;outline:none;padding:13px 0!important;background:#fff!important;color:#111!important;font-size:16px;margin:0!important"><button id="bnSearchClear" style="border:0;background:none;font-size:20px;display:none">✕</button></div></div><div id="bnSearchBody" style="padding:8px 16px 40px"></div>';
+document.body.appendChild(page);
+var input=page.querySelector('#bnSearchInput'),body=page.querySelector('#bnSearchBody'),clear=page.querySelector('#bnSearchClear');
+function chip(q){return '<button data-bnq="'+esc(q)+'" style="border:0;background:#f1f1f1;color:#111;border-radius:999px;padding:10px 16px;margin:0 8px 10px 0;font-size:15px">'+esc(q)+'</button>'}
+function suggestions(q){
+ var out=[],seen={};
+ function add(x){x=String(x||'').trim().toLowerCase();if(x&&x.indexOf(q)>-1&&!seen[x]){seen[x]=1;out.push(x)}}
+ Object.values(items).forEach(function(it){add(it.title);add(it.category);add(it.subcategory);add(it.brand);
+  String(it.title||'').toLowerCase().split(/[^a-z0-9]+/).forEach(function(w){if(w.length>2)add(w)});});
+ TREND.forEach(add);recent().forEach(add);
+ return out.sort(function(a,b){return (a.indexOf(q)-b.indexOf(q))||a.length-b.length}).slice(0,10);
+}
+function render(){
+ var q=input.value.trim().toLowerCase();clear.style.display=q?'block':'none';
+ if(!q){
+  var r=recent();
+  body.innerHTML=(r.length?'<div style="display:flex;justify-content:space-between;align-items:center"><p style="color:#666;letter-spacing:1px;font-size:13px">RECENT SEARCHES</p><button id="bnSearchClearAll" style="border:0;background:none;color:#2563eb;font-weight:700">Clear All</button></div>'+r.map(chip).join(''):'')
+  +'<p style="color:#666;letter-spacing:1px;font-size:13px;margin-top:22px">TRENDING SEARCHES</p>'+TREND.slice(0,8).map(chip).join('');
+  var ca=document.getElementById('bnSearchClearAll');if(ca)ca.onclick=function(){localStorage.removeItem('bnRecentSearch');render()};
+ }else{
+  var s=suggestions(q);
+  body.innerHTML=s.length?s.map(function(x){
+   var i=x.indexOf(q),label=esc(x.slice(0,i))+'<b>'+esc(x.slice(i,i+q.length))+'</b>'+esc(x.slice(i+q.length));
+   return '<button data-bnq="'+esc(x)+'" style="display:flex;justify-content:space-between;width:100%;text-align:left;border:0;border-bottom:1px solid #eee;background:#fff;color:#111;padding:16px 2px;font-size:16px"><span>'+label+'</span><b>›</b></button>';
+  }).join(''):'<p style="color:#666;padding:18px 0">No suggestion. Tap search on keyboard to search “'+esc(q)+'”.</p>';
+ }
+ body.querySelectorAll('[data-bnq]').forEach(function(b){b.onclick=function(){choose(b.dataset.bnq)}});
+}
+function choose(q){
+ saveRecent(q);page.style.display='none';
+ var si=document.getElementById('bn89Search');
+ if(si){si.value=q;si.dispatchEvent(new Event('input',{bubbles:true}));window.scrollTo(0,0);}
+}
+function openSearch(){
+ var si=document.getElementById('bn89Search');input.value=si?si.value:'';
+ page.style.display='block';render();setTimeout(function(){input.focus()},80);
+}
+input.oninput=render;
+input.onkeydown=function(e){if(e.key=='Enter'){e.preventDefault();choose(input.value)}};
+clear.onclick=function(){input.value='';render();input.focus()};
+page.querySelector('#bnSearchBack').onclick=function(){page.style.display='none'};
+document.addEventListener('click',function(e){
+ if(e.target&&e.target.id=='bn89Search'){e.preventDefault();e.stopPropagation();e.target.blur();openSearch();}
+},true);
+document.addEventListener('focusin',function(e){
+ if(e.target&&e.target.id=='bn89Search'&&page.style.display=='none'){e.target.blur();openSearch();}
+},true);
+})();
+</script>
+<!-- END BITNOVA MALL SEARCH V3.10 -->
 </body> -->
 <script>
 (function(){
