@@ -4872,18 +4872,73 @@ function renderCore(){
    +'<br>📍 Buyer location / pickup: <b>'+esc(o.buyerLocation||o.pickupLocation||'-')+'</b>'
    +'<br>🏪 Seller: <b>'+esc(o.sellerName||'-')+'</b>'+(o.sellerLocation?'<br>📍 Seller location: '+esc(o.sellerLocation):'')
    +(o.buyerConfirmed?'<br><span style="background:#16a34a;color:#fff;padding:5px 10px;border-radius:999px;font-weight:900">✅ Buyer Confirmed Delivery</span>':'<br><span style="background:#7c2d12;color:#fff;padding:5px 10px;border-radius:999px;font-weight:900">⏳ Buyer has not confirmed delivery</span>')+(o.sellerBankAcct?'<br>🏦 Pay seller: <b>'+esc(o.sellerBankName||'')+' '+esc(o.sellerBankAcct)+'</b> '+esc(o.sellerBankAcctName||''):'<br>🏦 Seller bank not added')+(o.currency=='USDT'&&o.sellerUsdtAddress?'<br>💵 Seller USDT: <b style="word-break:break-all">'+esc(o.sellerUsdtAddress)+'</b>':'')+'<br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small><br>Status: <b>'+esc(o.status)+'</b>'
-  +(o.status!='released'&&o.status!='refunded'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-bn86confirm="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Payment</button><button data-bn86release="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900">Mark Released</button><button data-bn86refund="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#ef4444;color:#fff;font-weight:900">Mark Refunded</button></div>':'')
+  +(function(){var done=['released','refunded'].indexOf(o.status)>=0;var oc=!!(o.orderConfirmed||o.coreConfirmed||o.paymentConfirmed||o.status=='core_confirmed'||o.status=='payment_confirmed');var pc=!!(o.paymentConfirmed||o.status=='payment_confirmed');function btn(attr,label,bg,en){return '<button '+attr+'="'+e[0]+'" '+(en?'':'disabled')+' style="flex:1 1 30%;padding:11px 4px;border:0;border-radius:10px;background:'+(en?bg:'#374151')+';color:#fff;font-weight:900;opacity:'+(en?'1':'.55')+'">'+label+'</button>';}
+ return '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">'
+ +btn('data-bn86order',oc?'✅ Order Confirmed':'1. Confirm Order','#7c3aed',!oc&&!done)
+ +btn('data-bn86confirm',pc?'✅ Payment Confirmed':'2. Confirm Payment','#0ea5e9',oc&&!pc&&!done)
+ +btn('data-bn86out',(o.deliveryStatus=='out_for_delivery'||o.outForDeliveryAt)?'✅ Out for Delivery':'3. Mark Out for Delivery','#f97316',pc&&!done&&o.status!='returned'&&!o.outForDeliveryAt)
+ +btn('data-bn86release',o.status=='released'?'✅ Released':'4. Mark Released','#16a34a',pc&&!!o.outForDeliveryAt&&!done&&o.status!='returned')
+ +btn('data-bn86return',o.status=='returned'?'✅ Returned':'Mark Returned','#f97316',oc&&!done&&o.status!='returned')
+ +btn('data-bn86refund',o.status=='refunded'?'✅ Refunded':'Mark Refunded','#ef4444',oc&&!done)
+ +'</div>'+(!oc?'<small style="opacity:.75">Confirm Order first before payment or release.</small>':'');})()
   +'</div>';}).join(''):'<p style="opacity:.75">No USDT/Naira order yet</p>');
 }
 document.addEventListener('click',async function(e){
- var c=e.target.dataset&&(e.target.dataset.bn86confirm||e.target.dataset.bn86release||e.target.dataset.bn86refund);if(!c)return;
- var st=e.target.dataset.bn86confirm?'core_confirmed':(e.target.dataset.bn86release?'released':'refunded');
- if(st!='core_confirmed'&&!confirm('Confirm you have actually sent this USDT/Naira payment outside BNVA balance?'))return;
+ var d=e.target.dataset||{};
+ var c=d.bn86order||d.bn86confirm||d.bn86out||d.bn86release||d.bn86return||d.bn86refund;if(!c)return;
  try{
-  if(st=='refunded'){var os=await window.get(window.ref(window.db,'marketplaceOrders/'+c));var o=os.val()||{};
-   if(o.itemId&&o.status!='refunded'){var is=await window.get(window.ref(window.db,'marketplace/'+o.itemId));var it=is.val()||{};
-    await window.update(window.ref(window.db,'marketplace/'+o.itemId),{qty:((it.qty==null?0:+it.qty)+1),status:'available'});}}
-  await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:st,coreConfirmed:true,updatedAt:Date.now()});alert('✅ '+st);}catch(err){alert(err.message);}
+  var os=await window.get(window.ref(window.db,'marketplaceOrders/'+c));var o=os.val()||{};
+  var oc=!!(o.orderConfirmed||o.coreConfirmed||o.paymentConfirmed);
+  var pc=!!o.paymentConfirmed;
+  async function restoreStock(){
+   if(o.stockRestored||!o.itemId)return;
+   var is=await window.get(window.ref(window.db,'marketplace/'+o.itemId));var it=is.val()||{};
+   await window.update(window.ref(window.db,'marketplace/'+o.itemId),{qty:((it.qty==null?0:+it.qty)+1),status:'available'});
+  }
+  if(d.bn86order){
+   await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:'order_confirmed',orderConfirmed:true,coreConfirmed:true,orderConfirmedAt:Date.now(),updatedAt:Date.now()});
+   alert('✅ Order confirmed. Seller can now prepare delivery.');return;
+  }
+  if(!oc)return alert('Confirm Order first.');
+  if(d.bn86confirm){
+   if(!confirm('Confirm buyer payment has been received / verified?'))return;
+   await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:'payment_confirmed',paymentConfirmed:true,paymentConfirmedAt:Date.now(),updatedAt:Date.now()});
+   alert('✅ Payment confirmed.');return;
+  }
+  if(d.bn86out){
+   if(!pc)return alert('Confirm Payment before Out for Delivery.');
+   var loc=prompt('Out for delivery\nEnter current location e.g. Lugbe, Abuja / Police sign board',o.buyerLocation||o.pickupLocation||'');
+   if(loc===null)return;
+   var evs=(o.trackingEvents||[]).concat([{label:'Out for delivery',loc:loc.trim(),time:Date.now()}]);
+   await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:'out_for_delivery',deliveryStatus:'out_for_delivery',outForDeliveryAt:Date.now(),trackingEvents:evs,updatedAt:Date.now()});
+   try{
+    var to=o.buyerEmail||'';
+    if(!to&&o.buyerUid){var us=await window.get(window.ref(window.db,'users/'+o.buyerUid));to=(us.val()||{}).email||'';}
+    if(to)fetch('/api/email',{method:'POST',headers:{'Content-Type':'application/json'},keepalive:true,body:JSON.stringify({to:to,subject:'🚚 Out for delivery - BitNova order '+(o.code||''),text:'Hello '+(o.buyerName||'')+',\n\nYour order '+(o.title||'Item')+' ('+(o.code||'')+') is now Out for delivery.'+(loc?'\nLocation: '+loc.trim():'')+'\nTime: '+new Date().toLocaleString()+'\n\nPlease be available to receive it. Confirm delivery only after you receive your item.\n\nBitNova Marketplace'})});
+   }catch(_e){}
+   alert('✅ Marked Out for Delivery. Buyer tracking updated.');return;
+  }
+  if(d.bn86release){
+   if(!pc)return alert('Confirm Payment before Mark Released.');
+   if(!o.outForDeliveryAt)return alert('Mark Out for Delivery before Mark Released.');
+   if(!o.buyerConfirmed&&!confirm('Buyer has NOT confirmed delivery. Release to seller anyway?'))return;
+   if(!confirm('Confirm you have actually sent seller payment outside BNVA balance?'))return;
+   await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:'released',releasedAt:Date.now(),updatedAt:Date.now()});
+   alert('✅ Marked Released.');return;
+  }
+  if(d.bn86return){
+   if(!confirm('Mark this item as returned by buyer? Quantity will go back to seller stock.'))return;
+   await restoreStock();
+   await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:'returned',returnedAt:Date.now(),stockRestored:true,updatedAt:Date.now()});
+   alert('✅ Marked Returned.');return;
+  }
+  if(d.bn86refund){
+   if(!confirm('Mark refunded? Confirm buyer money has been sent back.'))return;
+   await restoreStock();
+   await window.update(window.ref(window.db,'marketplaceOrders/'+c),{status:'refunded',refundedAt:Date.now(),stockRestored:true,updatedAt:Date.now()});
+   alert('✅ Marked Refunded.');return;
+  }
+ }catch(err){alert(err.message);}
 });
 setInterval(renderCore,2000);
 })();</script>
@@ -5051,8 +5106,8 @@ function render(){
   var mine=Object.entries(orders).filter(function(e){return e[1].buyerUid==window.uid;}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});
   body='<h2 style="padding:0 12px">👤 My BitNova Account</h2><div style="padding:12px">'
   +'<button id="bn89Sell" style="width:100%;padding:16px;border:0;border-radius:14px;background:#ff8a00;font-weight:900;font-size:16px">➕ Sell Item</button>'
-  +'<h3>My Orders</h3><p style="opacity:.8">⏰ Cancel within 24 hours only. After 24 hours, no cancellation.</p>'+(mine.length?mine.map(function(e){var o=e[1];var hrsLeft=Math.max(0,24-(Date.now()-o.createdAt)/3600000);var canCancel=hrsLeft>0&&['released','refunded','cancelled'].indexOf(o.status)<0&&!o.buyerConfirmed;
-return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>'+esc(o.code||'')+' · '+(o.currency=='USDT'?o.price+' USDT':(o.currency=='NGN'||o.currency=='NGN_POD')?'₦'+Number(o.price).toLocaleString()+(o.currency=='NGN_POD'?' · 🚚 Pay on Delivery (Transfer, No Cash)':''):o.price+' $BNVA')+'<br>📍 '+esc(o.buyerLocation||'')+'<br>Status: <b>'+esc(o.status)+'</b><br><small>'+(canCancel?'⏰ Cancel time left: '+hrsLeft.toFixed(1)+' hours':'⏰ Cannot cancel')+'</small>'
+  +'<h3>My Orders</h3><p style="opacity:.8">⏰ Cancel within 24 hours only. After 24 hours, no cancellation.</p>'+(mine.length?mine.map(function(e){var o=e[1];var hrsLeft=Math.max(0,24-(Date.now()-o.createdAt)/3600000);var canCancel=hrsLeft>0&&['released','refunded','cancelled','returned'].indexOf(o.status)<0&&!o.buyerConfirmed;
+return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>'+esc(o.code||'')+' · '+(o.currency=='USDT'?o.price+' USDT':(o.currency=='NGN'||o.currency=='NGN_POD')?'₦'+Number(o.price).toLocaleString()+(o.currency=='NGN_POD'?' · 🚚 Pay on Delivery (Transfer, No Cash)':''):o.price+' $BNVA')+'<br>📍 '+esc(o.buyerLocation||'')+'<br>Status: <b>'+esc(o.status)+'</b>'+(o.cancelReason?'<br>❌ Cancellation reason: <b>'+esc(o.cancelReason)+'</b>'+(o.cancelReasonDetail?'<br><small>'+esc(o.cancelReasonDetail)+'</small>':''):'')+(o.cancelReason?'<br>❌ Cancellation reason: <b>'+esc(o.cancelReason)+'</b>'+(o.cancelReasonDetail?'<br><small>'+esc(o.cancelReasonDetail)+'</small>':''):'')+'<br><small>'+(canCancel?'⏰ Cancel time left: <b data-bn2016count="'+o.createdAt+'" style="color:#ffb020">--:--:--</b>':'⏰ Cannot cancel')+'</small>'
 +'<br><button data-bn208track="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">📍 Track My Order</button>' +(canCancel?'<br><button data-bn94cancel="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Cancel Order</button>':'')+'</div>';}).join(''):'<p style="opacity:.75">No order yet</p>')
   +'</div>';
  }
@@ -5229,19 +5284,57 @@ document.addEventListener('click',async function(e){
 });
 })();</script>
 <script>(function(){if(window._bn94)return;window._bn94=1;
+var reasons=['Changed my mind','Ordered wrong item','Found it cheaper elsewhere','Delivery time is too long','Wrong delivery address / location','I made duplicate order','Seller is not responding','Payment issue','Other reason'];
 document.addEventListener('click',async function(e){
  var id=e.target.dataset&&e.target.dataset.bn94cancel;if(!id)return;
- if(!confirm('Cancel this order? You can only cancel within 24 hours.'))return;
- try{
-  var snap=await window.get(window.ref(window.db,'marketplaceOrders/'+id));var o=snap.val();if(!o)return;
-  if(Date.now()-o.createdAt>24*3600000)return alert('⏰ 24 hours has passed. No cancellation.');
-  if(['released','refunded','cancelled'].indexOf(o.status)>-1||o.buyerConfirmed)return alert('This order cannot be cancelled.');
-  await window.update(window.ref(window.db,'marketplaceOrders/'+id),{status:'cancelled',cancelledAt:Date.now()});
-  if(o.itemId){var is=await window.get(window.ref(window.db,'marketplace/'+o.itemId));var it=is.val()||{};
-   await window.update(window.ref(window.db,'marketplace/'+o.itemId),{qty:((it.qty==null?0:+it.qty)+1),status:'available'});}
-  alert('✅ Order cancelled. Quantity added back.'+(o.currency=='NGN_POD'?'':' If you already paid, Core Team will refund you.'));
- }catch(err){alert('Cancel failed: '+err.message);}
-});})();</script>
+ var snap,o;
+ try{snap=await window.get(window.ref(window.db,'marketplaceOrders/'+id));o=snap.val();}catch(err){return alert('Cancel failed: '+err.message);}
+ if(!o)return;
+ if(Date.now()-o.createdAt>24*3600000)return alert('⏰ 24 hours has passed. No cancellation.');
+ if(['released','refunded','cancelled','returned'].indexOf(o.status)>-1||o.buyerConfirmed)return alert('This order cannot be cancelled.');
+ var old=document.getElementById('bn2017Cancel');if(old)old.remove();
+ var d=document.createElement('div');d.id='bn2017Cancel';
+ d.style.cssText='position:fixed;inset:0;z-index:999999;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;font-family:system-ui';
+ d.innerHTML='<div style="background:#07130c;color:#fff;width:100%;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px;box-sizing:border-box">'
+ +'<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:21px">Cancel Order</b><button id="bn2017Close" style="background:#123524;color:#fff;border:0;border-radius:50%;width:42px;height:42px;font-size:18px">✕</button></div>'
+ +'<p style="opacity:.85">Why do you want to cancel this order?</p>'
+ +'<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:14px;padding:12px"><b>'+String(o.title||'Item').replace(/</g,'&lt;')+'</b><br><small style="opacity:.75">Order: '+(o.code||'')+'</small></div>'
+ +reasons.map(function(r,i){return '<label style="display:flex;gap:12px;align-items:center;background:#0c2418;border:1px solid #14532d;border-radius:14px;padding:15px;margin-top:10px"><input type="radio" name="bn2017Reason" value="'+r+'" style="width:20px;height:20px;accent-color:#ff8a00"><span>'+r+'</span></label>';}).join('')
+ +'<textarea id="bn2017Detail" placeholder="Tell us more (required if you choose Other reason)" style="width:100%;box-sizing:border-box;min-height:90px;margin-top:12px;padding:14px;border-radius:14px;border:1px solid #14532d;background:#0c2418;color:#fff"></textarea>'
+ +'<button id="bn2017Confirm" disabled style="width:100%;padding:16px;border:0;border-radius:14px;background:#374151;color:#fff;font-weight:900;font-size:16px;margin-top:14px;opacity:.6">Select a reason first</button>'
+ +'<button id="bn2017Keep" style="width:100%;padding:15px;border:0;border-radius:14px;background:#123524;color:#fff;font-weight:900;margin-top:10px">Keep My Order</button>'
+ +'</div>';
+ document.body.appendChild(d);
+ function close(){d.remove();}
+ document.getElementById('bn2017Close').onclick=close;
+ document.getElementById('bn2017Keep').onclick=close;
+ d.onclick=function(ev){if(ev.target===d)close();};
+ var btn=document.getElementById('bn2017Confirm');
+ d.querySelectorAll('input[name="bn2017Reason"]').forEach(function(r){r.onchange=function(){
+  btn.disabled=false;btn.style.background='#ef4444';btn.style.opacity='1';btn.textContent='Confirm Cancellation';
+ };});
+ btn.onclick=async function(){
+  var sel=d.querySelector('input[name="bn2017Reason"]:checked');
+  if(!sel)return alert('Please select reason for cancellation.');
+  var detail=document.getElementById('bn2017Detail').value.trim();
+  if(sel.value=='Other reason'&&!detail)return alert('Please write your reason.');
+  btn.disabled=true;btn.textContent='Cancelling...';
+  try{
+   var snap2=await window.get(window.ref(window.db,'marketplaceOrders/'+id));var o2=snap2.val()||{};
+   if(Date.now()-o2.createdAt>24*3600000)return alert('⏰ 24 hours has passed. No cancellation.');
+   await window.update(window.ref(window.db,'marketplaceOrders/'+id),{
+    status:'cancelled',cancelledAt:Date.now(),cancelReason:sel.value,
+    cancelReasonDetail:detail,cancelledBy:'buyer',stockRestored:true,updatedAt:Date.now()});
+   if(o2.itemId&&!o2.stockRestored){
+    var is=await window.get(window.ref(window.db,'marketplace/'+o2.itemId));var it=is.val()||{};
+    await window.update(window.ref(window.db,'marketplace/'+o2.itemId),{qty:((it.qty==null?0:+it.qty)+1),status:'available'});
+   }
+   close();
+   alert('✅ Order cancelled.\nReason: '+sel.value+(o2.currency=='NGN_POD'?'':'\nIf you already paid, Core Team will refund you.'));
+  }catch(err){btn.disabled=false;btn.textContent='Confirm Cancellation';alert('Cancel failed: '+err.message);}
+ };
+});
+})();</script>
 <script>(function(){if(window._bn96)return;window._bn96=1;
 var orders={},listening=false;
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
@@ -5275,7 +5368,7 @@ function salesBox(){
   +(o.currency=='NGN_POD'?' · 🚚 Pay on Delivery (Transfer, No Cash)':'')
   +'<br>🧑 Buyer '+esc(o.buyerName||'-')+(o.buyerFullName?' ('+esc(o.buyerFullName)+')':'')
   +'<br>📞 '+esc(o.buyerPhone||'-')+'<br>📍 '+esc(o.buyerLocation||o.pickupLocation||'-')
-  +'<br>Status: <b>'+esc(o.status)+'</b><br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small><br><button data-bn208track="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">🚚 Update Tracking</button></div>';}).join('')
+  +'<br>Status: <b>'+esc(o.status)+'</b>'+(o.cancelReason?'<br>❌ Cancellation reason: <b>'+esc(o.cancelReason)+'</b>'+(o.cancelReasonDetail?'<br><small>'+esc(o.cancelReasonDetail)+'</small>':''):'')+'<br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small><br><button data-bn208track="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">🚚 Update Tracking</button></div>';}).join('')
   :'<p style="opacity:.75">No sale yet. When somebody buys your item, it will show here and alert will pop up.</p>');
  if(box._h!=html){box._h=html;box.innerHTML=html;}
 }
@@ -5392,7 +5485,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.13 Track My Order + Email - additive only */
+/* BitNova V2.0.17 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5405,7 +5498,8 @@ function events(o,isSeller){
  if(o.deliveryStatus=='out_for_delivery'&&!(o.trackingEvents||[]).some(function(e){return e.label=='Out for delivery';}))
   ev.push({label:'Out for delivery',loc:o.buyerLocation||o.pickupLocation||'',time:o.outForDeliveryAt});
  if(o.buyerConfirmed||o.status=='released')ev.push({label:'Delivered',loc:o.buyerLocation||o.pickupLocation||'',time:o.deliveredAt||o.updatedAt});
- if(o.status=='released')ev.push(isSeller?{label:'Payment released to you',loc:(o.currency=='USDT'?(o.sellerGets+' USDT'):(o.currency&&o.currency.indexOf('NGN')==0)?('₦'+Number(o.sellerGets||0).toLocaleString()):((o.sellerGets||'')+' $BNVA')),time:o.updatedAt}:{label:'Order completed',loc:'BitNova Marketplace',time:o.updatedAt});
+ if(o.status=='returned')ev.push({label:'Item returned',loc:o.buyerLocation||'',time:o.returnedAt||o.updatedAt});
+  if(o.status=='released')ev.push(isSeller?{label:'Payment released to you',loc:(o.currency=='USDT'?(o.sellerGets+' USDT'):(o.currency&&o.currency.indexOf('NGN')==0)?('₦'+Number(o.sellerGets||0).toLocaleString()):((o.sellerGets||'')+' $BNVA')),time:o.updatedAt}:{label:'Order completed',loc:'BitNova Marketplace',time:o.updatedAt});
  return ev.sort(function(a,b){return (a.time||0)-(b.time||0);});
 }
 function current(o,isSeller){var e=events(o,isSeller);return e[e.length-1];}
@@ -5518,7 +5612,7 @@ function render(){
   var k=o.itemId||o.title||'item';
   if(!groups[k])groups[k]={title:o.title||'Item',seller:o.sellerName||'',bought:0,orders:0,cancelled:0,delivered:0,amounts:{},last:0,itemId:o.itemId};
   var g=groups[k],q=+(o.qty||o.quantity||1)||1;
-  if(o.status=='cancelled'||o.status=='refunded'){g.cancelled+=q;return;}
+  if(o.status=='cancelled'||o.status=='refunded'||o.status=='returned'){g.cancelled+=q;return;}
   g.bought+=q;g.orders++;if(o.buyerConfirmed||o.status=='released')g.delivered+=q;
   var cur=o.currency||'BNVA';g.amounts[cur]=(g.amounts[cur]||0)+(+o.price||0)*q;
   g.last=Math.max(g.last,o.createdAt||0);
@@ -5546,7 +5640,7 @@ setInterval(function(){listen();render();},800);
 </script>
 
 <script>
-/* BitNova V2.0.13 Marketplace Orders collapse like VTU - additive only */
+/* BitNova V2.0.15 Marketplace Orders collapse like VTU - additive only */
 (function(){
 if(window._bn2013)return;window._bn2013=1;
 var orders={},listened=false;
@@ -5583,5 +5677,30 @@ function apply(){
  if(hint)hint.style.display=open?'none':'block';
 }
 setInterval(apply,700);apply();
+})();
+</script>
+
+<script>
+/* BitNova V2.0.17 live 24h cancellation countdown - additive only */
+(function(){
+if(window._bn2016)return;window._bn2016=1;
+function pad(n){return String(n).padStart(2,'0');}
+function tick(){
+ document.querySelectorAll('[data-bn2016count]').forEach(function(el){
+  var created=+el.getAttribute('data-bn2016count')||0;
+  var left=created+24*3600000-Date.now();
+  if(left<=0){
+   el.textContent='00:00:00';
+   var card=el.closest('div');
+   if(card){var b=card.querySelector('[data-bn94cancel]');if(b)b.style.display='none';}
+   if(el.parentNode)el.parentNode.innerHTML='⏰ Cancellation time finished. Cannot cancel';
+   return;
+  }
+  var sec=Math.floor(left/1000);
+  var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),ss=sec%60;
+  el.textContent=pad(h)+':'+pad(m)+':'+pad(ss);
+ });
+}
+setInterval(tick,1000);tick();
 })();
 </script>
