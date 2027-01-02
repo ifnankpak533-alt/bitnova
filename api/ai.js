@@ -58,7 +58,7 @@ For current news/prices, say date may change if unsure.`;
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: system }] },
             contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } }
+            generationConfig: { temperature: 0.7, maxOutputTokens: 700 }
           })
         }
       ).then(async r => ({ r, j: await r.json().catch(() => ({})) }));
