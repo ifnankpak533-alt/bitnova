@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.18 Track My Order + Email - additive only */
+/* BitNova V2.0.19 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5706,5 +5706,48 @@ function tick(){
  });
 }
 setInterval(tick,1000);tick();
+})();
+</script>
+
+<script>
+/* BitNova V2.0.19 tap review picture to view big - additive only */
+(function(){
+if(window._bn2019)return;window._bn2019=1;
+document.addEventListener('click',function(e){
+ var img=e.target.closest?e.target.closest('#bn92Review img'):null;
+ if(!img)return;
+ var card=img.closest('div');
+ var imgs=Array.prototype.slice.call((card&&card.parentNode?card.parentNode:document).querySelectorAll('#bn92Review img'));
+ // only pictures inside same item card
+ var itemCard=img;while(itemCard&&itemCard.parentNode&&itemCard.parentNode.id!='bn92Review')itemCard=itemCard.parentNode;
+ if(itemCard)imgs=Array.prototype.slice.call(itemCard.querySelectorAll('img'));
+ var idx=Math.max(0,imgs.indexOf(img));
+ var old=document.getElementById('bn2019Viewer');if(old)old.remove();
+ var d=document.createElement('div');d.id='bn2019Viewer';
+ d.style.cssText='position:fixed;inset:0;z-index:9999999;background:#000;display:flex;flex-direction:column;font-family:system-ui';
+ d.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;padding:14px;color:#fff"><b id="bn2019Count"></b><button id="bn2019Close" style="background:#123524;color:#fff;border:0;border-radius:50%;width:46px;height:46px;font-size:20px">✕</button></div>'
+ +'<div id="bn2019Stage" style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y"><img id="bn2019Big" style="max-width:100%;max-height:100%;object-fit:contain"></div>'
+ +'<div style="display:flex;gap:10px;padding:14px"><button id="bn2019Prev" style="flex:1;padding:15px;border:0;border-radius:14px;background:#123524;color:#fff;font-weight:900;font-size:17px">‹ Previous</button><button id="bn2019Next" style="flex:1;padding:15px;border:0;border-radius:14px;background:#ff8a00;color:#fff;font-weight:900;font-size:17px">Next ›</button></div>';
+ document.body.appendChild(d);
+ function show(){
+  document.getElementById('bn2019Big').src=imgs[idx].src;
+  document.getElementById('bn2019Count').textContent='📸 '+(idx+1)+' / '+imgs.length;
+  document.getElementById('bn2019Prev').style.opacity=imgs.length>1?'1':'.4';
+  document.getElementById('bn2019Next').style.opacity=imgs.length>1?'1':'.4';
+ }
+ document.getElementById('bn2019Close').onclick=function(){d.remove();};
+ document.getElementById('bn2019Prev').onclick=function(){idx=(idx-1+imgs.length)%imgs.length;show();};
+ document.getElementById('bn2019Next').onclick=function(){idx=(idx+1)%imgs.length;show();};
+ var sx=0;
+ d.addEventListener('touchstart',function(ev){sx=ev.touches[0].clientX;},{passive:true});
+ d.addEventListener('touchend',function(ev){
+  var dx=ev.changedTouches[0].clientX-sx;
+  if(Math.abs(dx)>50){idx=dx<0?(idx+1)%imgs.length:(idx-1+imgs.length)%imgs.length;show();}
+ },{passive:true});
+ show();
+});
+setInterval(function(){
+ document.querySelectorAll('#bn92Review img').forEach(function(i){i.style.cursor='zoom-in';});
+},900);
 })();
 </script>
