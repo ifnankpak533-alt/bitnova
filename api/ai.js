@@ -9,8 +9,8 @@ export default async function handler(req, res) {
   const { message, history = [], image, mimeType, isVideo, user, memory = {}, orders = [] } = req.body || {};
   if (!message && !image) return res.status(400).json({ error: "No message" });
 
-  const KEY = process.env.GEMINI_API_KEY;
-  if (!KEY) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
+  const KEYS=[process.env.GEMINI_API_KEY,process.env.GEMINI_API_KEY_2].filter(Boolean);
+  if (!KEYS.length) return res.status(500).json({ error: "GEMINI_API_KEY missing on Vercel" });
 
   // Fast model first. Old 1.5 / 2.0 models removed - they error and slow everything.
   const MODELS = ["gemini-3.5-flash-lite"];
@@ -29,12 +29,12 @@ Answer any question: school, maths, coding, business, health info, advice.
 For current news/prices, say date may change if unsure.`;
 
   // History: last 6, and drop duplicate of current message
-  let hist = history.slice(-20).filter(m => m && m.text);
+  let hist = history.slice(-6).filter(m => m && m.text);
   if (hist.length && message && hist[hist.length - 1].text === message) hist.pop();
 
   let contents = hist.map(m => ({
     role: m.role === "ai" ? "model" : "user",
-    parts: [{ text: String(m.text).slice(0, 2000) }]
+    parts: [{ text: String(m.text).slice(0, 600) }]
   }));
 
   let parts = [{ text: message || (isVideo ? "Describe this video in detail" : "Describe this photo in detail") }];
@@ -49,7 +49,8 @@ For current news/prices, say date may change if unsure.`;
   let lastError = "";
   for (let model of MODELS) {
     try {
-      let r = await fetch(
+      // Race both keys if available: fastest reply wins, same answer quality
+      let makeReq = (KEY) => fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KEY}`,
         {
           method: "POST",
@@ -57,11 +58,16 @@ For current news/prices, say date may change if unsure.`;
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: system }] },
             contents,
-            generationConfig: { temperature: 0.7, maxOutputTokens: 1200 }
+            generationConfig: { temperature: 0.7, maxOutputTokens: 700, thinkingConfig: { thinkingBudget: 0 } }
           })
         }
-      );
-      let j = await r.json().catch(() => ({}));
+      ).then(async r => ({ r, j: await r.json().catch(() => ({})) }));
+      let { r, j } = KEYS.length > 1
+        ? await Promise.any(KEYS.map(k => makeReq(k).then(x => {
+            if (!x.r.ok) throw new Error(x.j?.error?.message || ("HTTP " + x.r.status));
+            return x;
+          }))).catch(async () => makeReq(KEYS[0]))
+        : await makeReq(KEYS[0]);
       if (r.ok) {
         let reply = j?.candidates?.[0]?.content?.parts
           ?.map(p => p.text || "").join("").trim();
