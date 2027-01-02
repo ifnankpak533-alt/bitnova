@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.27 Track My Order + Email - additive only */
+/* BitNova V2.0.28 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5895,4 +5895,32 @@ function apply(){
   var vp=v.querySelector('p');if(vp)vp.style.display='none';}
 }
 setInterval(apply,400);apply();})();
+</script>
+<style>
+div.card:has(>#founderContent){background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+#founderContent{background:transparent!important;border:0!important;padding:0!important}
+</style>
+<script>
+/* BitNova V2.0.28 Core tiles stand alone on purple - additive only */
+(function(){if(window._bn2028)return;window._bn2028=1;
+function apply(){
+ var tile=document.getElementById('bnUsersBoxWrap')||document.getElementById('bnAnnounceBoxWrap');
+ if(!tile)return;
+ var el=tile.parentNode;
+ while(el&&el!==document.body){
+  var wraps=el.querySelectorAll?el.querySelectorAll('[id$="Wrap"]').length:0;
+  if(wraps>=2){
+   if(el.style.position==='fixed'){
+    var bg='radial-gradient(circle at 50% 0%,#3b1470,#1d0636 70%)';
+    if(el.style.background!==bg)el.style.background=bg;
+   }else{
+    if(el.style.background!=='transparent')el.style.background='transparent';
+    el.style.border='0';el.style.boxShadow='none';
+    if(el.classList&&el.classList.contains('card'))el.style.padding='0';
+   }
+  }
+  el=el.parentNode;
+ }
+}
+setInterval(apply,500);apply();})();
 </script>
