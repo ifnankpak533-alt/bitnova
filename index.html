@@ -979,6 +979,61 @@ document.addEventListener('click',function(e){
   startX=null;},{passive:true});
 },true);
 })();</script>
+<!-- BITNOVA FREE FOOTBALL PREDICTION V2 - NO STAKE, NO ODDS, NO CASH PRIZE -->
+<script>
+(function(){
+if(window.__bnPredict)return;window.__bnPredict=1;
+// CORE TEAM EDIT MATCHES HERE. pts = difficulty points. result after match: '1','X','2'
+var MATCHES=[
+ {id:'epl20270102bri',home:'Brighton',away:'Manchester United',league:'Premier League',time:'2027-01-02T13:30:00+01:00',result:'',pts:{'1':3,'X':4,'2':4}},
+ {id:'epl20270102ars',home:'Arsenal',away:'Ipswich Town',league:'Premier League',time:'2027-01-02T16:00:00+01:00',result:'',pts:{'1':2,'X':5,'2':6}},
+ {id:'epl20270102bre',home:'Brentford',away:'Crystal Palace',league:'Premier League',time:'2027-01-02T16:00:00+01:00',result:'',pts:{'1':3,'X':4,'2':4}},
+ {id:'epl20270102liv',home:'Liverpool',away:'Coventry City',league:'Premier League',time:'2027-01-02T16:00:00+01:00',result:'',pts:{'1':2,'X':5,'2':6}},
+ {id:'epl20270102nfo',home:'Nottingham Forest',away:'Fulham',league:'Premier League',time:'2027-01-02T16:00:00+01:00',result:'',pts:{'1':3,'X':4,'2':4}},
+ {id:'epl20270102sun',home:'Sunderland',away:'Hull City',league:'Premier League',time:'2027-01-02T16:00:00+01:00',result:'',pts:{'1':3,'X':4,'2':4}},
+ {id:'epl20270102bou',home:'Bournemouth',away:'Aston Villa',league:'Premier League',time:'2027-01-02T18:30:00+01:00',result:'',pts:{'1':4,'X':4,'2':3}},
+ {id:'epl20270103che',home:'Chelsea',away:'Newcastle United',league:'Premier League',time:'2027-01-03T15:00:00+01:00',result:'',pts:{'1':3,'X':4,'2':4}},
+ {id:'epl20270103mci',home:'Manchester City',away:'Tottenham Hotspur',league:'Premier League',time:'2027-01-03T17:30:00+01:00',result:'',pts:{'1':2,'X':5,'2':5}}
+];
+function picks(){try{return JSON.parse(localStorage.getItem('bnPredictPicks')||'{}')}catch(e){return{}}}
+function save(p){localStorage.setItem('bnPredictPicks',JSON.stringify(p))}
+function stats(){var p=picks(),pts=0,played=0,correct=0,streak=0,best=0;
+ MATCHES.forEach(function(m){if(m.result&&p[m.id]){played++;if(p[m.id]===m.result){correct++;pts+=(m.pts&&m.pts[m.result])||3;streak++;if(streak>best)best=streak}else streak=0}});
+ return{pts:pts,played:played,correct:correct,acc:played?Math.round(correct/played*100):0,streak:streak,best:best}}
+var btn=document.createElement('button');btn.textContent='⚽ Predict';
+btn.style.cssText='position:fixed;left:12px;bottom:86px;z-index:9998;background:#00a651;color:#fff;border:2px solid #ff8a00;border-radius:999px;padding:10px 14px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.35)';
+document.body.appendChild(btn);
+var box=document.createElement('div');
+box.style.cssText='position:fixed;inset:0;z-index:9999;background:#06130d;color:#fff;display:none;overflow:auto;font-family:system-ui;padding:16px 16px 80px';
+document.body.appendChild(box);
+function render(){var p=picks(),s=stats(),h='';
+ h+='<button id="bnPredClose" style="float:right;background:#ff8a00;border:0;border-radius:10px;padding:8px 12px;font-weight:800">Close</button>';
+ h+='<h2 style="margin:4px 0">⚽ BitNova Football Prediction</h2>';
+ h+='<p style="background:#0d2b1a;border:1px solid #00a651;border-radius:12px;padding:12px"><b>FREE practice game. No stake. No odds. No cash betting.</b><br>1 = Home win, X = Draw, 2 = Away win. Harder prediction = more points. Points cannot be withdrawn as cash. Practice does not guarantee betting win.</p>';
+ h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0">';
+ h+='<div style="background:#0d2b1a;border-radius:12px;padding:12px">⭐ Points<br><b style="font-size:22px">'+s.pts+'</b></div>';
+ h+='<div style="background:#0d2b1a;border-radius:12px;padding:12px">🎯 Accuracy<br><b style="font-size:22px">'+s.acc+'%</b><br><small>'+s.correct+' correct / '+s.played+' played</small></div>';
+ h+='<div style="background:#0d2b1a;border-radius:12px;padding:12px">🔥 Current Streak<br><b style="font-size:22px">'+s.streak+'</b></div>';
+ h+='<div style="background:#0d2b1a;border-radius:12px;padding:12px">🏆 Best Streak<br><b style="font-size:22px">'+s.best+'</b></div></div>';
+ MATCHES.forEach(function(m){var locked=Date.now()>=new Date(m.time).getTime();
+  h+='<div style="background:#0d2b1a;border-radius:14px;padding:14px;margin:12px 0">';
+  h+='<small style="color:#ffb25e">'+m.league+' • '+new Date(m.time).toLocaleString()+'</small>';
+  h+='<div style="font-size:18px;font-weight:800;margin:8px 0">'+m.home+' vs '+m.away+'</div>';
+  ['1','X','2'].forEach(function(v){var sel=p[m.id]===v,pt=(m.pts&&m.pts[v])||3;
+   h+='<button data-m="'+m.id+'" data-v="'+v+'" '+(locked?'disabled':'')+' style="margin-right:8px;padding:10px 14px;border-radius:10px;border:0;font-weight:900;background:'+(sel?'#ff8a00':'#e8f5ec')+';color:#06130d;opacity:'+(locked?.55:1)+'">'+v+'<br><small>'+pt+' pts</small></button>';});
+  h+='<div style="margin-top:8px;font-size:13px">'+(m.result?('Result: '+m.result+(p[m.id]===m.result?' ✅ Correct':' ❌ Wrong')):(locked?'🔒 Prediction locked':'Tap 1, X or 2 before kickoff'))+'</div></div>';});
+ h+='<h3>📜 My History</h3>';
+ var hist=MATCHES.filter(function(m){return m.result&&p[m.id]});
+ h+=hist.length?hist.map(function(m){return '<div style="background:#0d2b1a;border-radius:10px;padding:10px;margin:6px 0">'+m.home+' vs '+m.away+'<br><small>You: '+p[m.id]+' • Result: '+m.result+' '+(p[m.id]===m.result?'✅':'❌')+'</small></div>'}).join(''):'<p style="opacity:.8">No finished prediction yet.</p>';
+ h+='<p style="font-size:12px;opacity:.8">Entertainment and practice only. BitNova does not accept betting stakes here. Never pay anybody to predict for you.</p>';
+ box.innerHTML=h;
+ document.getElementById('bnPredClose').onclick=function(){box.style.display='none'};
+ box.querySelectorAll('button[data-m]').forEach(function(b){b.onclick=function(){var p=picks();p[b.dataset.m]=b.dataset.v;save(p);render()}});
+}
+btn.onclick=function(){box.style.display='block';render()};
+})();
+</script>
+<!-- END BITNOVA FREE FOOTBALL PREDICTION V2 -->
 </body> -->
 <script>
 (function(){
