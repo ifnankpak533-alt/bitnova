@@ -1420,9 +1420,9 @@ setInterval(function(){
 })();
 </script>
 <!-- END BITNOVA BANK VERIFY V2.0.3 -->
-<!-- BITNOVA NOVA FILE STAYS V2.0.5 -->
+<!-- BITNOVA NOVA FILE STAYS V2.0.6 -->
 <script>
-(function(){if(window._bn205)return;window._bn205=1;
+(function(){if(window._bn206)return;window._bn206=1;
 function load(){try{return JSON.parse(localStorage.getItem('bnNovaFiles')||'[]')}catch(e){return[]}}
 function store(a){try{localStorage.setItem('bnNovaFiles',JSON.stringify(a.slice(-20)))}catch(e){
  try{localStorage.setItem('bnNovaFiles',JSON.stringify(a.slice(-5)))}catch(e2){}}}
@@ -1438,7 +1438,9 @@ function render(){
    d.innerHTML='<div style="max-width:82%;padding:10px 13px;border-radius:16px;background:#7c3aed;color:#fff;word-break:break-word">'
     +(f.thumb?'<img src="'+f.thumb+'" style="width:100%;max-width:260px;border-radius:12px;display:block;margin-bottom:8px">':'')
     +'📎 '+esc(f.name)+'</div>';
-   box.appendChild(d);
+   var seq=(typeof f.seq=='number')?f.seq:Math.min(2,box.children.length);
+   if(seq<box.children.length)box.insertBefore(d,box.children[seq]);
+   else box.appendChild(d);
   });
  });
 }
@@ -1471,7 +1473,8 @@ document.addEventListener('change',function(e){
  var f=inp.files[0];
  thumb(f,function(t){
   var a=load();
-  a.push({id:Date.now()+'',name:f.name,type:f.type,thumb:t,time:Date.now()});
+  var cb=document.getElementById('aiChatBox');
+  a.push({id:Date.now()+'',name:f.name,type:f.type,thumb:t,time:Date.now(),seq:cb?cb.children.length:9999});
   store(a);render();
  });
 },true);
@@ -1485,7 +1488,7 @@ document.addEventListener('click',function(e){
 setInterval(render,1000);render();
 })();
 </script>
-<!-- END BITNOVA NOVA FILE STAYS V2.0.5 -->
+<!-- END BITNOVA NOVA FILE STAYS V2.0.6 -->
 </body> -->
 <script>
 (function(){
