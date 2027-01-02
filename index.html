@@ -2090,7 +2090,7 @@ function render(){
   if(filter!='all'&&s!=filter)return false;
   return (u.nickname+' '+u.name+' '+u.email).toLowerCase().indexOf(query)>=0;
  });
- var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].map(function(i){return document.getElementById(i+'Wrap')||document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="cuBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">👑 Core Team</h2><div style="opacity:.7">'+users.length+' total users</div></div></div>'
  +'<input id="cuSearch" placeholder="Search name, nickname, email" value="'+esc(query)+'" style="width:100%;box-sizing:border-box;margin:18px 0 12px;padding:15px;border-radius:16px;border:1px solid #1f7a4d;background:#0c2418;color:#fff">'
  +'<div style="display:flex;gap:8px;overflow:auto;padding-bottom:8px">'+['all','active','inactive','banned','suspended'].map(function(f){return '<button data-f="'+f+'" style="padding:10px 15px;border:0;border-radius:999px;font-weight:800;background:'+(filter==f?'#ff8a00':'#123524')+';color:#fff">'+f.toUpperCase()+' '+counts[f]+'</button>'}).join('')+'</div>'
@@ -2180,7 +2180,7 @@ function render(){
  Object.entries(window.allUsers||{}).forEach(function(e){if(['PENDING','APPROVED','REJECTED'].indexOf(String(e[1].kycStatus||'').toUpperCase())>=0&&!ids[e[0]])ids[e[0]]={}});
  var list=Object.entries(ids).filter(function(e){return filter=='all'||status(e[0],e[1]).toLowerCase()==filter});
  var count=function(s){return Object.entries(ids).filter(function(e){return status(e[0],e[1])==s}).length};
- var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].map(function(i){return document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
+ var _st=p.scrollTop;var _keep=['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].map(function(i){return document.getElementById(i+'Wrap')||document.getElementById(i)}).filter(Boolean);_keep.forEach(function(el){el.remove()});
  p.innerHTML='<div style="display:flex;align-items:center;gap:14px"><button id="ckBack" style="background:#123524;color:#fff;border:0;border-radius:50%;width:48px;height:48px;font-size:22px">←</button><div><h2 style="margin:0">🪪 KYC Applications</h2><div style="opacity:.7">Core Team approval</div></div></div>'
  +'<div style="display:flex;gap:8px;margin:18px 0;overflow:auto">'+[['pending','Pending '+count('PENDING')],['approved','Approved '+count('APPROVED')],['rejected','Rejected '+count('REJECTED')],['all','All']].map(function(x){return '<button data-f="'+x[0]+'" style="padding:11px 16px;border:0;border-radius:999px;font-weight:900;background:'+(filter==x[0]?'#ff8a00':'#123524')+';color:#fff">'+x[1]+'</button>'}).join('')+'</div>'
  +(list.length?list.map(function(e){
@@ -2632,7 +2632,7 @@ setInterval(function(){
 </script>
 
 <script>
-(function(){return;setInterval(function(){var si=document.getElementById('cuSearch');var panel=si?si.parentNode:document.getElementById('founderContent');if(!panel)return;['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].forEach(function(id){var el=document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
+(function(){return;setInterval(function(){var si=document.getElementById('cuSearch');var panel=si?si.parentNode:document.getElementById('founderContent');if(!panel)return;['bnAnnounceBox','bnCoreInbox','bnThemeBox','bnMarketSales'].forEach(function(id){var el=document.getElementById(id+'Wrap')||document.getElementById(id);if(el&&el.parentNode!==panel)panel.appendChild(el);});},1000);})();
 </script>
 
 <script>
@@ -5489,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.22 Track My Order + Email - additive only */
+/* BitNova V2.0.23 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
