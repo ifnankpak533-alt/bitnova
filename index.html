@@ -5247,17 +5247,21 @@ function render(){
  if(!box){box=document.createElement('div');box.id='bn92Review';
   box.style.cssText='background:#0c2418;border:1px solid #ff8a00;border-radius:18px;padding:16px;margin:14px 0;box-sizing:border-box;width:100%;overflow-wrap:anywhere';
   sales.parentNode.insertBefore(box,sales);}
- var pending=Object.entries(items).filter(function(e){return e[1].status=='pending_review';}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});
- var html='<b>🛡️ Review Listed Items ('+pending.length+' pending)</b><p style="opacity:.8">Check item, price, picture and seller well before approving. Approved item will show to all buyers.</p>'
- +(pending.length?pending.map(function(e){var it=e[1];
+ var all=Object.entries(items).filter(function(e){return e[1]&&e[1].title;}).sort(function(a,b){var pa=a[1].status=='pending_review'?0:1,pb=b[1].status=='pending_review'?0:1;return pa-pb||(b[1].createdAt||0)-(a[1].createdAt||0);});
+ var pending=all.filter(function(e){return e[1].status=='pending_review';});
+ var html='<b>🛡️ Review Listed Items ('+pending.length+' pending • '+all.length+' total listed)</b><p style="opacity:.8">Check item, price, picture and seller well before approving. Approved item will show to all buyers. All listed items show here, even after approval.</p>'
+ +(all.length?all.map(function(e){var it=e[1];
   return '<div style="background:#06130d;border-radius:14px;padding:12px;margin-bottom:10px">'
   +(((it.images&&it.images.length)?it.images:(it.image?[it.image]:[])).length?'<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:12px;margin-bottom:4px">'+((it.images&&it.images.length)?it.images:[it.image]).map(function(src){return '<img src="'+src+'" style="width:100%;flex:0 0 100%;max-height:320px;object-fit:cover;scroll-snap-align:start">';}).join('')+'</div><p style="text-align:center;opacity:.8;margin:4px 0 8px">📸 Tap picture to view big • Swipe • '+((it.images&&it.images.length)?it.images.length:1)+' picture(s)</p>':'<p style="color:#ffb020">⚠️ No picture submitted</p>')
   +'<b>'+esc(it.title)+'</b><br>'
   +(it.priceNaira?'₦'+Number(it.priceNaira).toLocaleString()+' ':'')+(it.priceUsdt?it.priceUsdt+' USDT ':'')+(it.price?it.price+' $BNVA':'')
-  +'<br><small style="opacity:.85">'+esc(it.desc||'')+'<br>Seller '+esc(it.sellerName||'')+' · 📍 '+esc((it.country||'')+' '+(it.state||''))+' · Qty '+(it.qty==null?1:it.qty)+' · 🚚 '+esc(it.duration||'')+'<br>'+new Date(it.createdAt||0).toLocaleString()+'</small>'
-  +'<div style="display:flex;gap:8px;margin-top:10px"><button data-bn92approve="'+e[0]+'" style="flex:1;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">✅ Approve</button>'
-  +'<button data-bn92reject="'+e[0]+'" style="flex:1;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">❌ Reject</button></div></div>';
- }).join(''):'<p style="opacity:.75">No item waiting for review</p>');
+  +'<br><b style="color:'+(it.status=='pending_review'?'#ffb020':it.status=='rejected'?'#f87171':'#4ade80')+'">'+(it.status=='pending_review'?'⏳ PENDING REVIEW':it.status=='rejected'?'❌ REJECTED':it.status=='soldout'?'⚠️ SOLD OUT':'✅ APPROVED - buyers can see it')+'</b>'
+  +'<br><small style="opacity:.9">'+esc(it.desc||'No description')+'<br>🏷️ '+esc(it.category||'-')+(it.subcategory?' › '+esc(it.subcategory):'')+(it.brand?' · Brand: '+esc(it.brand):'')+'<br>🧑 Seller: '+esc(it.sellerName||'-')+(it.sellerPhone?'<br>📞 '+esc(it.sellerPhone):'')+(it.sellerEmail?'<br>✉️ '+esc(it.sellerEmail):'')+'<br>📍 '+esc((it.country||'')+' '+(it.state||''))+' · Qty left: '+(it.qty==null?1:it.qty)+' · 🚚 '+esc(it.duration||'-')+'<br>Listed: '+new Date(it.createdAt||0).toLocaleString()+(it.reviewedAt?'<br>Reviewed: '+new Date(it.reviewedAt).toLocaleString():'')+'</small>'
+  +'<div style="display:flex;gap:8px;margin-top:10px">'
+  +(it.status!='available'?'<button data-bn92approve="'+e[0]+'" style="flex:1;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">✅ '+(it.status=='rejected'?'Approve Again':'Approve')+'</button>':'')
+  +(it.status!='rejected'?'<button data-bn92reject="'+e[0]+'" style="flex:1;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">❌ '+(it.status=='available'?'Reject / Remove from Buyers':'Reject')+'</button>':'')
+  +'</div></div>';
+ }).join(''):'<p style="opacity:.75">No item has been listed yet</p>');
  if(box._h!=html){box._h=html;box.innerHTML=html;}
 }
 setInterval(function(){
@@ -5485,7 +5489,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.17 Track My Order + Email - additive only */
+/* BitNova V2.0.18 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
