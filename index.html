@@ -5053,7 +5053,7 @@ function render(){
   +'<button id="bn89Sell" style="width:100%;padding:16px;border:0;border-radius:14px;background:#ff8a00;font-weight:900;font-size:16px">➕ Sell Item</button>'
   +'<h3>My Orders</h3><p style="opacity:.8">⏰ Cancel within 24 hours only. After 24 hours, no cancellation.</p>'+(mine.length?mine.map(function(e){var o=e[1];var hrsLeft=Math.max(0,24-(Date.now()-o.createdAt)/3600000);var canCancel=hrsLeft>0&&['released','refunded','cancelled'].indexOf(o.status)<0&&!o.buyerConfirmed;
 return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>'+esc(o.code||'')+' · '+(o.currency=='USDT'?o.price+' USDT':(o.currency=='NGN'||o.currency=='NGN_POD')?'₦'+Number(o.price).toLocaleString()+(o.currency=='NGN_POD'?' · 🚚 Pay on Delivery (Transfer, No Cash)':''):o.price+' $BNVA')+'<br>📍 '+esc(o.buyerLocation||'')+'<br>Status: <b>'+esc(o.status)+'</b><br><small>'+(canCancel?'⏰ Cancel time left: '+hrsLeft.toFixed(1)+' hours':'⏰ Cannot cancel')+'</small>'
-+(canCancel?'<br><button data-bn94cancel="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Cancel Order</button>':'')+'</div>';}).join(''):'<p style="opacity:.75">No order yet</p>')
++'<br><button data-bn208track="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">📍 Track My Order</button>' +(canCancel?'<br><button data-bn94cancel="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Cancel Order</button>':'')+'</div>';}).join(''):'<p style="opacity:.75">No order yet</p>')
   +'</div>';
  }
  page.innerHTML=head+body+nav();
@@ -5275,7 +5275,7 @@ function salesBox(){
   +(o.currency=='NGN_POD'?' · 🚚 Pay on Delivery (Transfer, No Cash)':'')
   +'<br>🧑 Buyer '+esc(o.buyerName||'-')+(o.buyerFullName?' ('+esc(o.buyerFullName)+')':'')
   +'<br>📞 '+esc(o.buyerPhone||'-')+'<br>📍 '+esc(o.buyerLocation||o.pickupLocation||'-')
-  +'<br>Status: <b>'+esc(o.status)+'</b><br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small></div>';}).join('')
+  +'<br>Status: <b>'+esc(o.status)+'</b><br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small><br><button data-bn208track="'+e[0]+'" style="margin-top:10px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">🚚 Update Tracking</button></div>';}).join('')
   :'<p style="opacity:.75">No sale yet. When somebody buys your item, it will show here and alert will pop up.</p>');
  if(box._h!=html){box._h=html;box.innerHTML=html;}
 }
@@ -5392,7 +5392,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.10 Track My Order + Email - additive only */
+/* BitNova V2.0.11 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5452,6 +5452,7 @@ function render(){
    +'</div>';}).join('');
  box.querySelectorAll('[data-bn208track]').forEach(function(b){b.onclick=function(){showTrack(b.getAttribute('data-bn208track'));};});
 }
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-bn208track]');if(b)showTrack(b.getAttribute('data-bn208track'));});
 function showTrack(id){
  openId=id;var o=orders[id];if(!o)return;
  var old=document.getElementById('bn208Page');if(old)old.remove();
