@@ -1420,7 +1420,7 @@ setInterval(function(){
 })();
 </script>
 <!-- END BITNOVA BANK VERIFY V2.0.3 -->
-<!-- BITNOVA NOVA FILE STAYS V2.0.9 -->
+<!-- BITNOVA NOVA FILE STAYS V2.0.10 -->
 <script>
 (function(){if(window._bn206)return;window._bn206=1;
 function load(){try{return JSON.parse(localStorage.getItem('bnNovaFiles')||'[]')}catch(e){return[]}}
@@ -1488,7 +1488,7 @@ document.addEventListener('click',function(e){
 setInterval(render,1000);render();
 })();
 </script>
-<!-- END BITNOVA NOVA FILE STAYS V2.0.9 -->
+<!-- END BITNOVA NOVA FILE STAYS V2.0.10 -->
 </body> -->
 <script>
 (function(){
@@ -2849,13 +2849,13 @@ window.openMarketplace=function(){page.style.display='block';render();};
 function esc(t){return String(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;');}
 var orders={},listened=false;
 function renderSales(){var box=document.getElementById('bnMarketSalesList');if(!box)return;var _h=JSON.stringify(orders);if(window._bnSalesHash==_h)return;window._bnSalesHash=_h;
-var items=Object.entries(orders).map(function(e){e[1]._id=e[0];return e[1];}).sort(function(a,b){return b.createdAt-a.createdAt;});
+var items=Object.entries(orders).map(function(e){e[1]._id=e[0];return e[1];}).filter(function(o){return !o.currency||o.currency=='BNVA';}).sort(function(a,b){return b.createdAt-a.createdAt;});
 var total=items.reduce(function(sum,o){return sum+(o.status=='released'?(+o.coreFee||0):0);},0);
 var head=document.getElementById('bnMarketFeeTotal');if(head)head.textContent=total.toFixed(6)+' $BNVA';
 box.innerHTML=items.length?items.slice(0,20).map(function(o){
 return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-bottom:8px"><b>'+esc(o.title)+'</b><br>Price: '+o.price+' $BNVA<br>Seller gets: '+o.sellerGets+' $BNVA<br><b style="color:#ff8a00">Core fee 5%: '+o.coreFee+' $BNVA</b><br>Status: <b>'+esc(o.status||'paid_held')+'</b>'+(o.buyerConfirmed?' · Buyer confirmed delivery':' · Waiting buyer delivery')+'<br><small style="opacity:.7">'+new Date(o.createdAt).toLocaleString()+'</small>'
 +(o.status!='released'&&o.status!='refunded'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-coreconfirm="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Order</button><button data-release="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">Release Payment</button><button data-refund="'+o._id+'" style="flex:1;padding:12px;border:0;border-radius:12px;background:#ef4444;color:#fff;font-weight:900">Refund Buyer</button></div>':'')
-+'</div>';}).join(''):'<p style="opacity:.75">No sale yet</p>';}
++'</div>';}).join(''):'<p style="opacity:.75">No $BNVA order yet. USDT/Naira orders are below.</p>';}
 setInterval(function(){
 if(window.db&&window.onValue&&!listened){listened=true;
 window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};renderSales();});}
@@ -4866,7 +4866,7 @@ function renderCore(){
  var list=Object.entries(orders).filter(function(e){return e[1].currency&&e[1].currency!='BNVA';}).sort(function(a,b){return b[1].createdAt-a[1].createdAt;}).slice(0,20);
  box.innerHTML='<b>💵🇳🇬 USDT / Naira Orders</b>'+(list.length?list.map(function(e){var o=e[1];
   return '<div style="background:#06130d;border-radius:12px;padding:12px;margin-top:8px"><b>'+esc(o.title)+'</b> · '+esc(o.code||'')+'<br>'
-  +(o.currency=='USDT'?o.price+' USDT':'₦'+Number(o.price).toLocaleString())+' · Seller gets '+(o.currency=='USDT'?o.sellerGets+' USDT':'₦'+Number(o.sellerGets).toLocaleString())+' · Core fee 5%: '+o.coreFee+'<br>'
+  +(o.currency=='USDT'?o.price+' USDT':'₦'+Number(o.price).toLocaleString())+' · Seller gets '+(o.currency=='USDT'?o.sellerGets+' USDT':'₦'+Number(o.sellerGets).toLocaleString())+' · Core fee 5%: '+(o.currency=='USDT'?o.coreFee+' USDT':'₦'+Number(o.coreFee).toLocaleString())+'<br>'
   +(o.currency=='NGN_POD'?'<br>🚚 <b>Pay on Delivery by Transfer (No Cash)</b> — order number as narration':'')
    +'<br>🧑 Buyer: <b>'+esc(o.buyerName||'-')+'</b>'+(o.buyerFullName?' ('+esc(o.buyerFullName)+')':'')+'<br>📞 Buyer phone: '+esc(o.buyerPhone||'-')
    +'<br>📍 Buyer location / pickup: <b>'+esc(o.buyerLocation||o.pickupLocation||'-')+'</b>'
@@ -5392,7 +5392,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.9 Track My Order + Email - additive only */
+/* BitNova V2.0.10 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5492,7 +5492,7 @@ setInterval(function(){listen();render();},700);
 </script>
 
 <script>
-/* BitNova V2.0.9 Sales Record - additive only */
+/* BitNova V2.0.10 Sales Record - additive only */
 (function(){
 if(window._bn209)return;window._bn209=1;
 var orders={},items={},l1=false,l2=false;
