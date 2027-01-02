@@ -5392,7 +5392,7 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.12 Track My Order + Email - additive only */
+/* BitNova V2.0.13 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
@@ -5542,5 +5542,46 @@ function render(){
    }).join('');
 }
 setInterval(function(){listen();render();},800);
+})();
+</script>
+
+<script>
+/* BitNova V2.0.13 Marketplace Orders collapse like VTU - additive only */
+(function(){
+if(window._bn2013)return;window._bn2013=1;
+var orders={},listened=false;
+function apply(){
+ if(!listened&&window.db&&window.onValue&&window.ref){listened=true;
+  window.onValue(window.ref(window.db,'marketplaceOrders'),function(x){orders=x.val()||{};apply();});}
+ var box=document.getElementById('bnMarketSales');if(!box)return;
+ var btn=document.getElementById('bn2013Toggle'),body=document.getElementById('bn2013Body');
+ if(!btn){
+  btn=document.createElement('button');btn.id='bn2013Toggle';
+  btn.style.cssText='width:100%;padding:16px;border:0;border-radius:14px;background:linear-gradient(90deg,#ff8a00,#16a34a);color:#fff;font-weight:900;font-size:17px;text-align:left';
+  body=document.createElement('div');body.id='bn2013Body';
+  var kids=Array.from(box.childNodes);kids.forEach(function(k){body.appendChild(k);});
+  box.appendChild(btn);box.appendChild(body);
+  var hint=document.createElement('p');hint.id='bn2013Hint';
+  hint.style.cssText='opacity:.85;font-size:14px;margin:10px 2px 0';
+  hint.textContent='Tap Open to see all Marketplace orders.';
+  box.appendChild(hint);
+  btn.onclick=function(){window._bnMarketOpen=!window._bnMarketOpen;apply();};
+ }
+ /* move anything later scripts append into body */
+ Array.from(box.childNodes).forEach(function(k){
+  if(k!==btn&&k!==body&&k.id!=='bn2013Hint')body.appendChild(k);
+ });
+ var all=Object.values(orders||{});
+ var pending=all.filter(function(o){return o&&['released','refunded','cancelled'].indexOf(o.status)<0;}).length;
+ var open=!!window._bnMarketOpen;
+ var label='🛒 Marketplace Orders ('+all.length+')'+(pending?' • ⏳ '+pending+' pending':'');
+ var right=open?'▲ Close':'▼ Open';
+ var html=label+'<span style="float:right">'+right+'</span>';
+ if(btn.innerHTML!==html)btn.innerHTML=html;
+ body.style.display=open?'block':'none';
+ var hint=document.getElementById('bn2013Hint');
+ if(hint)hint.style.display=open?'none':'block';
+}
+setInterval(apply,700);apply();
 })();
 </script>
