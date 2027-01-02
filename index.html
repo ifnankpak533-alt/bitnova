@@ -4579,7 +4579,7 @@ function list(){return Object.entries(items).filter(function(e){var it=e[1];
   Cars:['car','toyota','honda','benz','vehicle','tyre','tire'],
   Food:['food','rice','beans','oil','yam','garri','snack','drink'],
   Games:['game','ps4','ps5','xbox','console','controller']}[alias]||[cat.toLowerCase()];
-  return (it.status=='available'||it.status=='soldout')&&(!query||query.split(/\s+/).every(function(w){return txt.indexOf(w)>=0||(w=='maker'&&txt.indexOf('toaster')>=0)||(w=='toaster'&&txt.indexOf('maker')>=0)||(w=='sandwich'&&txt.indexOf('toaster')>=0);}))&&(!cat||it.category==cat||it.category==alias||kw.some(function(k){return txt.indexOf(k)>=0;}));
+  return (it.status=='available'||it.status=='soldout')&&(!query||query.split(/\s+/).every(function(w){return txt.indexOf(w)>=0||(w=='maker'&&txt.indexOf('toaster')>=0)||(w=='toaster'&&txt.indexOf('maker')>=0)||(w=='sandwich'&&txt.indexOf('toaster')>=0);}))&&(query||!cat||it.category==cat||it.category==alias||kw.some(function(k){return txt.indexOf(k)>=0;}));
 }).sort(function(a,b){return b[1].createdAt-a[1].createdAt;});}
 function card(e){var it=e[1],id=e[0];
  return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:12px;overflow:hidden;position:relative">'
