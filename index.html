@@ -5392,23 +5392,23 @@ setInterval(function(){
 </script>
 
 <script>
-/* BitNova V2.0.11 Track My Order + Email - additive only */
+/* BitNova V2.0.12 Track My Order + Email - additive only */
 (function(){
 if(window._bn208)return;window._bn208=1;
 var orders={},listened=false,openId=null;
 function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 function fmt(t){return t?new Date(t).toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';}
-function events(o){
+function events(o,isSeller){
  var ev=[{label:'Order placed',loc:o.sellerLocation||'',time:o.createdAt}];
  if(o.coreConfirmed||o.status=='core_confirmed'||o.status=='released')ev.push({label:'Order confirmed by Core Team',loc:'BitNova Escrow',time:o.updatedAt||o.createdAt});
  (o.trackingEvents||[]).forEach(function(e){ev.push(e);});
  if(o.deliveryStatus=='out_for_delivery'&&!(o.trackingEvents||[]).some(function(e){return e.label=='Out for delivery';}))
   ev.push({label:'Out for delivery',loc:o.buyerLocation||o.pickupLocation||'',time:o.outForDeliveryAt});
  if(o.buyerConfirmed||o.status=='released')ev.push({label:'Delivered',loc:o.buyerLocation||o.pickupLocation||'',time:o.deliveredAt||o.updatedAt});
- if(o.status=='released')ev.push({label:'Payment released to seller',loc:'BitNova Escrow',time:o.updatedAt});
+ if(o.status=='released')ev.push(isSeller?{label:'Payment released to you',loc:(o.currency=='USDT'?(o.sellerGets+' USDT'):(o.currency&&o.currency.indexOf('NGN')==0)?('₦'+Number(o.sellerGets||0).toLocaleString()):((o.sellerGets||'')+' $BNVA')),time:o.updatedAt}:{label:'Order completed',loc:'BitNova Marketplace',time:o.updatedAt});
  return ev.sort(function(a,b){return (a.time||0)-(b.time||0);});
 }
-function current(o){var e=events(o);return e[e.length-1];}
+function current(o,isSeller){var e=events(o,isSeller);return e[e.length-1];}
 function listen(){
  if(listened||!window.db||!window.onValue||!window.ref)return;listened=true;
  window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};notifyBuyer();render();if(openId)showTrack(openId);});
@@ -5444,7 +5444,7 @@ function render(){
   .sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0);}).slice(0,10);
  if(!mine.length){box.innerHTML='';return;}
  box.innerHTML='<b>🚚 My Orders Tracking</b>'+mine.map(function(e){
-  var o=e[1],cur=current(o),isSeller=o.sellerUid==window.uid;
+  var o=e[1],isSeller=o.sellerUid==window.uid,cur=current(o,isSeller);
   return '<div style="background:#0c2418;border:1px solid #14532d;border-radius:14px;padding:12px;margin-top:8px;color:#fff">'
    +'<b>'+esc(o.title||'Item')+'</b><br><small style="opacity:.75">Order: '+esc(o.code||e[0])+' · '+(isSeller?'You are seller':'You are buyer')+'</small>'
    +'<div style="background:#f97316;border-radius:10px;padding:8px;margin:8px 0;font-weight:900">🚚 '+esc(cur.label)+(cur.loc?' · '+esc(cur.loc):'')+'<br><small>'+fmt(cur.time)+'</small></div>'
@@ -5456,7 +5456,7 @@ document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.targe
 function showTrack(id){
  openId=id;var o=orders[id];if(!o)return;
  var old=document.getElementById('bn208Page');if(old)old.remove();
- var isSeller=o.sellerUid==window.uid,ev=events(o).slice().reverse();
+ var isSeller=o.sellerUid==window.uid,ev=events(o,isSeller).slice().reverse();
  var d=document.createElement('div');d.id='bn208Page';
  d.style.cssText='position:fixed;inset:0;z-index:99999;background:#07130c;color:#fff;overflow:auto;padding:16px;box-sizing:border-box';
  d.innerHTML='<button id="bn208Back" style="padding:12px 18px;border:0;border-radius:999px;background:#7c3aed;color:#fff;font-weight:900">← Back</button>'
