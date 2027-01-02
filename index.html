@@ -1330,6 +1330,34 @@ document.addEventListener('click',function(e){
 })();
 </script>
 <!-- END BITNOVA MALL DETAIL EXACT V3.16 -->
+<!-- BITNOVA MARKETPLACE CARD RETURN V3.18 -->
+<script>
+(function(){if(window._bnCard318)return;window._bnCard318=1;
+var checking=false;
+setInterval(async function(){
+ var ref=new URLSearchParams(location.search).get('paystack_ref');
+ if(!ref||ref.indexOf('BM')!==0||checking||!window.db||!window.get)return;
+ checking=true;
+ try{
+  var snap=await window.get(window.ref(window.db,'marketplaceOrders'));
+  var entry=Object.entries(snap.val()||{}).filter(function(e){return e[1]&&e[1].code==ref;})[0];
+  if(!entry){checking=false;return;}
+  var o=entry[1];
+  if(o.status=='core_confirmed'||o.status=='released'){history.replaceState({},'',location.pathname);return;}
+  var r=await fetch('/api/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'verify',reference:ref})});
+  var j=await r.json().catch(function(){return{};});
+  if(j.ok&&Math.round(j.amount)==Math.round(o.price)){
+   await window.update(window.ref(window.db,'marketplaceOrders/'+entry[0]),
+    {status:'core_confirmed',coreConfirmed:true,paystackRef:ref,paidByCard:true,updatedAt:Date.now()});
+   alert('✅ Card payment confirmed!\nOrder code: '+ref+'\nEscrow is holding payment. Contact seller for delivery/pickup. Confirm delivery only after you receive item.');
+   history.replaceState({},'',location.pathname);
+  }
+ }catch(e){}
+ checking=false;
+},2500);
+})();
+</script>
+<!-- END BITNOVA MARKETPLACE CARD RETURN V3.18 -->
 </body> -->
 <script>
 (function(){
@@ -4648,6 +4676,7 @@ document.addEventListener('click',function(e){
  +'<input id="bn86Loc" placeholder="Your location / pickup location e.g. Wuse, Abuja" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:14px">'
  +'<input id="bn86Phone" placeholder="Your phone number" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
  +'<div style="margin-top:14px;line-height:2">'
+ +'<label><input type="radio" name="bn86Pay" value="CARD"> 💳 Pay with Bank Card '+(it.priceNaira?('— <b>₦'+Number(it.priceNaira).toLocaleString()+'</b>'):'— seller has not set Naira price')+'</label><br>'
  +'<label><input type="radio" name="bn86Pay" value="USDT"> 💵 Pay with USDT '+(it.priceUsdt?('— <b>'+it.priceUsdt+' USDT</b>'):'— seller has not set USDT price')+'</label><br>'
  +'<label><input type="radio" name="bn86Pay" value="NGN"> 🇳🇬 Pay with Naira '+(it.priceNaira?('— <b>₦'+Number(it.priceNaira).toLocaleString()+'</b>'):'— seller has not set Naira price')+'</label><br>'
  +'<label><input type="radio" name="bn86Pay" value="POD"> 🚚 Pay on Delivery (Transfer, No Cash) '+(it.priceNaira?('— <b>₦'+Number(it.priceNaira).toLocaleString()+'</b>'):'— seller has not set Naira price')+'</label><br>'
@@ -4660,7 +4689,8 @@ document.addEventListener('click',function(e){
  d.querySelector('#bn86Close').onclick=function(){d.remove();};
  d.querySelectorAll('input[name=bn86Pay]').forEach(function(r){r.onchange=function(){
   var info=d.querySelector('#bn86Info');
-  if(r.value=='USDT')info.innerHTML=it.sellerUsdtAddress?('Send <b>'+it.priceUsdt+' USDT</b> (TON network, same as BitNova wallet) to seller address:<br><b style="word-break:break-all">'+esc(it.sellerUsdtAddress)+'</b><br>Then tap Place Order. Core Team confirms before seller delivers. Do not send to any other address.'):'Seller did not add USDT address. Message seller '+esc(it.sellerName)+' first.';
+  if(r.value=='CARD')info.innerHTML='💳 <b>Pay with Bank Card by Paystack.</b><br>Tap Place Order, Paystack page will open. Enter card there, not inside BitNova. After payment, return to BitNova, order confirms automatic. Escrow holds money until you confirm delivery.';
+  else if(r.value=='USDT')info.innerHTML=it.sellerUsdtAddress?('Send <b>'+it.priceUsdt+' USDT</b> (TON network, same as BitNova wallet) to seller address:<br><b style="word-break:break-all">'+esc(it.sellerUsdtAddress)+'</b><br>Then tap Place Order. Core Team confirms before seller delivers. Do not send to any other address.'):'Seller did not add USDT address. Message seller '+esc(it.sellerName)+' first.';
   else if(r.value=='POD')info.innerHTML='🚚 <b>Pay on Delivery by Transfer. No cash.</b><br>When item arrives, transfer <b>₦'+Number(it.priceNaira||0).toLocaleString()+'</b> to:<br>Bank: <b>Moniepoint</b><br>Account Name: <b>Nankpak Felix Isah</b><br>Account Number: <b>9055572247</b><br>Use order number shown after Place Order as narration. Do not give cash to delivery person.';
   else info.innerHTML='Same as VTU Naira payment:<br>Bank: <b>Moniepoint</b><br>Account Name: <b>Nankpak Felix Isah</b><br>Account Number: <b>9055572247</b><br>Transfer <b>₦'+Number(it.priceNaira||0).toLocaleString()+'</b>, use order code shown after Place Order as narration, then Core Team confirms.';
  };});
@@ -4670,14 +4700,24 @@ document.addEventListener('click',function(e){
   if(!loc)return alert('Enter your location / pickup location');
   if(!pay)return alert('Choose USDT or Naira. $BNVA is coming soon at Mainnet.');
   if(pay=='USDT'&&!it.priceUsdt)return alert('Seller has not set USDT price');
-  if((pay=='NGN'||pay=='POD')&&!it.priceNaira)return alert('Seller has not set Naira price');
+  if((pay=='NGN'||pay=='POD'||pay=='CARD')&&!it.priceNaira)return alert('Seller has not set Naira price');
   var amount=pay=='USDT'?+it.priceUsdt:+it.priceNaira;
   var fee=+(amount*5/100).toFixed(6),sellerGets=+(amount-fee).toFixed(6);
   var code='BM'+Date.now().toString().slice(-8);
   try{
    var qtyLeft=(it.qty==null?1:+it.qty);if(qtyLeft<=0)return alert('Sold out');
    await window.update(window.ref(window.db,'marketplace/'+id),{qty:qtyLeft-1,status:(qtyLeft-1<=0?'soldout':'available')});
-   await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:(pay=='POD'?'NGN_POD':pay),payOnDelivery:pay=='POD',coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,sellerLocation:((it.country||'')+' '+(it.state||'')).trim(),buyerName:'@'+((window.myProfile||{}).nickname||'user'),buyerFullName:(window.myProfile||{}).fullName||'',buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:(pay=='POD'?'pay_on_delivery':'payment_claimed'),coreConfirmed:false,buyerConfirmed:false});
+   var orderRef=await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:(pay=='POD'?'NGN_POD':pay=='CARD'?'NGN_CARD':pay),payOnDelivery:pay=='POD',payWithCard:pay=='CARD',coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,sellerLocation:((it.country||'')+' '+(it.state||'')).trim(),buyerName:'@'+((window.myProfile||{}).nickname||'user'),buyerFullName:(window.myProfile||{}).fullName||'',buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:(pay=='POD'?'pay_on_delivery':pay=='CARD'?'awaiting_card_payment':'payment_claimed'),coreConfirmed:false,buyerConfirmed:false});
+   if(pay=='CARD'){
+    this.disabled=true;this.textContent='Opening Paystack...';
+    var email=(window.myProfile&&window.myProfile.email)||'';
+    if(!email){alert('Login email not found. Order code: '+code);this.disabled=false;this.textContent='Place Order';return;}
+    var r=await fetch('/api/paystack',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'initialize',amount:amount,email:email,reference:code,orderKey:orderRef.key})});
+    var j=await r.json().catch(function(){return{};});
+    if(r.ok&&j.ok&&j.url){location.href=j.url;return;}
+    alert((j.error||'Paystack not ready yet.')+'\nOrder code: '+code+'\nYou can pay by Naira transfer instead, use code as narration.');
+    this.disabled=false;this.textContent='Place Order';d.remove();return;
+   }
    alert('✅ Order placed\nCode: '+code+'\nPayment: '+(pay=='USDT'?amount+' USDT':'₦'+amount.toLocaleString())+'\nYour location: '+loc+'\n\n'+(pay=='NGN'?'Use code '+code+' as transfer narration. ':'')+'Core Team will confirm payment. Contact seller '+it.sellerName+' for delivery/pickup.');
    d.remove();
   }catch(err){alert('Order failed: '+err.message);}
