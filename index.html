@@ -1358,6 +1358,33 @@ setInterval(async function(){
 })();
 </script>
 <!-- END BITNOVA MARKETPLACE CARD RETURN V3.18 -->
+<!-- BITNOVA SELLER PAYOUT V2.0.2 -->
+<script>
+(function(){if(window._bn202)return;window._bn202=1;
+var orders={},listened=false;
+function esc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+setInterval(function(){
+ if(window.db&&window.onValue&&!listened){listened=true;
+  window.onValue(window.ref(window.db,'marketplaceOrders'),function(snap){orders=snap.val()||{};});}
+ var page=document.getElementById('bnMarketPage');
+ if(!page||page.style.display=='none'||!window.uid)return;
+ var box=document.getElementById('bn202Sales');
+ if(!box){box=document.createElement('div');box.id='bn202Sales';box.style.cssText='margin-top:18px';page.appendChild(box);}
+ var mine=Object.entries(orders).filter(function(e){return e[1].sellerUid==window.uid;})
+  .sort(function(a,b){return (b[1].createdAt||0)-(a[1].createdAt||0);}).slice(0,20);
+ var html='<b>🏪 My Sales - Seller Payment</b>'+(mine.length?mine.map(function(e){var o=e[1];
+  var amt=o.currency=='USDT'?(o.sellerGets+' USDT'):'₦'+Number(o.sellerGets||0).toLocaleString();
+  var st=o.status=='released'?'✅ Payment Released to you: '+amt
+   :o.buyerConfirmed?'✅ Buyer confirmed delivery. Core Team will release '+amt
+   :'⏳ Waiting buyer confirm delivery. You will get '+amt;
+  return '<div style="background:#0c2418;border:1px solid #1f7a4d;border-radius:14px;padding:12px;margin-top:8px">'
+   +'<b>'+esc(o.title)+'</b><br>'+esc(o.code||'')+'<br>'+st+'</div>';}).join('')
+  :'<p style="opacity:.75">No sale yet</p>');
+ if(box.innerHTML!==html)box.innerHTML=html;
+},1500);
+})();
+</script>
+<!-- END BITNOVA SELLER PAYOUT V2.0.2 -->
 </body> -->
 <script>
 (function(){
@@ -2764,7 +2791,7 @@ var box=document.getElementById('bmMyOrders');
 if(!box){box=document.createElement('div');box.id='bmMyOrders';box.style.cssText='margin-top:18px';page.appendChild(box);}
 var mine=Object.entries(orders2).filter(function(e){return e[1].buyerUid==window.uid&&e[1].status!='released'&&e[1].status!='refunded';});
 var html='<b>My Orders - Confirm Delivery</b>'+(mine.length?mine.map(function(e){var o=e[1];
-return '<div style="background:#0c2418;border-radius:14px;padding:12px;margin-top:8px"><b>'+o.title+'</b> · '+o.price+' $BNVA<br>Status: '+o.status+(o.buyerConfirmed?'<br>Delivery confirmed, waiting Core release':'<br><button data-buyerconfirm="'+e[0]+'" style="margin-top:8px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">Confirm Delivery Received</button>')+'</div>';}).join(''):'<p style="opacity:.75">No pending order</p>');
+return '<div style="background:#0c2418;border-radius:14px;padding:12px;margin-top:8px"><b>'+o.title+'</b> · '+(o.currency=='USDT'?o.price+' USDT':o.currency?'₦'+Number(o.price).toLocaleString():o.price+' $BNVA')+'<br>'+(o.code||'')+'<br>Status: '+o.status+(o.buyerConfirmed?'<br>Delivery confirmed, waiting Core release':'<br><button data-buyerconfirm="'+e[0]+'" style="margin-top:8px;width:100%;padding:13px;border:0;border-radius:12px;background:#16a34a;color:#fff;font-weight:900">Confirm Delivery Received</button>')+'</div>';}).join(''):'<p style="opacity:.75">No pending order</p>');
 if(box.innerHTML!==html)box.innerHTML=html;
 },1200);})();
 </script>
@@ -4622,7 +4649,10 @@ setInterval(function(){listen();
   d.innerHTML='<input id="bmPriceUsdt" type="number" step="any" placeholder="Price in USDT e.g. 5" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
   +'<input id="bmPriceNaira" type="number" placeholder="Price in Naira e.g. 7500" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
   +'<input id="bmUsdtAddr" placeholder="Your USDT wallet address (TON network) for receiving payment" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
-  +'<small style="opacity:.8">💵 USDT available · 🇳🇬 Naira available · $BNVA payment coming soon at Mainnet</small>';
+  +'<input id="bmBankName" placeholder="Your bank for payout e.g. OPay (only Core Team sees it)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+   +'<input id="bmBankAcct" inputmode="numeric" placeholder="Your account number for payout (only Core Team sees it)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+   +'<input id="bmBankAcctName" placeholder="Your account name for payout (only Core Team sees it)" style="width:100%;box-sizing:border-box;padding:13px;border-radius:12px;border:0;margin-top:8px">'
+   +'<small style="opacity:.8">🏦 Bank details are for Core Team to pay you 95% after buyer confirms delivery. Buyers do not see them.<br>💵 USDT available · 🇳🇬 Naira available · $BNVA payment coming soon at Mainnet</small>';
   price.parentNode.insertBefore(d,price.nextSibling);
  }
  /* announcement edit heading */
@@ -4653,7 +4683,7 @@ document.addEventListener('click',async function(e){
  var m=window.myProfile||{},prev=document.getElementById('bmPrev');
  try{await window.push(window.ref(window.db,'marketplace'),{
   title:t,price:+document.getElementById('bmPrice').value||0,priceUsdt:usdt||null,priceNaira:naira||null,
-  sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',
+  sellerUsdtAddress:(document.getElementById('bmUsdtAddr')||{}).value||'',sellerBankName:(document.getElementById('bmBankName')||{}).value||'',sellerBankAcct:(document.getElementById('bmBankAcct')||{}).value||'',sellerBankAcctName:(document.getElementById('bmBankAcctName')||{}).value||'',
   desc:document.getElementById('bmDesc').value.trim(),
   image:(window._bn99Images&&window._bn99Images[0])||((prev&&prev.style.display!='none')?prev.src:''),images:window._bn99Images||[],
   sellerUid:window.uid,sellerName:'@'+(m.nickname||'user'),sellerEmail:m.email||'',category:(document.getElementById('bmCategory')||{}).value||'',subcategory:(document.getElementById('bmSubCategory')||{}).value||'',brand:(document.getElementById('bmBrand')||{}).value||'',oldPriceNaira:+((document.getElementById('bmOldPrice')||{}).value||0)||null,status:'pending_review',
@@ -4707,7 +4737,7 @@ document.addEventListener('click',function(e){
   try{
    var qtyLeft=(it.qty==null?1:+it.qty);if(qtyLeft<=0)return alert('Sold out');
    await window.update(window.ref(window.db,'marketplace/'+id),{qty:qtyLeft-1,status:(qtyLeft-1<=0?'soldout':'available')});
-   var orderRef=await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:(pay=='POD'?'NGN_POD':pay=='CARD'?'NGN_CARD':pay),payOnDelivery:pay=='POD',payWithCard:pay=='CARD',coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,sellerLocation:((it.country||'')+' '+(it.state||'')).trim(),buyerName:'@'+((window.myProfile||{}).nickname||'user'),buyerFullName:(window.myProfile||{}).fullName||'',buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:(pay=='POD'?'pay_on_delivery':pay=='CARD'?'awaiting_card_payment':'payment_claimed'),coreConfirmed:false,buyerConfirmed:false});
+   var orderRef=await window.push(window.ref(window.db,'marketplaceOrders'),{itemId:id,title:it.title,price:amount,currency:(pay=='POD'?'NGN_POD':pay=='CARD'?'NGN_CARD':pay),payOnDelivery:pay=='POD',payWithCard:pay=='CARD',coreFee:fee,sellerGets:sellerGets,buyerUid:window.uid,sellerUid:it.sellerUid,sellerName:it.sellerName,sellerBankName:it.sellerBankName||'',sellerBankAcct:it.sellerBankAcct||'',sellerBankAcctName:it.sellerBankAcctName||'',sellerUsdtAddress:it.sellerUsdtAddress||'',sellerLocation:((it.country||'')+' '+(it.state||'')).trim(),buyerName:'@'+((window.myProfile||{}).nickname||'user'),buyerFullName:(window.myProfile||{}).fullName||'',buyerLocation:loc,pickupLocation:loc,buyerPhone:phone,code:code,createdAt:Date.now(),status:(pay=='POD'?'pay_on_delivery':pay=='CARD'?'awaiting_card_payment':'payment_claimed'),coreConfirmed:false,buyerConfirmed:false});
    if(pay=='CARD'){
     this.disabled=true;this.textContent='Opening Paystack...';
     var email=(window.myProfile&&window.myProfile.email)||'';
@@ -4736,7 +4766,7 @@ function renderCore(){
    +'<br>🧑 Buyer: <b>'+esc(o.buyerName||'-')+'</b>'+(o.buyerFullName?' ('+esc(o.buyerFullName)+')':'')+'<br>📞 Buyer phone: '+esc(o.buyerPhone||'-')
    +'<br>📍 Buyer location / pickup: <b>'+esc(o.buyerLocation||o.pickupLocation||'-')+'</b>'
    +'<br>🏪 Seller: <b>'+esc(o.sellerName||'-')+'</b>'+(o.sellerLocation?'<br>📍 Seller location: '+esc(o.sellerLocation):'')
-   +'<br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small><br>Status: <b>'+esc(o.status)+'</b>'
+   +(o.buyerConfirmed?'<br><span style="background:#16a34a;color:#fff;padding:5px 10px;border-radius:999px;font-weight:900">✅ Buyer Confirmed Delivery</span>':'<br><span style="background:#7c2d12;color:#fff;padding:5px 10px;border-radius:999px;font-weight:900">⏳ Buyer has not confirmed delivery</span>')+(o.sellerBankAcct?'<br>🏦 Pay seller: <b>'+esc(o.sellerBankName||'')+' '+esc(o.sellerBankAcct)+'</b> '+esc(o.sellerBankAcctName||''):'<br>🏦 Seller bank not added')+(o.currency=='USDT'&&o.sellerUsdtAddress?'<br>💵 Seller USDT: <b style="word-break:break-all">'+esc(o.sellerUsdtAddress)+'</b>':'')+'<br><small style="opacity:.75">'+new Date(o.createdAt||0).toLocaleString()+'</small><br>Status: <b>'+esc(o.status)+'</b>'
   +(o.status!='released'&&o.status!='refunded'?'<div style="display:flex;gap:8px;margin-top:10px"><button data-bn86confirm="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#0ea5e9;color:#fff;font-weight:900">Confirm Payment</button><button data-bn86release="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:900">Mark Released</button><button data-bn86refund="'+e[0]+'" style="flex:1;padding:11px;border:0;border-radius:10px;background:#ef4444;color:#fff;font-weight:900">Mark Refunded</button></div>':'')
   +'</div>';}).join(''):'<p style="opacity:.75">No USDT/Naira order yet</p>');
 }
